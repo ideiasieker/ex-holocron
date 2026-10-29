@@ -48,6 +48,11 @@ Documentos de referência (fonte de verdade, nesta ordem em caso de conflito):
   - Honorários bloqueados são acumulados em `valores_retidos` e pagos na liberação.
   - O usuário é notificado com o valor retido e os processos em atraso. O administrador recebe o valor a pagar quando não há mais pendências.
   - O administrador tem painel com total devido por usuário e situação de bloqueio.
+- E-mail e Mensagens (D26 a D28, ver `docs/decisoes-complementares.md`):
+  - Administrador vê qualquer e-mail ou mensagem, com registro na auditoria.
+  - Cada outro usuário vê apenas os próprios e-mails, pelo alias cadastrado.
+  - E-mail pode ser vinculado a processo. Sugestão automática por número CNJ nunca é aplicada sem confirmação.
+  - Enviados é gravado pelo próprio sistema. Recebidos e Enviados são agrupados por conversa.
 - Tarefas: estados `pendente`, `em_andamento`, `feita`, `concluida`, `cancelada` (D06). `cancelada` é evento de negócio, não exclusão.
 - Tarefas automáticas são geradas por workflow regrado, executado por worker de fila (D10). IA pode sugerir, mas um humano confirma. IA nunca cria prazo sozinha (D15).
 - Prazo tem responsável único. Recálculo gera nova versão em `prazo_historico` (D08). Nunca sobrescreve.
