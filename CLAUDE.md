@@ -8,6 +8,13 @@ Documentos de referência (fonte de verdade, nesta ordem em caso de conflito):
 3. `docs/modelo-dados-revisao-1.1.docx` — modelo de dados (complementa a versão 1.0).
 4. `docs/especificacao-funcional-v0.1.docx` — telas, menu e fluxos detalhados.
 
+## Fluxo de desenvolvimento e publicação (obrigatório)
+- Todo desenvolvimento acontece na branch `develop`, com deploy no ambiente de testes (`dev`), com banco e `.env` próprios.
+- Nenhum código é escrito direto na `main`, nem no servidor de produção.
+- Só depois de funcional e aprovado, a `develop` é mesclada na `main` (pull request), e a `main` é publicada em produção.
+- Dados de produção nunca são copiados para o ambiente de testes. Usar seeders com dados fictícios.
+- Mudanças de configuração que afetam produção (`.env`, filas, Reverb, domínio) passam pelo mesmo fluxo.
+
 ## Stack
 - Laravel 11+, PHP 8.3, Blade, Tailwind CSS, Alpine.js.
 - MySQL: banco principal e banco de auditoria (MySQL remoto compartilhado, separado).
