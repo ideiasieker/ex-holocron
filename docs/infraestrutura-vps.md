@@ -19,6 +19,8 @@ Status: pendente. Marcar cada item ao concluir.
 - [ ] Validar o certificado emitido e a rota HTTP → HTTPS.
 
 ## 3. Aplicações
+Decisão: não há ambiente de desenvolvimento local como referência. Todo desenvolvimento e teste roda nos dois ambientes do VPS: `dev` e `prod`.
+
 - [ ] Aplicação `dev`: branch `develop`, banco MySQL próprio, `.env` próprio, domínio de testes.
 - [ ] Aplicação `prod`: branch `main`, banco MySQL próprio, `.env` próprio. Criar só depois da aprovação do ambiente `dev`.
 - [ ] Banco de auditoria: conexão ao MySQL remoto compartilhado, com usuário que só tem SELECT e INSERT.

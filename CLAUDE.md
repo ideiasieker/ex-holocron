@@ -16,6 +16,8 @@ Documentos de referência (fonte de verdade, nesta ordem em caso de conflito):
 - Mudanças de configuração que afetam produção (`.env`, filas, Reverb, domínio) passam pelo mesmo fluxo.
 
 ## Ambientes
+- Não existe ambiente de desenvolvimento local como referência. O sistema roda somente no VPS, em dois ambientes: teste (`dev`) e produção (`prod`).
+- Testes de funcionamento são feitos no ambiente `dev`, não na máquina local.
 - Desenvolvimento e testes: `dev.holocron.djuricadvocacia.com.br` (branch `develop`).
 - Produção: `holocron.djuricadvocacia.com.br` (branch `main`).
 - WebSocket (Reverb): usar subdomínio próprio `ws.holocron...` por ambiente, ver `docs/infraestrutura-vps.md`.
