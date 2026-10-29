@@ -30,7 +30,10 @@ Os nameservers de `djuricadvocacia.com.br` estão na Cloudflare. Os registros de
 - [ ] `holocron.djuricadvocacia.com.br` → aplicação `prod` (IP do VPS novo, confirmar antes de criar o registro).
 - [ ] `www.holocron.djuricadvocacia.com.br` → redirecionar para `holocron.djuricadvocacia.com.br`.
 - [ ] `cliente.djuricadvocacia.com.br`: criar o registro e uma página provisória. A interface de acesso do cliente ao próprio processo será desenvolvida em fase posterior.
-- [ ] Domínio de testes (`dev`): definir o subdomínio antes de criar a aplicação.
+- [ ] Ambiente de testes (`dev`):
+  - `dev.djuricadvocacia.com.br/holocron` e `www.dev.djuricadvocacia.com.br/holocron` (definido pelo administrador).
+  - Atenção: o Laravel funciona melhor em subdomínio que em subcaminho (`/holocron`). Em subcaminho, é preciso ajustar `APP_URL`, o prefixo de rotas, os assets do Vite, o Reverb e os cookies de sessão. Recomendação técnica: `dev.holocron.djuricadvocacia.com.br`, que segue o padrão de `holocron.djuricadvocacia.com.br` da produção. A decisão está pendente de confirmação.
+  - `www.dev...` deve redirecionar para o domínio principal de testes.
 
 ## 5. Verificações ao final
 - [ ] `ufw status` mostra só 22, 80 e 443.

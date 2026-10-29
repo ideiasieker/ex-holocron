@@ -15,6 +15,11 @@ Documentos de referência (fonte de verdade, nesta ordem em caso de conflito):
 - Dados de produção nunca são copiados para o ambiente de testes. Usar seeders com dados fictícios.
 - Mudanças de configuração que afetam produção (`.env`, filas, Reverb, domínio) passam pelo mesmo fluxo.
 
+## Ambientes
+- Desenvolvimento e testes: `dev.djuricadvocacia.com.br/holocron` (branch `develop`). Domínio definitivo ainda pendente de confirmação, ver `docs/infraestrutura-vps.md`.
+- Produção: `holocron.djuricadvocacia.com.br` (branch `main`).
+- Cada ambiente tem banco, `.env` e `APP_KEY` próprios.
+
 ## Stack
 - Laravel 11+, PHP 8.3, Blade, Tailwind CSS, Alpine.js.
 - MySQL: banco principal e banco de auditoria (MySQL remoto compartilhado, separado).
