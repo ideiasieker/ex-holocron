@@ -16,8 +16,9 @@ Documentos de referência (fonte de verdade, nesta ordem em caso de conflito):
 - Mudanças de configuração que afetam produção (`.env`, filas, Reverb, domínio) passam pelo mesmo fluxo.
 
 ## Ambientes
-- Desenvolvimento e testes: `dev.djuricadvocacia.com.br/holocron` (branch `develop`). Domínio definitivo ainda pendente de confirmação, ver `docs/infraestrutura-vps.md`.
+- Desenvolvimento e testes: `dev.holocron.djuricadvocacia.com.br` (branch `develop`).
 - Produção: `holocron.djuricadvocacia.com.br` (branch `main`).
+- WebSocket (Reverb): usar subdomínio próprio `ws.holocron...` por ambiente, ver `docs/infraestrutura-vps.md`.
 - Cada ambiente tem banco, `.env` e `APP_KEY` próprios.
 
 ## Stack
