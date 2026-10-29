@@ -9,6 +9,8 @@ Status: pendente. Marcar cada item ao concluir.
 - [ ] Bloquear a porta 3000 (painel direto do EasyPanel). O acesso passa a ser só pelo domínio com HTTPS.
 - [ ] SSH somente com chave ed25519. Desativar login por senha (`PasswordAuthentication no`) após validar a chave.
 - [ ] Senha do root alfanumérica, sem símbolos, guardada fora do repositório.
+- [ ] Acesso do Claude Code ao VPS por SSH com usuário próprio (não root), com chave dedicada para esse acesso, sem senha. Desativar `PermitRootLogin` após validar o acesso.
+- [ ] Esse usuário tem permissão apenas para o que é necessário ao deploy e aos testes (por exemplo, `docker` ou o próprio EasyPanel), não para alterar o sistema operacional.
 - [ ] fail2ban ativo, com `ignoreip` para o IP fixo de administração.
 - [ ] Timezone `America/Sao_Paulo`.
 - [ ] Atualizações do sistema aplicadas e reboot feito antes de instalar o EasyPanel.
