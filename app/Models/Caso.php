@@ -9,6 +9,7 @@ use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
 use App\Models\Concerns\VinculaContatos;
+use App\Support\Avisos;
 use Database\Factories\CasoFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -53,6 +54,23 @@ class Caso extends Model
             'nivel_acesso' => NivelAcesso::class,
             'convertido_em' => 'datetime',
         ];
+    }
+
+    /**
+     * Sem regra de rateio, o administrador é avisado para escolher (D17).
+     */
+    protected static function booted(): void
+    {
+        static::created(function (Caso $caso): void {
+            if ($caso->regra_rateio_id === null) {
+                Avisos::paraAdministradores(
+                    'regra_rateio_pendente',
+                    'Escolha a regra de rateio do caso',
+                    "O caso {$caso->codigo_publico} foi criado sem regra de rateio. Pagamentos e rateios ficam bloqueados até a escolha (D19).",
+                    ['caso_id' => $caso->id],
+                );
+            }
+        });
     }
 
     protected function tabelaDeContatos(): string

@@ -266,7 +266,7 @@ class PublicacoesEPrazosTest extends TestCase
         Publicacao::factory()->create(['numero_processo_bruto' => $processo->numeroCnjFormatado()]);
         Publicacao::factory()->create(['processo_id' => $processo->id]);
 
-        Notification::assertNothingSent();
+        Notification::assertNotSentTo(User::query()->get(), PublicacaoSemProcesso::class);
     }
 
     public function test_prazo_processual_pode_nascer_de_andamento_e_nasce_aberto(): void

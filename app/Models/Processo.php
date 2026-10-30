@@ -12,6 +12,7 @@ use App\Models\Concerns\NormalizaBusca;
 use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
 use App\Models\Concerns\VinculaContatos;
+use App\Support\Avisos;
 use App\Support\NumeroCnj;
 use Database\Factories\ProcessoFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -82,6 +83,18 @@ class Processo extends Model
 
             if ($processo->tipo === TipoProcesso::Judicial && ! NumeroCnj::valido($processo->numero_cnj)) {
                 throw NumeroCnjInvalidoException::para($processo->numero_cnj);
+            }
+        });
+
+        // Sem regra de rateio, o administrador é avisado para escolher (D17, D18).
+        static::created(function (Processo $processo): void {
+            if ($processo->regra_rateio_id === null) {
+                Avisos::paraAdministradores(
+                    'regra_rateio_pendente',
+                    'Escolha a regra de rateio do processo',
+                    'O processo '.($processo->numeroCnjFormatado() ?? $processo->codigo_publico).' foi criado sem regra de rateio. Pagamentos e rateios ficam bloqueados até a escolha (D19).',
+                    ['processo_id' => $processo->id],
+                );
             }
         });
     }

@@ -82,7 +82,7 @@ Situação: **a revisar pelo administrador** (tarefa F2).
 | 42 | Especificação 8.1: vínculos de recurso, desdobramento e apenso entre processos | Ainda sem tabela | Fora da lista do bloco E | Pendente |
 | 43 | Especificação 8.1, Clientes: telefones, e-mails e endereços múltiplos, dados complementares e documentos | `contatos` tem um e-mail, um telefone e um WhatsApp | Fora da lista do bloco E; entra com a ficha do cliente | Pendente para a Fase 3 |
 | 44 | Núcleo D-87: aceite da proposta cria o caso com a tarefa "Inicial" de 15 dias | Implementado: o aceite marca a proposta, abre o caso e cria a tarefa Inicial (15 dias corridos, única, com todos os responsáveis do atendimento) | — | Implementado na E4 |
-| 45 | Revisão 1.1: `regra_rateio_id` como FK | Coluna criada em casos e processos; a FK entra na E5, com a tabela `regras_rateio` | Ordem das migrações | Pendente para a E5 |
+| 45 | Revisão 1.1: `regra_rateio_id` como FK | FK criada na E5, em casos e processos | — | Implementado na E5 |
 
 ## Publicações e prazos (E3)
 
@@ -114,4 +114,17 @@ Situação: **a revisar pelo administrador** (tarefa F2).
 | 64 | Núcleo D-86a: resultado realizada, adiada ou redesignada | Situação: designada, realizada, adiada, redesignada, cancelada. Remarcação aprovada marca a atual como redesignada e cria nova audiência ligada a ela | Preserva o histórico | Implementação |
 | 65 | Núcleo D-35: audiência recorrente | Coluna `serie` liga as ocorrências; cada uma tem situação própria | — | Implementação |
 | 66 | Especificação 7.5: um cronômetro ativo por usuário | Coluna `cronometro_de`, única, preenchida só enquanto o cronômetro corre. Minutos arredondados ao mais próximo, mínimo 1 | Garante a regra no banco | Implementação |
-| 67 | D20: tarefa ou prazo em atraso bloqueia honorários | Tarefa já sabe se está atrasada; o bloqueio entra com o financeiro (E5) | Depende da E5 | Pendente para a E5 |
+| 67 | D20: tarefa ou prazo em atraso bloqueia honorários | Implementado na E5 (comando diário `honorarios:verificar-atrasos`) | — | Implementado na E5 |
+
+## Financeiro (E5)
+
+| # | Documento | Implementado | Motivo | Decisão |
+|---|---|---|---|---|
+| 68 | Tarefa E5: `lancamentos.regra_rateio_id` NOT NULL bloqueando liberação (D19) | Coluna opcional; o lançamento herda a regra do processo ou do caso. Honorário sem regra não é congelado nem pago até o administrador escolher a regra | NOT NULL impediria registrar o lançamento antes da escolha, e a D19 fala em bloquear o pagamento | Implementação |
+| 69 | Modelo 1.0: rateio sobre qualquer lançamento | Só lançamento marcado como **honorário** (receita) passa pelo rateio | D21: honorário é variável, vindo de rateio | Implementação |
+| 70 | Modelo 1.0: `status` previsto, pago, atrasado, cancelado | Acrescentado "pagamento informado", que aguarda a aprovação do administrador | Núcleo D-114 | Implementação |
+| 71 | Arredondamento do rateio não definido | Cada parte é calculada em centavos; o que sobra vai para o último beneficiário da regra, e a soma sempre bate com o valor | — | Implementação |
+| 72 | Quem cria regras, escolhe a regra, aprova pagamento e libera bloqueio | Regras: Administrador e Advogado Principal (espec. 7.2). Escolher a regra (D17), dar baixa (D-114), pagar honorários e liberar bloqueio (D20): só Administrador | Texto das decisões cita o administrador | Implementação |
+| 73 | D22: honorários bloqueados ficam retidos | Ficam retidos os honorários **gerados durante o bloqueio**. Os já previstos antes do bloqueio continuam previstos | O documento não diz se o bloqueio alcança valores anteriores | A confirmar |
+| 74 | D20: verificação de atraso | Todo dia às 7h (Brasília). Uma pendência por usuário e tarefa/prazo; a liberação é manual e vai para a auditoria | — | Implementação |
+| 75 | Agendador | A verificação diária precisa de um serviço "scheduler" no EasyPanel (mesma imagem, `php artisan schedule:work`, `CONTAINER_ROLE=scheduler`) | Infraestrutura | Pendente no servidor |

@@ -1,0 +1,313 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\OrigemLancamento;
+use App\Enums\Perfil;
+use App\Enums\SituacaoLancamento;
+use App\Enums\SituacaoRateio;
+use App\Enums\TipoBeneficiario;
+use App\Models\BloqueioHonorario;
+use App\Models\Caso;
+use App\Models\Lancamento;
+use App\Models\LancamentoRateio;
+use App\Models\Processo;
+use App\Models\RegraRateio;
+use App\Models\User;
+use App\Models\ValorRetido;
+use App\Support\Avisos;
+use Carbon\CarbonInterface;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use LogicException;
+
+/**
+ * Lançamentos e rateio (D07, D11 a D25; núcleo D-112 a D-119).
+ *
+ * - O lançamento herda a regra de rateio do processo ou do caso. Sem
+ *   vínculo, o administrador escolhe a regra no próprio lançamento.
+ * - Honorário é dividido pela regra e o resultado é congelado
+ *   (lancamento_rateio). Mudar a regra só afeta lançamentos futuros.
+ * - Honorário sem regra não é pago (D19).
+ * - Lançamento feito por quem não é administrador avisa o administrador
+ *   (D-115). Pagamento informado aguarda aprovação dele (D-114).
+ * - Beneficiário com bloqueio ativo tem a parte retida (D20, D22).
+ * - Reenvio da mesma chave de idempotência devolve o lançamento existente.
+ */
+class Financeiro
+{
+    /**
+     * @param  array<string, mixed>  $dados
+     */
+    public function lancar(array $dados, User $autor): Lancamento
+    {
+        if (! empty($dados['idempotency_key'])) {
+            $existente = Lancamento::withTrashed()->where('idempotency_key', $dados['idempotency_key'])->first();
+
+            if ($existente !== null) {
+                return $existente;
+            }
+        }
+
+        return DB::transaction(function () use ($dados, $autor): Lancamento {
+            $lancamento = Lancamento::create([
+                'origem' => OrigemLancamento::Manual,
+                'situacao' => SituacaoLancamento::Previsto,
+                ...$dados,
+                'regra_rateio_id' => $dados['regra_rateio_id'] ?? $this->regraDoVinculo($dados),
+                'criado_por' => $autor->id,
+            ]);
+
+            if ($lancamento->exigeRateio() && $lancamento->regra_rateio_id !== null) {
+                $this->congelarRateio($lancamento);
+            }
+
+            if ($autor->perfil !== Perfil::Administrador) {
+                Avisos::paraAdministradores(
+                    'lancamento_por_usuario',
+                    'Novo lançamento financeiro',
+                    "{$autor->name} lançou \"{$lancamento->descricao}\" no valor de ".Avisos::dinheiro($lancamento->valor).'.',
+                    ['lancamento_id' => $lancamento->id],
+                );
+            }
+
+            return $lancamento;
+        });
+    }
+
+    /**
+     * Honorário parcelado: uma parcela por mês, no mesmo grupo (núcleo D-119).
+     *
+     * @param  array<string, mixed>  $dados
+     * @param  list<float|int|string>  $valores
+     * @return Collection<int, Lancamento>
+     */
+    public function lancarParcelas(array $dados, array $valores, CarbonInterface $primeiroVencimento, User $autor): Collection
+    {
+        $grupo = (string) str()->uuid();
+        $total = count($valores);
+
+        return DB::transaction(fn (): Collection => collect($valores)->values()->map(
+            fn (float|int|string $valor, int $indice): Lancamento => $this->lancar([
+                ...$dados,
+                'valor' => $valor,
+                'data_vencimento' => $primeiroVencimento->copy()->addMonthsNoOverflow($indice)->toDateString(),
+                'grupo_parcelamento' => $grupo,
+                'parcela' => $indice + 1,
+                'total_parcelas' => $total,
+            ], $autor),
+        ));
+    }
+
+    /**
+     * O administrador escolhe a regra de rateio (D17, D18). No caso ou no
+     * processo, a regra vale para os honorários dele ainda sem regra.
+     */
+    public function selecionarRegra(Caso|Processo|Lancamento $alvo, RegraRateio $regra, User $administrador): void
+    {
+        $this->exigirAdministrador($administrador, 'escolhe a regra de rateio (D17)');
+
+        DB::transaction(function () use ($alvo, $regra): void {
+            if ($alvo instanceof Lancamento) {
+                $this->aplicarRegra($alvo, $regra);
+
+                return;
+            }
+
+            $alvo->update(['regra_rateio_id' => $regra->id]);
+
+            Lancamento::query()
+                ->where($alvo instanceof Processo ? 'processo_id' : 'caso_id', $alvo->id)
+                ->whereNull('regra_rateio_id')
+                ->get()
+                ->each(fn (Lancamento $lancamento) => $this->aplicarRegra($lancamento, $regra));
+        });
+    }
+
+    /**
+     * Quem não é administrador informa o pagamento; o administrador aprova (D-114).
+     */
+    public function informarPagamento(Lancamento $lancamento, User $usuario): Lancamento
+    {
+        $lancamento->update([
+            'situacao' => SituacaoLancamento::PagamentoInformado,
+            'pagamento_informado_por' => $usuario->id,
+            'pagamento_informado_em' => now(),
+        ]);
+
+        Avisos::paraAdministradores(
+            'pagamento_informado',
+            'Pagamento informado para aprovação',
+            "{$usuario->name} informou o pagamento de \"{$lancamento->descricao}\" (".Avisos::dinheiro($lancamento->valor).'). Aprove para dar baixa.',
+            ['lancamento_id' => $lancamento->id],
+        );
+
+        return $lancamento;
+    }
+
+    /**
+     * Baixa do pagamento, pelo administrador. Honorário sem regra de rateio
+     * não é pago (D19).
+     */
+    public function registrarPagamento(Lancamento $lancamento, User $administrador, ?CarbonInterface $data = null): Lancamento
+    {
+        $this->exigirAdministrador($administrador, 'aprova e dá baixa em pagamentos (D-114)');
+
+        if ($lancamento->exigeRateio() && $lancamento->regra_rateio_id === null) {
+            throw new LogicException('Pagamento bloqueado: escolha a regra de rateio do processo, do caso ou do lançamento (D19).');
+        }
+
+        $lancamento->update([
+            'situacao' => SituacaoLancamento::Pago,
+            'data_pagamento' => ($data ?? today())->toDateString(),
+            'pagamento_aprovado_por' => $administrador->id,
+            'pagamento_aprovado_em' => now(),
+        ]);
+
+        return $lancamento;
+    }
+
+    /**
+     * Pagamento do honorário ao beneficiário. Parte retida só é paga depois
+     * da liberação (D22).
+     */
+    public function pagarHonorario(LancamentoRateio $linha, User $administrador): LancamentoRateio
+    {
+        $this->exigirAdministrador($administrador, 'paga honorários');
+
+        if (! in_array($linha->situacao, [SituacaoRateio::Previsto, SituacaoRateio::Liberado], true)) {
+            throw new LogicException("Honorário {$linha->situacao->rotulo()} não pode ser pago.");
+        }
+
+        if ($linha->lancamento->situacao !== SituacaoLancamento::Pago) {
+            throw new LogicException('O lançamento ainda não foi recebido.');
+        }
+
+        DB::transaction(function () use ($linha): void {
+            $linha->update(['situacao' => SituacaoRateio::Pago, 'pago_em' => now()]);
+            $linha->valorRetido?->update(['pago_em' => now()]);
+        });
+
+        return $linha;
+    }
+
+    /**
+     * Painel do administrador (D25): por usuário, total devido em honorários
+     * (previsto, retido e liberado, ainda não pago) e situação de bloqueio.
+     *
+     * @return Collection<int, array{usuario: User, previsto: string, retido: string, liberado: string, total_devido: string, bloqueado: bool}>
+     */
+    public function painelHonorarios(): Collection
+    {
+        $totais = LancamentoRateio::query()
+            ->where('beneficiario_tipo', TipoBeneficiario::Usuario)
+            ->whereIn('situacao', [SituacaoRateio::Previsto, SituacaoRateio::Retido, SituacaoRateio::Liberado])
+            ->selectRaw('beneficiario_id, situacao, sum(valor_aplicado) as total')
+            ->groupBy('beneficiario_id', 'situacao')
+            ->toBase()
+            ->get()
+            ->groupBy('beneficiario_id');
+
+        $bloqueados = BloqueioHonorario::query()->ativos()->distinct()->pluck('usuario_id')->all();
+
+        return User::query()->whereIn('id', $totais->keys())->orderBy('name')->get()->map(function (User $usuario) use ($totais, $bloqueados): array {
+            $linhas = $totais[$usuario->id]->pluck('total', 'situacao');
+            $valor = fn (SituacaoRateio $situacao): string => number_format((float) ($linhas[$situacao->value] ?? 0), 2, '.', '');
+
+            return [
+                'usuario' => $usuario,
+                'previsto' => $valor(SituacaoRateio::Previsto),
+                'retido' => $valor(SituacaoRateio::Retido),
+                'liberado' => $valor(SituacaoRateio::Liberado),
+                'total_devido' => number_format((float) $linhas->sum(), 2, '.', ''),
+                'bloqueado' => in_array($usuario->id, $bloqueados, true),
+            ];
+        });
+    }
+
+    /**
+     * Divide o honorário pela regra e congela o resultado (D07). Centavos que
+     * sobram do arredondamento vão para o último beneficiário, para a soma
+     * bater com o valor do lançamento.
+     */
+    public function congelarRateio(Lancamento $lancamento): void
+    {
+        if (! $lancamento->exigeRateio() || $lancamento->rateio()->exists()) {
+            return;
+        }
+
+        $regra = $lancamento->regraRateio()->with('itens')->firstOrFail();
+        $totalCentavos = (int) round(((float) $lancamento->valor) * 100);
+        $itens = $regra->itens->values();
+        $distribuido = 0;
+        $agora = now();
+
+        foreach ($itens as $indice => $item) {
+            $centavos = $indice === $itens->count() - 1
+                ? $totalCentavos - $distribuido
+                : (int) floor($totalCentavos * ((float) $item->percentual) / 100);
+            $distribuido += $centavos;
+
+            $bloqueios = $item->beneficiario_tipo === TipoBeneficiario::Usuario
+                ? BloqueioHonorario::query()->ativos()->where('usuario_id', $item->beneficiario_id)->get()
+                : collect();
+
+            $linha = $lancamento->rateio()->create([
+                'regra_rateio_id' => $regra->id,
+                'beneficiario_tipo' => $item->beneficiario_tipo,
+                'beneficiario_id' => $item->beneficiario_id,
+                'percentual_aplicado' => $item->percentual,
+                'valor_aplicado' => number_format($centavos / 100, 2, '.', ''),
+                'situacao' => $bloqueios->isEmpty() ? SituacaoRateio::Previsto : SituacaoRateio::Retido,
+                'congelado_em' => $agora,
+            ]);
+
+            if ($bloqueios->isNotEmpty()) {
+                ValorRetido::create([
+                    'lancamento_rateio_id' => $linha->id,
+                    'usuario_id' => $item->beneficiario_id,
+                    'valor' => $linha->valor_aplicado,
+                    'processos_ids' => $bloqueios->pluck('processo_id')->filter()->unique()->values()->all(),
+                ]);
+            }
+        }
+    }
+
+    private function aplicarRegra(Lancamento $lancamento, RegraRateio $regra): void
+    {
+        if ($lancamento->rateio()->exists()) {
+            throw new LogicException('Este lançamento já tem rateio congelado; a regra não muda (D07).');
+        }
+
+        $lancamento->update(['regra_rateio_id' => $regra->id]);
+        $this->congelarRateio($lancamento);
+    }
+
+    /**
+     * @param  array<string, mixed>  $dados
+     */
+    private function regraDoVinculo(array $dados): ?int
+    {
+        if (! empty($dados['processo_id'])) {
+            return Processo::query()->whereKey($dados['processo_id'])->value('regra_rateio_id');
+        }
+
+        if (! empty($dados['caso_id'])) {
+            return Caso::query()->whereKey($dados['caso_id'])->value('regra_rateio_id');
+        }
+
+        return null;
+    }
+
+    /**
+     * @throws AuthorizationException
+     */
+    private function exigirAdministrador(User $usuario, string $acao): void
+    {
+        if (Gate::forUser($usuario)->denies('administrar-financeiro')) {
+            throw new AuthorizationException("Só o administrador {$acao}.");
+        }
+    }
+}

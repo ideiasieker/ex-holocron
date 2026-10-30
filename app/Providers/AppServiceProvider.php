@@ -8,6 +8,7 @@ use App\Enums\Perfil;
 use App\Exceptions\OneDriveNaoConfiguradoException;
 use App\Models\Audiencia;
 use App\Models\Prazo;
+use App\Models\Tarefa;
 use App\Models\User;
 use App\Services\Permissoes;
 use Illuminate\Database\Eloquent\Model;
@@ -75,6 +76,18 @@ class AppServiceProvider extends ServiceProvider
             fn (User $usuario): bool => $usuario->ativo && in_array($usuario->perfil, [Perfil::Administrador, Perfil::AdvogadoPrincipal], true),
         );
 
+        // Criar e editar regras de rateio; ver as regras (especificação 7.2).
+        Gate::define(
+            'gerir-regras-rateio',
+            fn (User $usuario): bool => $usuario->ativo && in_array($usuario->perfil, [Perfil::Administrador, Perfil::AdvogadoPrincipal], true),
+        );
+
+        // Escolher regra de rateio, aprovar pagamento, pagar e liberar bloqueio (D17, D20, D-114).
+        Gate::define(
+            'administrar-financeiro',
+            fn (User $usuario): bool => $usuario->ativo && $usuario->perfil === Perfil::Administrador,
+        );
+
         // Concluir e reabrir tarefa (núcleo D-44; especificação 7.4; D44).
         Gate::define(
             'conferir-tarefas',
@@ -91,6 +104,7 @@ class AppServiceProvider extends ServiceProvider
         Relation::morphMap([
             'prazo' => Prazo::class,
             'audiencia' => Audiencia::class,
+            'tarefa' => Tarefa::class,
             'usuario' => User::class,
         ]);
     }
