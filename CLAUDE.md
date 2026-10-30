@@ -70,7 +70,7 @@ Documentos de referência (fonte de verdade, nesta ordem em caso de conflito):
 
 ## Fases
 - Fase 1 (concluída): especificação funcional e registro de decisões.
-- Fase 2: projeto Laravel, autenticação com 2FA, layout base com paleta e sidebar, migrações da 0.1.
+- Fase 2 (concluída no dev em 30/10/2026): projeto Laravel, autenticação com 2FA, layout base com paleta e sidebar, migrações da 0.1. Decisões D26 a D52 em `docs/decisoes-complementares.md`; divergências revisadas em `docs/divergencias-fase-2.md`.
 - Fase 3: páginas do menu, na ordem de prioridade.
 - Fase 4: integrações (OneDrive, Google Calendar e Meet, DataJud, Mercado Pago, WhatsApp, Webmail).
 - Próxima fase (fora da 0.1): assinatura digital (D04), Portal do Cliente, IA de leitura de publicações.
