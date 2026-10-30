@@ -167,8 +167,14 @@ class Menu
                 'icone' => 'relatorios',
                 'estado' => 'fechado',
                 'coluna_secundaria' => true,
+                // Relatórios com valores ficam em módulo próprio (D45).
                 'itens' => array_map(
-                    fn (string $rotulo): array => ['rotulo' => $rotulo, 'modulo' => Modulo::Relatorios],
+                    fn (string $rotulo): array => [
+                        'rotulo' => $rotulo,
+                        'modulo' => in_array($rotulo, ['Advogado', 'Cliente', 'Indicação', 'Honorários', 'Impostos'], true)
+                            ? Modulo::RelatoriosFinanceiros
+                            : Modulo::Relatorios,
+                    ],
                     ['Área', 'Audiências', 'Advogado', 'Cliente', 'Estagiário', 'Indicação', 'Honorários', 'Impostos', 'Tarefas', 'Atendimentos'],
                 ),
             ],

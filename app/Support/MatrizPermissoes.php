@@ -21,6 +21,8 @@ class MatrizPermissoes
     private const ACESSO_RESTRITO = [
         'financeiro' => [Perfil::Administrador, Perfil::AdvogadoPrincipal, Perfil::Financeiro, Perfil::Atendimento],
         'relatorios' => [Perfil::Administrador, Perfil::AdvogadoPrincipal, Perfil::Financeiro],
+        // Relatórios com valores: Advogado, Cliente, Indicação, Honorários, Impostos (D45).
+        'relatorios_financeiros' => [Perfil::Administrador, Perfil::AdvogadoPrincipal],
         'documentos' => [Perfil::Administrador, Perfil::AdvogadoPrincipal, Perfil::Advogado, Perfil::Estagiario, Perfil::Financeiro, Perfil::Atendimento],
         'configuracoes' => [Perfil::Administrador],
         'auditoria' => [Perfil::Administrador],

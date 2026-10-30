@@ -131,6 +131,11 @@ Decidida pelo administrador em 30/10/2026. Segue a especificação funcional (7.
 - A tarefa "Inicial" do caso (núcleo D-87 a D-89) nasce sempre com prioridade Alta, na lista "Iniciais".
 - Continuam valendo: marcar como feita é do responsável; concluir é de Administrador ou Advogado Principal; ao marcar como feita, todos eles são avisados, e a primeira conclusão encerra a conferência (núcleo D-44, D-53).
 
+## D45 — Relatórios com dados financeiros
+Decidida pelo administrador em 30/10/2026. Ajusta a D35.
+- O financeiro alimenta os relatórios. Os relatórios com valores (Advogado, Cliente, Indicação, Honorários e Impostos) são vistos só por Administrador e Advogado Principal (módulo "Relatórios financeiros").
+- Os demais relatórios (Área, Audiências, Estagiário, Tarefas e Atendimentos) seguem a D35: Administrador, Advogado Principal e Financeiro.
+
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.
 - `emails_sincronizados`: incluir `direcao` (recebido ou enviado), `alias_id`, `usuario_id`, `thread_id`, `processo_id` (nullable) e `lixeira` (soft delete).

@@ -51,6 +51,19 @@ class LayoutTest extends TestCase
         $this->assertNotContains('Configurações', array_column($financeiro, 'rotulo'));
     }
 
+    public function test_relatorios_com_valores_so_para_administrador_e_advogado_principal(): void
+    {
+        $relatorios = fn (Perfil $perfil): array => array_column(
+            collect(Menu::paraUsuario(User::factory()->make(['perfil' => $perfil])))->firstWhere('rotulo', 'Relatórios')['itens'] ?? [],
+            'rotulo',
+        );
+
+        $this->assertCount(10, $relatorios(Perfil::Administrador));
+        $this->assertCount(10, $relatorios(Perfil::AdvogadoPrincipal));
+        $this->assertSame(['Área', 'Audiências', 'Estagiário', 'Tarefas', 'Atendimentos'], $relatorios(Perfil::Financeiro));
+        $this->assertSame([], $relatorios(Perfil::Advogado));
+    }
+
     public function test_pagina_tem_sidebar_com_menu_e_usuario_na_topbar(): void
     {
         $this->entrarComDoisFatores(User::factory()->administrador()->comDoisFatores()->create(['name' => 'Tomas']));

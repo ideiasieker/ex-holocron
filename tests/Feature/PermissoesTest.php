@@ -82,6 +82,7 @@ class PermissoesTest extends TestCase
     {
         return [
             'relatórios' => [Modulo::Relatorios, [Perfil::Administrador, Perfil::AdvogadoPrincipal, Perfil::Financeiro]],
+            'relatórios financeiros' => [Modulo::RelatoriosFinanceiros, [Perfil::Administrador, Perfil::AdvogadoPrincipal]],
             'documentos' => [Modulo::Documentos, Perfil::cases()],
             'configurações' => [Modulo::Configuracoes, [Perfil::Administrador]],
             'auditoria' => [Modulo::Auditoria, [Perfil::Administrador]],

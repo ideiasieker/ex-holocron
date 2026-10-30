@@ -26,6 +26,7 @@ enum Modulo: string
     case Financeiro = 'financeiro';
     case Documentos = 'documentos';
     case Relatorios = 'relatorios';
+    case RelatoriosFinanceiros = 'relatorios_financeiros';
     case Configuracoes = 'configuracoes';
     case Auditoria = 'auditoria';
     case Backup = 'backup';
@@ -36,6 +37,7 @@ enum Modulo: string
             self::Financeiro,
             self::Documentos,
             self::Relatorios,
+            self::RelatoriosFinanceiros,
             self::Configuracoes,
             self::Auditoria,
             self::Backup,
@@ -62,6 +64,7 @@ enum Modulo: string
             self::Financeiro => 'Financeiro',
             self::Documentos => 'Documentos',
             self::Relatorios => 'Relatórios',
+            self::RelatoriosFinanceiros => 'Relatórios financeiros',
             self::Configuracoes => 'Configurações',
             self::Auditoria => 'Auditoria',
             self::Backup => 'Backup',
