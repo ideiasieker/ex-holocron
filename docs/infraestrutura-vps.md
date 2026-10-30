@@ -33,15 +33,18 @@ Decisão: não há ambiente de desenvolvimento local como referência. Todo dese
 Os nameservers de `djuricadvocacia.com.br` estão na Cloudflare. Os registros são criados lá.
 
 Domínios definidos:
-- [ ] `holocron.djuricadvocacia.com.br`: produção (aplicação `prod`, branch `main`).
-- [ ] `www.holocron.djuricadvocacia.com.br`: redirecionar para `holocron.djuricadvocacia.com.br`.
-- [ ] `dev.holocron.djuricadvocacia.com.br`: testes (aplicação `dev`, branch `develop`).
-- [ ] `www.dev.holocron.djuricadvocacia.com.br`: redirecionar para `dev.holocron.djuricadvocacia.com.br`.
+Decisão (30/10/2026): o endereço principal de cada ambiente é o com `www`. O endereço sem `www` redireciona para ele.
+
+- [ ] `www.holocron.djuricadvocacia.com.br`: produção (aplicação `prod`, branch `main`).
+- [ ] `holocron.djuricadvocacia.com.br`: redirecionar para `www.holocron.djuricadvocacia.com.br`.
+- [ ] `www.dev.holocron.djuricadvocacia.com.br`: testes (aplicação `dev`, branch `develop`).
+- [ ] `dev.holocron.djuricadvocacia.com.br`: redirecionar para `www.dev.holocron.djuricadvocacia.com.br`.
 - [ ] `ws.holocron.djuricadvocacia.com.br` e `ws.dev.holocron.djuricadvocacia.com.br`: WebSocket do Reverb, um por ambiente.
 - [ ] `cliente.djuricadvocacia.com.br`: página provisória. A interface de acesso do cliente será desenvolvida em fase posterior.
 - [ ] `painel.iekercosta.com.br`: EasyPanel (ver seção 2).
 
 Atenção ao configurar o Cloudflare:
+- O certificado gratuito (Universal SSL) da Cloudflare cobre só um nível abaixo do domínio (`*.djuricadvocacia.com.br`). `www.holocron`, `dev.holocron`, `www.dev.holocron` e `ws.*` ficam fora. Com proxy (nuvem laranja), esses endereços exigem o Advanced Certificate Manager (pago). Sem proxy (nuvem cinza), funcionam com o Let's Encrypt da origem, mas sem WAF, rate limiting ou Cloudflare Access, e com o IP do VPS exposto.
 - O Let's Encrypt, usado pelo Traefik, valida o domínio por HTTP-01. Com o proxy da Cloudflare ativo (nuvem laranja), essa validação pode falhar. Opções: usar o desafio DNS-01 do Let's Encrypt, ou deixar o registro sem proxy durante a emissão e ativar depois.
 - O Reverb usa WebSocket. A Cloudflare suporta WebSocket na porta 443, então `ws.*` deve passar pelo proxy na 443. Não expor a porta do Reverb diretamente.
 
