@@ -189,23 +189,50 @@ class DoisFatoresTest extends TestCase
             ->assertRedirect(route('dois-fatores.verificar'));
     }
 
-    public function test_redefinir_senha_exige_codigo_quando_2fa_esta_ativo(): void
+    public function test_redefinir_senha_pelo_link_dispensa_codigo_mas_a_entrada_exige_2fa(): void
     {
         $usuario = User::factory()->comDoisFatores()->create();
         $token = Password::createToken($usuario);
-        $dados = [
+
+        $this->post(route('password.update'), [
             'token' => $token,
             'email' => $usuario->email,
             'password' => 'NovaSenha#26',
             'password_confirmation' => 'NovaSenha#26',
-        ];
+        ])->assertRedirect(route('login'));
 
-        $this->post(route('password.update'), $dados)->assertSessionHasErrors('codigo');
-        $this->assertTrue(Hash::check('password', $usuario->fresh()->password));
-
-        $this->post(route('password.update'), [...$dados, 'codigo' => $this->codigoAtual()])
-            ->assertRedirect(route('login'));
         $this->assertTrue(Hash::check('NovaSenha#26', $usuario->fresh()->password));
+
+        $this->post(route('login.store'), ['email' => $usuario->email, 'password' => 'NovaSenha#26']);
+        $this->get('/')->assertRedirect(route('dois-fatores.verificar'));
+    }
+
+    public function test_usuario_com_2fa_dispensado_entra_so_com_senha(): void
+    {
+        $usuario = User::factory()->semDoisFatores()->create();
+
+        $this->post(route('login.store'), ['email' => $usuario->email, 'password' => 'password']);
+
+        $this->get('/')->assertOk();
+        $this->get(route('dois-fatores.configurar'))->assertRedirect(route('inicio'));
+        $this->get(route('dois-fatores.verificar'))->assertRedirect(route('inicio'));
+    }
+
+    public function test_usuario_gera_novos_codigos_de_recuperacao_com_o_codigo_do_autenticador(): void
+    {
+        $usuario = $this->entrarComDoisFatores();
+
+        $this->get(route('seguranca'))->assertOk()->assertSee('Restam 1 códigos de recuperação');
+
+        $this->post(route('seguranca.codigos'), ['codigo' => '000000'])->assertSessionHasErrors('codigo');
+
+        $this->post(route('seguranca.codigos'), ['codigo' => $this->codigoAtual()])
+            ->assertRedirect(route('dois-fatores.codigos'));
+
+        $codigos = $this->get(route('dois-fatores.codigos'))->assertOk()->viewData('codigos');
+        $this->assertCount(8, $codigos);
+        $this->assertCount(8, $usuario->fresh()->dois_fatores_codigos_recuperacao);
+        $this->assertFalse(app(DoisFatores::class)->verificar($usuario->fresh(), UserFactory::CODIGO_RECUPERACAO));
     }
 
     public function test_alterar_senha_exige_senha_atual_e_codigo(): void

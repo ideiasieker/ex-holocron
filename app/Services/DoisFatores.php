@@ -8,6 +8,7 @@ use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use PragmaRX\Google2FA\Google2FA;
@@ -27,6 +28,11 @@ class DoisFatores
     public const COOKIE_NAVEGADOR = 'holocron_navegador_confiavel';
 
     public const SESSAO_VERIFICADO = 'dois_fatores.verificado';
+
+    /**
+     * Códigos de recuperação em texto, mostrados uma única vez.
+     */
+    public const SESSAO_CODIGOS = 'dois_fatores.codigos_recuperacao';
 
     public function __construct(private Google2FA $google2fa) {}
 
@@ -106,6 +112,36 @@ class DoisFatores
         ])->save();
 
         return $codigos;
+    }
+
+    /**
+     * Zera o 2FA (celular perdido): apaga segredo e códigos e encerra as
+     * sessões abertas. No próximo acesso o usuário cadastra o autenticador
+     * de novo. Cookies de navegador confiável deixam de valer.
+     */
+    public function zerar(User $usuario): void
+    {
+        $usuario->forceFill([
+            'dois_fatores_segredo' => null,
+            'dois_fatores_codigos_recuperacao' => null,
+            'dois_fatores_confirmado_em' => null,
+            'dois_fatores_ultimo_passo' => null,
+        ])->save();
+
+        $this->encerrarSessoes($usuario);
+    }
+
+    /**
+     * Encerra as sessões abertas do usuário (sessões no banco).
+     */
+    public function encerrarSessoes(User $usuario): void
+    {
+        if (config('session.driver') === 'database') {
+            DB::connection(config('session.connection'))
+                ->table(config('session.table', 'sessions'))
+                ->where('user_id', $usuario->id)
+                ->delete();
+        }
     }
 
     public function navegadorConfiavel(Request $request, User $usuario): bool

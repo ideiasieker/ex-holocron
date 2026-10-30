@@ -5,6 +5,9 @@ use App\Http\Controllers\Auth\DoisFatoresController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RecuperarSenhaController;
 use App\Http\Controllers\Auth\RedefinirSenhaController;
+use App\Http\Controllers\Auth\SegurancaController;
+use App\Http\Controllers\UsuarioController;
+use App\Http\Controllers\UsuarioDoisFatoresController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -38,4 +41,14 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/conta/senha', [AlterarSenhaController::class, 'edit'])->name('senha.edit');
     Route::put('/conta/senha', [AlterarSenhaController::class, 'update'])->name('senha.update');
+
+    Route::get('/conta/seguranca', [SegurancaController::class, 'show'])->name('seguranca');
+    Route::post('/conta/seguranca/codigos-de-recuperacao', [SegurancaController::class, 'regenerarCodigos'])->name('seguranca.codigos');
+
+    Route::middleware('can:administrar-usuarios')->group(function () {
+        Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
+        Route::post('/usuarios/{usuario}/dois-fatores/zerar', [UsuarioDoisFatoresController::class, 'zerar'])->name('usuarios.dois-fatores.zerar');
+        Route::post('/usuarios/{usuario}/dois-fatores/dispensar', [UsuarioDoisFatoresController::class, 'dispensar'])->name('usuarios.dois-fatores.dispensar');
+        Route::post('/usuarios/{usuario}/dois-fatores/exigir', [UsuarioDoisFatoresController::class, 'exigir'])->name('usuarios.dois-fatores.exigir');
+    });
 });

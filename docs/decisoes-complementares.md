@@ -42,6 +42,20 @@ Decidida pelo administrador em 30/10/2026.
 - Usuário inativo não entra no sistema, mesmo com a senha correta.
 - A tentativa de entrada de um usuário inativo é registrada na auditoria como tentativa falha.
 
+## D33 — Dispensa e reinício do 2FA pelo administrador
+Decidida pelo administrador em 30/10/2026. Complementa a regra geral de 2FA obrigatório. O número D32 foi pulado porque já é citado no núcleo de dados.
+- O 2FA continua obrigatório por padrão para todos os usuários.
+- O administrador pode dispensar o 2FA de um usuário específico e voltar a exigir depois.
+- O administrador pode zerar o 2FA de quem perdeu o celular: o autenticador e os códigos de recuperação são apagados, as sessões abertas são encerradas e, no próximo acesso, o usuário cadastra um novo autenticador.
+- Dispensar e zerar exigem motivo. As três ações são registradas na auditoria.
+- O administrador não altera o próprio 2FA. Precisa pedir a outro administrador.
+
+## D34 — Recuperação de senha
+Decidida pelo administrador em 30/10/2026. Substitui a regra da especificação funcional ("recuperação de senha exige código do autenticador").
+- A recuperação de senha é feita só pelo link enviado por e-mail, sem código do autenticador.
+- Depois de trocar a senha, a entrada continua exigindo o 2FA.
+- A alteração de senha pelo próprio usuário, já dentro do sistema, continua exigindo a senha atual e o código do autenticador.
+
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.
 - `emails_sincronizados`: incluir `direcao` (recebido ou enviado), `alias_id`, `usuario_id`, `thread_id`, `processo_id` (nullable) e `lixeira` (soft delete).

@@ -10,7 +10,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Nenhuma rota de usuário autenticado funciona sem o 2FA: quem não tem o
  * autenticador cadastrado vai para o cadastro, e quem tem precisa informar o
- * código nesta sessão (ou estar num navegador confiável).
+ * código nesta sessão (ou estar num navegador confiável). A exceção é o
+ * usuário com 2FA dispensado pelo administrador (D33).
  */
 class ExigirDoisFatores
 {
@@ -27,7 +28,7 @@ class ExigirDoisFatores
     {
         $usuario = $request->user();
 
-        if ($usuario === null || $request->routeIs(...self::ROTAS_LIBERADAS)) {
+        if ($usuario === null || ! $usuario->precisaDeDoisFatores() || $request->routeIs(...self::ROTAS_LIBERADAS)) {
             return $next($request);
         }
 

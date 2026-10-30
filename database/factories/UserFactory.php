@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\Perfil;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -40,6 +41,7 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'perfil' => Perfil::Advogado,
             'ativo' => true,
         ];
     }
@@ -73,6 +75,23 @@ class UserFactory extends Factory
             'dois_fatores_segredo' => self::SEGREDO_DOIS_FATORES,
             'dois_fatores_codigos_recuperacao' => [Hash::make(self::CODIGO_RECUPERACAO)],
             'dois_fatores_confirmado_em' => now(),
+        ]);
+    }
+
+    /**
+     * Usuário com 2FA dispensado pelo administrador (D33).
+     */
+    public function semDoisFatores(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'dois_fatores_dispensado' => true,
+        ]);
+    }
+
+    public function administrador(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'perfil' => Perfil::Administrador,
         ]);
     }
 }

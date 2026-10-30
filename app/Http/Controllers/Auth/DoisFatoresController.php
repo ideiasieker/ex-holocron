@@ -21,8 +21,6 @@ class DoisFatoresController extends Controller
 
     private const SESSAO_SEGREDO_PENDENTE = 'dois_fatores.segredo_pendente';
 
-    private const SESSAO_CODIGOS = 'dois_fatores.codigos_recuperacao';
-
     public function __construct(private DoisFatores $doisFatores) {}
 
     /**
@@ -31,6 +29,10 @@ class DoisFatoresController extends Controller
     public function configurar(Request $request): View|RedirectResponse
     {
         $usuario = $request->user();
+
+        if (! $usuario->precisaDeDoisFatores()) {
+            return redirect()->route('inicio');
+        }
 
         if ($usuario->temDoisFatoresAtivo()) {
             return redirect()->route('dois-fatores.verificar');
@@ -70,7 +72,7 @@ class DoisFatoresController extends Controller
         $request->session()->regenerate();
         $request->session()->put(DoisFatores::SESSAO_VERIFICADO, $usuario->id);
 
-        return redirect()->route('dois-fatores.codigos')->with(self::SESSAO_CODIGOS, $codigos);
+        return redirect()->route('dois-fatores.codigos')->with(DoisFatores::SESSAO_CODIGOS, $codigos);
     }
 
     /**
@@ -78,7 +80,7 @@ class DoisFatoresController extends Controller
      */
     public function codigos(Request $request): View|RedirectResponse
     {
-        $codigos = $request->session()->get(self::SESSAO_CODIGOS);
+        $codigos = $request->session()->get(DoisFatores::SESSAO_CODIGOS);
 
         if (! is_array($codigos)) {
             return redirect()->route('inicio');
@@ -90,6 +92,10 @@ class DoisFatoresController extends Controller
     public function verificar(Request $request): View|RedirectResponse
     {
         $usuario = $request->user();
+
+        if (! $usuario->precisaDeDoisFatores()) {
+            return redirect()->route('inicio');
+        }
 
         if (! $usuario->temDoisFatoresAtivo()) {
             return redirect()->route('dois-fatores.configurar');

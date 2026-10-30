@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Exceptions\OneDriveNaoConfiguradoException;
+use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -27,6 +29,16 @@ class AppServiceProvider extends ServiceProvider
         $this->registrarMacrosDeMigracao();
         $this->registrarDiscoOneDrive();
         $this->definirRegraDeSenha();
+        $this->definirPermissoes();
+    }
+
+    /**
+     * Permissões provisórias. A matriz completa por módulo, ação e registro
+     * entra na tarefa C4.
+     */
+    private function definirPermissoes(): void
+    {
+        Gate::define('administrar-usuarios', fn (User $usuario): bool => $usuario->eAdministrador());
     }
 
     /**

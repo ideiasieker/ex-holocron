@@ -14,6 +14,6 @@
     </form>
 
     <p class="mt-6 text-center text-sm">
-        <a href="{{ route('inicio') }}" class="text-[#6F6A32] hover:underline">Voltar</a>
+        <a href="{{ route('seguranca') }}" class="text-[#6F6A32] hover:underline">Voltar</a>
     </p>
 </x-layouts.convidado>

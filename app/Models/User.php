@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Perfil;
 use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\NormalizaBusca;
 use App\Models\Concerns\RegistraExclusao;
@@ -14,7 +15,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'ativo'])]
+#[Fillable(['name', 'email', 'perfil', 'password', 'ativo'])]
 #[Hidden(['password', 'remember_token', 'dois_fatores_segredo', 'dois_fatores_codigos_recuperacao', 'dois_fatores_ultimo_passo'])]
 class User extends Authenticatable
 {
@@ -36,6 +37,8 @@ class User extends Authenticatable
             'dois_fatores_codigos_recuperacao' => 'array',
             'dois_fatores_confirmado_em' => 'datetime',
             'dois_fatores_ultimo_passo' => 'integer',
+            'dois_fatores_dispensado' => 'boolean',
+            'perfil' => Perfil::class,
         ];
     }
 
@@ -50,6 +53,19 @@ class User extends Authenticatable
     public function temDoisFatoresAtivo(): bool
     {
         return filled($this->dois_fatores_segredo) && $this->dois_fatores_confirmado_em !== null;
+    }
+
+    /**
+     * O administrador pode dispensar o 2FA de um usuário (D33).
+     */
+    public function precisaDeDoisFatores(): bool
+    {
+        return ! $this->dois_fatores_dispensado;
+    }
+
+    public function eAdministrador(): bool
+    {
+        return $this->perfil === Perfil::Administrador;
     }
 
     /**
