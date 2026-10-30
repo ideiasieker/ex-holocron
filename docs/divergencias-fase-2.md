@@ -45,3 +45,14 @@ Situação: **a revisar pelo administrador** (tarefa F2).
 | 20 | Gerar novos códigos de recuperação e zerar o 2FA de quem perdeu o celular | Telas provisórias: `/conta/seguranca` (usuário) e `/usuarios` (administrador) | O cadastro completo de usuários entra na Fase 3 | Administrador, 30/10/2026 |
 | 21 | Especificação: política global de 2FA configurável | Não implementada. Só a dispensa por usuário (D33) | O administrador pediu a dispensa por usuário | A confirmar |
 | 22 | Documentos não definem o perfil padrão de um usuário novo | Coluna `perfil` com os seis papéis, padrão `atendimento`. O perfil foi criado antes do C4 porque as telas do administrador precisam dele | Perfil com menos acesso como padrão | Implementação, a confirmar no C4 |
+
+## Layout base (D1)
+
+| # | Documento | Implementado | Motivo | Decisão |
+|---|---|---|---|---|
+| 23 | Especificação 4.3: logo em PNG, sem alteração | O nome "Holocron / Djuric Advocacia" em texto. O layout usa o PNG automaticamente quando ele for salvo em `public/images/logo-holocron.png` | O arquivo da logo não está no repositório | Aguardando o arquivo |
+| 24 | Especificação 4.2: "sans-serif geométrica humanista", sem nome de fonte | Instrument Sans, já usada no projeto | Documentos não fixam a fonte. Uma conversa anterior citava Yantramanav, mas ela não está nos documentos de referência | A confirmar |
+| 25 | Especificação 5: menu com 7 grupos | Acrescentado o item "Início" no topo do menu | Volta para a página inicial; o estado inicial continua com 18 linhas | Implementação |
+| 26 | Especificação 5: Relatórios e Configurações abrem em coluna secundária | Painel branco, ao lado da sidebar, um de cada vez. Os subgrupos de Configurações aparecem como linha de apoio sob cada item | A especificação não detalha o visual da coluna | Implementação |
+| 27 | Especificação 5: menu com os módulos do sistema | Itens de módulos sem permissão (D35) somem do menu. Itens sem tela pronta abrem a página "em construção" | Coerência com a matriz de permissões | Implementação |
+| 28 | Stack do CLAUDE.md inclui Alpine.js | Alpine.js instalado agora (`alpinejs` no package.json) | Primeira tela que precisa dele | Stack definida no CLAUDE.md |

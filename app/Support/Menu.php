@@ -1,0 +1,193 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\Modulo;
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
+
+/**
+ * Menu lateral (especificação funcional, seção 5): 37 itens em 7 grupos.
+ *
+ * - "aberto": mostra os subitens por padrão.
+ * - "fechado": mostra só a linha do grupo até o usuário abrir.
+ * - "unico": item sem filhos.
+ * - coluna_secundaria: os itens abrem numa coluna ao lado da sidebar.
+ *
+ * Cada item informa o módulo de permissão (D35). Itens de módulos que o
+ * usuário não acessa somem do menu. Itens sem tela pronta apontam para a
+ * página "em construção".
+ */
+class Menu
+{
+    /**
+     * @return list<array{chave: string, rotulo: string, icone: string, estado: string, coluna_secundaria: bool, itens: list<array{rotulo: string, url: string, rota: ?string, filhos: list<string>}>}>
+     */
+    public static function paraUsuario(User $usuario): array
+    {
+        $grupos = [];
+
+        foreach (self::definicao() as $grupo) {
+            $itens = [];
+
+            foreach ($grupo['itens'] as $item) {
+                $modulo = $item['modulo'] ?? null;
+
+                if ($modulo instanceof Modulo && Gate::forUser($usuario)->denies($modulo->value.'.acessar')) {
+                    continue;
+                }
+
+                $rota = $item['rota'] ?? null;
+                $temRota = $rota !== null && Route::has($rota);
+
+                $itens[] = [
+                    'rotulo' => $item['rotulo'],
+                    'url' => $temRota ? route($rota) : route('em-construcao', Str::slug($grupo['rotulo'].' '.$item['rotulo'])),
+                    'rota' => $temRota ? $rota : null,
+                    'filhos' => $item['filhos'] ?? [],
+                ];
+            }
+
+            if ($itens === []) {
+                continue;
+            }
+
+            $grupos[] = [
+                'chave' => $grupo['chave'],
+                'rotulo' => $grupo['rotulo'],
+                'icone' => $grupo['icone'],
+                'estado' => $grupo['estado'],
+                'coluna_secundaria' => $grupo['coluna_secundaria'] ?? false,
+                'itens' => $itens,
+            ];
+        }
+
+        return $grupos;
+    }
+
+    /**
+     * Total de itens do menu completo (sem filtro de permissão).
+     */
+    public static function totalDeItens(): int
+    {
+        return array_sum(array_map(
+            fn (array $grupo): int => $grupo['estado'] === 'unico' ? 0 : count($grupo['itens']),
+            self::definicao(),
+        ));
+    }
+
+    /**
+     * Título de uma página "em construção" a partir do slug do item.
+     */
+    public static function rotuloPorSlug(string $slug): ?string
+    {
+        foreach (self::definicao() as $grupo) {
+            foreach ($grupo['itens'] as $item) {
+                if (Str::slug($grupo['rotulo'].' '.$item['rotulo']) === $slug) {
+                    return $grupo['estado'] === 'unico' ? $item['rotulo'] : $grupo['rotulo'].' › '.$item['rotulo'];
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return list<array{chave: string, rotulo: string, icone: string, estado: string, coluna_secundaria?: bool, itens: list<array{rotulo: string, modulo?: ?Modulo, rota?: string, filhos?: list<string>}>}>
+     */
+    private static function definicao(): array
+    {
+        return [
+            [
+                'chave' => 'area-de-trabalho',
+                'rotulo' => 'Área de Trabalho',
+                'icone' => 'trabalho',
+                'estado' => 'aberto',
+                'itens' => [
+                    ['rotulo' => 'Agenda', 'modulo' => Modulo::Agenda],
+                    ['rotulo' => 'Contatos', 'modulo' => Modulo::Contatos],
+                    ['rotulo' => 'Mensagens'],
+                    ['rotulo' => 'Tarefas', 'modulo' => Modulo::Tarefas],
+                    ['rotulo' => 'Notificações'],
+                ],
+            ],
+            [
+                'chave' => 'documentos',
+                'rotulo' => 'Documentos',
+                'icone' => 'documentos',
+                'estado' => 'fechado',
+                'itens' => [
+                    ['rotulo' => 'Arquivos', 'modulo' => Modulo::Documentos],
+                    ['rotulo' => 'Contratos', 'modulo' => Modulo::Contratos],
+                    ['rotulo' => 'Procurações', 'modulo' => Modulo::Procuracoes],
+                    ['rotulo' => 'Modelos', 'modulo' => Modulo::Modelos],
+                    ['rotulo' => 'Criador de Peças', 'modulo' => Modulo::Modelos],
+                    ['rotulo' => 'Jurisprudência'],
+                    ['rotulo' => 'Inteligência Artificial'],
+                ],
+            ],
+            [
+                'chave' => 'juridico',
+                'rotulo' => 'Jurídico',
+                'icone' => 'juridico',
+                'estado' => 'aberto',
+                'itens' => [
+                    ['rotulo' => 'Atendimento', 'modulo' => Modulo::Atendimento],
+                    ['rotulo' => 'Casos', 'modulo' => Modulo::Casos],
+                    ['rotulo' => 'Clientes', 'modulo' => Modulo::Clientes],
+                    ['rotulo' => 'Processos', 'modulo' => Modulo::Processos],
+                    ['rotulo' => 'Publicações', 'modulo' => Modulo::Publicacoes],
+                ],
+            ],
+            [
+                'chave' => 'prazos-audiencias',
+                'rotulo' => 'Prazos e Audiências',
+                'icone' => 'prazos',
+                'estado' => 'unico',
+                'itens' => [
+                    ['rotulo' => 'Prazos e Audiências', 'modulo' => Modulo::PrazosAudiencias],
+                ],
+            ],
+            [
+                'chave' => 'financeiro',
+                'rotulo' => 'Financeiro',
+                'icone' => 'financeiro',
+                'estado' => 'fechado',
+                'itens' => [
+                    ['rotulo' => 'Livro Caixa', 'modulo' => Modulo::Financeiro],
+                    ['rotulo' => 'Honorários', 'modulo' => Modulo::Financeiro],
+                    ['rotulo' => 'Lançamentos', 'modulo' => Modulo::Financeiro],
+                ],
+            ],
+            [
+                'chave' => 'relatorios',
+                'rotulo' => 'Relatórios',
+                'icone' => 'relatorios',
+                'estado' => 'fechado',
+                'coluna_secundaria' => true,
+                'itens' => array_map(
+                    fn (string $rotulo): array => ['rotulo' => $rotulo, 'modulo' => Modulo::Relatorios],
+                    ['Área', 'Audiências', 'Advogado', 'Cliente', 'Estagiário', 'Indicação', 'Honorários', 'Impostos', 'Tarefas', 'Atendimentos'],
+                ),
+            ],
+            [
+                'chave' => 'configuracoes',
+                'rotulo' => 'Configurações',
+                'icone' => 'configuracoes',
+                'estado' => 'fechado',
+                'coluna_secundaria' => true,
+                'itens' => [
+                    ['rotulo' => 'Usuários', 'modulo' => Modulo::Configuracoes, 'rota' => 'usuarios.index'],
+                    ['rotulo' => 'Permissões', 'modulo' => Modulo::Configuracoes],
+                    ['rotulo' => 'Sistema', 'modulo' => Modulo::Configuracoes],
+                    ['rotulo' => 'Integrações', 'modulo' => Modulo::Configuracoes, 'filhos' => ['OneDrive', 'Conta Google', 'Inteligência Artificial']],
+                    ['rotulo' => 'WhatsApp Business', 'modulo' => Modulo::Configuracoes, 'filhos' => ['Atendentes', 'Tratamentos', 'Respostas']],
+                    ['rotulo' => 'Fluxos de tarefas', 'modulo' => Modulo::Configuracoes, 'filhos' => ['Atendimento', 'Financeiro', 'Jurídico', 'Cliente']],
+                    ['rotulo' => 'Aparência', 'modulo' => Modulo::Configuracoes],
+                ],
+            ],
+        ];
+    }
+}

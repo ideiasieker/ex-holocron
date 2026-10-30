@@ -2,8 +2,37 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../../app/Support/*.php';
 
+/*
+ * Identidade visual (especificação funcional, seção 4).
+ * Regra central: acento (#A8A254) é só preenchimento, nunca cor de texto.
+ * Texto oliva usa acento-texto (#8A8444) ou acento-forte (#6F6A32).
+ */
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-areia: #e5e5df;
+    --color-areia-clara: #f2f2ee;
+    --color-superficie: #ffffff;
+    --color-borda: #e8e8e2;
+    --color-texto: #595956;
+    --color-texto-secundario: #818c8b;
+    --color-texto-suave: #a5a5a0;
+    --color-titulo: #000000;
+    --color-acento: #a8a254;
+    --color-acento-texto: #8a8444;
+    --color-acento-forte: #6f6a32;
+    --color-acento-suave: #efeee3;
+    --color-sidebar: #000000;
+
+    --radius-card: 14px;
+    --radius-pill: 9px;
+
+    --shadow-suave: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
+}
+
+[x-cloak] {
+    display: none !important;
 }

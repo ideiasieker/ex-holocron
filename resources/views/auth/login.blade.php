@@ -9,6 +9,6 @@
     </form>
 
     <p class="mt-6 text-center text-sm">
-        <a href="{{ route('password.request') }}" class="text-[#6F6A32] hover:underline">Esqueci a senha</a>
+        <a href="{{ route('password.request') }}" class="text-acento-forte hover:underline">Esqueci a senha</a>
     </p>
 </x-layouts.convidado>

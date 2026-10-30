@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RecuperarSenhaController;
 use App\Http\Controllers\Auth\RedefinirSenhaController;
 use App\Http\Controllers\Auth\SegurancaController;
+use App\Http\Controllers\EmConstrucaoController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\UsuarioDoisFatoresController;
 use Illuminate\Support\Facades\Route;
@@ -38,6 +39,7 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::view('/', 'inicio')->name('inicio');
+    Route::get('/em-construcao/{item}', EmConstrucaoController::class)->name('em-construcao');
 
     Route::get('/conta/senha', [AlterarSenhaController::class, 'edit'])->name('senha.edit');
     Route::put('/conta/senha', [AlterarSenhaController::class, 'update'])->name('senha.update');
