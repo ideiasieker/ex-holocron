@@ -4,10 +4,13 @@ namespace App\Providers;
 
 use App\Enums\AcaoPermissao;
 use App\Enums\Modulo;
+use App\Enums\Perfil;
 use App\Exceptions\OneDriveNaoConfiguradoException;
+use App\Models\Prazo;
 use App\Models\User;
 use App\Services\Permissoes;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -35,6 +38,7 @@ class AppServiceProvider extends ServiceProvider
         $this->registrarDiscoOneDrive();
         $this->definirRegraDeSenha();
         $this->definirPermissoes();
+        $this->registrarMapaPolimorfico();
     }
 
     /**
@@ -63,6 +67,23 @@ class AppServiceProvider extends ServiceProvider
             'administrar-usuarios',
             fn (User $usuario): bool => $this->app->make(Permissoes::class)->pode($usuario, Modulo::Configuracoes, AcaoPermissao::Editar),
         );
+
+        // Aprovar remarcação de prazo ou audiência (núcleo D-85a; especificação 7.4).
+        Gate::define(
+            'aprovar-remarcacao',
+            fn (User $usuario): bool => $usuario->ativo && in_array($usuario->perfil, [Perfil::Administrador, Perfil::AdvogadoPrincipal], true),
+        );
+    }
+
+    /**
+     * Nomes curtos gravados em colunas polimórficas (ex.: solicitacoes_remarcacao),
+     * em vez do nome da classe PHP.
+     */
+    private function registrarMapaPolimorfico(): void
+    {
+        Relation::morphMap([
+            'prazo' => Prazo::class,
+        ]);
     }
 
     /**

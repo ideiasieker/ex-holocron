@@ -1,0 +1,100 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\FontePublicacao;
+use App\Enums\SituacaoPublicacao;
+use App\Enums\VinculoPublicacao;
+use App\Models\Concerns\Auditavel;
+use App\Models\Concerns\RegistraExclusao;
+use App\Models\Concerns\TemCodigoPublico;
+use Database\Factories\PublicacaoFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+
+/**
+ * Fato bruto coletado de fonte externa, nunca interpretado como prazo
+ * (modelo de dados 1.0, seção 3; núcleo D-102 a D-111).
+ */
+class Publicacao extends Model
+{
+    /** @use HasFactory<PublicacaoFactory> */
+    use Auditavel, HasFactory, RegistraExclusao, TemCodigoPublico;
+
+    protected $table = 'publicacoes';
+
+    /**
+     * @var list<string>
+     */
+    protected $fillable = [
+        'fonte',
+        'id_externo',
+        'tribunal',
+        'numero_processo_bruto',
+        'processo_id',
+        'orgao',
+        'tipo_ato',
+        'data_disponibilizacao',
+        'data_publicacao',
+        'conteudo',
+        'dados_estruturados',
+        'coletado_em',
+        'situacao',
+        'tratada_por',
+        'tratada_em',
+    ];
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function casts(): array
+    {
+        return [
+            'fonte' => FontePublicacao::class,
+            'vinculo' => VinculoPublicacao::class,
+            'situacao' => SituacaoPublicacao::class,
+            'data_disponibilizacao' => 'date',
+            'data_publicacao' => 'date',
+            'dados_estruturados' => 'array',
+            'coletado_em' => 'datetime',
+            'tratada_em' => 'datetime',
+        ];
+    }
+
+    /**
+     * Hash, vínculo e chave de deduplicação são calculados ao salvar: o
+     * mesmo texto pode ser ato distinto em processos distintos (modelo 1.0, 3.2).
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Publicacao $publicacao): void {
+            $publicacao->hash_conteudo = hash('sha256', trim((string) $publicacao->conteudo));
+            $publicacao->vinculo = $publicacao->processo_id === null ? VinculoPublicacao::Pendente : VinculoPublicacao::Vinculada;
+            $publicacao->chave_deduplicacao = implode('|', [
+                $publicacao->hash_conteudo,
+                mb_strtoupper((string) $publicacao->tribunal),
+                $publicacao->processo_id !== null
+                    ? 'p'.$publicacao->processo_id
+                    : 'n'.preg_replace('/\D/', '', (string) $publicacao->numero_processo_bruto),
+            ]);
+        });
+    }
+
+    /**
+     * @return BelongsTo<Processo, $this>
+     */
+    public function processo(): BelongsTo
+    {
+        return $this->belongsTo(Processo::class);
+    }
+
+    /**
+     * @return HasOne<Prazo, $this>
+     */
+    public function prazo(): HasOne
+    {
+        return $this->hasOne(Prazo::class);
+    }
+}

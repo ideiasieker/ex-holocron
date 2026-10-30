@@ -83,3 +83,16 @@ Situação: **a revisar pelo administrador** (tarefa F2).
 | 43 | Especificação 8.1, Clientes: telefones, e-mails e endereços múltiplos, dados complementares e documentos | `contatos` tem um e-mail, um telefone e um WhatsApp | Fora da lista do bloco E; entra com a ficha do cliente | Pendente para a Fase 3 |
 | 44 | Núcleo D-87: aceite da proposta cria o caso com a tarefa "Inicial" de 15 dias | O caso já pode nascer do atendimento; a tarefa Inicial entra com a tabela de tarefas (E4) | Depende da E4 | Pendente para a E4 |
 | 45 | Revisão 1.1: `regra_rateio_id` como FK | Coluna criada em casos e processos; a FK entra na E5, com a tabela `regras_rateio` | Ordem das migrações | Pendente para a E5 |
+
+## Publicações e prazos (E3)
+
+| # | Documento | Implementado | Motivo | Decisão |
+|---|---|---|---|---|
+| 46 | Modelo 1.0: prazo com uma linha por versão (`prazo_anterior_id`) e tabela `prazo_versao` | Registro único com a versão atual em `prazos`, e todas as versões, inclusive a 1, em `prazo_historico`, imutável. Alterar data ou responsável fora do serviço de prazos é recusado | Especificação 7.4 ("registro único com prazo atual mais histórico") e D08 | Implementação |
+| 47 | Modelo 1.0: `prazo.publicacao_id` NOT NULL | Opcional. Quando informado, é único: uma publicação gera no máximo um prazo | Núcleo D-10 (prazo cadastrado manualmente) e tipos "interno" e "contratual", que não vêm de publicação; núcleo D-09 | A confirmar |
+| 48 | Modelo 1.0: `status_vinculo` (vinculado, pendente, descartado). Núcleo D-104: não tratada, tratada, descartada | Duas colunas: `vinculo` (pendente ou vinculada, calculado pelo processo) e `situacao` (não tratada, tratada, descartada), com quem tratou e quando | Os dois documentos tratam de coisas diferentes | Implementação |
+| 49 | Modelo 1.0: deduplicação UNIQUE(hash, tribunal, COALESCE(processo, número bruto)) | Coluna `chave_deduplicacao`, única, calculada ao salvar com a mesma regra | Índice por expressão não é igual no MySQL e no SQLite dos testes | Implementação |
+| 50 | Núcleo D-84: estados do prazo, "com possibilidade de acrescentar estados" | Lista fixa: aberto, cumprido, perdido, suspenso, cancelado | Os estados têm efeito no sistema (ex.: atraso bloqueia honorários, D20) | A confirmar |
+| 51 | Núcleo D-85a: só Administrador ou Advogado Principal remarca; qualquer usuário cria a solicitação | Tabela `solicitacoes_remarcacao`, que também servirá às audiências (E4). A aprovação gera nova versão do prazo e vai para a auditoria como "aprovar" | — | Implementação |
+| 52 | Modelo 1.0, 3.5: feriados, mais suspensões e recessos | Tabela `feriados` com tipo (feriado, suspensão, recesso), abrangência (nacional, estadual, municipal, tribunal) e ato normativo. Sem carga inicial | O calendário depende do tribunal e do ano; o cálculo de prazo em dias úteis, com memória de cálculo e confirmação humana, entra na Fase 3 | Pendente |
+| 53 | CLAUDE.md: toda entidade tem timestamps e campos de exclusão | `prazo_historico` só tem `criado_em`, sem exclusão | Registro imutável, como a auditoria | Implementação |
