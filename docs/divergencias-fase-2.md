@@ -50,7 +50,7 @@ Situação: **a revisar pelo administrador** (tarefa F2).
 
 | # | Documento | Implementado | Motivo | Decisão |
 |---|---|---|---|---|
-| 23 | Especificação 4.3: logo em PNG, sem alteração | O nome "Holocron / Djuric Advocacia" em texto. O layout usa o PNG automaticamente quando ele for salvo em `public/images/logo-holocron.png` | O arquivo da logo não está no repositório | Aguardando o arquivo |
+| 23 | Especificação 4.3: logo em PNG, sem alteração, com fundo preto fundido à sidebar | A logo recebida (`public/images/logo-holocron-claro.png`) tem texto escuro, para fundo claro: entra na tela de entrada, dentro do cartão branco. A sidebar mostra o nome em texto até chegar a versão para fundo escuro, que o layout usa sozinho quando salva em `public/images/logo-holocron.png` | Texto escuro some no preto, e a logo não pode ser alterada | Aguardando a versão para fundo escuro |
 | 24 | Especificação 4.2: "sans-serif geométrica humanista", sem nome de fonte | Yantramanav (pesos 400, 500 e 700), servida pelo build, sem chamada externa | Escolha do administrador | Administrador, 30/10/2026 |
 | 25 | Especificação 5: menu com 7 grupos | Acrescentado o item "Início" no topo do menu | Volta para a página inicial; o estado inicial continua com 18 linhas | Implementação |
 | 26 | Especificação 5: Relatórios e Configurações abrem em coluna secundária | Painel branco, ao lado da sidebar, um de cada vez. Os subgrupos de Configurações aparecem como linha de apoio sob cada item | A especificação não detalha o visual da coluna | Implementação |

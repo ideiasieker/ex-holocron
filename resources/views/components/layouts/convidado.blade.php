@@ -14,12 +14,10 @@
     </head>
     <body class="flex min-h-screen items-center justify-center bg-black p-6 font-sans text-titulo antialiased">
         <main class="w-full max-w-sm">
-            <p class="mb-8 text-center text-2xl font-semibold tracking-wide text-white">
-                Holocron
-                <span class="mt-1 block text-xs font-medium uppercase tracking-[0.3em] text-acento-texto">Djuric Advocacia</span>
-            </p>
-
             <div class="rounded-card bg-superficie p-8">
+                {{-- Logo para fundo claro, usada sem alteração (especificação 4.3). --}}
+                <img src="{{ asset('images/logo-holocron-claro.png') }}" alt="Holocron · Djuric Advocacia" class="mx-auto mb-8 h-16 w-auto">
+
                 <h1 class="mb-6 text-lg font-semibold">{{ $titulo }}</h1>
 
                 @if (session('status'))
