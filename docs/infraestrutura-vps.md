@@ -2,18 +2,19 @@
 
 Este documento lista o que precisa ser configurado no VPS novo. Não contém senhas, chaves nem valores sensíveis. Credenciais são aplicadas manualmente no servidor ou no painel do EasyPanel.
 
-Status: pendente. Marcar cada item ao concluir.
+Status: seção 1 concluída em 30/10/2026, exceto a porta 3000. Demais seções pendentes. Marcar cada item ao concluir.
 
 ## 1. Segurança do servidor
-- [ ] Firewall UFW: liberar apenas 22 (SSH), 80 (HTTP) e 443 (HTTPS).
-- [ ] Bloquear a porta 3000 (painel direto do EasyPanel). O acesso passa a ser só pelo domínio com HTTPS.
-- [ ] SSH somente com chave ed25519. Desativar login por senha (`PasswordAuthentication no`) após validar a chave.
+- [ ] Firewall UFW: liberar apenas 22 (SSH), 80 (HTTP) e 443 (HTTPS). Hoje a 3000 ainda está liberada (ver item abaixo).
+- [ ] Bloquear a porta 3000 (painel direto do EasyPanel). O acesso passa a ser só pelo domínio com HTTPS. O Docker publica a porta por fora do UFW: o bloqueio exige regra na cadeia `DOCKER-USER`. Fazer só depois de validar `painel.iekercosta.com.br`.
+- [x] SSH somente com chave ed25519. Login por senha desativado (`/etc/ssh/sshd_config.d/10-holocron.conf`).
+- [x] Usuário administrador `ieker`, com `sudo`. Login exige chave e senha (`AuthenticationMethods publickey,password`, bloco `Match User ieker` no fim do `/etc/ssh/sshd_config`).
 - [ ] Senha do root alfanumérica, sem símbolos, guardada fora do repositório.
-- [ ] Acesso do Claude Code ao VPS por SSH com usuário próprio (não root), com chave dedicada para esse acesso, sem senha. Desativar `PermitRootLogin` após validar o acesso.
-- [ ] Esse usuário tem permissão apenas para o que é necessário ao deploy e aos testes (por exemplo, `docker` ou o próprio EasyPanel), não para alterar o sistema operacional.
-- [ ] fail2ban ativo, com `ignoreip` para o IP fixo de administração.
-- [ ] Timezone `America/Sao_Paulo`.
-- [ ] Atualizações do sistema aplicadas e reboot feito antes de instalar o EasyPanel.
+- [x] Acesso do Claude Code ao VPS por SSH com usuário próprio `claude` (não root), com chave dedicada `claude-code-holocron`, sem senha. `PermitRootLogin no`.
+- [x] Esse usuário tem permissão apenas para o que é necessário ao deploy e aos testes (grupo `docker`, sem `sudo`). Atenção: o grupo `docker` equivale, na prática, a acesso root.
+- [x] fail2ban ativo na jail `sshd` (5 tentativas em 10 min, banimento de 1 h). Sem `ignoreip`: os IPs de administração são dinâmicos. Em caso de bloqueio, usar o console web da KingHost.
+- [x] Timezone `America/Sao_Paulo`.
+- [x] Atualizações do sistema aplicadas e reboot feito (Ubuntu 24.04 LTS). Não migrar para 26.04 sem backup e teste do EasyPanel.
 
 ## 2. Painel do EasyPanel
 - [ ] Acesso ao EasyPanel por `painel.iekercosta.com.br`, com certificado Let's Encrypt.
@@ -52,7 +53,7 @@ Checklist a ser conferido no painel da Cloudflare (não foi possível acessar da
 - [ ] WAF (Web Application Firewall) ativo, com o conjunto de regras gerenciadas da Cloudflare.
 - [ ] Bot Fight Mode ou Super Bot Fight Mode ativo. Cuidado: pode bloquear webhooks do Mercado Pago. Liberar esses caminhos por regra específica.
 - [ ] Rate limiting na tela de login e na rota de 2FA, para reduzir tentativas de força bruta.
-- [ ] Regra para bloquear acesso ao painel do EasyPanel (`painel.iekercosta.com.br`) a partir de IPs que não sejam os do escritório, ou com Cloudflare Access (login no próprio Cloudflare antes da tela).
+- [ ] Proteger o painel do EasyPanel (`painel.iekercosta.com.br`) com Cloudflare Access (login no próprio Cloudflare antes da tela). Restrição por IP não serve: os IPs de administração são dinâmicos.
 - [ ] Cloudflare Access, se possível, também para `dev.*`: o ambiente de testes não deve ficar aberto ao público.
 - [ ] Desativar caches para rotas autenticadas do Holocron (regra de "Bypass cache" para `/login`, `/2fa`, `/api/*` e área logada).
 - [ ] Proteção contra vazamento de IP real: manter o IP do VPS fora de registros de DNS antigos. Só a origem liberada no firewall da VPS para as faixas da Cloudflare, se possível.
