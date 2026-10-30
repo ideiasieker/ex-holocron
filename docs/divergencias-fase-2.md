@@ -150,3 +150,11 @@ Situação: **a revisar pelo administrador** (tarefa F2).
 | 85 | Núcleo D-31: marcação individual de processo importante | Tabela `processo_importante` | — | Implementação |
 | 86 | `integracoes_coleta` e `processos_monitorados` | Configuração dos coletores e fila de consulta por processo; a execução entra na Fase 4. Credenciais ficam no .env | — | Implementação |
 | 87 | Tarefa E7: `caso_linha_tempo` | Já criada na E2 (D40) | — | Implementado na E2 |
+
+## Constraints e aceite do bloco E (E8)
+
+| # | Documento | Implementado | Motivo | Decisão |
+|---|---|---|---|---|
+| 88 | E8: índices nos campos de busca normalizados | Todas as colunas `*_busca` têm índice; um teste confere todas as tabelas | — | Implementado |
+| 89 | E8: testes de CNJ único, idempotency_key único, soma do rateio = 100 e responsável do prazo obrigatório | Em `tests/Feature/RestricoesDoBancoTest.php`, que também confere a convenção do CLAUDE.md (id, timestamps e campos de exclusão) em todas as tabelas, com a lista de exceções: tabelas do framework, de vínculo e registros imutáveis | — | Implementado |
+| 90 | E8: `migrate:fresh --seed` sem erro | Rodado em 30/10/2026 no MySQL do servidor, num banco temporário (apagado em seguida), duas vezes seguidas, sem erro. O banco do dev não foi tocado | Os testes automáticos usam SQLite | Aceito |
