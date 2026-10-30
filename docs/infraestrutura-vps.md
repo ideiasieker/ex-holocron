@@ -7,6 +7,7 @@ Status: seção 1 concluída em 30/10/2026, exceto a porta 3000. Demais seções
 ## 1. Segurança do servidor
 - [x] Firewall UFW: liberar apenas 22 (SSH), 80 (HTTP) e 443 (HTTPS). Regra da 3000 removida em 30/10/2026.
 - [x] Porta 3000 fechada em 30/10/2026: publicação removida do serviço `easypanel` (`docker service update --publish-rm published=3000,target=3000,protocol=tcp,mode=host easypanel`) e `serveOnIp=false` no painel. Para reabrir em emergência (pelo SSH): `docker service update --publish-add published=3000,target=3000,mode=host easypanel`. Conferir depois de cada atualização do EasyPanel, que pode recriar a porta.
+- [x] Webhooks do GitHub (deploy automático): o EasyPanel os cria apontando para `http://177.153.20.49:3000/api/deploy/...`, que não funciona com a 3000 fechada. Em 30/10/2026 o endereço foi trocado para `https://painel.iekercosta.com.br/api/deploy/...` (mesmo token). Repetir sempre que o deploy automático for religado ou um serviço novo for criado (inclusive no `holocron-prod`, se um dia tiver deploy automático).
 - [x] SSH somente com chave ed25519. Login por senha desativado (`/etc/ssh/sshd_config.d/10-holocron.conf`).
 - [x] Usuário administrador `ieker`, com `sudo`. Login exige chave e senha (`AuthenticationMethods publickey,password`, bloco `Match User ieker` no fim do `/etc/ssh/sshd_config`).
 - [ ] Senha do root alfanumérica, sem símbolos, guardada fora do repositório.
