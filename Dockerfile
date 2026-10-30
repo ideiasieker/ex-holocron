@@ -35,3 +35,12 @@ COPY --chown=www-data:www-data --from=vendor /app /var/www/html
 COPY --chown=www-data:www-data --from=assets /app/public/build /var/www/html/public/build
 
 RUN php artisan package:discover --ansi
+
+# Verificação de saúde conforme o papel do container (CONTAINER_ROLE no .env
+# do serviço): web (padrão) testa o Nginx; worker e reverb testam o processo.
+HEALTHCHECK --interval=10s --timeout=3s --start-period=60s --retries=3 \
+    CMD sh -c 'case "${CONTAINER_ROLE:-web}" in \
+        worker) healthcheck-queue ;; \
+        reverb) healthcheck-reverb ;; \
+        *) curl --insecure --silent --location --show-error --fail "http://localhost:${NGINX_HTTP_PORT}${HEALTHCHECK_PATH}" ;; \
+    esac || exit 1'
