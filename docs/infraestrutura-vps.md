@@ -5,7 +5,7 @@ Este documento lista o que precisa ser configurado no VPS novo. Não contém sen
 Status: seção 1 concluída em 30/10/2026, exceto a porta 3000. Demais seções pendentes. Marcar cada item ao concluir.
 
 ## 1. Segurança do servidor
-- [ ] Firewall UFW: liberar apenas 22 (SSH), 80 (HTTP) e 443 (HTTPS). Hoje a 3000 ainda está liberada (ver item abaixo).
+- [x] Firewall UFW: liberar apenas 22 (SSH), 80 (HTTP) e 443 (HTTPS). Regra da 3000 removida em 30/10/2026.
 - [x] Porta 3000 fechada em 30/10/2026: publicação removida do serviço `easypanel` (`docker service update --publish-rm published=3000,target=3000,protocol=tcp,mode=host easypanel`) e `serveOnIp=false` no painel. Para reabrir em emergência (pelo SSH): `docker service update --publish-add published=3000,target=3000,mode=host easypanel`. Conferir depois de cada atualização do EasyPanel, que pode recriar a porta.
 - [x] SSH somente com chave ed25519. Login por senha desativado (`/etc/ssh/sshd_config.d/10-holocron.conf`).
 - [x] Usuário administrador `ieker`, com `sudo`. Login exige chave e senha (`AuthenticationMethods publickey,password`, bloco `Match User ieker` no fim do `/etc/ssh/sshd_config`).
@@ -65,7 +65,7 @@ Checklist a ser conferido no painel da Cloudflare (não foi possível acessar da
 - [ ] Liberar 80 e 443 apenas para as faixas de IP da Cloudflare, se a proteção for ativada. Caso contrário, manter 80 e 443 abertas e confiar no WAF.
 
 ## 5. Verificações ao final
-- [ ] `ufw status` mostra só 22, 80 e 443.
+- [x] `ufw status` mostra só 22, 80 e 443.
 - [x] Porta 3000 não responde externamente.
 - [ ] Certificado válido em painel, holocron e cliente.
 - [x] Aplicação `dev` responde no domínio de testes e processa um job da fila.
