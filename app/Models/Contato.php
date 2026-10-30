@@ -97,11 +97,8 @@ class Contato extends Model
     {
         // Nome normalizado ao salvar (especificação 8.7). Data de óbito marca o falecimento (D-98).
         static::saving(function (Contato $contato): void {
+            // Pessoa jurídica fica como digitada (D53).
             $contato->nome = NomeProprio::normalizar($contato->nome, $contato->tipo_pessoa);
-
-            if ($contato->tipo_pessoa === TipoPessoa::Juridica) {
-                $contato->nome_fantasia = NomeProprio::normalizar($contato->nome_fantasia, TipoPessoa::Juridica);
-            }
 
             if ($contato->data_obito !== null) {
                 $contato->falecido = true;

@@ -14,4 +14,4 @@ Diferenças entre o que foi implementado nas páginas do menu e os documentos de
 | 6 | Especificação 8.1: abas Documentos e Notificações na ficha | Documentos mostra aviso até a ligação com o OneDrive (Fase 4). Notificações mostra os avisos do próprio usuário sobre o contato | Notificações são pessoais | Implementação |
 | 7 | Núcleo D-17a: alerta de conflito de interesse | Fica para a tela de Processos (B3), onde os vínculos são criados | — | Pendente para B3 |
 | 8 | Núcleo D-92: aviso de contato sem CPF ou CNPJ "permanece até o preenchimento" | O aviso vai aos administradores; ao preencher o documento, ele é marcado como lido | — | Implementação |
-| 9 | Especificação 8.7: normalização de nomes | Pessoa física em Title Case com partículas em minúsculas; pessoa jurídica (razão social e nome fantasia) em maiúsculas. Vale para todo contato salvo daqui em diante | — | Implementação |
+| 9 | Especificação 8.7: pessoa jurídica em maiúsculas | Pessoa física em Title Case com partículas em minúsculas. Pessoa jurídica (razão social e nome fantasia) fica exatamente como digitada | Decisão do administrador | D53, administrador, 30/10/2026 |

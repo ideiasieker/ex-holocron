@@ -104,7 +104,7 @@
                     <div class="mb-4 md:col-span-2">
                         <label for="nome" class="{{ $rotulo }}" x-text="pessoaFisica ? 'Nome completo' : 'Razão social'">Nome</label>
                         <input id="nome" name="nome" required maxlength="255" value="{{ $valor('nome') }}" class="{{ $campo }}">
-                        <p class="mt-1 text-xs text-texto-secundario" x-text="pessoaFisica ? 'Gravado com iniciais maiúsculas (ex.: João da Silva).' : 'Gravado em maiúsculas.'"></p>
+                        <p class="mt-1 text-xs text-texto-secundario" x-text="pessoaFisica ? 'Gravado com iniciais maiúsculas (ex.: João da Silva).' : 'Gravado exatamente como digitado.'"></p>
                         @error('nome') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
                     </div>
 

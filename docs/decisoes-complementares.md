@@ -184,6 +184,11 @@ Decidida pelo administrador em 30/10/2026 (revisão F2, corrigida no mesmo dia).
 - O centavo que sobra vai para o beneficiário com a **menor porcentagem**, seja usuário ou contato externo (ex.: quem indicou). No empate, vai para o primeiro deles na regra.
 - Ex.: R$ 1.000,01 em 50/30/20, com os 20% de quem indicou → 500,00 + 300,00 + 200,01.
 
+## D53 — Nome de empresa como digitado
+Decidida pelo administrador em 30/10/2026 (Fase 3, bloco A). Ajusta a especificação 8.7, que pedia pessoa jurídica em maiúsculas.
+- Razão social e nome fantasia de pessoa jurídica ficam exatamente como foram digitados, em maiúsculas ou minúsculas.
+- Pessoa física continua normalizada: Title Case, partículas em minúsculas, acentos preservados.
+
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.
 - `emails_sincronizados`: incluir `direcao` (recebido ou enviado), `alias_id`, `usuario_id`, `thread_id`, `processo_id` (nullable) e `lixeira` (soft delete).

@@ -6,8 +6,8 @@ use App\Enums\TipoPessoa;
 
 /**
  * Normalização de nomes (especificação 8.7): pessoa física em Title Case,
- * com as partículas em minúsculas e acentos preservados; pessoa jurídica em
- * maiúsculas.
+ * com as partículas em minúsculas e acentos preservados. Pessoa jurídica
+ * fica como foi digitada (D53).
  *
  * "TOMÁS IEKER COSTA" vira "Tomás Ieker Costa".
  * "JOÃO DA SILVA SANTOS DE ALMEIDA" vira "João da Silva Santos de Almeida".
@@ -22,14 +22,14 @@ class NomeProprio
             return null;
         }
 
+        if ($tipo === TipoPessoa::Juridica) {
+            return $nome;
+        }
+
         $nome = trim((string) preg_replace('/\s+/u', ' ', $nome));
 
         if ($nome === '') {
             return $nome;
-        }
-
-        if ($tipo === TipoPessoa::Juridica) {
-            return mb_strtoupper($nome, 'UTF-8');
         }
 
         $palavras = explode(' ', mb_strtolower($nome, 'UTF-8'));

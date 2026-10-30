@@ -65,7 +65,7 @@ class ContatoTelasTest extends TestCase
         $this->assertSame('Tomás Ieker Costa', NomeProprio::normalizar('TOMÁS  IEKER COSTA', TipoPessoa::Fisica));
         $this->assertSame('João da Silva Santos de Almeida', NomeProprio::normalizar('JOÃO DA SILVA SANTOS DE ALMEIDA', TipoPessoa::Fisica));
         $this->assertSame('Ana-Maria D\'Ávila', NomeProprio::normalizar('ana-maria d\'ávila', TipoPessoa::Fisica));
-        $this->assertSame('DJURIC ADVOCACIA LTDA', NomeProprio::normalizar('Djuric Advocacia Ltda', TipoPessoa::Juridica));
+        $this->assertSame('Djuric Advocacia Ltda', NomeProprio::normalizar('Djuric Advocacia Ltda', TipoPessoa::Juridica), 'Empresa fica como digitada (D53).');
     }
 
     public function test_cadastro_completo_grava_listas_e_normaliza(): void
@@ -99,9 +99,9 @@ class ContatoTelasTest extends TestCase
         Contato::factory()->create(['cpf_cnpj' => '12345678909']);
         $this->post(route('contatos.store'), $this->dadosValidos())->assertSessionHasErrors('cpf_cnpj');
 
-        $this->post(route('contatos.store'), $this->dadosValidos(['tipo_pessoa' => 'pj', 'nome' => 'Empresa', 'cpf_cnpj' => '12.345.678/0001-95']))
+        $this->post(route('contatos.store'), $this->dadosValidos(['tipo_pessoa' => 'pj', 'nome' => 'Empresa exemplo LTDA', 'cpf_cnpj' => '12.345.678/0001-95']))
             ->assertSessionDoesntHaveErrors();
-        $this->assertSame('EMPRESA', Contato::query()->where('cpf_cnpj', '12345678000195')->value('nome'));
+        $this->assertSame('Empresa exemplo LTDA', Contato::query()->where('cpf_cnpj', '12345678000195')->value('nome'));
     }
 
     public function test_contato_sem_documento_avisa_administradores_ate_o_preenchimento(): void
@@ -191,7 +191,7 @@ class ContatoTelasTest extends TestCase
             ->getJson(route('contatos.buscar', ['q' => 'avila', 'tipo' => 'pj']))
             ->assertOk()
             ->assertJsonCount(1, 'resultados')
-            ->assertJsonPath('resultados.0.nome', 'CONSTRUTORA ÁVILA');
+            ->assertJsonPath('resultados.0.nome', 'Construtora Ávila');
     }
 
     public function test_ficha_esconde_processo_privado_de_quem_nao_e_responsavel(): void
