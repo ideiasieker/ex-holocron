@@ -71,7 +71,7 @@ Checklist a ser conferido no painel da Cloudflare (não foi possível acessar da
 - [x] Aplicação `dev` responde no domínio de testes e processa um job da fila.
 
 ## 6. Publicação: do `dev` para a produção
-Proposta de 30/10/2026, a confirmar.
+Decisão de 30/10/2026: produção com deploy manual, sempre depois do backup. O `dev` publica sozinho a cada push.
 
 Ambientes no EasyPanel, mesma imagem (`Dockerfile`), configuração só no `.env` de cada serviço:
 
