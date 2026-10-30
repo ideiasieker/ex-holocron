@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EventoCaso;
 use App\Enums\NivelAcesso;
 use App\Enums\SituacaoCaso;
 use App\Models\Concerns\Auditavel;
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * Caso: trabalho jurídico antes do processo (revisão 1.1, seção 3; núcleo
@@ -37,6 +40,7 @@ class Caso extends Model
         'equipe_id',
         'regra_rateio_id',
         'convertido_em',
+        'convertido_por',
     ];
 
     /**
@@ -56,9 +60,42 @@ class Caso extends Model
         return 'caso_contato';
     }
 
+    /**
+     * Convertido em processo. Não é situação: fica no histórico (D40).
+     */
     public function foiConvertido(): bool
     {
         return $this->processo_id !== null;
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $dados
+     */
+    public function registrarNoHistorico(EventoCaso $evento, string $descricao, ?array $dados = null): CasoLinhaTempo
+    {
+        return $this->historico()->create([
+            'tipo' => $evento,
+            'descricao' => $descricao,
+            'dados' => $dados,
+            'usuario_id' => Auth::id(),
+            'ocorrido_em' => now(),
+        ]);
+    }
+
+    /**
+     * @return HasMany<CasoLinhaTempo, $this>
+     */
+    public function historico(): HasMany
+    {
+        return $this->hasMany(CasoLinhaTempo::class)->orderBy('ocorrido_em')->orderBy('id');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function convertidoPor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'convertido_por');
     }
 
     /**

@@ -72,12 +72,12 @@ Situação: **a revisar pelo administrador** (tarefa F2).
 | # | Documento | Implementado | Motivo | Decisão |
 |---|---|---|---|---|
 | 34 | Revisão 1.1: `casos.cliente_id` NOT NULL | Sem `cliente_id`: os contatos do caso ficam em `caso_contato`, com a qualificação; o cliente é quem tem a qualificação "Cliente" | Consequência da D37 (núcleo D-68, D-72) | D37 |
-| 35 | Revisão 1.1: situação do caso "atendimento inicial, em análise, convertido, arquivado". Núcleo D-75: "aberto, em andamento, concluído, arquivado" | aberto, em andamento, concluído, arquivado e convertido | União dos dois documentos; "convertido" atende ao filtro Convertidos (D-23b) | A confirmar |
-| 36 | Revisão 1.1: `numero_cnj` NOT NULL | Obrigatório e válido só no processo judicial; o extrajudicial fica sem CNJ. Único quando informado | Núcleo D-07 e D-55 | A confirmar |
+| 35 | Revisão 1.1: situação do caso "atendimento inicial, em análise, convertido, arquivado". Núcleo D-75: "aberto, em andamento, concluído, arquivado" | Aberto, Em andamento, Concluído, Arquivado. A conversão fica no histórico do caso (`caso_linha_tempo`, antecipada da E7), com autor, data e hora | Decisão do administrador | D40, administrador, 30/10/2026 |
+| 36 | Revisão 1.1: `numero_cnj` NOT NULL | Obrigatório e válido só no processo judicial; o extrajudicial fica sem CNJ. Único quando informado | Núcleo D-07 e D-55 | Administrador, 30/10/2026 |
 | 37 | Modelo 1.0: `tribunal`, `instancia` e `classe_id` NOT NULL | Opcionais, para caber o processo extrajudicial | Núcleo D-07 | Implementação |
 | 38 | Modelo 1.0: sem nível de acesso, equipe, fase, tipo de ação | `nivel_acesso` (público, privado, equipe), `equipe_id`, `fase`, `tipo_acao` (texto livre) em processos; nível de acesso e equipe também em casos | Núcleo D-57, D-60, D-64, D-70; especificação 8.1 | Implementação |
-| 39 | Caso aberto do atendimento | Só o contato principal do atendimento entra no caso, como Cliente. Os demais são vinculados pelo usuário | Os outros participantes podem não ser clientes (ex.: cônjuge) | A confirmar |
-| 40 | Áreas sem lista inicial | Cível, Trabalhista, Criminal, Eleitoral, Família e Sucessões, Previdenciário, Tributário, Empresarial, Consumidor, Administrativo | Necessárias para abrir processos; editáveis (D38) | A confirmar |
+| 39 | Caso aberto do atendimento | Só o contato principal do atendimento entra no caso, como Cliente. Os demais são vinculados pelo usuário | Os outros participantes podem não ser clientes (ex.: cônjuge) | Administrador, 30/10/2026 |
+| 40 | Áreas sem lista inicial | Cível, Trabalhista, Criminal, Eleitoral, Família e Sucessões, Previdenciário, Tributário, Empresarial, Consumidor, Administrativo | Necessárias para abrir processos; editáveis (D38) | Administrador, 30/10/2026 (por enquanto) |
 | 41 | Classes processuais "alinhadas à tabela do CNJ" | Tabela criada, sem carga inicial | A carga da tabela unificada do CNJ fica para a integração (Fase 4) | Pendente |
 | 42 | Especificação 8.1: vínculos de recurso, desdobramento e apenso entre processos | Ainda sem tabela | Fora da lista do bloco E | Pendente |
 | 43 | Especificação 8.1, Clientes: telefones, e-mails e endereços múltiplos, dados complementares e documentos | `contatos` tem um e-mail, um telefone e um WhatsApp | Fora da lista do bloco E; entra com a ficha do cliente | Pendente para a Fase 3 |

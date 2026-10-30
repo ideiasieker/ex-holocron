@@ -93,9 +93,17 @@ Decidida pelo administrador em 30/10/2026. O dado principal é o cadastro do con
 2. **Caso direto**, sem atendimento, que pode virar processo.
 3. **Processo direto**, sem caso.
 - O caso guarda o atendimento de origem (vazio quando aberto direto, D-69) e o processo gerado.
-- Na conversão em processo: contatos com a qualificação e responsáveis são copiados; a descrição do caso vira o objeto do processo; regra de rateio, nível de acesso e equipe passam ao processo; o caso fica "Convertido", com o histórico preservado (núcleo D-06, D-15, D-24, D-70, D-72, D-74; D17).
+- Na conversão em processo: contatos com a qualificação e responsáveis são copiados; a descrição do caso vira o objeto do processo; regra de rateio, nível de acesso e equipe passam ao processo (núcleo D-06, D-15, D-24, D-70, D-72, D-74; D17). A conversão vai para o histórico do caso (D40).
+- No caso aberto a partir de um atendimento, só o contato principal entra, como Cliente. Os demais participantes são vinculados manualmente, se necessário.
+- Processo judicial exige número CNJ válido e único; o extrajudicial não tem CNJ (núcleo D-07, D-55).
 - Um caso gera no máximo um processo.
 - As tabelas de atendimento entram já na Fase 2, junto com casos e processos.
+
+## D40 — Situação do caso e histórico da conversão
+Decidida pelo administrador em 30/10/2026.
+- Situações do caso: Aberto, Em andamento, Concluído e Arquivado (núcleo D-75).
+- "Convertido" não é situação. A transformação de caso em processo é registrada no histórico do caso (`caso_linha_tempo`), com quem fez, data e hora. O caso também guarda `convertido_em` e `convertido_por`.
+- O filtro "Convertidos" (D-23b) usa o processo gerado pelo caso.
 
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\EventoCaso;
 use App\Enums\LadoAdvogado;
 use App\Enums\NivelAcesso;
 use App\Enums\PerfilContato;
@@ -68,12 +69,20 @@ class FluxoJuridicoTest extends TestCase
         $this->assertSame(PerfilContato::Contato, $marido->fresh()->perfil);
         $this->assertTrue($caso->responsaveis()->get()->contains($advogado));
 
+        $this->actingAs($advogado);
         $processo = $this->fluxo->converterEmProcesso($caso, ['numero_cnj' => ProcessoFactory::numeroCnjValido(), 'tribunal' => 'TRT1']);
 
         $caso->refresh();
-        $this->assertSame(SituacaoCaso::Convertido, $caso->situacao);
+        $this->assertSame(SituacaoCaso::Aberto, $caso->situacao);
         $this->assertTrue($caso->processo->is($processo));
         $this->assertNotNull($caso->convertido_em);
+        $this->assertTrue($caso->convertidoPor->is($advogado));
+
+        $historico = $caso->historico()->get();
+        $this->assertSame([EventoCaso::Aberto, EventoCaso::ConvertidoEmProcesso], $historico->pluck('tipo')->all());
+        $this->assertTrue($historico->last()->usuario->is($advogado));
+        $this->assertNotNull($historico->last()->ocorrido_em);
+        $this->assertStringContainsString($processo->numeroCnjFormatado(), $historico->last()->descricao);
         $this->assertSame('Demitida sem receber as verbas rescisórias.', $processo->objeto);
         $this->assertSame($this->area()->id, $processo->area_id);
         $this->assertTrue($processo->clientes()->get()->contains($maria));

@@ -3,7 +3,8 @@
 namespace App\Enums;
 
 /**
- * Situação do caso (D-75 e D-23b do núcleo; D39). Convertido: virou processo.
+ * Situação do caso (núcleo D-75; D40). A conversão em processo não é
+ * situação: fica no histórico do caso (caso_linha_tempo), com autor e data.
  */
 enum SituacaoCaso: string
 {
@@ -11,7 +12,6 @@ enum SituacaoCaso: string
     case EmAndamento = 'em_andamento';
     case Concluido = 'concluido';
     case Arquivado = 'arquivado';
-    case Convertido = 'convertido';
 
     public function rotulo(): string
     {
@@ -20,7 +20,6 @@ enum SituacaoCaso: string
             self::EmAndamento => 'Em andamento',
             self::Concluido => 'Concluído',
             self::Arquivado => 'Arquivado',
-            self::Convertido => 'Convertido em processo',
         };
     }
 }

@@ -2,12 +2,14 @@
 
 namespace App\Services;
 
+use App\Enums\EventoCaso;
 use App\Enums\SituacaoCaso;
 use App\Models\Atendimento;
 use App\Models\Caso;
 use App\Models\Contato;
 use App\Models\Processo;
 use App\Models\Qualificacao;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -21,7 +23,8 @@ use LogicException;
  * Na conversão de caso em processo (núcleo D-15, D-24, D-70, D-72, D-74;
  * D17): contatos e responsáveis são copiados, a descrição vira o objeto, a
  * regra de rateio e o nível de acesso passam ao processo, e o caso fica
- * marcado como convertido, com o histórico preservado.
+ * registra a conversão no histórico, com autor, data e hora (D40). A situação
+ * do caso não muda.
  */
 class FluxoJuridico
 {
@@ -47,6 +50,7 @@ class FluxoJuridico
 
             $caso->vincularContato($cliente, $this->qualificacaoCliente(), principal: true);
             $caso->responsaveis()->sync($atendimento->responsaveis()->pluck('users.id'));
+            $caso->registrarNoHistorico(EventoCaso::Aberto, 'Caso aberto a partir do atendimento.', ['atendimento_id' => $atendimento->id]);
 
             return $caso;
         });
@@ -67,6 +71,7 @@ class FluxoJuridico
             ]);
 
             $caso->vincularContato($cliente, $this->qualificacaoCliente(), principal: true);
+            $caso->registrarNoHistorico(EventoCaso::Aberto, 'Caso aberto direto, sem atendimento.');
 
             return $caso;
         });
@@ -110,9 +115,15 @@ class FluxoJuridico
 
             $caso->update([
                 'processo_id' => $processo->id,
-                'situacao' => SituacaoCaso::Convertido,
                 'convertido_em' => now(),
+                'convertido_por' => Auth::id(),
             ]);
+
+            $caso->registrarNoHistorico(
+                EventoCaso::ConvertidoEmProcesso,
+                'Caso convertido no processo '.($processo->numeroCnjFormatado() ?? $processo->codigo_publico).'.',
+                ['processo_id' => $processo->id, 'processo_codigo_publico' => $processo->codigo_publico],
+            );
 
             return $processo;
         });
