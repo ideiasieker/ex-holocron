@@ -106,7 +106,7 @@ Situação: **a revisar pelo administrador** (tarefa F2).
 | 56 | Modelo 1.0: tarefa com `titulo`, `descricao` e um `responsavel_id` | `descricao` (obrigatória), `detalhes`, data obrigatória, lista obrigatória e um ou vários responsáveis (`tarefa_usuario`) | Núcleo D-42, D-49, D-89 | Implementação |
 | 57 | Núcleo D-45 x especificação 7.4: reabrir tarefa concluída | Administrador e Advogado Principal reabrem, com motivo e auditoria | Decisão do administrador | D44, administrador, 30/10/2026 |
 | 58 | Núcleo D-42: vínculo com processo, caso, atendimento ou nenhum | No máximo um dos três; `prazo_id` também opcional (modelo 1.0) | — | Implementação |
-| 59 | Tarefa Inicial: prioridade e lista não definidas | Prioridade Alta, lista "Inicial" (criada sozinha se não existir) | — | A confirmar |
+| 59 | Tarefa Inicial: prioridade e lista não definidas | Sempre prioridade Alta, na lista "Iniciais" (criada sozinha se não existir) | Decisão do administrador | Administrador, 30/10/2026 |
 | 60 | Núcleo D-13: tarefa ligada a um andamento do caso ou processo | A tarefa se liga ao processo ou caso; ligação a um andamento específico ainda não existe | Andamentos chegaram na E3; a tela decide como mostrar | Pendente |
 | 61 | Núcleo D-46: ao concluir, perguntar se cria outra tarefa | Coluna `tarefa_anterior_id` para encadear o histórico; a pergunta entra com a tela | — | Pendente para a Fase 3 |
 | 62 | Modelo 1.0: audiência com `processo_id` NOT NULL | Vinculada a processo **ou** caso (um dos dois) | Especificação 6: "Audiência vinculada a processo ou caso" | Implementação |

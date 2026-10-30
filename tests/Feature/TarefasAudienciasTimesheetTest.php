@@ -209,6 +209,8 @@ class TarefasAudienciasTimesheetTest extends TestCase
         $inicial = Tarefa::query()->where('caso_id', $caso->id)->sole();
         $this->assertSame(OrigemTarefa::Inicial, $inicial->origem);
         $this->assertSame('Inicial', $inicial->descricao);
+        $this->assertSame(PrioridadeTarefa::Alta, $inicial->prioridade);
+        $this->assertSame('Iniciais', $inicial->lista->nome);
         $this->assertSame(today()->addDays(15)->toDateString(), $inicial->data->toDateString());
         $this->assertEqualsCanonicalizing([$this->responsavel->id, $outroResponsavel->id], $inicial->responsaveis()->pluck('users.id')->all());
 

@@ -61,7 +61,8 @@ class Tarefas
     }
 
     /**
-     * Tarefa "Inicial" do caso: 15 dias corridos, única, com todos os
+     * Tarefa "Inicial" do caso: prioridade alta, lista "Iniciais", 15 dias
+     * corridos, única, com todos os
      * responsáveis (núcleo D-87 a D-89).
      *
      * @param  list<int>  $responsaveis
@@ -72,7 +73,7 @@ class Tarefas
             'descricao' => 'Inicial',
             'detalhes' => $caso->descricao,
             'data' => today()->addDays(self::DIAS_TAREFA_INICIAL),
-            'lista_id' => $this->listaPadrao('Inicial')->id,
+            'lista_id' => $this->listaPadrao('Iniciais')->id,
             'prioridade' => PrioridadeTarefa::Alta,
             'origem' => OrigemTarefa::Inicial,
             'caso_id' => $caso->id,
