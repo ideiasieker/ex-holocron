@@ -30,16 +30,14 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Senha com no mínimo 10 caracteres, letras e números. Em produção,
-     * recusa também senhas que já apareceram em vazamentos conhecidos.
+     * Senha com no mínimo 8 caracteres, pelo menos uma letra maiúscula e um
+     * caractere especial (D29, docs/decisoes-complementares.md).
      */
     private function definirRegraDeSenha(): void
     {
-        Password::defaults(function (): Password {
-            $regra = Password::min(10)->letters()->numbers();
-
-            return $this->app->isProduction() ? $regra->uncompromised() : $regra;
-        });
+        Password::defaults(fn (): Password => Password::min(8)
+            ->symbols()
+            ->rules(['regex:/\p{Lu}/u']));
     }
 
     /**

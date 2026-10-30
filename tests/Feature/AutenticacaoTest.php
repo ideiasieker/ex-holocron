@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class AutenticacaoTest extends TestCase
@@ -171,11 +172,11 @@ class AutenticacaoTest extends TestCase
         $this->post(route('password.update'), [
             'token' => $token,
             'email' => $usuario->email,
-            'password' => 'NovaSenha2026',
-            'password_confirmation' => 'NovaSenha2026',
+            'password' => 'NovaSenha#26',
+            'password_confirmation' => 'NovaSenha#26',
         ])->assertRedirect(route('login'))->assertSessionHas('status');
 
-        $this->assertTrue(Hash::check('NovaSenha2026', $usuario->fresh()->password));
+        $this->assertTrue(Hash::check('NovaSenha#26', $usuario->fresh()->password));
         $this->assertTrue(
             LogAuditoria::query()
                 ->where('acao', AcaoAuditoria::Editar)
@@ -192,14 +193,27 @@ class AutenticacaoTest extends TestCase
         $this->post(route('password.update'), [
             'token' => 'token-invalido',
             'email' => $usuario->email,
-            'password' => 'NovaSenha2026',
-            'password_confirmation' => 'NovaSenha2026',
+            'password' => 'NovaSenha#26',
+            'password_confirmation' => 'NovaSenha#26',
         ])->assertSessionHasErrors(['email' => 'Este link de redefinição é inválido ou expirou. Peça um novo.']);
 
         $this->assertTrue(Hash::check('password', $usuario->fresh()->password));
     }
 
-    public function test_redefinicao_exige_senha_forte(): void
+    /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function senhasForaDaRegra(): array
+    {
+        return [
+            'menos de 8 caracteres' => ['Sen#a1', 'no mínimo 8 caracteres'],
+            'sem letra maiúscula' => ['senha#forte', 'letra maiúscula'],
+            'sem caractere especial' => ['SenhaForte1', 'caractere especial'],
+        ];
+    }
+
+    #[DataProvider('senhasForaDaRegra')]
+    public function test_redefinicao_recusa_senha_fora_da_regra_d29(string $senha, string $mensagem): void
     {
         $usuario = User::factory()->create();
         $token = Password::createToken($usuario);
@@ -207,11 +221,27 @@ class AutenticacaoTest extends TestCase
         $this->post(route('password.update'), [
             'token' => $token,
             'email' => $usuario->email,
-            'password' => 'curta',
-            'password_confirmation' => 'curta',
+            'password' => $senha,
+            'password_confirmation' => $senha,
         ])->assertSessionHasErrors('password');
 
+        $this->assertStringContainsString($mensagem, session('errors')->first('password'));
         $this->assertTrue(Hash::check('password', $usuario->fresh()->password));
+    }
+
+    public function test_senha_minima_dentro_da_regra_d29_e_aceita(): void
+    {
+        $usuario = User::factory()->create();
+        $token = Password::createToken($usuario);
+
+        $this->post(route('password.update'), [
+            'token' => $token,
+            'email' => $usuario->email,
+            'password' => 'senhA#ok',
+            'password_confirmation' => 'senhA#ok',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertTrue(Hash::check('senhA#ok', $usuario->fresh()->password));
     }
 
     public function test_usuario_recebe_codigo_publico_e_nome_normalizado(): void

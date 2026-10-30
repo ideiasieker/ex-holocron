@@ -28,8 +28,8 @@ Situação: **a revisar pelo administrador** (tarefa F2).
 
 | # | Documento | Implementado | Motivo | Decisão |
 |---|---|---|---|---|
-| 11 | Documentos não definem regra de senha | Mínimo de 10 caracteres, com letras e números. Em produção, recusa senhas que já apareceram em vazamentos conhecidos | Escritório guarda dados sigilosos de clientes | Implementação, a confirmar |
-| 12 | Documentos não definem limite de tentativas | 5 tentativas erradas por e-mail e IP bloqueiam a entrada por 1 minuto | Proteção contra adivinhação de senha | Implementação, a confirmar |
-| 13 | Especificação 1: usuário "ativo" | Coluna `ativo` em `users`. Usuário inativo não entra, e a tentativa é auditada como falha | Administrador ativa e desativa usuários (especificação, seção de segurança) | Implementação |
+| 11 | Documentos não definiam regra de senha | Mínimo de 8 caracteres, com pelo menos uma maiúscula e um caractere especial | Registrada como D29 | Administrador, 30/10/2026 |
+| 12 | Documentos não definiam limite de tentativas | 5 tentativas erradas por e-mail e IP bloqueiam a entrada por 1 minuto | Registrada como D30 | Administrador, 30/10/2026 |
+| 13 | Especificação 1: usuário "ativo" | Coluna `ativo` em `users`. Usuário inativo não entra, e a tentativa é auditada como falha | Registrada como D31 | Administrador, 30/10/2026 |
 | 14 | CLAUDE.md: usar a tabela nativa `users` | Mantidas as colunas nativas em inglês (`name`, `email`, `password`) | Compatibilidade com a autenticação do Laravel | Implementação |
 | 15 | Especificação: recuperação de senha exige código do autenticador | Ainda não exige | Depende do 2FA (tarefa C2) | Pendente para C2 |
