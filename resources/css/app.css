@@ -5,7 +5,8 @@
 @source '../../app/Support/*.php';
 
 /*
- * Identidade visual (especificação funcional, seção 4).
+ * Identidade visual (especificação funcional, seção 4; D36: sem preto como
+ * fundo, só em textos).
  * Regra central: acento (#A8A254) é só preenchimento, nunca cor de texto.
  * Texto oliva usa acento-texto (#8A8444) ou acento-forte (#6F6A32).
  */
@@ -25,7 +26,7 @@
     --color-acento-texto: #8a8444;
     --color-acento-forte: #6f6a32;
     --color-acento-suave: #efeee3;
-    --color-sidebar: #000000;
+    --color-sidebar: #e5e5df;
 
     --radius-card: 14px;
     --radius-pill: 9px;

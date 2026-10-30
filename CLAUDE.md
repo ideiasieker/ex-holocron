@@ -76,7 +76,7 @@ Documentos de referência (fonte de verdade, nesta ordem em caso de conflito):
 - Próxima fase (fora da 0.1): assinatura digital (D04), Portal do Cliente, IA de leitura de publicações.
 
 ## Identidade visual
-- Sidebar preta sólida, `#000000`, fixa.
+- Sem preto na interface, exceto em textos (D36). Sidebar fixa na cor areia, `#E5E5DF`. Tela de entrada no mesmo areia.
 - Acento `#A8A254` só para preenchimento. Texto oliva usa `#8A8444` ou `#6F6A32`. Nunca `#A8A254` puro como cor de texto.
 - Cards com raio 14px. Pills do menu com raio 9px. Sem linhas divisórias nem bordas duras.
 - Tokens completos em `docs/contexto-v0.2.docx`, seção 4.

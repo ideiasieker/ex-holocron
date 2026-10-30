@@ -67,6 +67,19 @@ Decidida pelo administrador em 30/10/2026. Completa o contexto v0.2, seção 7.1
 - Regras que já estavam nos documentos continuam valendo: regras de rateio visíveis só a Administrador e Advogado Principal; cada beneficiário vê só a própria linha do rateio; concluir tarefa e aprovar mudança de prazo são de Administrador e Advogado Principal.
 - A matriz fica no banco (`permissoes_perfil`). Estes são os valores iniciais; o administrador poderá mudar pela tela Configurações > Permissões (Fase 3), com auditoria.
 
+## D36 — Sem preto na interface
+Decidida pelo administrador em 30/10/2026. Substitui a regra da especificação funcional (seção 4.2) e do contexto v0.2 (seção 4): "sidebar preta sólida, #000000, fixa, nunca varia".
+- O preto deixa de ser cor de fundo. Continua só em textos (títulos e números grandes, token `titulo`).
+- A sidebar fica fixa, na cor areia (`#E5E5DF`). O conteúdo segue em areia clara (`#F2F2EE`), e os cards em branco.
+- A tela de entrada usa o mesmo areia de fundo.
+- A logo recebida, de texto escuro, fica legível nesse fundo. A estética geral ainda será revista com o administrador no navegador.
+
+## D37 — Contato como cadastro único
+Decidida pelo administrador em 30/10/2026. Segue as decisões do núcleo (D-02, D-03, D-56, D-90, D-93) no lugar do modelo de dados 1.0 e da tarefa E1, que previam tabelas separadas de clientes e partes.
+- Toda pessoa ou empresa é um registro em `contatos` (Pessoa Física ou Jurídica), sem duplicidade. CPF ou CNPJ é único quando informado.
+- Cliente não é tabela: é o perfil do contato, que passa a Cliente ao ser vinculado como cliente a um caso ou processo.
+- Parte contrária, testemunha, perito e outras são qualificações no vínculo com o caso ou processo, numa lista editável pelo administrador (D-61).
+
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.
 - `emails_sincronizados`: incluir `direcao` (recebido ou enviado), `alias_id`, `usuario_id`, `thread_id`, `processo_id` (nullable) e `lixeira` (soft delete).

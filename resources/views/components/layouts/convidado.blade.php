@@ -12,9 +12,9 @@
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="flex min-h-screen items-center justify-center bg-black p-6 font-sans text-titulo antialiased">
+    <body class="flex min-h-screen items-center justify-center bg-areia p-6 font-sans text-titulo antialiased">
         <main class="w-full max-w-sm">
-            <div class="rounded-card bg-superficie p-8">
+            <div class="rounded-card bg-superficie p-8 shadow-suave">
                 {{-- Logo para fundo claro, usada sem alteração (especificação 4.3). --}}
                 <a href="{{ url('/') }}" title="Holocron" class="mb-8 block">
                     <img src="{{ asset('images/logo-holocron-claro.png') }}" alt="Holocron · Djuric Advocacia" class="mx-auto h-16 w-auto">

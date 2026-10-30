@@ -30,7 +30,7 @@
         @keydown.escape.window="fecharColuna(); menuMovel = false"
     >
         {{-- Fundo escuro do menu no celular --}}
-        <div x-cloak x-show="menuMovel" x-transition.opacity class="fixed inset-0 z-30 bg-black/40 lg:hidden" @click="menuMovel = false"></div>
+        <div x-cloak x-show="menuMovel" x-transition.opacity class="fixed inset-0 z-30 bg-areia/70 backdrop-blur-sm lg:hidden" @click="menuMovel = false"></div>
 
         {{-- Sidebar preta fixa --}}
         <aside
@@ -47,7 +47,7 @@
                     @class([
                         'mb-1 flex h-9 items-center gap-3 rounded-pill px-3',
                         'bg-acento font-medium text-black' => request()->routeIs('inicio'),
-                        'text-neutral-300 hover:bg-white/10 hover:text-white' => ! request()->routeIs('inicio'),
+                        'text-texto hover:bg-superficie/70 hover:text-titulo' => ! request()->routeIs('inicio'),
                     ])
                 >
                     <x-icone nome="inicio" />
@@ -66,7 +66,7 @@
                             @class([
                                 'mb-1 flex h-9 items-center gap-3 rounded-pill px-3',
                                 'bg-acento font-medium text-black' => $grupoAtivo,
-                                'text-neutral-300 hover:bg-white/10 hover:text-white' => ! $grupoAtivo,
+                                'text-texto hover:bg-superficie/70 hover:text-titulo' => ! $grupoAtivo,
                             ])
                         >
                             <x-icone :nome="$grupo['icone']" />
@@ -79,14 +79,14 @@
                             :aria-expanded="coluna === '{{ $grupo['chave'] }}'"
                             @class([
                                 'mb-1 flex h-9 w-full items-center gap-3 rounded-pill px-3 text-left',
-                                'text-white' => $grupoAtivo,
-                                'text-neutral-300 hover:bg-white/10 hover:text-white' => ! $grupoAtivo,
+                                'font-medium text-titulo' => $grupoAtivo,
+                                'text-texto hover:bg-superficie/70 hover:text-titulo' => ! $grupoAtivo,
                             ])
-                            :class="coluna === '{{ $grupo['chave'] }}' && 'bg-white/10 text-white'"
+                            :class="coluna === '{{ $grupo['chave'] }}' && 'bg-superficie/70 text-titulo'"
                         >
                             <x-icone :nome="$grupo['icone']" />
                             <span class="flex-1">{{ $grupo['rotulo'] }}</span>
-                            <x-icone nome="seta" class="size-4 text-neutral-500" />
+                            <x-icone nome="seta" class="size-4 text-texto-suave" />
                         </button>
                     @else
                         <button
@@ -95,13 +95,13 @@
                             :aria-expanded="aberto('{{ $grupo['chave'] }}')"
                             @class([
                                 'mb-1 flex h-9 w-full items-center gap-3 rounded-pill px-3 text-left',
-                                'text-white' => $grupoAtivo,
-                                'text-neutral-300 hover:bg-white/10 hover:text-white' => ! $grupoAtivo,
+                                'font-medium text-titulo' => $grupoAtivo,
+                                'text-texto hover:bg-superficie/70 hover:text-titulo' => ! $grupoAtivo,
                             ])
                         >
                             <x-icone :nome="$grupo['icone']" />
                             <span class="flex-1">{{ $grupo['rotulo'] }}</span>
-                            <x-icone nome="seta" class="size-4 text-neutral-500 transition-transform" ::class="aberto('{{ $grupo['chave'] }}') && 'rotate-90'" />
+                            <x-icone nome="seta" class="size-4 text-texto-suave transition-transform" ::class="aberto('{{ $grupo['chave'] }}') && 'rotate-90'" />
                         </button>
 
                         <ul x-show="aberto('{{ $grupo['chave'] }}')" @if ($grupo['estado'] !== 'aberto') x-cloak @endif class="mb-2 space-y-0.5 pl-8">
@@ -112,7 +112,7 @@
                                         @class([
                                             'flex h-8 items-center rounded-pill px-3',
                                             'bg-acento font-medium text-black' => $item['url'] === $urlAtual,
-                                            'text-neutral-400 hover:bg-white/10 hover:text-white' => $item['url'] !== $urlAtual,
+                                            'text-texto-secundario hover:bg-superficie/70 hover:text-titulo' => $item['url'] !== $urlAtual,
                                         ])
                                     >{{ $item['rotulo'] }}</a>
                                 </li>
