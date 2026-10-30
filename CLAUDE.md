@@ -66,7 +66,7 @@ Documentos de referência (fonte de verdade, nesta ordem em caso de conflito):
 - Prazo tem responsável único. Recálculo gera nova versão em `prazo_historico` (D08). Nunca sobrescreve.
 - Processo tem número CNJ de 20 dígitos, normalizado e único (D09). Partes pessoas jurídicas são identificadas por CNPJ.
 - Permissões em três eixos: módulo, ação e registro. Seis papéis: Administrador, Advogado Principal, Advogado, Estagiário, Financeiro, Atendimento.
-- 2FA TOTP obrigatório para todos os usuários. Códigos de recuperação com hash.
+- 2FA TOTP obrigatório por padrão para todos os usuários. O administrador pode dispensar ou zerar o 2FA de um usuário, com motivo e auditoria (D33). Códigos de recuperação com hash. Recuperação de senha só pelo link do e-mail; a entrada seguinte exige o 2FA (D34). Regras de acesso D29 a D34 em `docs/decisoes-complementares.md`.
 
 ## Fases
 - Fase 1 (concluída): especificação funcional e registro de decisões.
