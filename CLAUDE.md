@@ -65,7 +65,7 @@ Documentos de referência (fonte de verdade, nesta ordem em caso de conflito):
 - Tarefas automáticas são geradas por workflow regrado, executado por worker de fila (D10). IA pode sugerir, mas um humano confirma. IA nunca cria prazo sozinha (D15).
 - Prazo tem responsável único. Recálculo gera nova versão em `prazo_historico` (D08). Nunca sobrescreve.
 - Processo tem número CNJ de 20 dígitos, normalizado e único (D09). Partes pessoas jurídicas são identificadas por CNPJ.
-- Permissões em três eixos: módulo, ação e registro. Seis papéis: Administrador, Advogado Principal, Advogado, Estagiário, Financeiro, Atendimento.
+- Permissões em três eixos: módulo, ação e registro. Seis papéis: Administrador, Advogado Principal, Advogado, Estagiário, Financeiro, Atendimento. Matriz inicial em D35 (`docs/decisoes-complementares.md`), gravada em `permissoes_perfil`; habilidades `modulo.acao` (ex.: `financeiro.acessar`).
 - 2FA TOTP obrigatório por padrão para todos os usuários. O administrador pode dispensar ou zerar o 2FA de um usuário, com motivo e auditoria (D33). Códigos de recuperação com hash. Recuperação de senha só pelo link do e-mail; a entrada seguinte exige o 2FA (D34). Regras de acesso D29 a D34 em `docs/decisoes-complementares.md`.
 
 ## Fases

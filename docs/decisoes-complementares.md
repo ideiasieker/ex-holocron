@@ -56,6 +56,16 @@ Decidida pelo administrador em 30/10/2026. Substitui a regra da especificação 
 - Depois de trocar a senha, a entrada continua exigindo o 2FA.
 - A alteração de senha pelo próprio usuário, já dentro do sistema, continua exigindo a senha atual e o código do autenticador.
 
+## D35 — Matriz inicial de permissões
+Decidida pelo administrador em 30/10/2026. Completa o contexto v0.2, seção 7.1, que não dizia quem entra em cada módulo restrito.
+- **Módulos abertos** (Agenda, Contatos, Tarefas, Contratos, Procurações, Modelos, Atendimento, Casos, Clientes, Processos, Publicações, Prazos e Audiências, Busca Processual, Timesheet): todos os papéis entram, veem, criam e editam. Excluir: só Administrador e Advogado Principal.
+- **Financeiro e Relatórios:** Administrador, Advogado Principal e Financeiro.
+- **Documentos:** todos os papéis, vendo só as pastas dos processos em que estão na equipe, mais as liberadas pelo administrador. Ninguém exclui arquivos pelo sistema.
+- **Configurações e Backup:** só Administrador.
+- **Auditoria:** só Administrador, apenas leitura.
+- Regras que já estavam nos documentos continuam valendo: regras de rateio visíveis só a Administrador e Advogado Principal; cada beneficiário vê só a própria linha do rateio; concluir tarefa e aprovar mudança de prazo são de Administrador e Advogado Principal.
+- A matriz fica no banco (`permissoes_perfil`). Estes são os valores iniciais; o administrador poderá mudar pela tela Configurações > Permissões (Fase 3), com auditoria.
+
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.
 - `emails_sincronizados`: incluir `direcao` (recebido ou enviado), `alias_id`, `usuario_id`, `thread_id`, `processo_id` (nullable) e `lixeira` (soft delete).

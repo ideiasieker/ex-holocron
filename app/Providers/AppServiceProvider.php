@@ -2,8 +2,12 @@
 
 namespace App\Providers;
 
+use App\Enums\AcaoPermissao;
+use App\Enums\Modulo;
 use App\Exceptions\OneDriveNaoConfiguradoException;
 use App\Models\User;
+use App\Services\Permissoes;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -18,7 +22,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Uma instância por requisição: a matriz de permissões é lida uma vez.
+        $this->app->scoped(Permissoes::class);
     }
 
     /**
@@ -33,12 +38,31 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Permissões provisórias. A matriz completa por módulo, ação e registro
-     * entra na tarefa C4.
+     * Permissões em três eixos (D35). Cada módulo e ação vira uma habilidade
+     * "modulo.acao", por exemplo "financeiro.acessar" ou "processos.excluir",
+     * usada em rotas (can:financeiro.acessar) e telas (@can).
      */
     private function definirPermissoes(): void
     {
-        Gate::define('administrar-usuarios', fn (User $usuario): bool => $usuario->eAdministrador());
+        foreach (Modulo::cases() as $modulo) {
+            foreach (AcaoPermissao::cases() as $acao) {
+                Gate::define(
+                    $modulo->value.'.'.$acao->value,
+                    fn (User $usuario): bool => $this->app->make(Permissoes::class)->pode($usuario, $modulo, $acao),
+                );
+            }
+        }
+
+        Gate::define(
+            'ver-registro',
+            fn (User $usuario, Model $registro): bool => $this->app->make(Permissoes::class)->podeVerRegistro($usuario, $registro),
+        );
+
+        // Cadastro de usuários e 2FA de terceiros ficam em Configurações (D33).
+        Gate::define(
+            'administrar-usuarios',
+            fn (User $usuario): bool => $this->app->make(Permissoes::class)->pode($usuario, Modulo::Configuracoes, AcaoPermissao::Editar),
+        );
     }
 
     /**
