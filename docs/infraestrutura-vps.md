@@ -56,13 +56,13 @@ Checklist a ser conferido no painel da Cloudflare (não foi possível acessar da
 - [ ] Bot Fight Mode ou Super Bot Fight Mode ativo. Cuidado: pode bloquear webhooks do Mercado Pago. Liberar esses caminhos por regra específica.
 - [ ] Rate limiting na tela de login e na rota de 2FA, para reduzir tentativas de força bruta.
 - [ ] Proteger o painel do EasyPanel (`painel.iekercosta.com.br`) com Cloudflare Access (login no próprio Cloudflare antes da tela). Restrição por IP não serve: os IPs de administração são dinâmicos.
-- [ ] Cloudflare Access, se possível, também para `holocron-dev`: o ambiente de testes não deve ficar aberto ao público.
+- [x] Cloudflare Access no `holocron-dev` (30/10/2026): aplicativo "Holocron dev", política "Equipe" por e-mail, código por e-mail. O `holocron-dev-ws` fica fora, de propósito: o navegador abre o WebSocket sem passar pelo login.
 - [ ] Desativar caches para rotas autenticadas do Holocron (regra de "Bypass cache" para `/login`, `/2fa`, `/api/*` e área logada).
 - [ ] Proteção contra vazamento de IP real: manter o IP do VPS fora de registros de DNS antigos. Só a origem liberada no firewall da VPS para as faixas da Cloudflare, se possível.
 - [ ] Webhooks do Mercado Pago: liberar o caminho sem o desafio do WAF, mas validar a assinatura do webhook na aplicação.
 
 ## 4.2 Firewall da VPS para a Cloudflare
-- [ ] Liberar 80 e 443 apenas para as faixas de IP da Cloudflare, se a proteção for ativada. Caso contrário, manter 80 e 443 abertas e confiar no WAF.
+- [ ] Liberar 80 e 443 apenas para as faixas de IP da Cloudflare. Enquanto 80 e 443 estiverem abertas para todos, quem souber o IP do VPS chega ao `holocron-dev` sem passar pelo Access. Atenção: `painel.iekercosta.com.br` não passa pela Cloudflare e precisaria de outra solução antes desse bloqueio.
 
 ## 5. Verificações ao final
 - [x] `ufw status` mostra só 22, 80 e 443.
