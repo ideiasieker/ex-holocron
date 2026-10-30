@@ -7,9 +7,11 @@ use App\Services\Auditoria;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
+use Illuminate\Auth\Events\PasswordReset;
 
 /**
- * Registra login, logout e tentativa falha na auditoria (D14).
+ * Registra login, logout, tentativa falha e redefinição de senha na
+ * auditoria (D14).
  */
 class AuditarAutenticacao
 {
@@ -52,6 +54,23 @@ class AuditarAutenticacao
             entidadeId: $usuarioId,
             usuarioId: $usuarioId,
             emailInformado: $evento->credentials['email'] ?? null,
+        );
+    }
+
+    /**
+     * A senha é campo oculto e fica fora do diff do model: registra só o fato.
+     */
+    public function handlePasswordReset(PasswordReset $evento): void
+    {
+        $usuarioId = (int) $evento->user->getAuthIdentifier();
+
+        $this->auditoria->registrar(
+            acao: AcaoAuditoria::Editar,
+            entidade: 'users',
+            entidadeId: $usuarioId,
+            entidadeCodigoPublico: $evento->user->codigo_publico ?? null,
+            dadosDepois: ['senha' => 'redefinida'],
+            usuarioId: $usuarioId,
         );
     }
 }

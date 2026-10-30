@@ -6,6 +6,7 @@ use App\Exceptions\OneDriveNaoConfiguradoException;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 use LogicException;
 
 class AppServiceProvider extends ServiceProvider
@@ -25,6 +26,20 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->registrarMacrosDeMigracao();
         $this->registrarDiscoOneDrive();
+        $this->definirRegraDeSenha();
+    }
+
+    /**
+     * Senha com no mínimo 10 caracteres, letras e números. Em produção,
+     * recusa também senhas que já apareceram em vazamentos conhecidos.
+     */
+    private function definirRegraDeSenha(): void
+    {
+        Password::defaults(function (): Password {
+            $regra = Password::min(10)->letters()->numbers();
+
+            return $this->app->isProduction() ? $regra->uncompromised() : $regra;
+        });
     }
 
     /**

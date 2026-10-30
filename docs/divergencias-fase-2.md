@@ -23,3 +23,13 @@ Situação: **a revisar pelo administrador** (tarefa F2).
 |---|---|---|---|---|
 | 9 | Contexto 3.1: toda entidade tem `deleted_at`, `excluido_por`, `excluido_em`, `motivo_exclusao` | Exclusão sem motivo é bloqueada | O motivo só tem valor se for sempre preenchido | Implementação |
 | 10 | Contexto 7.4: hard delete só com aprovação, via `solicitacoes_exclusao` | Ainda não bloqueado no código | Depende da tabela `solicitacoes_exclusao` (tarefa E7) | Pendente para E7 |
+
+## Autenticação (C1)
+
+| # | Documento | Implementado | Motivo | Decisão |
+|---|---|---|---|---|
+| 11 | Documentos não definem regra de senha | Mínimo de 10 caracteres, com letras e números. Em produção, recusa senhas que já apareceram em vazamentos conhecidos | Escritório guarda dados sigilosos de clientes | Implementação, a confirmar |
+| 12 | Documentos não definem limite de tentativas | 5 tentativas erradas por e-mail e IP bloqueiam a entrada por 1 minuto | Proteção contra adivinhação de senha | Implementação, a confirmar |
+| 13 | Especificação 1: usuário "ativo" | Coluna `ativo` em `users`. Usuário inativo não entra, e a tentativa é auditada como falha | Administrador ativa e desativa usuários (especificação, seção de segurança) | Implementação |
+| 14 | CLAUDE.md: usar a tabela nativa `users` | Mantidas as colunas nativas em inglês (`name`, `email`, `password`) | Compatibilidade com a autenticação do Laravel | Implementação |
+| 15 | Especificação: recuperação de senha exige código do autenticador | Ainda não exige | Depende do 2FA (tarefa C2) | Pendente para C2 |

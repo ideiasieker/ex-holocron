@@ -1,0 +1,15 @@
+<x-layouts.convidado titulo="Nova senha">
+    <form method="POST" action="{{ route('password.update') }}">
+        @csrf
+
+        <input type="hidden" name="token" value="{{ $token }}">
+
+        <x-campo nome="email" rotulo="E-mail" tipo="email" :value="$email" required autocomplete="username" />
+        <x-campo nome="password" rotulo="Nova senha" tipo="password" required autofocus autocomplete="new-password" />
+        <x-campo nome="password_confirmation" rotulo="Repita a nova senha" tipo="password" required autocomplete="new-password" />
+
+        <p class="mb-4 text-xs text-neutral-500">No mínimo 10 caracteres, com letras e números.</p>
+
+        <x-botao>Salvar nova senha</x-botao>
+    </form>
+</x-layouts.convidado>

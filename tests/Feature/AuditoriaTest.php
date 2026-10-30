@@ -40,8 +40,8 @@ class AuditoriaTest extends TestCase
 
     public function test_criar_editar_excluir_e_restaurar_passam_pela_fila_com_diff(): void
     {
-        Queue::fake();
         $this->actingAs($usuario = User::factory()->create());
+        Queue::fake();
 
         $contrato = ContratoTeste::create(['titulo' => 'Honorários', 'chave_secreta' => 'nao-auditar']);
         $contrato->update(['titulo' => 'Honorários revisados']);
@@ -89,7 +89,7 @@ class AuditoriaTest extends TestCase
 
         $contrato = ContratoTeste::create(['titulo' => 'Contrato social']);
 
-        $registro = LogAuditoria::query()->where('entidade_id', $contrato->id)->sole();
+        $registro = LogAuditoria::query()->where('entidade', 'contratos_teste')->where('entidade_id', $contrato->id)->sole();
 
         $this->assertSame('auditoria', $registro->getConnectionName());
         $this->assertSame(AcaoAuditoria::Criar, $registro->acao);
@@ -118,8 +118,8 @@ class AuditoriaTest extends TestCase
 
     public function test_login_logout_e_tentativa_falha_sao_auditados(): void
     {
-        Queue::fake();
         $usuario = User::factory()->create(['email' => 'advogado@holocron.test']);
+        Queue::fake();
 
         Auth::attempt(['email' => 'ninguem@holocron.test', 'password' => 'errada']);
         Auth::attempt(['email' => 'advogado@holocron.test', 'password' => 'errada']);

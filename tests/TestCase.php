@@ -13,4 +13,14 @@ abstract class TestCase extends BaseTestCase
      * @var list<string|null>
      */
     protected $connectionsToTransact = [null, 'auditoria'];
+
+    /**
+     * As telas não dependem do build do Vite nos testes.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutVite();
+    }
 }
