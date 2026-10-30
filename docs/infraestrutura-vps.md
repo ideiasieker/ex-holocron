@@ -26,7 +26,7 @@ Decisão: não há ambiente de desenvolvimento local como referência. Todo dese
 
 - [x] Aplicação `dev`: projeto `holocron-dev` no EasyPanel, serviços `app` (web), `worker` (fila) e `db` (MySQL 8.4), branch `develop` com deploy automático, `.env` próprio no painel. O `worker` usa `CONTAINER_ROLE=worker`.
 - [ ] Aplicação `prod`: branch `main`, banco MySQL próprio, `.env` próprio. Criar só depois da aprovação do ambiente `dev`.
-- [ ] Banco de auditoria: único para `dev` e `prod` (decisão de 30/10/2026), `u609769901_auditholocron` em `srv1281.hstgr.io:3306` (Hostinger), com o IP `177.153.20.49` liberado em MySQL Remoto. Cada registro grava o ambiente de origem (`APP_ENV`), para separar testes da produção. A primeira migração precisa de CREATE, ALTER e INDEX; depois, só SELECT e INSERT, se o painel da Hostinger permitir. Se não permitir, triggers bloqueiam UPDATE e DELETE. Credenciais só no `.env` do `app` e do `worker`, pelo painel.
+- [x] Banco de auditoria (conectado no `dev` em 30/10/2026, usuário `u609769901_log_auditoria`, sem UPDATE nem DELETE): único para `dev` e `prod` (decisão de 30/10/2026), `u609769901_auditholocron` em `srv1281.hstgr.io:3306` (Hostinger), com o IP `177.153.20.49` liberado em MySQL Remoto. Cada registro grava o ambiente de origem (`APP_ENV`), para separar testes da produção. A primeira migração precisa de CREATE, ALTER e INDEX; depois, só SELECT e INSERT, se o painel da Hostinger permitir. Se não permitir, triggers bloqueiam UPDATE e DELETE. Credenciais só no `.env` do `app` e do `worker`, pelo painel.
 - [ ] Worker de fila (`queue:work`) e Reverb configurados em cada aplicação. `dev`: pronto (WebSocket testado via Cloudflare em `holocron-dev-ws`). `prod`: pendente.
 
 ## 4. Domínios e DNS
