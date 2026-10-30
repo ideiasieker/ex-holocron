@@ -24,10 +24,10 @@ Status: seção 1 concluída em 30/10/2026, exceto a porta 3000. Demais seções
 ## 3. Aplicações
 Decisão: não há ambiente de desenvolvimento local como referência. Todo desenvolvimento e teste roda nos dois ambientes do VPS: `dev` e `prod`.
 
-- [ ] Aplicação `dev`: branch `develop`, banco MySQL próprio, `.env` próprio, domínio de testes.
+- [x] Aplicação `dev`: projeto `holocron-dev` no EasyPanel, serviços `app` (web), `worker` (fila) e `db` (MySQL 8.4), branch `develop` com deploy automático, `.env` próprio no painel. O `worker` usa `CONTAINER_ROLE=worker`.
 - [ ] Aplicação `prod`: branch `main`, banco MySQL próprio, `.env` próprio. Criar só depois da aprovação do ambiente `dev`.
 - [ ] Banco de auditoria: conexão ao MySQL remoto compartilhado, com usuário que só tem SELECT e INSERT.
-- [ ] Worker de fila (`queue:work`) e Reverb configurados em cada aplicação.
+- [ ] Worker de fila (`queue:work`) e Reverb configurados em cada aplicação. `dev`: worker pronto; Reverb pendente (pacote `laravel/reverb` ainda não instalado).
 
 ## 4. Domínios e DNS
 Os nameservers de `djuricadvocacia.com.br` estão na Cloudflare. Os registros são criados lá.
@@ -37,7 +37,7 @@ Domínios definidos:
 Decisão (30/10/2026): cada ambiente usa um subdomínio de um só nível, coberto pelo certificado gratuito da Cloudflare. Sem `www`.
 
 - [ ] `holocron.djuricadvocacia.com.br`: produção (aplicação `prod`, branch `main`).
-- [ ] `holocron-dev.djuricadvocacia.com.br`: testes (aplicação `dev`, branch `develop`).
+- [x] `holocron-dev.djuricadvocacia.com.br`: testes (aplicação `dev`, branch `develop`).
 - [ ] `holocron-ws.djuricadvocacia.com.br` e `holocron-dev-ws.djuricadvocacia.com.br`: WebSocket do Reverb, um por ambiente.
 - [ ] `cliente.djuricadvocacia.com.br`: página provisória. A interface de acesso do cliente será desenvolvida em fase posterior.
 - [ ] `painel.iekercosta.com.br`: EasyPanel (ver seção 2).
@@ -68,4 +68,4 @@ Checklist a ser conferido no painel da Cloudflare (não foi possível acessar da
 - [ ] `ufw status` mostra só 22, 80 e 443.
 - [ ] Porta 3000 não responde externamente.
 - [ ] Certificado válido em painel, holocron e cliente.
-- [ ] Aplicação `dev` responde no domínio de testes e processa um job da fila.
+- [x] Aplicação `dev` responde no domínio de testes e processa um job da fila.
