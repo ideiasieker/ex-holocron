@@ -19,7 +19,7 @@ class MatrizPermissoes
      * @var array<string, list<Perfil>>
      */
     private const ACESSO_RESTRITO = [
-        'financeiro' => [Perfil::Administrador, Perfil::AdvogadoPrincipal, Perfil::Financeiro],
+        'financeiro' => [Perfil::Administrador, Perfil::AdvogadoPrincipal, Perfil::Financeiro, Perfil::Atendimento],
         'relatorios' => [Perfil::Administrador, Perfil::AdvogadoPrincipal, Perfil::Financeiro],
         'documentos' => [Perfil::Administrador, Perfil::AdvogadoPrincipal, Perfil::Advogado, Perfil::Estagiario, Perfil::Financeiro, Perfil::Atendimento],
         'configuracoes' => [Perfil::Administrador],

@@ -59,7 +59,8 @@ Decidida pelo administrador em 30/10/2026. Substitui a regra da especificação 
 ## D35 — Matriz inicial de permissões
 Decidida pelo administrador em 30/10/2026. Completa o contexto v0.2, seção 7.1, que não dizia quem entra em cada módulo restrito.
 - **Módulos abertos** (Agenda, Contatos, Tarefas, Contratos, Procurações, Modelos, Atendimento, Casos, Clientes, Processos, Publicações, Prazos e Audiências, Busca Processual, Timesheet): todos os papéis entram, veem, criam e editam. Excluir: só Administrador e Advogado Principal.
-- **Financeiro e Relatórios:** Administrador, Advogado Principal e Financeiro.
+- **Financeiro:** Administrador, Advogado Principal, Financeiro e Atendimento (revisto em 30/10/2026, alinhado à D-113 do núcleo, que inclui Atendimento).
+- **Relatórios:** Administrador, Advogado Principal e Financeiro.
 - **Documentos:** todos os papéis, vendo só as pastas dos processos em que estão na equipe, mais as liberadas pelo administrador. Ninguém exclui arquivos pelo sistema.
 - **Configurações e Backup:** só Administrador.
 - **Auditoria:** só Administrador, apenas leitura.

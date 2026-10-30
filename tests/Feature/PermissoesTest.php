@@ -44,7 +44,7 @@ class PermissoesTest extends TestCase
             'advogado' => [false, false, false, false],
             'estagiario' => [false, false, false, false],
             'financeiro' => [true, true, true, false],
-            'atendimento' => [false, false, false, false],
+            'atendimento' => [true, true, true, false],
         ];
 
         foreach ($processos as $perfil => $esperado) {
