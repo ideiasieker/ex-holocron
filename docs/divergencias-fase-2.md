@@ -56,3 +56,13 @@ Situação: **a revisar pelo administrador** (tarefa F2).
 | 26 | Especificação 5: Relatórios e Configurações abrem em coluna secundária | Painel branco, ao lado da sidebar, um de cada vez. Os subgrupos de Configurações aparecem como linha de apoio sob cada item | A especificação não detalha o visual da coluna | Implementação |
 | 27 | Especificação 5: menu com os módulos do sistema | Itens de módulos sem permissão (D35) somem do menu. Itens sem tela pronta abrem a página "em construção" | Coerência com a matriz de permissões | Implementação |
 | 28 | Stack do CLAUDE.md inclui Alpine.js | Alpine.js instalado agora (`alpinejs` no package.json) | Primeira tela que precisa dele | Stack definida no CLAUDE.md |
+
+## Clientes, partes e contatos (E1)
+
+| # | Documento | Implementado | Motivo | Decisão |
+|---|---|---|---|---|
+| 29 | Tarefa E1 e modelo 1.0: tabelas `clientes`, `partes`, `processo_parte` e `contatos` | Só `contatos` (PF ou PJ, perfil Contato ou Cliente) e `qualificacoes`. O vínculo contato ↔ processo/caso, com a qualificação, entra na E2, junto com as tabelas de processos e casos | Decisões do núcleo D-02, D-03, D-56, D-90, D-93 | D37, administrador, 30/10/2026 |
+| 30 | Modelo 1.0, contato.tipo (cliente, parte contrária, advogado, perito, tribunal, fornecedor) | Substituído por `tipo_pessoa` (PF/PJ) e pelo perfil; a função da pessoa vai na qualificação do vínculo | D-90 | D37 |
+| 31 | D-61: qualificações editáveis, sem lista inicial | Lista inicial: Cliente, Parte contrária, Terceiro interessado, Representante legal, Testemunha, Perito, Assistente técnico. Só "Cliente" torna o contato Cliente | D-93 interpretada: vira Cliente quem é vinculado **como cliente** | A confirmar |
+| 32 | D-95: tratamento é lista fixa, sem os valores | Coluna `tratamento` como texto curto; a lista entra com a tela de contatos | Valores não definidos | Pendente para a Fase 3 |
+| 33 | Núcleo: atendimentos (D-77 a D-89) | Ainda sem tabela: não está na lista do bloco E | Tarefas da Fase 2 não incluem `atendimentos` | A confirmar |
