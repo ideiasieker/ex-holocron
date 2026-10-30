@@ -33,7 +33,8 @@ use LogicException;
  * - Honorário sem regra não é pago (D19).
  * - Lançamento feito por quem não é administrador avisa o administrador
  *   (D-115). Pagamento informado aguarda aprovação dele (D-114).
- * - Beneficiário com bloqueio ativo tem a parte retida (D20, D22).
+ * - A parte do beneficiário fica retida só nos honorários do processo ou caso
+ *   em que ele tem tarefa ou prazo atrasado (D20, D22, D46).
  * - Reenvio da mesma chave de idempotência devolve o lançamento existente.
  */
 class Financeiro
@@ -250,8 +251,9 @@ class Financeiro
                 : (int) floor($totalCentavos * ((float) $item->percentual) / 100);
             $distribuido += $centavos;
 
+            // Retém só se o atraso é do mesmo processo ou caso deste lançamento (D46).
             $bloqueios = $item->beneficiario_tipo === TipoBeneficiario::Usuario
-                ? BloqueioHonorario::query()->ativos()->where('usuario_id', $item->beneficiario_id)->get()
+                ? BloqueioHonorario::query()->queAlcancam($item->beneficiario_id, $lancamento->processo_id, $lancamento->caso_id)->get()
                 : collect();
 
             $linha = $lancamento->rateio()->create([

@@ -261,7 +261,11 @@ class FinanceiroTest extends TestCase
         Notification::fake();
         $regra = $this->regra502030();
         $processo = Processo::factory()->create(['regra_rateio_id' => $regra->id]);
+        $outroProcesso = Processo::factory()->create(['regra_rateio_id' => $regra->id]);
         $bloqueios = app(BloqueiosHonorario::class);
+
+        // Honorário lançado antes do atraso, ainda não pago: também fica retido (D46).
+        $anterior = $this->honorario(500, ['processo_id' => $processo->id]);
 
         app(Tarefas::class)->criar([
             'descricao' => 'Juntar procuração',
@@ -278,18 +282,29 @@ class FinanceiroTest extends TestCase
         Notification::assertSentTo($this->administrador, Aviso::class, fn (Aviso $aviso): bool => $aviso->tipo === 'honorarios_bloqueados');
         Notification::assertSentTo($this->socio30, Aviso::class, fn (Aviso $aviso): bool => $aviso->tipo === 'honorarios_retidos' && str_contains($aviso->mensagem, $processo->numeroCnjFormatado()));
 
+        $parteAnterior = $anterior->rateio()->where('beneficiario_tipo', 'usuario')->where('beneficiario_id', $this->socio30->id)->sole();
+        $this->assertSame(SituacaoRateio::Retido, $parteAnterior->situacao);
+
         $lancamento = $this->honorario(1000, ['processo_id' => $processo->id]);
         $linhas = $lancamento->rateio()->orderBy('id')->get();
 
         $this->assertSame([SituacaoRateio::Previsto, SituacaoRateio::Retido, SituacaoRateio::Previsto], $linhas->pluck('situacao')->all());
-        $retido = ValorRetido::query()->sole();
+        $retido = ValorRetido::query()->where('lancamento_rateio_id', $linhas[1]->id)->sole();
         $this->assertSame('300.00', $retido->valor);
         $this->assertSame([$processo->id], $retido->processos_ids);
 
+        // Processo sem atraso: os honorários do mesmo sócio seguem normais.
+        $semAtraso = $this->honorario(1000, ['processo_id' => $outroProcesso->id]);
+        $parteSemAtraso = $semAtraso->rateio()->where('beneficiario_tipo', 'usuario')->where('beneficiario_id', $this->socio30->id)->sole();
+        $this->assertSame(SituacaoRateio::Previsto, $parteSemAtraso->situacao);
+        $this->financeiro->registrarPagamento($semAtraso, $this->administrador);
+        $this->financeiro->pagarHonorario($parteSemAtraso, $this->administrador);
+        $this->assertSame(SituacaoRateio::Pago, $parteSemAtraso->fresh()->situacao);
+
         $painel = $this->financeiro->painelHonorarios()->keyBy(fn (array $linha): int => $linha['usuario']->id);
         $this->assertTrue($painel[$this->socio30->id]['bloqueado']);
-        $this->assertSame('300.00', $painel[$this->socio30->id]['retido']);
-        $this->assertSame('500.00', $painel[$this->socio50->id]['previsto']);
+        $this->assertSame('450.00', $painel[$this->socio30->id]['retido']);
+        $this->assertSame('1250.00', $painel[$this->socio50->id]['previsto']);
 
         $bloqueio = BloqueioHonorario::query()->sole();
 
@@ -303,8 +318,9 @@ class FinanceiroTest extends TestCase
 
         $this->assertFalse($bloqueios->estaBloqueado($this->socio30));
         $this->assertSame(SituacaoRateio::Liberado, $linhas[1]->fresh()->situacao);
+        $this->assertSame(SituacaoRateio::Liberado, $parteAnterior->fresh()->situacao);
         $this->assertNotNull($retido->fresh()->liberado_em);
-        Notification::assertSentTo($this->administrador, Aviso::class, fn (Aviso $aviso): bool => $aviso->tipo === 'honorarios_liberados' && $aviso->dados['valor'] === 300.0);
+        Notification::assertSentTo($this->administrador, Aviso::class, fn (Aviso $aviso): bool => $aviso->tipo === 'honorarios_liberados' && $aviso->dados['valor'] === 450.0);
         $this->assertTrue(LogAuditoria::query()->where('acao', AcaoAuditoria::LiberarBloqueio)->where('entidade_id', $bloqueio->id)->exists());
 
         $this->financeiro->registrarPagamento($lancamento, $this->administrador);

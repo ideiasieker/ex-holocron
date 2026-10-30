@@ -136,6 +136,13 @@ Decidida pelo administrador em 30/10/2026. Ajusta a D35.
 - O financeiro alimenta os relatórios. Os relatórios com valores (Advogado, Cliente, Indicação, Honorários e Impostos) são vistos só por Administrador e Advogado Principal (módulo "Relatórios financeiros").
 - Os demais relatórios (Área, Audiências, Estagiário, Tarefas e Atendimentos) seguem a D35: Administrador, Advogado Principal e Financeiro.
 
+## D46 — Retenção de honorários por processo
+Decidida pelo administrador em 30/10/2026. Detalha as D20 e D22.
+- A retenção vale só para os honorários do processo (ou caso) em que o usuário tem tarefa ou prazo que perdeu a data.
+- Ficam retidos os honorários ainda não pagos desse processo: os já previstos antes do atraso e os que entrarem depois.
+- Honorários de processos sem atraso continuam liberados e podem ser pagos normalmente.
+- Ao liberar o bloqueio, sem outro atraso no mesmo processo, os valores retidos ali são liberados e o administrador recebe o total a pagar (D24).
+
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.
 - `emails_sincronizados`: incluir `direcao` (recebido ou enviado), `alias_id`, `usuario_id`, `thread_id`, `processo_id` (nullable) e `lixeira` (soft delete).
