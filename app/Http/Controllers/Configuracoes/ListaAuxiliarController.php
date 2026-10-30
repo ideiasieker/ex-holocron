@@ -1,0 +1,158 @@
+<?php
+
+namespace App\Http\Controllers\Configuracoes;
+
+use App\Enums\Polo;
+use App\Http\Controllers\Controller;
+use App\Models\Qualificacao;
+use App\Support\ListasAuxiliares;
+use App\Support\NormalizadorBusca;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+
+/**
+ * Configurações > Sistema > Listas: o administrador acrescenta, edita,
+ * desativa e exclui itens das listas auxiliares (D38, D41).
+ */
+class ListaAuxiliarController extends Controller
+{
+    public function index(string $lista): View
+    {
+        $definicao = $this->definicao($lista);
+
+        return view('configuracoes.listas', [
+            'listas' => ListasAuxiliares::todas(),
+            'lista' => $lista,
+            'definicao' => $definicao,
+            'itens' => $definicao['model']::query()->orderBy('nome')->get(),
+            'polos' => Polo::cases(),
+        ]);
+    }
+
+    public function store(Request $request, string $lista): RedirectResponse
+    {
+        $definicao = $this->definicao($lista);
+        $dados = $this->validar($request, $lista);
+
+        $this->garantirNomeUnico($definicao['model'], $dados['nome']);
+
+        $definicao['model']::create($dados);
+
+        return $this->voltar($lista, ucfirst($definicao['singular'])." \"{$dados['nome']}\" incluída.");
+    }
+
+    public function update(Request $request, string $lista, int $id): RedirectResponse
+    {
+        $definicao = $this->definicao($lista);
+        $item = $definicao['model']::query()->findOrFail($id);
+        $dados = [...$this->validar($request, $lista), 'ativo' => $request->boolean('ativo')];
+
+        $this->garantirNomeUnico($definicao['model'], $dados['nome'], $item->getKey());
+        $this->protegerQualificacaoCliente($item, $dados);
+
+        $item->update($dados);
+
+        return $this->voltar($lista, ucfirst($definicao['singular'])." \"{$item->nome}\" atualizada.");
+    }
+
+    public function destroy(Request $request, string $lista, int $id): RedirectResponse
+    {
+        $definicao = $this->definicao($lista);
+        $item = $definicao['model']::query()->findOrFail($id);
+
+        $motivo = $request->validate(
+            ['motivo' => ['required', 'string', 'max:500']],
+            ['motivo.required' => 'Informe o motivo da exclusão.'],
+        )['motivo'];
+
+        $this->protegerQualificacaoCliente($item, ['ativo' => false, 'representa_cliente' => false]);
+
+        $item->excluir($motivo);
+
+        return $this->voltar($lista, ucfirst($definicao['singular'])." \"{$item->nome}\" excluída.");
+    }
+
+    /**
+     * @return array{model: class-string<Model>, rotulo: string, singular: string}
+     */
+    private function definicao(string $lista): array
+    {
+        return ListasAuxiliares::buscar($lista) ?? abort(404);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validar(Request $request, string $lista): array
+    {
+        $regras = ['nome' => ['required', 'string', 'max:80']];
+
+        if ($lista === 'qualificacoes') {
+            $regras['polo'] = ['nullable', Rule::enum(Polo::class)];
+            $regras['representa_cliente'] = ['boolean'];
+        }
+
+        $dados = $request->validate($regras, ['nome.required' => 'Informe o nome.']);
+
+        if ($lista === 'qualificacoes') {
+            $dados['polo'] = $dados['polo'] ?? null;
+            $dados['representa_cliente'] = $request->boolean('representa_cliente');
+        }
+
+        return $dados;
+    }
+
+    /**
+     * @param  class-string<Model>  $model
+     *
+     * @throws ValidationException
+     */
+    private function garantirNomeUnico(string $model, string $nome, ?int $ignorarId = null): void
+    {
+        $existente = $model::withTrashed()
+            ->where('nome_busca', NormalizadorBusca::normalizar($nome))
+            ->when($ignorarId, fn ($consulta) => $consulta->whereKeyNot($ignorarId))
+            ->first();
+
+        if ($existente !== null) {
+            throw ValidationException::withMessages([
+                'nome' => $existente->trashed()
+                    ? "\"{$existente->nome}\" já existe, mas foi excluído. Peça a restauração em vez de criar de novo."
+                    : "\"{$existente->nome}\" já existe na lista.",
+            ]);
+        }
+    }
+
+    /**
+     * A abertura de casos e processos precisa de uma qualificação ativa que
+     * represente cliente (D39).
+     *
+     * @param  array<string, mixed>  $dados
+     *
+     * @throws ValidationException
+     */
+    private function protegerQualificacaoCliente(Model $item, array $dados): void
+    {
+        if (! $item instanceof Qualificacao || ! $item->representa_cliente || ! $item->ativo) {
+            return;
+        }
+
+        $continuaValendo = ($dados['ativo'] ?? true) && ($dados['representa_cliente'] ?? true);
+        $outras = Qualificacao::query()->where('representa_cliente', true)->where('ativo', true)->whereKeyNot($item->getKey())->exists();
+
+        if (! $continuaValendo && ! $outras) {
+            throw ValidationException::withMessages([
+                'nome' => "\"{$item->nome}\" é a única qualificação de cliente ativa. Casos e processos precisam dela.",
+            ]);
+        }
+    }
+
+    private function voltar(string $lista, string $mensagem): RedirectResponse
+    {
+        return redirect()->route('configuracoes.listas.index', $lista)->with('status', $mensagem);
+    }
+}

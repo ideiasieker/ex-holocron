@@ -181,7 +181,7 @@ class Menu
                 'itens' => [
                     ['rotulo' => 'Usuários', 'modulo' => Modulo::Configuracoes, 'rota' => 'usuarios.index'],
                     ['rotulo' => 'Permissões', 'modulo' => Modulo::Configuracoes],
-                    ['rotulo' => 'Sistema', 'modulo' => Modulo::Configuracoes],
+                    ['rotulo' => 'Sistema', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.listas.inicio', 'filhos' => ['Áreas', 'Tratamentos', 'Qualificações']],
                     ['rotulo' => 'Integrações', 'modulo' => Modulo::Configuracoes, 'filhos' => ['OneDrive', 'Conta Google', 'Inteligência Artificial']],
                     ['rotulo' => 'WhatsApp Business', 'modulo' => Modulo::Configuracoes, 'filhos' => ['Atendentes', 'Tratamentos', 'Respostas']],
                     ['rotulo' => 'Fluxos de tarefas', 'modulo' => Modulo::Configuracoes, 'filhos' => ['Atendimento', 'Financeiro', 'Jurídico', 'Cliente']],

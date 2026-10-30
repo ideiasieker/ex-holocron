@@ -105,6 +105,13 @@ Decidida pelo administrador em 30/10/2026.
 - "Convertido" não é situação. A transformação de caso em processo é registrada no histórico do caso (`caso_linha_tempo`), com quem fez, data e hora. O caso também guarda `convertido_em` e `convertido_por`.
 - O filtro "Convertidos" (D-23b) usa o processo gerado pelo caso.
 
+## D41 — Tela de listas em Configurações
+Decidida pelo administrador em 30/10/2026. Antecipa para a Fase 2 a tela prevista na D38.
+- Em Configurações > Sistema, a tela "Listas do sistema" permite incluir, editar, desativar e excluir (com motivo) áreas, tratamentos e qualificações.
+- Só administradores veem e usam a tela (permissão Configurações > Editar, D35).
+- Nomes não se repetem, mesmo com acento ou maiúscula diferente. Item desativado continua nos registros antigos, mas sai das opções de escolha.
+- A qualificação de cliente ativa não pode ser desativada nem excluída se for a única: casos e processos precisam dela (D39).
+
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.
 - `emails_sincronizados`: incluir `direcao` (recebido ou enviado), `alias_id`, `usuario_id`, `thread_id`, `processo_id` (nullable) e `lixeira` (soft delete).

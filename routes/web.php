@@ -6,9 +6,11 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RecuperarSenhaController;
 use App\Http\Controllers\Auth\RedefinirSenhaController;
 use App\Http\Controllers\Auth\SegurancaController;
+use App\Http\Controllers\Configuracoes\ListaAuxiliarController;
 use App\Http\Controllers\EmConstrucaoController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\UsuarioDoisFatoresController;
+use App\Support\ListasAuxiliares;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -53,4 +55,18 @@ Route::middleware('auth')->group(function () {
         Route::post('/usuarios/{usuario}/dois-fatores/dispensar', [UsuarioDoisFatoresController::class, 'dispensar'])->name('usuarios.dois-fatores.dispensar');
         Route::post('/usuarios/{usuario}/dois-fatores/exigir', [UsuarioDoisFatoresController::class, 'exigir'])->name('usuarios.dois-fatores.exigir');
     });
+
+    // Configurações > Sistema > Listas: só quem edita Configurações (administrador, D35, D41).
+    Route::middleware('can:configuracoes.editar')
+        ->prefix('configuracoes/listas')
+        ->name('configuracoes.listas.')
+        ->controller(ListaAuxiliarController::class)
+        ->whereIn('lista', array_keys(ListasAuxiliares::todas()))
+        ->group(function () {
+            Route::redirect('/', '/configuracoes/listas/areas')->name('inicio');
+            Route::get('/{lista}', 'index')->name('index');
+            Route::post('/{lista}', 'store')->name('store');
+            Route::put('/{lista}/{id}', 'update')->whereNumber('id')->name('update');
+            Route::delete('/{lista}/{id}', 'destroy')->whereNumber('id')->name('destroy');
+        });
 });
