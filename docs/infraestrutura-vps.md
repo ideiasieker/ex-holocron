@@ -99,7 +99,7 @@ Regras:
 ## 7. Backups
 Decisão de 30/10/2026: três destinos.
 - [x] **VPS (local):** destino "Local Disk" do EasyPanel, em `/etc/easypanel/backups/<projeto>/`. Restauração rápida, mas não protege contra perda do servidor.
-- [ ] **Google Drive:** destino "Google Drive" criado no EasyPanel; falta autorizar a conta Google no painel (OAuth). É a cópia fora do servidor.
+- [x] **Google Drive:** destino "Google Drive" conectado no EasyPanel e testado em 30/10/2026 (pasta de teste `holocron-teste`, pode ser apagada). É a cópia fora do servidor.
 - [x] **Download:** cópia manual pelo painel, antes de cada deploy de produção (seção 6, passo 5).
 
 Agendamentos (o painel usa UTC; `0 6 * * *` = 03:00 em Brasília):
