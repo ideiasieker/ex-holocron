@@ -114,4 +114,20 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Verificação em duas etapas (2FA TOTP)
+    |--------------------------------------------------------------------------
+    |
+    | Obrigatória para todos os usuários. "Confiar neste navegador" dispensa
+    | o código no mesmo navegador pelo número de dias definido.
+    |
+    */
+
+    'dois_fatores' => [
+        'confiar_navegador_dias' => (int) env('AUTH_CONFIAR_NAVEGADOR_DIAS', 30),
+        'codigos_recuperacao' => 8,
+        'emissor' => env('AUTH_DOIS_FATORES_EMISSOR', 'Holocron'),
+    ],
+
 ];

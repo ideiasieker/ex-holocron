@@ -15,7 +15,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'email', 'password', 'ativo'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'dois_fatores_segredo', 'dois_fatores_codigos_recuperacao', 'dois_fatores_ultimo_passo'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -32,6 +32,10 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'ativo' => 'boolean',
+            'dois_fatores_segredo' => 'encrypted',
+            'dois_fatores_codigos_recuperacao' => 'array',
+            'dois_fatores_confirmado_em' => 'datetime',
+            'dois_fatores_ultimo_passo' => 'integer',
         ];
     }
 
@@ -41,6 +45,11 @@ class User extends Authenticatable
     public function camposPesquisaveis(): array
     {
         return ['name'];
+    }
+
+    public function temDoisFatoresAtivo(): bool
+    {
+        return filled($this->dois_fatores_segredo) && $this->dois_fatores_confirmado_em !== null;
     }
 
     /**

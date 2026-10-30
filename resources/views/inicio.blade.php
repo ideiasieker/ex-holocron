@@ -17,6 +17,8 @@
             <h1 class="text-lg font-semibold">Olá, {{ auth()->user()->name }}.</h1>
             <p class="mt-2 text-sm text-neutral-600">Você entrou no Holocron. O painel completo chega nas próximas etapas.</p>
 
+            <p class="mt-4 text-sm"><a href="{{ route('senha.edit') }}" class="text-[#6F6A32] hover:underline">Alterar senha</a></p>
+
             <form method="POST" action="{{ route('logout') }}" class="mt-6">
                 @csrf
                 <button type="submit" class="rounded-[9px] bg-black px-4 py-2 text-sm font-semibold text-white">Sair</button>

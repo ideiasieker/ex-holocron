@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ExigirDoisFatores;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // O app roda atrás do Traefik (EasyPanel) e da Cloudflare: confia nos
         // cabeçalhos X-Forwarded-* para gerar URLs com https e o domínio certo.
         $middleware->trustProxies(at: '*');
+
+        // 2FA obrigatório em todas as rotas web de usuário autenticado.
+        $middleware->appendToGroup('web', ExigirDoisFatores::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

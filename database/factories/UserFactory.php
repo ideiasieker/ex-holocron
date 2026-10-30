@@ -18,6 +18,16 @@ class UserFactory extends Factory
     protected static ?string $password;
 
     /**
+     * Segredo TOTP fixo dos testes (base32, 32 caracteres).
+     */
+    public const SEGREDO_DOIS_FATORES = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
+
+    /**
+     * Código de recuperação válido dos usuários com 2FA de teste.
+     */
+    public const CODIGO_RECUPERACAO = 'abcde-12345';
+
+    /**
      * Define the model's default state.
      *
      * @return array<string, mixed>
@@ -51,6 +61,18 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'ativo' => false,
+        ]);
+    }
+
+    /**
+     * Usuário com o autenticador já cadastrado.
+     */
+    public function comDoisFatores(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'dois_fatores_segredo' => self::SEGREDO_DOIS_FATORES,
+            'dois_fatores_codigos_recuperacao' => [Hash::make(self::CODIGO_RECUPERACAO)],
+            'dois_fatores_confirmado_em' => now(),
         ]);
     }
 }

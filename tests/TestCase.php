@@ -2,6 +2,8 @@
 
 namespace Tests;
 
+use App\Models\User;
+use App\Services\DoisFatores;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
@@ -22,5 +24,17 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         $this->withoutVite();
+    }
+
+    /**
+     * Autentica o usuário com o 2FA já verificado nesta sessão.
+     */
+    protected function entrarComDoisFatores(?User $usuario = null): User
+    {
+        $usuario ??= User::factory()->comDoisFatores()->create();
+
+        $this->actingAs($usuario)->withSession([DoisFatores::SESSAO_VERIFICADO => $usuario->id]);
+
+        return $usuario;
     }
 }

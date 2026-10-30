@@ -120,10 +120,10 @@ class AutenticacaoTest extends TestCase
 
     public function test_usuario_autenticado_ve_o_inicio_e_nao_a_tela_de_entrada(): void
     {
-        $usuario = User::factory()->create(['name' => 'Tomas']);
+        $this->entrarComDoisFatores(User::factory()->comDoisFatores()->create(['name' => 'Tomas']));
 
-        $this->actingAs($usuario)->get('/')->assertOk()->assertSee('Olá, Tomas.');
-        $this->actingAs($usuario)->get(route('login'))->assertRedirect(route('inicio'));
+        $this->get('/')->assertOk()->assertSee('Olá, Tomas.');
+        $this->get(route('login'))->assertRedirect(route('inicio'));
     }
 
     public function test_pedido_de_redefinicao_envia_link_ao_usuario(): void
