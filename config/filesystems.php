@@ -30,6 +30,18 @@ return [
 
     'disks' => [
 
+        // Fonte única de arquivos do Holocron (D02). O adaptador do Microsoft
+        // Graph entra na Fase 4; até lá, o disco só valida a configuração.
+        'onedrive' => [
+            'driver' => 'onedrive',
+            'tenant_id' => env('ONEDRIVE_TENANT_ID'),
+            'client_id' => env('ONEDRIVE_CLIENT_ID'),
+            'client_secret' => env('ONEDRIVE_CLIENT_SECRET'),
+            'drive_id' => env('ONEDRIVE_DRIVE_ID'),
+            'root' => env('ONEDRIVE_ROOT', 'Holocron'),
+            'throw' => true,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
