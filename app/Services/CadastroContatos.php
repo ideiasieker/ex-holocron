@@ -1,0 +1,194 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\TipoPessoa;
+use App\Models\Contato;
+use App\Models\Tarefa;
+use App\Models\User;
+use App\Support\Avisos;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Cadastro e edição do contato com telefones, e-mails e endereços
+ * (especificação 8.1, Clientes). Cuida também dos avisos do núcleo:
+ * contato sem CPF ou CNPJ (D-92) e data de óbito (D-98 a D-101).
+ */
+class CadastroContatos
+{
+    public const AVISO_SEM_DOCUMENTO = 'contato_sem_documento';
+
+    public const AVISO_OBITO = 'contato_falecido';
+
+    /**
+     * @param  array<string, mixed>  $dados  Campos do contato, mais "telefones", "emails", "enderecos" e "responsavel_espolio_nome".
+     */
+    public function criar(array $dados): Contato
+    {
+        $contato = DB::transaction(function () use ($dados): Contato {
+            $contato = new Contato;
+            $this->preencher($contato, $dados);
+            $contato->save();
+            $this->sincronizarListas($contato, $dados);
+
+            return $contato;
+        });
+
+        $this->avisarDocumento($contato, novo: true);
+
+        if ($contato->data_obito !== null) {
+            $this->avisarObito($contato);
+        }
+
+        return $contato;
+    }
+
+    /**
+     * @param  array<string, mixed>  $dados
+     */
+    public function atualizar(Contato $contato, array $dados): Contato
+    {
+        $tinhaDocumento = filled($contato->cpf_cnpj);
+        $tinhaObito = $contato->data_obito !== null;
+
+        DB::transaction(function () use ($contato, $dados): void {
+            $this->preencher($contato, $dados);
+            $contato->save();
+            $this->sincronizarListas($contato, $dados);
+        });
+
+        if ($tinhaDocumento !== filled($contato->cpf_cnpj)) {
+            $this->avisarDocumento($contato, novo: false);
+        }
+
+        if (! $tinhaObito && $contato->data_obito !== null) {
+            $this->avisarObito($contato);
+        }
+
+        return $contato;
+    }
+
+    /**
+     * @param  array<string, mixed>  $dados
+     */
+    private function preencher(Contato $contato, array $dados): void
+    {
+        $nomeEspolio = trim((string) ($dados['responsavel_espolio_nome'] ?? ''));
+
+        // Responsável pelo espólio cadastrado na própria ficha do falecido (D-100).
+        if ($nomeEspolio !== '' && empty($dados['responsavel_espolio_id'])) {
+            $dados['responsavel_espolio_id'] = Contato::query()->create([
+                'tipo_pessoa' => TipoPessoa::Fisica,
+                'nome' => $nomeEspolio,
+            ])->id;
+        }
+
+        $contato->fill(collect($dados)->only($contato->getFillable())->all());
+
+        if ($contato->tipo_pessoa === TipoPessoa::Juridica) {
+            $contato->pessoa_juridica_id = null;
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $dados
+     */
+    private function sincronizarListas(Contato $contato, array $dados): void
+    {
+        $this->sincronizar($contato->telefones(), $dados['telefones'] ?? []);
+        $this->sincronizar($contato->emails(), $dados['emails'] ?? []);
+        $this->sincronizar($contato->enderecos(), $dados['enderecos'] ?? []);
+    }
+
+    /**
+     * Atualiza os itens enviados, cria os novos e exclui (com motivo) os que
+     * saíram da lista. Só um item fica como principal: o marcado ou o primeiro.
+     *
+     * @param  HasMany<covariant Model, Contato>  $relacao
+     * @param  list<array<string, mixed>>  $itens
+     */
+    private function sincronizar(HasMany $relacao, array $itens): void
+    {
+        $existentes = $relacao->get()->keyBy('id');
+        $mantidos = [];
+        $temPrincipal = collect($itens)->contains(fn (array $item): bool => ! empty($item['principal']));
+
+        foreach (array_values($itens) as $posicao => $item) {
+            $item['principal'] = $temPrincipal ? ! empty($item['principal']) : $posicao === 0;
+            $id = isset($item['id']) ? (int) $item['id'] : null;
+            unset($item['id']);
+
+            if ($id !== null && $existentes->has($id)) {
+                $existentes[$id]->update($item);
+                $mantidos[] = $id;
+
+                continue;
+            }
+
+            $relacao->create($item);
+        }
+
+        foreach ($existentes->except($mantidos) as $removido) {
+            $removido->excluir('Removido na edição do contato.');
+        }
+    }
+
+    /**
+     * Contato sem CPF ou CNPJ avisa os administradores. O aviso sai da lista
+     * de não lidos quando o documento é preenchido (D-92).
+     */
+    private function avisarDocumento(Contato $contato, bool $novo): void
+    {
+        if (filled($contato->cpf_cnpj)) {
+            DatabaseNotification::query()
+                ->where('data->tipo', self::AVISO_SEM_DOCUMENTO)
+                ->where('data->contato_id', $contato->id)
+                ->whereNull('read_at')
+                ->update(['read_at' => now()]);
+
+            return;
+        }
+
+        Avisos::paraAdministradores(
+            self::AVISO_SEM_DOCUMENTO,
+            'Contato sem CPF ou CNPJ',
+            ($novo ? 'Cadastrado' : 'Alterado')." sem documento: {$contato->nome}. Complete o cadastro.",
+            ['contato_id' => $contato->id, 'url' => route('contatos.show', $contato)],
+        );
+    }
+
+    /**
+     * Data de óbito avisa os responsáveis pelos casos, processos e tarefas
+     * ligados ao contato (D-101).
+     */
+    private function avisarObito(Contato $contato): void
+    {
+        $processos = $contato->processos()->with('responsaveis')->get();
+        $casos = $contato->casos()->with('responsaveis')->get();
+
+        $tarefas = Tarefa::query()
+            ->with('responsaveis')
+            ->whereIn('processo_id', $processos->pluck('id'))
+            ->orWhereIn('caso_id', $casos->pluck('id'))
+            ->get();
+
+        $usuarios = $processos->flatMap->responsaveis
+            ->merge($casos->flatMap->responsaveis)
+            ->merge($tarefas->flatMap->responsaveis)
+            ->unique('id')
+            ->filter(fn (User $usuario): bool => $usuario->ativo);
+
+        foreach ($usuarios as $usuario) {
+            Avisos::paraUsuario(
+                $usuario,
+                self::AVISO_OBITO,
+                'Óbito de contato',
+                "Foi registrado o óbito de {$contato->nome} em {$contato->data_obito->format('d/m/Y')}. Confira os casos, processos e tarefas ligados a ele.",
+                ['contato_id' => $contato->id, 'url' => route('contatos.show', $contato)],
+            );
+        }
+    }
+}

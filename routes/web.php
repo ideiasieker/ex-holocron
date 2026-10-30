@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\RedefinirSenhaController;
 use App\Http\Controllers\Auth\SegurancaController;
 use App\Http\Controllers\BuscaGlobalController;
 use App\Http\Controllers\Configuracoes\ListaAuxiliarController;
+use App\Http\Controllers\ContatoController;
 use App\Http\Controllers\CronometroController;
 use App\Http\Controllers\EmConstrucaoController;
 use App\Http\Controllers\NotificacaoController;
@@ -51,6 +52,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/notificacoes', [NotificacaoController::class, 'index'])->name('notificacoes.index');
     Route::post('/notificacoes/lidas', [NotificacaoController::class, 'marcarTodasComoLidas'])->name('notificacoes.lidas');
     Route::post('/cronometro/parar', [CronometroController::class, 'parar'])->name('cronometro.parar');
+
+    // Contatos e Clientes (Fase 3, bloco A). Módulo aberto: todos os perfis entram (D35).
+    Route::middleware('can:contatos.acessar')->group(function () {
+        Route::get('/contatos/buscar', [ContatoController::class, 'buscar'])->middleware('throttle:120,1')->name('contatos.buscar');
+        Route::resource('contatos', ContatoController::class);
+    });
+    Route::get('/clientes', [ContatoController::class, 'clientes'])->name('clientes.index');
 
     Route::get('/conta/senha', [AlterarSenhaController::class, 'edit'])->name('senha.edit');
     Route::put('/conta/senha', [AlterarSenhaController::class, 'update'])->name('senha.update');

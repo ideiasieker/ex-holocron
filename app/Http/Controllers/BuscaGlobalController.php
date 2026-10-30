@@ -42,7 +42,7 @@ class BuscaGlobalController extends Controller
                 ->map(fn (Contato $contato): array => [
                     'titulo' => $contato->nome,
                     'detalhe' => $contato->perfil->rotulo(),
-                    'url' => route('em-construcao', 'area-de-trabalho-contatos'),
+                    'url' => route('contatos.show', $contato),
                 ]));
         }
 

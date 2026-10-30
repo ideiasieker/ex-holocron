@@ -7,6 +7,8 @@
         ->mapWithKeys(fn (array $grupo): array => [$grupo['chave'] => $grupo['estado'] === 'aberto'])
         ->all();
     $urlAtual = url()->current();
+    // Item ativo também nas páginas internas (ex.: /contatos/123 ativa Contatos).
+    $itemAtivo = fn (array $item): bool => $urlAtual === $item['url'] || str_starts_with($urlAtual, $item['url'].'/');
     // Versão para fundo escuro, se existir; senão, a versão recebida (fundo claro).
     $logo = asset(file_exists(public_path('images/logo-holocron.png')) ? 'images/logo-holocron.png' : 'images/logo-holocron-claro.png');
 @endphp
@@ -57,7 +59,7 @@
 
                 @foreach ($grupos as $grupo)
                     @php
-                        $grupoAtivo = collect($grupo['itens'])->contains(fn (array $item): bool => $item['url'] === $urlAtual);
+                        $grupoAtivo = collect($grupo['itens'])->contains(fn (array $item): bool => $itemAtivo($item));
                     @endphp
 
                     @if ($grupo['estado'] === 'unico')
@@ -112,8 +114,8 @@
                                         href="{{ $item['url'] }}"
                                         @class([
                                             'flex h-8 items-center rounded-pill px-3',
-                                            'bg-acento font-medium text-black' => $item['url'] === $urlAtual,
-                                            'text-texto-secundario hover:bg-superficie/70 hover:text-titulo' => $item['url'] !== $urlAtual,
+                                            'bg-acento font-medium text-black' => $itemAtivo($item),
+                                            'text-texto-secundario hover:bg-superficie/70 hover:text-titulo' => ! $itemAtivo($item),
                                         ])
                                     >{{ $item['rotulo'] }}</a>
                                 </li>
@@ -148,8 +150,8 @@
                                 href="{{ $item['url'] }}"
                                 @class([
                                     'block rounded-pill px-3 py-2',
-                                    'bg-acento-suave font-medium text-titulo' => $item['url'] === $urlAtual,
-                                    'hover:bg-areia-clara' => $item['url'] !== $urlAtual,
+                                    'bg-acento-suave font-medium text-titulo' => $itemAtivo($item),
+                                    'hover:bg-areia-clara' => ! $itemAtivo($item),
                                 ])
                             >
                                 {{ $item['rotulo'] }}

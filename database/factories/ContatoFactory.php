@@ -25,8 +25,6 @@ class ContatoFactory extends Factory
             'perfil' => PerfilContato::Contato,
             'nome' => fake('pt_BR')->name(),
             'cpf_cnpj' => fake('pt_BR')->unique()->cpf(false),
-            'email' => fake()->unique()->safeEmail(),
-            'telefone' => fake('pt_BR')->cellphoneNumber(),
             'origem' => OrigemContato::Manual,
             'ativo' => true,
         ];

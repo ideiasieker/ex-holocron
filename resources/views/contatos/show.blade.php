@@ -1,0 +1,257 @@
+@php
+    $pf = $contato->tipo_pessoa === \App\Enums\TipoPessoa::Fisica;
+    $dado = function (string $rotulo, ?string $valor): string {
+        return '<div><dt class="text-xs text-texto-secundario">'.e($rotulo).'</dt><dd class="text-sm">'.(filled($valor) ? e($valor) : '<span class="text-texto-suave">—</span>').'</dd></div>';
+    };
+    $abas = [
+        'informacoes' => 'Informações',
+        'atendimentos' => 'Atendimentos ('.$atendimentos->count().')',
+        'casos' => 'Casos ('.$casos->count().')',
+        'processos' => 'Processos ('.$processos->count().')',
+        'documentos' => 'Documentos',
+        'notificacoes' => 'Notificações ('.$notificacoes->count().')',
+    ];
+@endphp
+
+<x-layouts.app :titulo="$contato->nome">
+    <div class="mb-6 flex flex-wrap items-center gap-3">
+        <span @class([
+            'rounded-pill px-3 py-1 text-xs font-medium',
+            'bg-acento-suave text-acento-forte' => $contato->eCliente(),
+            'bg-superficie' => ! $contato->eCliente(),
+        ])>{{ $contato->perfil->rotulo() }}</span>
+        <span class="rounded-pill bg-superficie px-3 py-1 text-xs">{{ $contato->tipo_pessoa->rotulo() }}</span>
+        @unless ($contato->ativo)
+            <span class="rounded-pill bg-areia px-3 py-1 text-xs">Inativo</span>
+        @endunless
+        @if ($contato->falecido)
+            <span class="rounded-pill bg-areia px-3 py-1 text-xs">Falecido{{ $contato->data_obito ? ' em '.$contato->data_obito->format('d/m/Y') : '' }}</span>
+        @endif
+        @if (blank($contato->cpf_cnpj))
+            <span class="rounded-pill bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800">Sem {{ $pf ? 'CPF' : 'CNPJ' }}</span>
+        @endif
+
+        <div class="ml-auto flex flex-wrap gap-2">
+            @can('contatos.editar')
+                <a href="{{ route('contatos.edit', $contato) }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Editar</a>
+            @endcan
+            @can('contatos.excluir')
+                <details class="relative">
+                    <summary class="cursor-pointer list-none rounded-pill px-4 py-2 text-sm text-red-700 hover:bg-red-50">Excluir</summary>
+                    <form method="POST" action="{{ route('contatos.destroy', $contato) }}" class="absolute right-0 z-10 mt-2 w-80 rounded-card bg-superficie p-4 shadow-suave">
+                        @csrf
+                        @method('DELETE')
+                        <p class="mb-2 text-xs text-texto">O contato sai das listas, mas continua nos registros ligados a ele. Só o administrador restaura.</p>
+                        <input name="motivo" required maxlength="500" placeholder="Motivo da exclusão" class="mb-2 block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto">
+                        <button type="submit" class="w-full rounded-pill bg-red-700 px-4 py-2 text-sm font-semibold text-superficie hover:bg-red-800">Excluir contato</button>
+                    </form>
+                </details>
+            @endcan
+        </div>
+    </div>
+
+    @error('motivo')
+        <p class="mb-6 rounded-pill bg-red-50 px-4 py-3 text-sm text-red-700">{{ $message }}</p>
+    @enderror
+
+    <div x-data="{ aba: 'informacoes' }">
+        <nav class="mb-4 flex flex-wrap gap-2" aria-label="Abas da ficha">
+            @foreach ($abas as $chave => $titulo)
+                <button
+                    type="button"
+                    @click="aba = '{{ $chave }}'"
+                    :class="aba === '{{ $chave }}' ? 'bg-acento font-medium text-titulo' : 'bg-superficie text-texto hover:bg-acento-suave'"
+                    class="rounded-pill px-4 py-2 text-sm"
+                >{{ $titulo }}</button>
+            @endforeach
+        </nav>
+
+        {{-- Informações: pessoais, complementares e documentação --}}
+        <div x-show="aba === 'informacoes'" class="grid gap-6 lg:grid-cols-2">
+            <section class="rounded-card bg-superficie p-6 shadow-suave">
+                <h2 class="mb-4 font-semibold text-titulo">Informações pessoais</h2>
+                <dl class="grid gap-4 sm:grid-cols-2">
+                    {!! $dado($pf ? 'CPF' : 'CNPJ', $contato->cpfCnpjFormatado()) !!}
+                    @if ($pf)
+                        {!! $dado('Tratamento', $contato->tratamento?->nome) !!}
+                        {!! $dado('Contato da empresa', $contato->pessoaJuridica?->nome) !!}
+                    @else
+                        {!! $dado('Nome fantasia', $contato->nome_fantasia) !!}
+                        {!! $dado('Atividade econômica', $contato->atividade_economica) !!}
+                    @endif
+                    {!! $dado('Origem', $contato->origem?->rotulo()) !!}
+                    {!! $dado('Indicado por', $contato->indicadoPor?->nome) !!}
+                    {!! $dado('Responsável no escritório', $contato->responsavel?->name) !!}
+                    {!! $dado('Código da pasta', $contato->codigo_pasta) !!}
+                </dl>
+
+                @if (! $pf && $contato->pessoasDeContato->isNotEmpty())
+                    <h3 class="mb-2 mt-6 text-sm font-semibold">Pessoas de contato</h3>
+                    <ul class="space-y-1 text-sm">
+                        @foreach ($contato->pessoasDeContato as $pessoa)
+                            <li><a href="{{ route('contatos.show', $pessoa) }}" class="text-acento-forte hover:underline">{{ $pessoa->nome }}</a></li>
+                        @endforeach
+                    </ul>
+                @endif
+
+                @if (filled($contato->observacoes))
+                    <h3 class="mb-1 mt-6 text-sm font-semibold">Observações</h3>
+                    <p class="whitespace-pre-line text-sm">{{ $contato->observacoes }}</p>
+                @endif
+            </section>
+
+            <section class="rounded-card bg-superficie p-6 shadow-suave">
+                <h2 class="mb-4 font-semibold text-titulo">Telefones, e-mails e endereços</h2>
+
+                <h3 class="mb-1 text-xs text-texto-secundario">Telefones</h3>
+                <ul class="mb-4 space-y-1 text-sm">
+                    @forelse ($contato->telefones as $telefone)
+                        <li>
+                            {{ $telefone->numeroFormatado() }}
+                            @if ($telefone->descricao) <span class="text-texto-secundario">· {{ $telefone->descricao }}</span> @endif
+                            @if ($telefone->whatsapp)
+                                <a href="https://wa.me/55{{ $telefone->numero }}" target="_blank" rel="noopener" class="ml-1 text-acento-forte hover:underline">WhatsApp</a>
+                            @endif
+                            @if ($telefone->principal) <span class="ml-1 rounded-pill bg-acento-suave px-2 text-xs text-acento-forte">principal</span> @endif
+                        </li>
+                    @empty
+                        <li class="text-texto-suave">—</li>
+                    @endforelse
+                </ul>
+
+                <h3 class="mb-1 text-xs text-texto-secundario">E-mails</h3>
+                <ul class="mb-4 space-y-1 text-sm">
+                    @forelse ($contato->emails as $email)
+                        <li>
+                            <a href="mailto:{{ $email->email }}" class="text-acento-forte hover:underline">{{ $email->email }}</a>
+                            @if ($email->descricao) <span class="text-texto-secundario">· {{ $email->descricao }}</span> @endif
+                            @if ($email->principal) <span class="ml-1 rounded-pill bg-acento-suave px-2 text-xs text-acento-forte">principal</span> @endif
+                        </li>
+                    @empty
+                        <li class="text-texto-suave">—</li>
+                    @endforelse
+                </ul>
+
+                <h3 class="mb-1 text-xs text-texto-secundario">Endereços</h3>
+                <ul class="space-y-1 text-sm">
+                    @forelse ($contato->enderecos as $endereco)
+                        <li>
+                            {{ $endereco->emUmaLinha() }}
+                            @if ($endereco->descricao) <span class="text-texto-secundario">· {{ $endereco->descricao }}</span> @endif
+                            @if ($endereco->principal) <span class="ml-1 rounded-pill bg-acento-suave px-2 text-xs text-acento-forte">principal</span> @endif
+                        </li>
+                    @empty
+                        <li class="text-texto-suave">—</li>
+                    @endforelse
+                </ul>
+            </section>
+
+            <section class="rounded-card bg-superficie p-6 shadow-suave">
+                <h2 class="mb-4 font-semibold text-titulo">Informações complementares</h2>
+                <dl class="grid gap-4 sm:grid-cols-2">
+                    @if ($pf)
+                        {!! $dado('Data de nascimento', $contato->data_nascimento?->format('d/m/Y')) !!}
+                        {!! $dado('Profissão', $contato->profissao) !!}
+                        {!! $dado('Estado civil', $contato->estado_civil?->rotulo()) !!}
+                        {!! $dado('Nacionalidade', $contato->nacionalidade) !!}
+                        {!! $dado('Naturalidade', $contato->naturalidade) !!}
+                        {!! $dado('Nome da mãe', $contato->nome_mae) !!}
+                        {!! $dado('Nome do pai', $contato->nome_pai) !!}
+                    @endif
+                    {!! $dado('Banco', $contato->banco) !!}
+                    {!! $dado('Agência e conta', collect([$contato->agencia, $contato->conta])->filter()->implode(' / ')) !!}
+                    {!! $dado('Chave Pix', $contato->chave_pix ? $contato->tipo_chave_pix?->rotulo().': '.$contato->chave_pix : null) !!}
+                    @if ($contato->falecido)
+                        {!! $dado('Data do óbito', $contato->data_obito?->format('d/m/Y')) !!}
+                        <div>
+                            <dt class="text-xs text-texto-secundario">Responsável pelo espólio</dt>
+                            <dd class="text-sm">
+                                @if ($contato->responsavelEspolio)
+                                    <a href="{{ route('contatos.show', $contato->responsavelEspolio) }}" class="text-acento-forte hover:underline">{{ $contato->responsavelEspolio->nome }}</a>
+                                @else
+                                    <span class="text-texto-suave">—</span>
+                                @endif
+                            </dd>
+                        </div>
+                    @endif
+                </dl>
+            </section>
+
+            @if ($pf)
+                <section class="rounded-card bg-superficie p-6 shadow-suave">
+                    <h2 class="mb-4 font-semibold text-titulo">Documentação</h2>
+                    <dl class="grid gap-4 sm:grid-cols-2">
+                        {!! $dado('RG', collect([$contato->rg, $contato->rg_orgao_emissor])->filter()->implode(' · ')) !!}
+                        {!! $dado('CTPS', $contato->ctps) !!}
+                        {!! $dado('PIS', $contato->pis) !!}
+                        {!! $dado('Título de eleitor', $contato->titulo_eleitor) !!}
+                        {!! $dado('CNH', $contato->cnh) !!}
+                        {!! $dado('Passaporte', $contato->passaporte) !!}
+                        {!! $dado('Certificado de reservista', $contato->certificado_reservista) !!}
+                    </dl>
+                </section>
+            @endif
+        </div>
+
+        {{-- Atendimentos --}}
+        <section x-show="aba === 'atendimentos'" x-cloak class="space-y-2">
+            @forelse ($atendimentos as $atendimento)
+                <article class="rounded-card bg-superficie p-4 shadow-suave">
+                    <p class="font-medium">{{ $atendimento->realizado_em?->format('d/m/Y H:i') ?? 'Sem data' }}</p>
+                    <p class="text-sm text-texto-secundario">{{ \Illuminate\Support\Str::limit($atendimento->descricao, 160) }}</p>
+                </article>
+            @empty
+                <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhum atendimento.</p>
+            @endforelse
+        </section>
+
+        {{-- Casos --}}
+        <section x-show="aba === 'casos'" x-cloak class="space-y-2">
+            @forelse ($casos as $caso)
+                <article class="flex flex-wrap items-center gap-4 rounded-card bg-superficie p-4 shadow-suave">
+                    <p class="min-w-64 flex-1">{{ \Illuminate\Support\Str::limit($caso->descricao, 160) }}</p>
+                    <span class="text-sm text-texto-secundario">{{ $qualificacoes[$caso->pivot->qualificacao_id] ?? '' }}</span>
+                    <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $caso->situacao->rotulo() }}</span>
+                </article>
+            @empty
+                <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhum caso.</p>
+            @endforelse
+        </section>
+
+        {{-- Processos --}}
+        <section x-show="aba === 'processos'" x-cloak class="space-y-2">
+            @forelse ($processos as $processo)
+                <article class="flex flex-wrap items-center gap-4 rounded-card bg-superficie p-4 shadow-suave">
+                    <div class="min-w-64 flex-1">
+                        <p class="font-medium">{{ $processo->numeroCnjFormatado() ?? 'Extrajudicial' }}</p>
+                        <p class="text-sm text-texto-secundario">{{ $processo->tipo_acao }}</p>
+                    </div>
+                    <span class="text-sm text-texto-secundario">{{ $qualificacoes[$processo->pivot->qualificacao_id] ?? '' }}</span>
+                    <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $processo->situacao->rotulo() }}</span>
+                </article>
+            @empty
+                <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhum processo.</p>
+            @endforelse
+        </section>
+
+        {{-- Documentos --}}
+        <section x-show="aba === 'documentos'" x-cloak>
+            <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">
+                Os documentos ficam na pasta do cliente no OneDrive. A ligação com o OneDrive entra na Fase 4 (integrações).
+            </p>
+        </section>
+
+        {{-- Notificações --}}
+        <section x-show="aba === 'notificacoes'" x-cloak class="space-y-2">
+            @forelse ($notificacoes as $notificacao)
+                <article class="rounded-card bg-superficie p-4 shadow-suave">
+                    <p class="font-medium">{{ $notificacao->data['titulo'] ?? 'Aviso' }}</p>
+                    <p class="text-sm">{{ $notificacao->data['mensagem'] ?? '' }}</p>
+                    <p class="mt-1 text-xs text-texto-secundario">{{ $notificacao->created_at->format('d/m/Y H:i') }}</p>
+                </article>
+            @empty
+                <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhuma notificação sua sobre este contato.</p>
+            @endforelse
+        </section>
+    </div>
+</x-layouts.app>

@@ -2,18 +2,23 @@
 
 namespace App\Models;
 
+use App\Enums\EstadoCivil;
 use App\Enums\OrigemContato;
 use App\Enums\PerfilContato;
+use App\Enums\TipoChavePix;
 use App\Enums\TipoPessoa;
 use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\NormalizaBusca;
 use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
+use App\Support\CpfCnpj;
+use App\Support\NomeProprio;
 use Database\Factories\ContatoFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -35,9 +40,6 @@ class Contato extends Model
         'nome_fantasia',
         'cpf_cnpj',
         'tratamento_id',
-        'email',
-        'telefone',
-        'whatsapp',
         'origem',
         'indicado_por_id',
         'responsavel_id',
@@ -48,6 +50,29 @@ class Contato extends Model
         'responsavel_espolio_id',
         'observacoes',
         'ativo',
+        // Documentação (especificação 8.1).
+        'rg',
+        'rg_orgao_emissor',
+        'ctps',
+        'pis',
+        'titulo_eleitor',
+        'cnh',
+        'passaporte',
+        'certificado_reservista',
+        // Informações complementares (especificação 8.1).
+        'data_nascimento',
+        'profissao',
+        'estado_civil',
+        'nome_mae',
+        'nome_pai',
+        'naturalidade',
+        'nacionalidade',
+        'banco',
+        'agencia',
+        'conta',
+        'tipo_chave_pix',
+        'chave_pix',
+        'falecido',
     ];
 
     /**
@@ -59,9 +84,99 @@ class Contato extends Model
             'tipo_pessoa' => TipoPessoa::class,
             'perfil' => PerfilContato::class,
             'origem' => OrigemContato::class,
+            'estado_civil' => EstadoCivil::class,
+            'tipo_chave_pix' => TipoChavePix::class,
             'data_obito' => 'date',
+            'data_nascimento' => 'date',
             'ativo' => 'boolean',
+            'falecido' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Nome normalizado ao salvar (especificação 8.7). Data de óbito marca o falecimento (D-98).
+        static::saving(function (Contato $contato): void {
+            $contato->nome = NomeProprio::normalizar($contato->nome, $contato->tipo_pessoa);
+
+            if ($contato->tipo_pessoa === TipoPessoa::Juridica) {
+                $contato->nome_fantasia = NomeProprio::normalizar($contato->nome_fantasia, TipoPessoa::Juridica);
+            }
+
+            if ($contato->data_obito !== null) {
+                $contato->falecido = true;
+            }
+        });
+    }
+
+    /**
+     * @return HasMany<ContatoTelefone, $this>
+     */
+    public function telefones(): HasMany
+    {
+        return $this->hasMany(ContatoTelefone::class)->orderByDesc('principal')->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<ContatoEmail, $this>
+     */
+    public function emails(): HasMany
+    {
+        return $this->hasMany(ContatoEmail::class)->orderByDesc('principal')->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<ContatoEndereco, $this>
+     */
+    public function enderecos(): HasMany
+    {
+        return $this->hasMany(ContatoEndereco::class)->orderByDesc('principal')->orderBy('id');
+    }
+
+    /**
+     * E-mail principal, usado nas comunicações (D-78).
+     */
+    public function emailPrincipal(): ?string
+    {
+        return $this->emails->first()?->email;
+    }
+
+    public function telefonePrincipal(): ?ContatoTelefone
+    {
+        return $this->telefones->first();
+    }
+
+    /**
+     * @return BelongsToMany<Atendimento, $this>
+     */
+    public function atendimentos(): BelongsToMany
+    {
+        return $this->belongsToMany(Atendimento::class, 'atendimento_contato')->withTimestamps();
+    }
+
+    /**
+     * @return BelongsToMany<Caso, $this>
+     */
+    public function casos(): BelongsToMany
+    {
+        return $this->belongsToMany(Caso::class, 'caso_contato')
+            ->withPivot(['qualificacao_id', 'polo', 'principal'])
+            ->withTimestamps();
+    }
+
+    /**
+     * @return BelongsToMany<Processo, $this>
+     */
+    public function processos(): BelongsToMany
+    {
+        return $this->belongsToMany(Processo::class, 'processo_contato')
+            ->withPivot(['qualificacao_id', 'polo', 'principal'])
+            ->withTimestamps();
+    }
+
+    public function cpfCnpjFormatado(): ?string
+    {
+        return CpfCnpj::formatar($this->cpf_cnpj);
     }
 
     /**

@@ -54,11 +54,11 @@ class SuporteTest extends TestCase
 
     public function test_exclusao_definitiva_so_com_aprovacao_do_administrador(): void
     {
-        $contato = Contato::factory()->create(['nome' => 'Cadastro duplicado']);
+        $contato = Contato::factory()->create(['nome' => 'Cadastro Duplicado']);
         $exclusoes = app(ExclusoesDefinitivas::class);
 
         $solicitacao = $exclusoes->solicitar($contato, 'Cadastro em duplicidade.', $this->advogado);
-        $this->assertSame('Cadastro duplicado', $solicitacao->dados_registro['nome']);
+        $this->assertSame('Cadastro Duplicado', $solicitacao->dados_registro['nome']);
         $this->assertSame('contato', $solicitacao->referencia_type);
 
         try {

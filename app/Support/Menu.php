@@ -107,7 +107,7 @@ class Menu
                 'estado' => 'aberto',
                 'itens' => [
                     ['rotulo' => 'Agenda', 'modulo' => Modulo::Agenda],
-                    ['rotulo' => 'Contatos', 'modulo' => Modulo::Contatos],
+                    ['rotulo' => 'Contatos', 'modulo' => Modulo::Contatos, 'rota' => 'contatos.index'],
                     ['rotulo' => 'Mensagens'],
                     ['rotulo' => 'Tarefas', 'modulo' => Modulo::Tarefas],
                     ['rotulo' => 'Notificações', 'rota' => 'notificacoes.index'],
@@ -136,7 +136,7 @@ class Menu
                 'itens' => [
                     ['rotulo' => 'Atendimento', 'modulo' => Modulo::Atendimento],
                     ['rotulo' => 'Casos', 'modulo' => Modulo::Casos],
-                    ['rotulo' => 'Clientes', 'modulo' => Modulo::Clientes],
+                    ['rotulo' => 'Clientes', 'modulo' => Modulo::Clientes, 'rota' => 'clientes.index'],
                     ['rotulo' => 'Processos', 'modulo' => Modulo::Processos],
                     ['rotulo' => 'Publicações', 'modulo' => Modulo::Publicacoes],
                 ],
