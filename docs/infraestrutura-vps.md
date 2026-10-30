@@ -33,20 +33,19 @@ Decisão: não há ambiente de desenvolvimento local como referência. Todo dese
 Os nameservers de `djuricadvocacia.com.br` estão na Cloudflare. Os registros são criados lá.
 
 Domínios definidos:
-Decisão (30/10/2026): o endereço principal de cada ambiente é o com `www`. O endereço sem `www` redireciona para ele.
 
-- [ ] `www.holocron.djuricadvocacia.com.br`: produção (aplicação `prod`, branch `main`).
-- [ ] `holocron.djuricadvocacia.com.br`: redirecionar para `www.holocron.djuricadvocacia.com.br`.
-- [ ] `www.dev.holocron.djuricadvocacia.com.br`: testes (aplicação `dev`, branch `develop`).
-- [ ] `dev.holocron.djuricadvocacia.com.br`: redirecionar para `www.dev.holocron.djuricadvocacia.com.br`.
-- [ ] `ws.holocron.djuricadvocacia.com.br` e `ws.dev.holocron.djuricadvocacia.com.br`: WebSocket do Reverb, um por ambiente.
+Decisão (30/10/2026): cada ambiente usa um subdomínio de um só nível, coberto pelo certificado gratuito da Cloudflare. Sem `www`.
+
+- [ ] `holocron.djuricadvocacia.com.br`: produção (aplicação `prod`, branch `main`).
+- [ ] `holocron-dev.djuricadvocacia.com.br`: testes (aplicação `dev`, branch `develop`).
+- [ ] `holocron-ws.djuricadvocacia.com.br` e `holocron-dev-ws.djuricadvocacia.com.br`: WebSocket do Reverb, um por ambiente.
 - [ ] `cliente.djuricadvocacia.com.br`: página provisória. A interface de acesso do cliente será desenvolvida em fase posterior.
 - [ ] `painel.iekercosta.com.br`: EasyPanel (ver seção 2).
 
 Atenção ao configurar o Cloudflare:
-- O certificado gratuito (Universal SSL) da Cloudflare cobre só um nível abaixo do domínio (`*.djuricadvocacia.com.br`). `www.holocron`, `dev.holocron`, `www.dev.holocron` e `ws.*` ficam fora. Com proxy (nuvem laranja), esses endereços exigem o Advanced Certificate Manager (pago). Sem proxy (nuvem cinza), funcionam com o Let's Encrypt da origem, mas sem WAF, rate limiting ou Cloudflare Access, e com o IP do VPS exposto.
+- O certificado gratuito (Universal SSL) da Cloudflare cobre só um nível abaixo do domínio (`*.djuricadvocacia.com.br`). Por isso todos os endereços do Holocron têm um só nível (`holocron-dev`, `holocron-ws`), e não `dev.holocron` ou `www.holocron`.
 - O Let's Encrypt, usado pelo Traefik, valida o domínio por HTTP-01. Com o proxy da Cloudflare ativo (nuvem laranja), essa validação pode falhar. Opções: usar o desafio DNS-01 do Let's Encrypt, ou deixar o registro sem proxy durante a emissão e ativar depois.
-- O Reverb usa WebSocket. A Cloudflare suporta WebSocket na porta 443, então `ws.*` deve passar pelo proxy na 443. Não expor a porta do Reverb diretamente.
+- O Reverb usa WebSocket. A Cloudflare suporta WebSocket na porta 443, então `holocron-ws` e `holocron-dev-ws` devem passar pelo proxy na 443. Não expor a porta do Reverb diretamente.
 
 ## 4.1 Cloudflare: proteções a configurar
 Checklist a ser conferido no painel da Cloudflare (não foi possível acessar daqui; conferir e marcar):
@@ -57,7 +56,7 @@ Checklist a ser conferido no painel da Cloudflare (não foi possível acessar da
 - [ ] Bot Fight Mode ou Super Bot Fight Mode ativo. Cuidado: pode bloquear webhooks do Mercado Pago. Liberar esses caminhos por regra específica.
 - [ ] Rate limiting na tela de login e na rota de 2FA, para reduzir tentativas de força bruta.
 - [ ] Proteger o painel do EasyPanel (`painel.iekercosta.com.br`) com Cloudflare Access (login no próprio Cloudflare antes da tela). Restrição por IP não serve: os IPs de administração são dinâmicos.
-- [ ] Cloudflare Access, se possível, também para `dev.*`: o ambiente de testes não deve ficar aberto ao público.
+- [ ] Cloudflare Access, se possível, também para `holocron-dev`: o ambiente de testes não deve ficar aberto ao público.
 - [ ] Desativar caches para rotas autenticadas do Holocron (regra de "Bypass cache" para `/login`, `/2fa`, `/api/*` e área logada).
 - [ ] Proteção contra vazamento de IP real: manter o IP do VPS fora de registros de DNS antigos. Só a origem liberada no firewall da VPS para as faixas da Cloudflare, se possível.
 - [ ] Webhooks do Mercado Pago: liberar o caminho sem o desafio do WAF, mas validar a assinatura do webhook na aplicação.

@@ -18,9 +18,9 @@ Documentos de referência (fonte de verdade, nesta ordem em caso de conflito):
 ## Ambientes
 - Não existe ambiente de desenvolvimento local como referência. O sistema roda somente no VPS, em dois ambientes: teste (`dev`) e produção (`prod`).
 - Testes de funcionamento são feitos no ambiente `dev`, não na máquina local.
-- Desenvolvimento e testes: `www.dev.holocron.djuricadvocacia.com.br` (branch `develop`). O endereço sem `www` redireciona.
-- Produção: `www.holocron.djuricadvocacia.com.br` (branch `main`). O endereço sem `www` redireciona.
-- WebSocket (Reverb): usar subdomínio próprio `ws.holocron...` por ambiente, ver `docs/infraestrutura-vps.md`.
+- Desenvolvimento e testes: `holocron-dev.djuricadvocacia.com.br` (branch `develop`).
+- Produção: `holocron.djuricadvocacia.com.br` (branch `main`).
+- WebSocket (Reverb): subdomínio próprio por ambiente, `holocron-ws` e `holocron-dev-ws`, ver `docs/infraestrutura-vps.md`.
 - Cada ambiente tem banco, `.env` e `APP_KEY` próprios.
 
 ## Stack
