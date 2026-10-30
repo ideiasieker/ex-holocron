@@ -7,6 +7,7 @@ use App\Enums\GatilhoWorkflow;
 use App\Enums\NivelAcesso;
 use App\Enums\SituacaoCaso;
 use App\Models\Concerns\Auditavel;
+use App\Models\Concerns\ControlaAcesso;
 use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
 use App\Models\Concerns\VinculaContatos;
@@ -28,7 +29,17 @@ use Illuminate\Support\Facades\Auth;
 class Caso extends Model
 {
     /** @use HasFactory<CasoFactory> */
-    use Auditavel, HasFactory, RegistraExclusao, TemCodigoPublico, VinculaContatos;
+    use Auditavel, ControlaAcesso, HasFactory, RegistraExclusao, TemCodigoPublico, VinculaContatos;
+
+    /**
+     * Valores padrão iguais aos do banco, já disponíveis antes de recarregar.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'situacao' => 'aberto',
+        'nivel_acesso' => 'publico',
+    ];
 
     /**
      * @var list<string>

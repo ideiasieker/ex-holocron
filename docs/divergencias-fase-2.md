@@ -22,7 +22,7 @@ Situação: **a revisar pelo administrador** (tarefa F2).
 | # | Documento | Implementado | Motivo | Decisão |
 |---|---|---|---|---|
 | 9 | Contexto 3.1: toda entidade tem `deleted_at`, `excluido_por`, `excluido_em`, `motivo_exclusao` | Exclusão sem motivo é bloqueada | O motivo só tem valor se for sempre preenchido | Implementação |
-| 10 | Contexto 7.4: hard delete só com aprovação, via `solicitacoes_exclusao` | Ainda não bloqueado no código | Depende da tabela `solicitacoes_exclusao` (tarefa E7) | Pendente para E7 |
+| 10 | Contexto 7.4: hard delete só com aprovação do administrador, via `solicitacoes_exclusao` | Bloqueado no código: exclusão definitiva fora do serviço `ExclusoesDefinitivas` é recusada; a aprovação é só do administrador e vai para a auditoria. Restauração por usuário logado também só pelo administrador | — | Implementado na E7 |
 
 ## Autenticação (C1)
 
@@ -138,3 +138,15 @@ Situação: **a revisar pelo administrador** (tarefa F2).
 | 78 | Revisão 1.1: sem registro das execuções | Tabela `workflow_execucoes` com contexto, resultado e erro | D10: determinístico e auditável | D47 |
 | 79 | Condição do fluxo em JSON, sem formato definido | Pares "campo do evento = valor" (ou lista de valores); todas precisam bater | Simples e previsível; formatos mais ricos entram com a tela | Implementação |
 | 80 | A tarefa "Inicial" (núcleo D-87) poderia ser um fluxo | Continua fixa no código (D44) | Regra obrigatória, que não deve poder ser desligada | Implementação |
+
+## Suporte (E7)
+
+| # | Documento | Implementado | Motivo | Decisão |
+|---|---|---|---|---|
+| 81 | Contexto 6: `registros_acesso`, sem campos definidos | Quem abriu caso ou processo privado, por equipe ou em segredo de justiça, ou e-mail de outro usuário: usuário, registro, motivo, IP e data. Imutável. Cada acesso também vai para a auditoria | Núcleo D-66, D-67; D26 | Implementação |
+| 82 | Núcleo D-57, D-66: níveis de acesso do processo | Público (todos); privado (Administrador, Advogado Principal e responsáveis); por equipe (os mesmos e os membros da equipe). Segredo de justiça vale como privado | Modelo 1.0: segredo de justiça bloqueia quem não é responsável | Implementação |
+| 83 | D28 e núcleo D-32: e-mail por alias | Caixas, endereços (aliases) com dono, e-mails com direção, conversa (Message-ID/In-Reply-To) e lixeira (exclusão lógica). Senha da caixa criptografada. A sincronização IMAP entra na Fase 4 | — | Implementação |
+| 84 | D27: mensagens internas vinculáveis a processo | Tabelas `mensagens_internas` e `mensagem_destinatario`, fora da lista do bloco E | Impacto descrito em `decisoes-complementares.md` | Implementação |
+| 85 | Núcleo D-31: marcação individual de processo importante | Tabela `processo_importante` | — | Implementação |
+| 86 | `integracoes_coleta` e `processos_monitorados` | Configuração dos coletores e fila de consulta por processo; a execução entra na Fase 4. Credenciais ficam no .env | — | Implementação |
+| 87 | Tarefa E7: `caso_linha_tempo` | Já criada na E2 (D40) | — | Implementado na E2 |

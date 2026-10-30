@@ -9,6 +9,10 @@ use App\Exceptions\OneDriveNaoConfiguradoException;
 use App\Models\Atendimento;
 use App\Models\Audiencia;
 use App\Models\Caso;
+use App\Models\Contato;
+use App\Models\EmailSincronizado;
+use App\Models\Lancamento;
+use App\Models\MensagemInterna;
 use App\Models\Prazo;
 use App\Models\Processo;
 use App\Models\Publicacao;
@@ -98,6 +102,17 @@ class AppServiceProvider extends ServiceProvider
             fn (User $usuario): bool => $usuario->ativo && $usuario->perfil === Perfil::Administrador,
         );
 
+        // Restaurar registro excluído e aprovar exclusão definitiva (contexto v0.2, seção 7.3).
+        Gate::define(
+            'restaurar-registros',
+            fn (User $usuario): bool => $usuario->ativo && $usuario->perfil === Perfil::Administrador,
+        );
+
+        Gate::define(
+            'aprovar-exclusao-definitiva',
+            fn (User $usuario): bool => $usuario->ativo && $usuario->perfil === Perfil::Administrador,
+        );
+
         // Concluir e reabrir tarefa (núcleo D-44; especificação 7.4; D44).
         Gate::define(
             'conferir-tarefas',
@@ -119,6 +134,10 @@ class AppServiceProvider extends ServiceProvider
             'caso' => Caso::class,
             'atendimento' => Atendimento::class,
             'publicacao' => Publicacao::class,
+            'contato' => Contato::class,
+            'lancamento' => Lancamento::class,
+            'email' => EmailSincronizado::class,
+            'mensagem' => MensagemInterna::class,
             'usuario' => User::class,
         ]);
     }

@@ -40,7 +40,7 @@ class AuditoriaTest extends TestCase
 
     public function test_criar_editar_excluir_e_restaurar_passam_pela_fila_com_diff(): void
     {
-        $this->actingAs($usuario = User::factory()->create());
+        $this->actingAs($usuario = User::factory()->administrador()->create());
         Queue::fake();
 
         $contrato = ContratoTeste::create(['titulo' => 'Honorários', 'chave_secreta' => 'nao-auditar']);

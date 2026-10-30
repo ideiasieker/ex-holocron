@@ -73,7 +73,7 @@ class EntidadeBaseTest extends TestCase
 
     public function test_restauracao_mantem_o_id_e_limpa_os_campos_de_exclusao(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->administrador()->create());
         $entidade = EntidadeTeste::create(['nome' => 'Restaurar']);
         $idOriginal = $entidade->id;
         $codigoOriginal = $entidade->codigo_publico;

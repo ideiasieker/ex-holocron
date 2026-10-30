@@ -3,8 +3,12 @@
 namespace App\Models\Concerns;
 
 use App\Exceptions\MotivoExclusaoObrigatorioException;
+use App\Services\ExclusoesDefinitivas;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
+use LogicException;
 
 /**
  * Exclusão sempre lógica (contexto v0.2, seção 7.4), registrando quem
@@ -20,7 +24,12 @@ trait RegistraExclusao
     public static function bootRegistraExclusao(): void
     {
         static::deleting(function (self $model): void {
+            // Exclusão definitiva só com aprovação do administrador (solicitacoes_exclusao).
             if ($model->isForceDeleting()) {
+                if (! ExclusoesDefinitivas::autorizada()) {
+                    throw new LogicException('Exclusão definitiva só com aprovação do administrador: use App\Services\ExclusoesDefinitivas (contexto v0.2, seção 7.3).');
+                }
+
                 return;
             }
 
@@ -32,6 +41,13 @@ trait RegistraExclusao
         });
 
         static::restoring(function (self $model): void {
+            // Restauração só pelo administrador, com o mesmo id (contexto v0.2, seção 7.3).
+            $usuario = Auth::user();
+
+            if ($usuario !== null && Gate::forUser($usuario)->denies('restaurar-registros')) {
+                throw new AuthorizationException('Só o administrador restaura registros excluídos.');
+            }
+
             $model->excluido_por = null;
             $model->excluido_em = null;
             $model->motivo_exclusao = null;

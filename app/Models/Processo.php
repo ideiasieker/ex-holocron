@@ -9,6 +9,7 @@ use App\Enums\SituacaoProcesso;
 use App\Enums\TipoProcesso;
 use App\Exceptions\NumeroCnjInvalidoException;
 use App\Models\Concerns\Auditavel;
+use App\Models\Concerns\ControlaAcesso;
 use App\Models\Concerns\NormalizaBusca;
 use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
@@ -32,7 +33,19 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Processo extends Model
 {
     /** @use HasFactory<ProcessoFactory> */
-    use Auditavel, HasFactory, NormalizaBusca, RegistraExclusao, TemCodigoPublico, VinculaContatos;
+    use Auditavel, ControlaAcesso, HasFactory, NormalizaBusca, RegistraExclusao, TemCodigoPublico, VinculaContatos;
+
+    /**
+     * Valores padrão iguais aos do banco, já disponíveis antes de recarregar.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'tipo' => 'judicial',
+        'situacao' => 'ativo',
+        'segredo_justica' => false,
+        'nivel_acesso' => 'publico',
+    ];
 
     /**
      * @var list<string>
@@ -197,5 +210,23 @@ class Processo extends Model
     public function equipe(): BelongsTo
     {
         return $this->belongsTo(Equipe::class);
+    }
+
+    /**
+     * Usuários que marcaram o processo como importante (núcleo D-31).
+     *
+     * @return BelongsToMany<User, $this>
+     */
+    public function marcadoComoImportantePor(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'processo_importante', 'processo_id', 'usuario_id')->withTimestamps();
+    }
+
+    /**
+     * @return HasOne<ProcessoMonitorado, $this>
+     */
+    public function monitoramento(): HasOne
+    {
+        return $this->hasOne(ProcessoMonitorado::class);
     }
 }
