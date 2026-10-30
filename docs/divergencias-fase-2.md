@@ -1,7 +1,3 @@
-| 72 | Quem cria regras, escolhe a regra, aprova pagamento, paga e libera bloqueio | Administrador, Advogado Principal e Financeiro | Decisão do administrador | D51, administrador, 30/10/2026 |
-| 71 | Arredondamento do rateio não definido | Cada parte arredondada para baixo; a sobra vai para o beneficiário com a menor porcentagem (no empate, o primeiro da regra) | Decisão do administrador | D52, administrador, 30/10/2026 |
-| 22 | Documentos não definem o perfil padrão de um usuário novo | Sem padrão: o perfil é obrigatório e escolhido pelo administrador | Decisão do administrador | D50, administrador, 30/10/2026 |
-| 21 | Especificação: política global de 2FA configurável | Não existe; só a dispensa por usuário (D33) | Decisão do administrador | D50, administrador, 30/10/2026 |
 # Divergências da Fase 2
 
 Diferenças entre o que foi implementado e os documentos de referência (`decisoes-v7`, `contexto-v0.2`, `modelo-dados-revisao-1.1` e `modelo-dados-v1.0`). Nada foi corrigido em silêncio: cada item tem a origem e quem decidiu.
@@ -47,8 +43,8 @@ Situação (tarefa F2, 30/10/2026): os itens "a confirmar" foram decididos pelo 
 | 18 | Documentos não definem limite de tentativas do código | Mesmo limite do D30: 5 códigos errados bloqueiam por 1 minuto, com auditoria | Coerência com D30 | Implementação |
 | 19 | Especificação: alteração de senha exige código do autenticador | Tela provisória em `/conta/senha`, que pede senha atual e código | A tela definitiva de perfil entra na Fase 3 | Implementação |
 | 20 | Gerar novos códigos de recuperação e zerar o 2FA de quem perdeu o celular | Telas provisórias: `/conta/seguranca` (usuário) e `/usuarios` (administrador) | O cadastro completo de usuários entra na Fase 3 | Administrador, 30/10/2026 |
-| 21 | Especificação: política global de 2FA configurável | Não implementada. Só a dispensa por usuário (D33) | O administrador pediu a dispensa por usuário | A confirmar |
-| 22 | Documentos não definem o perfil padrão de um usuário novo | Coluna `perfil` com os seis papéis, padrão `atendimento`. O perfil foi criado antes do C4 porque as telas do administrador precisam dele | Perfil com menos acesso como padrão | Implementação, a confirmar no C4 |
+| 21 | Especificação: política global de 2FA configurável | Não existe; só a dispensa por usuário (D33) | Decisão do administrador | D50, administrador, 30/10/2026 |
+| 22 | Documentos não definem o perfil padrão de um usuário novo | Sem padrão: o perfil é obrigatório e escolhido pelo administrador | Decisão do administrador | D50, administrador, 30/10/2026 |
 
 ## Layout base (D1)
 
@@ -127,8 +123,8 @@ Situação (tarefa F2, 30/10/2026): os itens "a confirmar" foram decididos pelo 
 | 68 | Tarefa E5: `lancamentos.regra_rateio_id` NOT NULL bloqueando liberação (D19) | Coluna opcional; o lançamento herda a regra do processo ou do caso. Honorário sem regra não é congelado nem pago até o administrador escolher a regra | NOT NULL impediria registrar o lançamento antes da escolha, e a D19 fala em bloquear o pagamento | Implementação |
 | 69 | Modelo 1.0: rateio sobre qualquer lançamento | Só lançamento marcado como **honorário** (receita) passa pelo rateio | D21: honorário é variável, vindo de rateio | Implementação |
 | 70 | Modelo 1.0: `status` previsto, pago, atrasado, cancelado | Acrescentado "pagamento informado", que aguarda a aprovação do administrador | Núcleo D-114 | Implementação |
-| 71 | Arredondamento do rateio não definido | Cada parte é calculada em centavos; o que sobra vai para o último beneficiário da regra, e a soma sempre bate com o valor | — | Implementação |
-| 72 | Quem cria regras, escolhe a regra, aprova pagamento e libera bloqueio | Regras: Administrador e Advogado Principal (espec. 7.2). Escolher a regra (D17), dar baixa (D-114), pagar honorários e liberar bloqueio (D20): só Administrador | Texto das decisões cita o administrador | Implementação |
+| 71 | Arredondamento do rateio não definido | Cada parte arredondada para baixo; a sobra vai para o beneficiário com a menor porcentagem (no empate, o primeiro da regra) | Decisão do administrador | D52, administrador, 30/10/2026 |
+| 72 | Quem cria regras, escolhe a regra, aprova pagamento, paga e libera bloqueio | Administrador, Advogado Principal e Financeiro | Decisão do administrador | D51, administrador, 30/10/2026 |
 | 73 | D22: honorários bloqueados ficam retidos | Retidos só os honorários não pagos do processo ou caso com atraso, anteriores e posteriores ao atraso; os demais seguem normais | Decisão do administrador | D46, administrador, 30/10/2026 |
 | 74 | D20: verificação de atraso | Todo dia às 7h (Brasília). Uma pendência por usuário e tarefa/prazo; a liberação é manual e vai para a auditoria | — | Implementação |
 | 75 | Agendador | Serviço `scheduler` criado no EasyPanel (dev), com `php artisan schedule:work` e `CONTAINER_ROLE=scheduler`. Criar também na produção | Infraestrutura | Feito no dev, 30/10/2026 |
