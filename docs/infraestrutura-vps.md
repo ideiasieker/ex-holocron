@@ -105,3 +105,8 @@ Decisão de 30/10/2026: três destinos.
 Agendamentos (o painel usa UTC; `0 6 * * *` = 03:00 em Brasília):
 - [x] `holocron-dev/db`: diário às 03:00, local, retenção de 7 cópias. Testado em 30/10/2026.
 - [ ] `holocron-prod/db`: diário às 03:00, local e Google Drive. Criar junto com a produção.
+
+## 8. Conferir antes de publicar a produção
+- [x] Domínio raiz `djuricadvocacia.com.br`: Redirect Rule (301) da Cloudflare para `https://www.djuricadvocacia.com`. Testado em 30/10/2026.
+- [ ] `www.djuricadvocacia.com.br`: responde 526 (o registro `www` existe, mas a regra não o cobre). Incluir na regra (`http.host in {"djuricadvocacia.com.br" "www.djuricadvocacia.com.br"}`) ou apagar o registro.
+- [ ] Site do escritório (`djuricadvocacia.com`): respondia 503 em 30/10/2026, fora do Holocron. Confirmar que voltou, porque o redirecionamento do `.com.br` leva para lá.
