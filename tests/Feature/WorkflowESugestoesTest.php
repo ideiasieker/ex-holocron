@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AbrangenciaFeriado;
 use App\Enums\GatilhoWorkflow;
 use App\Enums\GrupoWorkflow;
 use App\Enums\OrigemSugestao;
@@ -13,6 +14,7 @@ use App\Enums\TipoAcaoWorkflow;
 use App\Enums\TipoSugestao;
 use App\Models\Area;
 use App\Models\Contato;
+use App\Models\Feriado;
 use App\Models\Prazo;
 use App\Models\Processo;
 use App\Models\Publicacao;
@@ -202,20 +204,34 @@ class WorkflowESugestoesTest extends TestCase
         $uteis = $sugestoes->registrar($processo, TipoSugestao::Prazo, OrigemSugestao::Ia, 'Contestação', [
             'dias' => 15, 'tipo_contagem' => 'dias_uteis', 'data_inicio' => '2026-11-03', 'data_fim' => '2026-11-24',
         ]);
-        $corridos = $sugestoes->registrar($processo, TipoSugestao::Prazo, OrigemSugestao::Ia, 'Prazo contratual', [
-            'dias' => 2, 'tipo_contagem' => 'dias_corridos', 'data_fim' => '2026-11-24',
-        ]);
 
         $this->assertSame('2026-11-20', $uteis->dados_propostos['data_fim']);
         $this->assertSame('2026-11-24', $uteis->dados_propostos['data_fim_legal']);
         $this->assertSame(13, $uteis->dados_propostos['dias']);
-        $this->assertSame(2, $uteis->dados_propostos['margem_dias']);
+        $this->assertSame(15, $uteis->dados_propostos['dias_legais']);
+        $this->assertSame(2, $uteis->dados_propostos['margem_dias_uteis']);
 
-        $this->assertSame('2026-11-22', $corridos->dados_propostos['data_fim']);
-        $this->assertSame(1, $corridos->dados_propostos['dias']);
+        // Prazo em dias corridos também volta 2 dias úteis: de terça para sexta (4 dias corridos).
+        $corridos = $sugestoes->registrar($processo, TipoSugestao::Prazo, OrigemSugestao::Ia, 'Prazo contratual', [
+            'dias' => 14, 'tipo_contagem' => 'dias_corridos', 'data_inicio' => '2026-11-10', 'data_fim' => '2026-11-24',
+        ]);
+
+        $this->assertSame('2026-11-20', $corridos->dados_propostos['data_fim']);
+        $this->assertSame(10, $corridos->dados_propostos['dias']);
+
+        // Feriado nacional cadastrado (20/11) não conta como dia útil: a sugestão vai para quinta, 19/11.
+        Feriado::factory()->create(['data' => '2026-11-20', 'descricao' => 'Dia da Consciência Negra']);
+        // Feriado só de outro tribunal não interfere.
+        Feriado::factory()->create(['data' => '2026-11-19', 'abrangencia' => AbrangenciaFeriado::Tribunal, 'tribunal' => 'TJSP', 'descricao' => 'Feriado local']);
+
+        $comFeriado = $sugestoes->registrar($processo, TipoSugestao::Prazo, OrigemSugestao::Ia, 'Réplica', [
+            'dias' => 15, 'tipo_contagem' => 'dias_uteis', 'data_inicio' => '2026-11-03', 'data_fim' => '2026-11-24',
+        ]);
+
+        $this->assertSame('2026-11-19', $comFeriado->dados_propostos['data_fim']);
 
         // Confirmado sem ajuste de datas, o prazo nasce com a margem.
-        $sugestoes->aceitar($uteis, $this->advogado, ['responsavel_id' => $this->advogado->id]);
+        $sugestoes->aceitar($uteis->fresh(), $this->advogado, ['responsavel_id' => $this->advogado->id]);
         $prazo = Prazo::query()->sole();
         $this->assertSame('2026-11-20', $prazo->data_fim->toDateString());
         $this->assertSame(13, $prazo->dias);

@@ -9,6 +9,7 @@ use App\Models\Processo;
 use App\Models\Publicacao;
 use App\Models\SugestaoIa;
 use App\Models\User;
+use App\Support\DiasUteis;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -19,8 +20,8 @@ use LogicException;
  * uma pessoa: ela confirma, edita ou descarta. IA nunca cria prazo sozinha:
  * o prazo só nasce no aceite, feito por um usuário ativo.
  *
- * Toda sugestão de prazo já vem com margem de segurança: 2 dias a menos que
- * o prazo legal (D48). Os valores legais ficam guardados ao lado.
+ * Toda sugestão de prazo já vem com margem de segurança: vence 2 dias úteis
+ * antes do prazo legal (D48). Os valores legais ficam guardados ao lado.
  */
 class Sugestoes
 {
@@ -40,7 +41,8 @@ class Sugestoes
     public function registrar(Model $referencia, TipoSugestao $tipo, OrigemSugestao $origem, string $conteudo, ?array $dadosPropostos = null): SugestaoIa
     {
         if ($tipo === TipoSugestao::Prazo && $dadosPropostos !== null) {
-            $dadosPropostos = $this->aplicarMargem($dadosPropostos);
+            $tribunal = $referencia instanceof Processo || $referencia instanceof Publicacao ? $referencia->tribunal : null;
+            $dadosPropostos = $this->aplicarMargem($dadosPropostos, $tribunal);
         }
 
         return SugestaoIa::create([
@@ -55,16 +57,20 @@ class Sugestoes
     }
 
     /**
-     * Sugestão de prazo conta 2 dias a menos (D48): nos dias e, se houver,
-     * no vencimento (dias úteis ou corridos, conforme a contagem). Prazo de
-     * até 2 dias fica com 1 dia.
+     * Sugestão de prazo vence sempre 2 dias úteis antes do vencimento legal
+     * (D48), qualquer que seja a contagem do prazo. Dias úteis pulam fins de
+     * semana e os feriados cadastrados (nacionais e do tribunal).
+     *
+     * Os dias acompanham: em dias úteis, 2 a menos; em dias corridos, a
+     * distância entre o início e o novo vencimento. Nunca menos que 1 dia.
      *
      * @param  array<string, mixed>  $dados
      * @return array<string, mixed>
      */
-    private function aplicarMargem(array $dados): array
+    private function aplicarMargem(array $dados, ?string $tribunal): array
     {
-        $dados['margem_dias'] = self::MARGEM_PRAZO_DIAS;
+        $dados['margem_dias_uteis'] = self::MARGEM_PRAZO_DIAS;
+        $corridos = ($dados['tipo_contagem'] ?? 'dias_uteis') === 'dias_corridos';
 
         if (is_numeric($dados['dias'] ?? null)) {
             $dados['dias_legais'] = (int) $dados['dias'];
@@ -73,10 +79,14 @@ class Sugestoes
 
         if (filled($dados['data_fim'] ?? null)) {
             $legal = Carbon::parse($dados['data_fim']);
+            $sugerido = DiasUteis::subtrair($legal, self::MARGEM_PRAZO_DIAS, $tribunal);
+
             $dados['data_fim_legal'] = $legal->toDateString();
-            $dados['data_fim'] = (($dados['tipo_contagem'] ?? 'dias_uteis') === 'dias_corridos'
-                ? $legal->copy()->subDays(self::MARGEM_PRAZO_DIAS)
-                : $legal->copy()->subWeekdays(self::MARGEM_PRAZO_DIAS))->toDateString();
+            $dados['data_fim'] = $sugerido->toDateString();
+
+            if ($corridos && filled($dados['data_inicio'] ?? null)) {
+                $dados['dias'] = max(1, (int) Carbon::parse($dados['data_inicio'])->diffInDays($sugerido));
+            }
         }
 
         return $dados;
