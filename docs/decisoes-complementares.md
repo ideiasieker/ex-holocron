@@ -80,6 +80,13 @@ Decidida pelo administrador em 30/10/2026. Segue as decisões do núcleo (D-02, 
 - Cliente não é tabela: é o perfil do contato, que passa a Cliente ao ser vinculado como cliente a um caso ou processo.
 - Parte contrária, testemunha, perito e outras são qualificações no vínculo com o caso ou processo, numa lista editável pelo administrador (D-61).
 
+## D38 — Listas auxiliares editáveis em Configurações
+Decidida pelo administrador em 30/10/2026. Complementa a D-95 do núcleo ("tratamento é lista fixa").
+- Os tratamentos do contato (Sr., Sra., Dr. etc.) são cadastrados pelo administrador numa tela de Configurações, e não fixos no código.
+- O mesmo vale para as qualificações do vínculo com caso ou processo (D-61).
+- As telas entram na Fase 3. O banco já está pronto (`tratamentos` e `qualificacoes`).
+- Confirmado também: o contato vira Cliente só quando é vinculado **como cliente** a um caso ou processo (D-93).
+
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.
 - `emails_sincronizados`: incluir `direcao` (recebido ou enviado), `alias_id`, `usuario_id`, `thread_id`, `processo_id` (nullable) e `lixeira` (soft delete).

@@ -34,7 +34,7 @@ class Contato extends Model
         'nome',
         'nome_fantasia',
         'cpf_cnpj',
-        'tratamento',
+        'tratamento_id',
         'email',
         'telefone',
         'whatsapp',
@@ -95,6 +95,14 @@ class Contato extends Model
     public function indicadoPor(): BelongsTo
     {
         return $this->belongsTo(Contato::class, 'indicado_por_id');
+    }
+
+    /**
+     * @return BelongsTo<Tratamento, $this>
+     */
+    public function tratamento(): BelongsTo
+    {
+        return $this->belongsTo(Tratamento::class);
     }
 
     /**

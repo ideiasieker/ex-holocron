@@ -8,6 +8,7 @@ use App\Enums\TipoPessoa;
 use App\Models\Contato;
 use App\Models\LogAuditoria;
 use App\Models\Qualificacao;
+use App\Models\Tratamento;
 use Database\Seeders\QualificacoesSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -78,6 +79,14 @@ class ContatoTest extends TestCase
 
         $this->assertTrue($empresa->pessoasDeContato->contains($pessoa));
         $this->assertTrue($pessoa->indicadoPor->is($indicador));
+    }
+
+    public function test_tratamento_vem_da_lista_cadastrada(): void
+    {
+        $tratamento = Tratamento::factory()->create(['nome' => 'Dra.']);
+        $contato = Contato::factory()->create(['tratamento_id' => $tratamento->id]);
+
+        $this->assertSame('Dra.', $contato->tratamento->nome);
     }
 
     public function test_exclusao_e_logica_com_motivo(): void
