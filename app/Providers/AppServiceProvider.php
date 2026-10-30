@@ -83,6 +83,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Relation::morphMap([
             'prazo' => Prazo::class,
+            'usuario' => User::class,
         ]);
     }
 

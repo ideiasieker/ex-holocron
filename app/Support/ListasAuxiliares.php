@@ -3,13 +3,14 @@
 namespace App\Support;
 
 use App\Models\Area;
+use App\Models\EstadoPrazo;
 use App\Models\Qualificacao;
 use App\Models\Tratamento;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Listas editáveis pelo administrador em Configurações (D38, D41): áreas,
- * tratamentos e qualificações.
+ * Listas editáveis pelo administrador em Configurações (D38, D41, D43):
+ * áreas, tratamentos, qualificações e estados do prazo.
  */
 class ListasAuxiliares
 {
@@ -20,6 +21,7 @@ class ListasAuxiliares
         'areas' => ['model' => Area::class, 'rotulo' => 'Áreas', 'singular' => 'área'],
         'tratamentos' => ['model' => Tratamento::class, 'rotulo' => 'Tratamentos', 'singular' => 'tratamento'],
         'qualificacoes' => ['model' => Qualificacao::class, 'rotulo' => 'Qualificações', 'singular' => 'qualificação'],
+        'estados-prazo' => ['model' => EstadoPrazo::class, 'rotulo' => 'Estados do prazo', 'singular' => 'estado do prazo'],
     ];
 
     /**

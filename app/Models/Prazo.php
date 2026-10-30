@@ -31,6 +31,7 @@ class Prazo extends Model
      */
     protected $fillable = [
         'publicacao_id',
+        'andamento_id',
         'processo_id',
         'descricao',
         'tipo',
@@ -38,7 +39,7 @@ class Prazo extends Model
         'dias',
         'tipo_contagem',
         'data_fim',
-        'situacao',
+        'estado_id',
         'responsavel_id',
         'versao',
     ];
@@ -51,7 +52,6 @@ class Prazo extends Model
         return [
             'tipo' => TipoPrazo::class,
             'tipo_contagem' => TipoContagem::class,
-            'situacao' => SituacaoPrazo::class,
             'data_inicio' => 'date',
             'data_fim' => 'date',
             'dias' => 'integer',
@@ -71,6 +71,11 @@ class Prazo extends Model
      */
     protected static function booted(): void
     {
+        // Todo prazo nasce Aberto, se outro estado não for informado.
+        static::creating(function (Prazo $prazo): void {
+            $prazo->estado_id ??= EstadoPrazo::doSistema(SituacaoPrazo::Aberto)->id;
+        });
+
         static::updating(function (Prazo $prazo): void {
             if ($prazo->isDirty(self::CAMPOS_VERSIONADOS) && ! $prazo->isDirty('versao')) {
                 throw new LogicException('Prazo não é sobrescrito: use App\Services\Prazos::recalcular(), que grava nova versão (D08).');
@@ -100,6 +105,32 @@ class Prazo extends Model
     public function processo(): BelongsTo
     {
         return $this->belongsTo(Processo::class);
+    }
+
+    /**
+     * @return BelongsTo<EstadoPrazo, $this>
+     */
+    public function estado(): BelongsTo
+    {
+        return $this->belongsTo(EstadoPrazo::class, 'estado_id');
+    }
+
+    /**
+     * O prazo está num dos estados do sistema (aberto, cumprido etc.)?
+     */
+    public function estaEm(SituacaoPrazo $situacao): bool
+    {
+        return $this->estado?->codigo === $situacao;
+    }
+
+    /**
+     * Prazo processual vindo de andamento do processo (D42).
+     *
+     * @return BelongsTo<Andamento, $this>
+     */
+    public function andamento(): BelongsTo
+    {
+        return $this->belongsTo(Andamento::class);
     }
 
     /**

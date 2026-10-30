@@ -4,11 +4,14 @@ namespace Tests\Feature;
 
 use App\Enums\AcaoAuditoria;
 use App\Enums\Perfil;
+use App\Enums\SituacaoPrazo;
 use App\Enums\SituacaoPublicacao;
 use App\Enums\SituacaoSolicitacao;
 use App\Enums\TipoContagem;
 use App\Enums\TipoPrazo;
 use App\Enums\VinculoPublicacao;
+use App\Models\Andamento;
+use App\Models\EstadoPrazo;
 use App\Models\Feriado;
 use App\Models\LogAuditoria;
 use App\Models\Prazo;
@@ -16,10 +19,12 @@ use App\Models\PrazoHistorico;
 use App\Models\Processo;
 use App\Models\Publicacao;
 use App\Models\User;
+use App\Notifications\PublicacaoSemProcesso;
 use App\Services\Prazos;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use LogicException;
 use Tests\TestCase;
 
@@ -221,6 +226,76 @@ class PublicacoesEPrazosTest extends TestCase
         $this->expectException(LogicException::class);
 
         $this->prazos->decidir($solicitacao->fresh(), true, $administrador);
+    }
+
+    public function test_publicacao_sem_processo_cadastrado_avisa_administrador_e_advogado_principal(): void
+    {
+        Notification::fake();
+        $administrador = User::factory()->administrador()->create();
+        $principal = User::factory()->create(['perfil' => Perfil::AdvogadoPrincipal]);
+        $advogado = User::factory()->create(['perfil' => Perfil::Advogado]);
+        $inativo = User::factory()->administrador()->inativo()->create();
+
+        $publicacao = Publicacao::factory()->create(['numero_processo_bruto' => '0001234-03.2026.8.19.0001']);
+
+        Notification::assertSentTo([$administrador, $principal], PublicacaoSemProcesso::class, function (PublicacaoSemProcesso $aviso, array $canais) use ($publicacao): bool {
+            return $aviso->publicacao->is($publicacao) && $canais === ['database'];
+        });
+        Notification::assertNotSentTo([$advogado, $inativo], PublicacaoSemProcesso::class);
+    }
+
+    public function test_aviso_fica_gravado_para_o_administrador(): void
+    {
+        $administrador = User::factory()->administrador()->create();
+
+        Publicacao::factory()->create(['tribunal' => 'TRT1', 'numero_processo_bruto' => '0001234-03.2026.5.01.0001']);
+
+        $aviso = $administrador->notifications()->sole();
+        $this->assertSame('usuario', $aviso->notifiable_type);
+        $this->assertSame('publicacao_sem_processo', $aviso->data['tipo']);
+        $this->assertStringContainsString('0001234-03.2026.5.01.0001', $aviso->data['mensagem']);
+    }
+
+    public function test_nao_avisa_quando_o_processo_ja_esta_cadastrado_ou_vinculado(): void
+    {
+        Notification::fake();
+        User::factory()->administrador()->create();
+        $processo = Processo::factory()->create();
+
+        Publicacao::factory()->create(['numero_processo_bruto' => $processo->numeroCnjFormatado()]);
+        Publicacao::factory()->create(['processo_id' => $processo->id]);
+
+        Notification::assertNothingSent();
+    }
+
+    public function test_prazo_processual_pode_nascer_de_andamento_e_nasce_aberto(): void
+    {
+        $responsavel = User::factory()->create();
+        $andamento = Andamento::factory()->create(['descricao' => 'Intimação para réplica.']);
+
+        $prazo = $this->prazos->criar([...$this->dadosPrazo($responsavel), 'descricao' => 'Réplica'], $responsavel, $andamento);
+
+        $this->assertTrue($prazo->andamento->is($andamento));
+        $this->assertSame($andamento->processo_id, $prazo->processo_id);
+        $this->assertNull($prazo->publicacao_id);
+        $this->assertTrue($prazo->fresh()->estaEm(SituacaoPrazo::Aberto));
+    }
+
+    public function test_mesmo_andamento_nao_entra_duas_vezes(): void
+    {
+        $andamento = Andamento::factory()->create(['data' => '2026-10-30 10:00:00', 'codigo_movimento' => '85']);
+
+        $this->expectException(QueryException::class);
+
+        Andamento::factory()->create(['processo_id' => $andamento->processo_id, 'data' => '2026-10-30 10:00:00', 'codigo_movimento' => '85', 'descricao' => $andamento->descricao]);
+    }
+
+    public function test_estados_do_sistema_ja_existem(): void
+    {
+        $this->assertSame(
+            ['aberto', 'cumprido', 'perdido', 'suspenso', 'cancelado'],
+            EstadoPrazo::query()->orderBy('id')->pluck('codigo')->map(fn (SituacaoPrazo $codigo): string => $codigo->value)->all(),
+        );
     }
 
     public function test_feriado_guarda_tipo_e_abrangencia(): void

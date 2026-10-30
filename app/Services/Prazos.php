@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\AcaoAuditoria;
 use App\Enums\SituacaoPublicacao;
 use App\Enums\SituacaoSolicitacao;
+use App\Models\Andamento;
 use App\Models\Prazo;
 use App\Models\Publicacao;
 use App\Models\SolicitacaoRemarcacao;
@@ -17,6 +18,7 @@ use LogicException;
 /**
  * Regras do prazo (D08; especificação 7.4; núcleo D-09, D-85a, D-105a):
  *
+ * - Prazo processual nasce de publicação, de andamento do processo ou manual (D42).
  * - Todo prazo nasce com a versão 1 gravada no histórico.
  * - Recalcular gera nova versão, com motivo obrigatório; a anterior fica no histórico.
  * - Prazo vindo de publicação exige que ela esteja vinculada a processo, e
@@ -31,17 +33,21 @@ class Prazos
     /**
      * @param  array<string, mixed>  $dados
      */
-    public function criar(array $dados, User $autor, ?Publicacao $publicacao = null): Prazo
+    public function criar(array $dados, User $autor, Publicacao|Andamento|null $origem = null): Prazo
     {
-        if ($publicacao !== null && $publicacao->processo_id === null) {
+        if ($origem instanceof Publicacao && $origem->processo_id === null) {
             throw new LogicException('Vincule a publicação a um processo antes de criar o prazo (núcleo D-105a).');
         }
 
-        return DB::transaction(function () use ($dados, $autor, $publicacao): Prazo {
+        $publicacao = $origem instanceof Publicacao ? $origem : null;
+        $andamento = $origem instanceof Andamento ? $origem : null;
+
+        return DB::transaction(function () use ($dados, $autor, $origem, $publicacao, $andamento): Prazo {
             $prazo = Prazo::create([
                 ...$dados,
                 'publicacao_id' => $publicacao?->id,
-                'processo_id' => $publicacao?->processo_id ?? $dados['processo_id'] ?? null,
+                'andamento_id' => $andamento?->id,
+                'processo_id' => $origem?->processo_id ?? $dados['processo_id'] ?? null,
                 'versao' => 1,
             ]);
 

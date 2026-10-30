@@ -56,6 +56,10 @@
                         @endif
                     @endif
 
+                    @if (method_exists($item, 'eDoSistema') && $item->eDoSistema())
+                        <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs" title="Pode ser renomeado, mas não excluído nem desativado">Do sistema</span>
+                    @endif
+
                     @unless ($item->ativo)
                         <span class="rounded-pill bg-areia px-3 py-1 text-xs">Desativado</span>
                     @endunless

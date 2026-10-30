@@ -3,16 +3,19 @@
 namespace App\Models;
 
 use App\Enums\FontePublicacao;
+use App\Enums\Perfil;
 use App\Enums\SituacaoPublicacao;
 use App\Enums\VinculoPublicacao;
 use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
+use App\Notifications\PublicacaoSemProcesso;
 use Database\Factories\PublicacaoFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Notification;
 
 /**
  * Fato bruto coletado de fonte externa, nunca interpretado como prazo
@@ -80,6 +83,29 @@ class Publicacao extends Model
                     : 'n'.preg_replace('/\D/', '', (string) $publicacao->numero_processo_bruto),
             ]);
         });
+
+        static::created(function (Publicacao $publicacao): void {
+            if ($publicacao->processo_id === null && ! $publicacao->processoJaCadastrado()) {
+                Notification::send(
+                    User::query()
+                        ->where('ativo', true)
+                        ->whereIn('perfil', [Perfil::Administrador, Perfil::AdvogadoPrincipal])
+                        ->get(),
+                    new PublicacaoSemProcesso($publicacao),
+                );
+            }
+        });
+    }
+
+    /**
+     * Existe processo com o mesmo número CNJ? Nesse caso falta só o vínculo,
+     * não o cadastro.
+     */
+    public function processoJaCadastrado(): bool
+    {
+        $numero = preg_replace('/\D/', '', (string) $this->numero_processo_bruto);
+
+        return $numero !== '' && Processo::query()->where('numero_cnj', $numero)->exists();
     }
 
     /**

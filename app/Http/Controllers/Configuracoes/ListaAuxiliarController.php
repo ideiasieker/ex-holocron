@@ -53,6 +53,7 @@ class ListaAuxiliarController extends Controller
 
         $this->garantirNomeUnico($definicao['model'], $dados['nome'], $item->getKey());
         $this->protegerQualificacaoCliente($item, $dados);
+        $this->protegerItemDoSistema($item, desativando: ! $dados['ativo']);
 
         $item->update($dados);
 
@@ -70,6 +71,7 @@ class ListaAuxiliarController extends Controller
         )['motivo'];
 
         $this->protegerQualificacaoCliente($item, ['ativo' => false, 'representa_cliente' => false]);
+        $this->protegerItemDoSistema($item, desativando: true);
 
         $item->excluir($motivo);
 
@@ -147,6 +149,21 @@ class ListaAuxiliarController extends Controller
         if (! $continuaValendo && ! $outras) {
             throw ValidationException::withMessages([
                 'nome' => "\"{$item->nome}\" é a única qualificação de cliente ativa. Casos e processos precisam dela.",
+            ]);
+        }
+    }
+
+    /**
+     * Itens do sistema (ex.: os cinco estados básicos do prazo, D43) podem ser
+     * renomeados, mas não excluídos nem desativados.
+     *
+     * @throws ValidationException
+     */
+    private function protegerItemDoSistema(Model $item, bool $desativando): void
+    {
+        if ($desativando && method_exists($item, 'eDoSistema') && $item->eDoSistema()) {
+            throw ValidationException::withMessages([
+                'nome' => "\"{$item->nome}\" é usado pelo sistema: pode ser renomeado, mas não excluído nem desativado.",
             ]);
         }
     }

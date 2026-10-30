@@ -112,6 +112,18 @@ Decidida pelo administrador em 30/10/2026. Antecipa para a Fase 2 a tela previst
 - Nomes não se repetem, mesmo com acento ou maiúscula diferente. Item desativado continua nos registros antigos, mas sai das opções de escolha.
 - A qualificação de cliente ativa não pode ser desativada nem excluída se for a única: casos e processos precisam dela (D39).
 
+## D42 — Publicação sem processo e tipos de prazo
+Decidida pelo administrador em 30/10/2026. Ajusta a D-107 do núcleo.
+- Publicação que chega sem processo cadastrado gera notificação para todos os Administradores e Advogados Principais ativos, para identificar e cadastrar o processo. Se o processo já existe com o mesmo número CNJ, falta só o vínculo e não há notificação.
+- Existem dois tipos de prazo: o **prazo da tarefa** (a data da própria tarefa, E4) e o **prazo processual** (tabela `prazos`).
+- O prazo processual nasce de uma **publicação**, de um **andamento processual** (tabela `andamentos`, movimentações do processo) ou é lançado à mão. Por isso a publicação de origem é opcional.
+
+## D43 — Estados do prazo editáveis
+Decidida pelo administrador em 30/10/2026. Atende à D-84 do núcleo ("possibilidade de acrescentar estados").
+- Os estados do prazo ficam na tela de Listas em Configurações (`estados_prazo`), e o administrador pode acrescentar novos.
+- Os cinco estados do sistema (Aberto, Cumprido, Perdido, Suspenso, Cancelado) podem ser renomeados, mas não excluídos nem desativados, porque têm efeito no sistema.
+- Todo prazo nasce Aberto.
+
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.
 - `emails_sincronizados`: incluir `direcao` (recebido ou enviado), `alias_id`, `usuario_id`, `thread_id`, `processo_id` (nullable) e `lixeira` (soft delete).

@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Enums\Perfil;
 use App\Enums\Polo;
+use App\Enums\SituacaoPrazo;
 use App\Models\Area;
+use App\Models\EstadoPrazo;
 use App\Models\Qualificacao;
 use App\Models\Tratamento;
 use App\Models\User;
@@ -102,6 +104,34 @@ class ListasAuxiliaresTest extends TestCase
         $qualificacao = Qualificacao::query()->where('nome', 'Litisconsorte')->sole();
         $this->assertSame(Polo::Ativo, $qualificacao->polo);
         $this->assertTrue($qualificacao->representa_cliente);
+    }
+
+    public function test_estados_do_prazo_aceitam_novos_e_protegem_os_do_sistema(): void
+    {
+        $this->entrarComoAdministrador();
+
+        $this->get(route('configuracoes.listas.index', 'estados-prazo'))->assertOk()->assertSee('Cumprido')->assertSee('Do sistema');
+
+        $this->post(route('configuracoes.listas.store', 'estados-prazo'), ['nome' => 'Aguardando protocolo'])->assertSessionHasNoErrors();
+        $novo = EstadoPrazo::query()->where('nome', 'Aguardando protocolo')->sole();
+        $this->assertFalse($novo->eDoSistema());
+
+        $perdido = EstadoPrazo::doSistema(SituacaoPrazo::Perdido);
+
+        $this->put(route('configuracoes.listas.update', ['estados-prazo', $perdido->id]), ['nome' => 'Perdido (vencido)', 'ativo' => '1'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('Perdido (vencido)', $perdido->fresh()->nome);
+
+        $this->put(route('configuracoes.listas.update', ['estados-prazo', $perdido->id]), ['nome' => 'Perdido'])
+            ->assertSessionHasErrors('nome');
+        $this->delete(route('configuracoes.listas.destroy', ['estados-prazo', $perdido->id]), ['motivo' => 'Teste'])
+            ->assertSessionHasErrors('nome');
+
+        $this->assertTrue($perdido->fresh()->ativo);
+        $this->assertNotSoftDeleted($perdido);
+
+        $this->delete(route('configuracoes.listas.destroy', ['estados-prazo', $novo->id]), ['motivo' => 'Não usado']);
+        $this->assertSoftDeleted($novo);
     }
 
     public function test_nao_desativa_nem_exclui_a_unica_qualificacao_de_cliente(): void
