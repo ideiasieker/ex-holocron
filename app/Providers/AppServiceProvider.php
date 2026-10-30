@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Exceptions\OneDriveNaoConfiguradoException;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
 use LogicException;
@@ -22,7 +23,28 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->registrarMacrosDeMigracao();
         $this->registrarDiscoOneDrive();
+    }
+
+    /**
+     * Atalhos de migração para as convenções do CLAUDE.md:
+     * $table->codigoPublico() e $table->camposExclusao().
+     */
+    private function registrarMacrosDeMigracao(): void
+    {
+        Blueprint::macro('codigoPublico', function (): void {
+            /** @var Blueprint $this */
+            $this->uuid('codigo_publico')->unique();
+        });
+
+        Blueprint::macro('camposExclusao', function (): void {
+            /** @var Blueprint $this */
+            $this->softDeletes();
+            $this->foreignId('excluido_por')->nullable()->constrained('users')->nullOnDelete();
+            $this->timestamp('excluido_em')->nullable();
+            $this->text('motivo_exclusao')->nullable();
+        });
     }
 
     /**
