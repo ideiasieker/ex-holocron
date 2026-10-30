@@ -130,4 +130,16 @@ return [
         'emissor' => env('AUTH_DOIS_FATORES_EMISSOR', 'Holocron'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Administrador inicial
+    |--------------------------------------------------------------------------
+    |
+    | Senha usada só pelo AdministradorSeeder ao criar o primeiro usuário.
+    | Defina no .env do ambiente; nunca no código.
+    |
+    */
+
+    'senha_administrador_inicial' => env('ADMIN_SENHA_INICIAL'),
+
 ];
