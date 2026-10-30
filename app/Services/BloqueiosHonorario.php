@@ -78,7 +78,7 @@ class BloqueiosHonorario
     public function liberar(BloqueioHonorario $bloqueio, User $administrador, ?string $observacao = null): void
     {
         if (Gate::forUser($administrador)->denies('administrar-financeiro')) {
-            throw new AuthorizationException('Só o administrador libera bloqueio de honorários (D20).');
+            throw new AuthorizationException('Só Administrador, Advogado Principal ou Financeiro libera bloqueio de honorários (D51).');
         }
 
         DB::transaction(function () use ($bloqueio, $administrador, $observacao): void {

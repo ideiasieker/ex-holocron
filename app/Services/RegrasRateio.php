@@ -131,7 +131,7 @@ class RegrasRateio
     private function exigirPermissao(User $autor): void
     {
         if (Gate::forUser($autor)->denies('gerir-regras-rateio')) {
-            throw new AuthorizationException('Só Administrador ou Advogado Principal cria e edita regras de rateio.');
+            throw new AuthorizationException('Só Administrador, Advogado Principal ou Financeiro cria e edita regras de rateio (D51).');
         }
     }
 }

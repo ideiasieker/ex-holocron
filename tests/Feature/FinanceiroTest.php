@@ -153,7 +153,10 @@ class FinanceiroTest extends TestCase
         $lancamento = $this->honorario(1000.01, ['processo_id' => $processo->id]);
 
         $this->assertSame($regra->id, $lancamento->regra_rateio_id);
-        $this->assertSame(['500.00', '300.00', '200.01'], $lancamento->rateio()->orderBy('id')->pluck('valor_aplicado')->all());
+        $this->assertSame(['500.00', '300.00', '200.00', '0.01'], $lancamento->rateio()->orderBy('id')->pluck('valor_aplicado')->all());
+        $sobra = $lancamento->rateio()->orderByDesc('id')->first();
+        $this->assertSame(TipoBeneficiario::Escritorio, $sobra->beneficiario_tipo);
+        $this->assertSame('Caixa do escritório', $sobra->beneficiario_tipo->rotulo());
         $this->assertSame('1000.01', number_format((float) $lancamento->rateio()->sum('valor_aplicado'), 2, '.', ''));
 
         // Mudar a regra não altera o que já foi congelado (D07).
@@ -161,7 +164,7 @@ class FinanceiroTest extends TestCase
             ['beneficiario_tipo' => 'usuario', 'beneficiario_id' => $this->socio50->id, 'percentual' => 100],
         ], $this->administrador);
 
-        $this->assertSame(3, $lancamento->rateio()->count());
+        $this->assertSame(4, $lancamento->rateio()->count());
 
         $this->expectException(LogicException::class);
 
@@ -186,8 +189,8 @@ class FinanceiroTest extends TestCase
         }
 
         try {
-            $this->financeiro->selecionarRegra($processo, $this->regra502030(), $this->socio50);
-            $this->fail('Advogado Principal escolheu a regra.');
+            $this->financeiro->selecionarRegra($processo, $this->regra502030(), $this->socio30);
+            $this->fail('Advogado escolheu a regra.');
         } catch (AuthorizationException) {
         }
 
@@ -309,8 +312,8 @@ class FinanceiroTest extends TestCase
         $bloqueio = BloqueioHonorario::query()->sole();
 
         try {
-            $bloqueios->liberar($bloqueio, $this->socio50);
-            $this->fail('Advogado Principal liberou bloqueio.');
+            $bloqueios->liberar($bloqueio, $this->socio30);
+            $this->fail('Advogado liberou bloqueio.');
         } catch (AuthorizationException) {
         }
 
@@ -327,6 +330,23 @@ class FinanceiroTest extends TestCase
         $this->financeiro->pagarHonorario($linhas[1]->fresh(), $this->administrador);
         $this->assertSame(SituacaoRateio::Pago, $linhas[1]->fresh()->situacao);
         $this->assertNotNull($retido->fresh()->pago_em);
+    }
+
+    public function test_advogado_principal_e_financeiro_operam_o_financeiro(): void
+    {
+        $financeiro = User::factory()->create(['perfil' => Perfil::Financeiro]);
+        $regra = $this->regra502030();
+        $processo = Processo::factory()->create();
+
+        $this->financeiro->selecionarRegra($processo, $regra, $financeiro);
+        $lancamento = $this->honorario(900, ['processo_id' => $processo->id]);
+        $this->financeiro->registrarPagamento($lancamento, $financeiro);
+        $this->financeiro->pagarHonorario($lancamento->rateio()->orderBy('id')->first(), $this->socio50);
+
+        $this->assertSame(SituacaoLancamento::Pago, $lancamento->fresh()->situacao);
+        $this->assertTrue(Gate::forUser($financeiro)->allows('ver-registro', $lancamento->rateio()->first()));
+        $this->assertTrue(Gate::forUser($financeiro)->allows('gerir-regras-rateio'));
+        $this->assertFalse(Gate::forUser($this->socio30)->allows('administrar-financeiro'));
     }
 
     public function test_prazo_atrasado_tambem_bloqueia(): void

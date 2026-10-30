@@ -71,11 +71,11 @@ class LancamentoRateio extends Model
 
     /**
      * Eixo registro (D35): cada beneficiário vê a própria linha;
-     * Administrador e Advogado Principal veem todas.
+     * Administrador, Advogado Principal e Financeiro veem todas (D51).
      */
     public function visivelPara(User $usuario): bool
     {
-        if (in_array($usuario->perfil, [Perfil::Administrador, Perfil::AdvogadoPrincipal], true)) {
+        if (in_array($usuario->perfil, [Perfil::Administrador, Perfil::AdvogadoPrincipal, Perfil::Financeiro], true)) {
             return true;
         }
 

@@ -1,8 +1,12 @@
+| 72 | Quem cria regras, escolhe a regra, aprova pagamento, paga e libera bloqueio | Administrador, Advogado Principal e Financeiro | Decisão do administrador | D51, administrador, 30/10/2026 |
+| 71 | Arredondamento do rateio não definido | Cada parte arredondada para baixo; a sobra vai para o caixa da Djuric Advocacia, numa linha própria | Decisão do administrador | D52, administrador, 30/10/2026 |
+| 22 | Documentos não definem o perfil padrão de um usuário novo | Sem padrão: o perfil é obrigatório e escolhido pelo administrador | Decisão do administrador | D50, administrador, 30/10/2026 |
+| 21 | Especificação: política global de 2FA configurável | Não existe; só a dispensa por usuário (D33) | Decisão do administrador | D50, administrador, 30/10/2026 |
 # Divergências da Fase 2
 
 Diferenças entre o que foi implementado e os documentos de referência (`decisoes-v7`, `contexto-v0.2`, `modelo-dados-revisao-1.1` e `modelo-dados-v1.0`). Nada foi corrigido em silêncio: cada item tem a origem e quem decidiu.
 
-Situação: **a revisar pelo administrador** (tarefa F2).
+Situação (tarefa F2, 30/10/2026): os itens "a confirmar" foram decididos pelo administrador (D50 a D52). Itens "Pendente" ficam para as fases indicadas. Itens "Implementação" são escolhas técnicas, aguardando o aceite final do administrador.
 
 ## Auditoria (B3)
 

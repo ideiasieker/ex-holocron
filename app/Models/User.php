@@ -23,6 +23,18 @@ class User extends Authenticatable
     use Auditavel, HasFactory, NormalizaBusca, Notifiable, RegistraExclusao, TemCodigoPublico;
 
     /**
+     * O perfil é obrigatório e não tem padrão: o administrador sempre escolhe (D50).
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (User $usuario): void {
+            if ($usuario->perfil === null) {
+                throw new \LogicException('Escolha o perfil do usuário: não existe perfil padrão (D50).');
+            }
+        });
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

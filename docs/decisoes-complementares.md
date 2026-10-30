@@ -168,6 +168,21 @@ Decidida pelo administrador em 30/10/2026. Completa a tarefa D2.
 - **Sino de notificações**: contador de não lidas, as últimas 8, "marcar todas como lidas" e a página Notificações (também no menu).
 - **Cronômetro**: mostra o tempo do cronômetro ativo, correndo, com o botão Parar. Iniciar fica na tela de Timesheet (Fase 3), porque exige escolher tarefa e processo ou caso.
 
+## D50 — Perfil do usuário obrigatório
+Decidida pelo administrador em 30/10/2026 (revisão F2).
+- Usuário novo não tem perfil padrão: o administrador sempre escolhe o perfil ao criar.
+- Não existe política global de 2FA: o 2FA é obrigatório para todos, com dispensa individual (D33).
+
+## D51 — Quem opera o financeiro
+Decidida pelo administrador em 30/10/2026 (revisão F2). Ajusta a especificação 7.2 e as D17, D20 e D-114, que citavam só o administrador.
+- Administrador, Advogado Principal e Financeiro (se houver usuário com esse perfil): criam, editam e veem as regras de rateio; escolhem a regra do caso, do processo ou do lançamento; dão baixa em pagamentos; pagam honorários; liberam bloqueios.
+- Esses três perfis veem todas as linhas do rateio. Os demais beneficiários continuam vendo só a própria linha.
+
+## D52 — Centavos do rateio
+Decidida pelo administrador em 30/10/2026 (revisão F2).
+- Cada parte do rateio é arredondada para baixo, em centavos.
+- O que sobra vai sempre para o caixa da Djuric Advocacia, numa linha própria do rateio ("Caixa do escritório"). Ex.: R$ 1.000,01 em 50/30/20 → 500,00 + 300,00 + 200,00 + 0,01 para o caixa.
+
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.
 - `emails_sincronizados`: incluir `direcao` (recebido ou enviado), `alias_id`, `usuario_id`, `thread_id`, `processo_id` (nullable) e `lixeira` (soft delete).

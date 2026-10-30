@@ -84,16 +84,16 @@ class AppServiceProvider extends ServiceProvider
             fn (User $usuario): bool => $usuario->ativo && in_array($usuario->perfil, [Perfil::Administrador, Perfil::AdvogadoPrincipal], true),
         );
 
-        // Criar e editar regras de rateio; ver as regras (especificação 7.2).
+        // Criar, editar e ver regras de rateio: Administrador, Advogado Principal e Financeiro (D51).
         Gate::define(
             'gerir-regras-rateio',
-            fn (User $usuario): bool => $usuario->ativo && in_array($usuario->perfil, [Perfil::Administrador, Perfil::AdvogadoPrincipal], true),
+            fn (User $usuario): bool => $usuario->ativo && in_array($usuario->perfil, [Perfil::Administrador, Perfil::AdvogadoPrincipal, Perfil::Financeiro], true),
         );
 
-        // Escolher regra de rateio, aprovar pagamento, pagar e liberar bloqueio (D17, D20, D-114).
+        // Escolher regra, dar baixa, pagar honorários e liberar bloqueio: os mesmos três perfis (D51).
         Gate::define(
             'administrar-financeiro',
-            fn (User $usuario): bool => $usuario->ativo && $usuario->perfil === Perfil::Administrador,
+            fn (User $usuario): bool => $usuario->ativo && in_array($usuario->perfil, [Perfil::Administrador, Perfil::AdvogadoPrincipal, Perfil::Financeiro], true),
         );
 
         // Criar, desligar e religar fluxos de tarefas (núcleo D-63b).

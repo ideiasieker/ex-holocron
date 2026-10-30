@@ -87,6 +87,14 @@ class RestricoesDoBancoTest extends TestCase
         Prazo::factory()->create(['responsavel_id' => null]);
     }
 
+    public function test_usuario_precisa_de_perfil(): void
+    {
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('Escolha o perfil');
+
+        User::query()->create(['name' => 'Sem perfil', 'email' => 'sem.perfil@holocron.test', 'password' => 'Senha#2026']);
+    }
+
     public function test_toda_coluna_de_busca_tem_indice(): void
     {
         $semIndice = [];

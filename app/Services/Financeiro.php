@@ -229,9 +229,9 @@ class Financeiro
     }
 
     /**
-     * Divide o honorário pela regra e congela o resultado (D07). Centavos que
-     * sobram do arredondamento vão para o último beneficiário, para a soma
-     * bater com o valor do lançamento.
+     * Divide o honorário pela regra e congela o resultado (D07). Cada parte é
+     * arredondada para baixo, em centavos; o que sobra vai para o caixa da
+     * Djuric Advocacia, numa linha própria, e a soma bate com o valor (D52).
      */
     public function congelarRateio(Lancamento $lancamento): void
     {
@@ -241,14 +241,11 @@ class Financeiro
 
         $regra = $lancamento->regraRateio()->with('itens')->firstOrFail();
         $totalCentavos = (int) round(((float) $lancamento->valor) * 100);
-        $itens = $regra->itens->values();
         $distribuido = 0;
         $agora = now();
 
-        foreach ($itens as $indice => $item) {
-            $centavos = $indice === $itens->count() - 1
-                ? $totalCentavos - $distribuido
-                : (int) floor($totalCentavos * ((float) $item->percentual) / 100);
+        foreach ($regra->itens as $item) {
+            $centavos = (int) floor($totalCentavos * ((float) $item->percentual) / 100);
             $distribuido += $centavos;
 
             // Retém só se o atraso é do mesmo processo ou caso deste lançamento (D46).
@@ -274,6 +271,20 @@ class Financeiro
                     'processos_ids' => $bloqueios->pluck('processo_id')->filter()->unique()->values()->all(),
                 ]);
             }
+        }
+
+        $sobra = $totalCentavos - $distribuido;
+
+        if ($sobra > 0) {
+            $lancamento->rateio()->create([
+                'regra_rateio_id' => $regra->id,
+                'beneficiario_tipo' => TipoBeneficiario::Escritorio,
+                'beneficiario_id' => 0,
+                'percentual_aplicado' => 0,
+                'valor_aplicado' => number_format($sobra / 100, 2, '.', ''),
+                'situacao' => SituacaoRateio::Previsto,
+                'congelado_em' => $agora,
+            ]);
         }
     }
 
@@ -309,7 +320,7 @@ class Financeiro
     private function exigirAdministrador(User $usuario, string $acao): void
     {
         if (Gate::forUser($usuario)->denies('administrar-financeiro')) {
-            throw new AuthorizationException("Só o administrador {$acao}.");
+            throw new AuthorizationException("Só Administrador, Advogado Principal ou Financeiro {$acao} (D51).");
         }
     }
 }
