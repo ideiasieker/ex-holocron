@@ -1,0 +1,180 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\InstanciaProcesso;
+use App\Enums\NivelAcesso;
+use App\Enums\SituacaoProcesso;
+use App\Enums\TipoProcesso;
+use App\Exceptions\NumeroCnjInvalidoException;
+use App\Models\Concerns\Auditavel;
+use App\Models\Concerns\NormalizaBusca;
+use App\Models\Concerns\RegistraExclusao;
+use App\Models\Concerns\TemCodigoPublico;
+use App\Models\Concerns\VinculaContatos;
+use App\Support\NumeroCnj;
+use Database\Factories\ProcessoFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+
+/**
+ * Processo judicial ou extrajudicial (modelo de dados 1.0 e revisão 1.1;
+ * núcleo D-55 a D-67). Pode nascer direto ou de um caso (D39).
+ */
+class Processo extends Model
+{
+    /** @use HasFactory<ProcessoFactory> */
+    use Auditavel, HasFactory, NormalizaBusca, RegistraExclusao, TemCodigoPublico, VinculaContatos;
+
+    /**
+     * @var list<string>
+     */
+    protected $fillable = [
+        'tipo',
+        'numero_cnj',
+        'tribunal',
+        'orgao_julgador',
+        'instancia',
+        'classe_id',
+        'area_id',
+        'tipo_acao',
+        'assunto',
+        'objeto',
+        'valor_causa',
+        'situacao',
+        'fase',
+        'segredo_justica',
+        'data_distribuicao',
+        'nivel_acesso',
+        'equipe_id',
+        'regra_rateio_id',
+        'codigo_pasta',
+    ];
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function casts(): array
+    {
+        return [
+            'tipo' => TipoProcesso::class,
+            'instancia' => InstanciaProcesso::class,
+            'situacao' => SituacaoProcesso::class,
+            'nivel_acesso' => NivelAcesso::class,
+            'valor_causa' => 'decimal:2',
+            'segredo_justica' => 'boolean',
+            'data_distribuicao' => 'date',
+        ];
+    }
+
+    /**
+     * Processo judicial só é salvo com número CNJ válido (D09, D-55).
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Processo $processo): void {
+            $processo->tipo ??= TipoProcesso::Judicial;
+
+            if ($processo->tipo === TipoProcesso::Judicial && ! NumeroCnj::valido($processo->numero_cnj)) {
+                throw NumeroCnjInvalidoException::para($processo->numero_cnj);
+            }
+        });
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function camposPesquisaveis(): array
+    {
+        return ['tipo_acao'];
+    }
+
+    protected function tabelaDeContatos(): string
+    {
+        return 'processo_contato';
+    }
+
+    /**
+     * Número guardado só com dígitos; a máscara é aplicada na exibição.
+     */
+    protected function numeroCnj(): Attribute
+    {
+        return Attribute::set(function (?string $valor): ?string {
+            $digitos = preg_replace('/\D/', '', (string) $valor);
+
+            return $digitos === '' ? null : $digitos;
+        });
+    }
+
+    public function numeroCnjFormatado(): ?string
+    {
+        return NumeroCnj::formatar($this->numero_cnj);
+    }
+
+    /**
+     * @return BelongsToMany<Contato, $this>
+     */
+    public function contatos(): BelongsToMany
+    {
+        return $this->belongsToMany(Contato::class, $this->tabelaDeContatos())
+            ->withPivot(['qualificacao_id', 'polo', 'principal', 'veio_da_consulta_publica'])
+            ->withTimestamps();
+    }
+
+    /**
+     * @return BelongsToMany<User, $this>
+     */
+    public function responsaveis(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'processo_usuario', 'processo_id', 'usuario_id')
+            ->withPivot('papel')
+            ->withTimestamps();
+    }
+
+    /**
+     * @return HasMany<AdvogadoVinculado, $this>
+     */
+    public function advogados(): HasMany
+    {
+        return $this->hasMany(AdvogadoVinculado::class);
+    }
+
+    /**
+     * Caso de origem, quando o processo veio de um caso.
+     *
+     * @return HasOne<Caso, $this>
+     */
+    public function caso(): HasOne
+    {
+        return $this->hasOne(Caso::class);
+    }
+
+    /**
+     * @return BelongsTo<Area, $this>
+     */
+    public function area(): BelongsTo
+    {
+        return $this->belongsTo(Area::class);
+    }
+
+    /**
+     * @return BelongsTo<ClasseProcessual, $this>
+     */
+    public function classe(): BelongsTo
+    {
+        return $this->belongsTo(ClasseProcessual::class, 'classe_id');
+    }
+
+    /**
+     * @return BelongsTo<Equipe, $this>
+     */
+    public function equipe(): BelongsTo
+    {
+        return $this->belongsTo(Equipe::class);
+    }
+}

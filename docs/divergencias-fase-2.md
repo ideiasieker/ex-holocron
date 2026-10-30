@@ -65,4 +65,21 @@ Situação: **a revisar pelo administrador** (tarefa F2).
 | 30 | Modelo 1.0, contato.tipo (cliente, parte contrária, advogado, perito, tribunal, fornecedor) | Substituído por `tipo_pessoa` (PF/PJ) e pelo perfil; a função da pessoa vai na qualificação do vínculo | D-90 | D37 |
 | 31 | D-61: qualificações editáveis, sem lista inicial | Lista inicial: Cliente, Parte contrária, Terceiro interessado, Representante legal, Testemunha, Perito, Assistente técnico. Só quem é vinculado **como cliente** vira Cliente | D-93 confirmada pelo administrador | Administrador, 30/10/2026 |
 | 32 | D-95: tratamento é lista fixa, sem os valores | Tabela `tratamentos`, cadastrada pelo administrador em Configurações; o contato aponta para ela (`tratamento_id`). A tela entra na Fase 3 | Pedido do administrador | D38, administrador, 30/10/2026 |
-| 33 | Núcleo: atendimentos (D-77 a D-89) | Ainda sem tabela: não está na lista do bloco E | Tarefas da Fase 2 não incluem `atendimentos` | A confirmar |
+| 33 | Núcleo: atendimentos (D-77 a D-89), fora da lista do bloco E | Tabelas `atendimentos`, `atendimento_contato`, `atendimento_usuario`, `atendimento_propostas` (versionada), `atendimento_documentos` e `atendimento_registros`, criadas na E2 | Pedido do administrador | D39, administrador, 30/10/2026 |
+
+## Casos e processos (E2)
+
+| # | Documento | Implementado | Motivo | Decisão |
+|---|---|---|---|---|
+| 34 | Revisão 1.1: `casos.cliente_id` NOT NULL | Sem `cliente_id`: os contatos do caso ficam em `caso_contato`, com a qualificação; o cliente é quem tem a qualificação "Cliente" | Consequência da D37 (núcleo D-68, D-72) | D37 |
+| 35 | Revisão 1.1: situação do caso "atendimento inicial, em análise, convertido, arquivado". Núcleo D-75: "aberto, em andamento, concluído, arquivado" | aberto, em andamento, concluído, arquivado e convertido | União dos dois documentos; "convertido" atende ao filtro Convertidos (D-23b) | A confirmar |
+| 36 | Revisão 1.1: `numero_cnj` NOT NULL | Obrigatório e válido só no processo judicial; o extrajudicial fica sem CNJ. Único quando informado | Núcleo D-07 e D-55 | A confirmar |
+| 37 | Modelo 1.0: `tribunal`, `instancia` e `classe_id` NOT NULL | Opcionais, para caber o processo extrajudicial | Núcleo D-07 | Implementação |
+| 38 | Modelo 1.0: sem nível de acesso, equipe, fase, tipo de ação | `nivel_acesso` (público, privado, equipe), `equipe_id`, `fase`, `tipo_acao` (texto livre) em processos; nível de acesso e equipe também em casos | Núcleo D-57, D-60, D-64, D-70; especificação 8.1 | Implementação |
+| 39 | Caso aberto do atendimento | Só o contato principal do atendimento entra no caso, como Cliente. Os demais são vinculados pelo usuário | Os outros participantes podem não ser clientes (ex.: cônjuge) | A confirmar |
+| 40 | Áreas sem lista inicial | Cível, Trabalhista, Criminal, Eleitoral, Família e Sucessões, Previdenciário, Tributário, Empresarial, Consumidor, Administrativo | Necessárias para abrir processos; editáveis (D38) | A confirmar |
+| 41 | Classes processuais "alinhadas à tabela do CNJ" | Tabela criada, sem carga inicial | A carga da tabela unificada do CNJ fica para a integração (Fase 4) | Pendente |
+| 42 | Especificação 8.1: vínculos de recurso, desdobramento e apenso entre processos | Ainda sem tabela | Fora da lista do bloco E | Pendente |
+| 43 | Especificação 8.1, Clientes: telefones, e-mails e endereços múltiplos, dados complementares e documentos | `contatos` tem um e-mail, um telefone e um WhatsApp | Fora da lista do bloco E; entra com a ficha do cliente | Pendente para a Fase 3 |
+| 44 | Núcleo D-87: aceite da proposta cria o caso com a tarefa "Inicial" de 15 dias | O caso já pode nascer do atendimento; a tarefa Inicial entra com a tabela de tarefas (E4) | Depende da E4 | Pendente para a E4 |
+| 45 | Revisão 1.1: `regra_rateio_id` como FK | Coluna criada em casos e processos; a FK entra na E5, com a tabela `regras_rateio` | Ordem das migrações | Pendente para a E5 |

@@ -87,6 +87,16 @@ Decidida pelo administrador em 30/10/2026. Complementa a D-95 do núcleo ("trata
 - As telas entram na Fase 3. O banco já está pronto (`tratamentos` e `qualificacoes`).
 - Confirmado também: o contato vira Cliente só quando é vinculado **como cliente** a um caso ou processo (D-93).
 
+## D39 — Três caminhos a partir do contato
+Decidida pelo administrador em 30/10/2026. O dado principal é o cadastro do contato (cliente). A partir dele:
+1. **Atendimento → Caso**, e o caso continua como caso ou vira processo.
+2. **Caso direto**, sem atendimento, que pode virar processo.
+3. **Processo direto**, sem caso.
+- O caso guarda o atendimento de origem (vazio quando aberto direto, D-69) e o processo gerado.
+- Na conversão em processo: contatos com a qualificação e responsáveis são copiados; a descrição do caso vira o objeto do processo; regra de rateio, nível de acesso e equipe passam ao processo; o caso fica "Convertido", com o histórico preservado (núcleo D-06, D-15, D-24, D-70, D-72, D-74; D17).
+- Um caso gera no máximo um processo.
+- As tabelas de atendimento entram já na Fase 2, junto com casos e processos.
+
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.
 - `emails_sincronizados`: incluir `direcao` (recebido ou enviado), `alias_id`, `usuario_id`, `thread_id`, `processo_id` (nullable) e `lixeira` (soft delete).
