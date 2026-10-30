@@ -27,7 +27,7 @@ Decisão: não há ambiente de desenvolvimento local como referência. Todo dese
 - [x] Aplicação `dev`: projeto `holocron-dev` no EasyPanel, serviços `app` (web), `worker` (fila) e `db` (MySQL 8.4), branch `develop` com deploy automático, `.env` próprio no painel. O `worker` usa `CONTAINER_ROLE=worker`.
 - [ ] Aplicação `prod`: branch `main`, banco MySQL próprio, `.env` próprio. Criar só depois da aprovação do ambiente `dev`.
 - [ ] Banco de auditoria: conexão ao MySQL remoto compartilhado, com usuário que só tem SELECT e INSERT.
-- [ ] Worker de fila (`queue:work`) e Reverb configurados em cada aplicação. `dev`: worker pronto; Reverb pendente (pacote `laravel/reverb` ainda não instalado).
+- [ ] Worker de fila (`queue:work`) e Reverb configurados em cada aplicação. `dev`: worker e `reverb` prontos (`CONTAINER_ROLE=reverb`); falta o DNS de `holocron-dev-ws`.
 
 ## 4. Domínios e DNS
 Os nameservers de `djuricadvocacia.com.br` estão na Cloudflare. Os registros são criados lá.
@@ -69,3 +69,29 @@ Checklist a ser conferido no painel da Cloudflare (não foi possível acessar da
 - [ ] Porta 3000 não responde externamente.
 - [ ] Certificado válido em painel, holocron e cliente.
 - [x] Aplicação `dev` responde no domínio de testes e processa um job da fila.
+
+## 6. Publicação: do `dev` para a produção
+Proposta de 30/10/2026, a confirmar.
+
+Ambientes no EasyPanel, mesma imagem (`Dockerfile`), configuração só no `.env` de cada serviço:
+
+| Projeto | Branch | Deploy | Serviços |
+|---|---|---|---|
+| `holocron-dev` | `develop` | Automático a cada push | `app`, `worker`, `reverb`, `db` |
+| `holocron-prod` | `main` | Manual, depois do backup | `app`, `worker`, `reverb`, `db` |
+
+Passo a passo de uma publicação:
+1. Todo código entra na `develop`. O push publica sozinho no `holocron-dev`.
+2. Testar no `holocron-dev`, com dados fictícios (seeders).
+3. Abrir pull request `develop` → `main` no GitHub, com a lista do que muda e as migrações incluídas. Mesclar com merge commit (sem squash), para as duas branches continuarem alinhadas.
+4. Criar a tag da versão na `main` (ex.: `v0.1.0`).
+5. Fazer backup do banco de produção.
+6. No EasyPanel, fazer o deploy do `holocron-prod`, nesta ordem: `app` (roda as migrações), `worker` e `reverb`.
+7. Conferir `https://holocron.djuricadvocacia.com.br/up` e os logs.
+
+Regras:
+- Nada é escrito direto na `main` nem no servidor. Correção urgente também passa por `develop` → pull request → `main`.
+- Migrações rodam sozinhas no deploy do `app` (`AUTORUN_ENABLED=true`). Toda migração precisa funcionar com a versão anterior do código (só acrescentar; remover coluna ou tabela em uma publicação seguinte).
+- Para voltar atrás: reverter o merge na `main` e refazer o deploy. Se uma migração alterou dados, restaurar o backup do passo 5.
+- Mudança no `.env` de produção é feita no painel e anotada no pull request da publicação.
+- Dados de produção nunca são copiados para o `dev`.
