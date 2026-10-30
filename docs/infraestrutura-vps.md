@@ -112,7 +112,7 @@ Agendamentos (o painel usa UTC; `0 6 * * *` = 03:00 em Brasília):
 - [ ] Site do escritório (`djuricadvocacia.com`): respondia 503 em 30/10/2026, fora do Holocron. Confirmar que voltou, porque o redirecionamento do `.com.br` leva para lá.
 - [ ] Acesso direto pelo IP: com 80 e 443 abertas para todos, quem souber o IP do VPS chega ao `holocron-dev` (e chegará ao `holocron`) sem passar pela Cloudflare nem pelo Access. Resolver junto com a seção 4.2, sem derrubar `painel.iekercosta.com.br`, que não passa pela Cloudflare.
 - [ ] 2FA ativado na conta do EasyPanel (`painel.iekercosta.com.br`).
-- [ ] Usuário de auditoria `u609769901_log_auditoria` (Hostinger): manter só SELECT, INSERT e INDEX. Liberar CREATE e ALTER apenas durante uma migração de auditoria e retirar em seguida. Retirar também DELETE HISTORY.
+- [ ] Usuário de auditoria `u609769901_log_auditoria` (Hostinger): manter só SELECT, INSERT e INDEX. CREATE e ALTER já retirados em 30/10/2026, depois da criação de `logs_auditoria`; liberar de novo só durante uma migração de auditoria. Falta retirar DELETE HISTORY e SHOW CREATE ROUTINE. Conferir com `php artisan auditoria:verificar-permissoes`.
 - [ ] Apagar a chave SSH antiga `~/.ssh/vpsiekercosta` (não entra mais no servidor; acesso atual pelas chaves `ieker_holocron` e `holocron_claude`).
 - [ ] Apagar `~/.github-easypanel-token` e revogar esse token no GitHub. O EasyPanel usa outro token, já configurado no painel.
 - [ ] Apagar a pasta `holocron-teste` do Google Drive (backup de teste de 30/10/2026).
