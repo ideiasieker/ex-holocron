@@ -6,7 +6,7 @@ Status: seção 1 concluída em 30/10/2026, exceto a porta 3000. Demais seções
 
 ## 1. Segurança do servidor
 - [ ] Firewall UFW: liberar apenas 22 (SSH), 80 (HTTP) e 443 (HTTPS). Hoje a 3000 ainda está liberada (ver item abaixo).
-- [ ] Bloquear a porta 3000 (painel direto do EasyPanel). O acesso passa a ser só pelo domínio com HTTPS. O Docker publica a porta por fora do UFW: o bloqueio exige regra na cadeia `DOCKER-USER`. Fazer só depois de validar `painel.iekercosta.com.br`.
+- [x] Porta 3000 fechada em 30/10/2026: publicação removida do serviço `easypanel` (`docker service update --publish-rm published=3000,target=3000,protocol=tcp,mode=host easypanel`) e `serveOnIp=false` no painel. Para reabrir em emergência (pelo SSH): `docker service update --publish-add published=3000,target=3000,mode=host easypanel`. Conferir depois de cada atualização do EasyPanel, que pode recriar a porta.
 - [x] SSH somente com chave ed25519. Login por senha desativado (`/etc/ssh/sshd_config.d/10-holocron.conf`).
 - [x] Usuário administrador `ieker`, com `sudo`. Login exige chave e senha (`AuthenticationMethods publickey,password`, bloco `Match User ieker` no fim do `/etc/ssh/sshd_config`).
 - [ ] Senha do root alfanumérica, sem símbolos, guardada fora do repositório.
@@ -17,9 +17,9 @@ Status: seção 1 concluída em 30/10/2026, exceto a porta 3000. Demais seções
 - [x] Atualizações do sistema aplicadas e reboot feito (Ubuntu 24.04 LTS). Não migrar para 26.04 sem backup e teste do EasyPanel.
 
 ## 2. Painel do EasyPanel
-- [ ] Acesso ao EasyPanel por `painel.iekercosta.com.br`, com certificado Let's Encrypt.
-- [ ] Criar o arquivo de rota separado (`painel.yaml`), com `priority: 100` e `certResolver: letsencrypt`. Não editar o `main.yaml`, que é gerenciado pelo EasyPanel.
-- [ ] Validar o certificado emitido e a rota HTTP → HTTPS.
+- [x] Acesso ao EasyPanel por `painel.iekercosta.com.br`, com certificado Let's Encrypt. Configurado pelo próprio painel (Settings → Panel domain). O DNS de `iekercosta.com.br` fica na Hostinger, fora da Cloudflare.
+- [x] ~~Arquivo de rota separado (`painel.yaml`)~~: desnecessário, o domínio do painel é uma configuração nativa do EasyPanel.
+- [x] Validar o certificado emitido e a rota HTTP → HTTPS.
 
 ## 3. Aplicações
 Decisão: não há ambiente de desenvolvimento local como referência. Todo desenvolvimento e teste roda nos dois ambientes do VPS: `dev` e `prod`.
@@ -66,7 +66,7 @@ Checklist a ser conferido no painel da Cloudflare (não foi possível acessar da
 
 ## 5. Verificações ao final
 - [ ] `ufw status` mostra só 22, 80 e 443.
-- [ ] Porta 3000 não responde externamente.
+- [x] Porta 3000 não responde externamente.
 - [ ] Certificado válido em painel, holocron e cliente.
 - [x] Aplicação `dev` responde no domínio de testes e processa um job da fila.
 
