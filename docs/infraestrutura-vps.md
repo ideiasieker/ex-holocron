@@ -95,3 +95,13 @@ Regras:
 - Para voltar atrás: reverter o merge na `main` e refazer o deploy. Se uma migração alterou dados, restaurar o backup do passo 5.
 - Mudança no `.env` de produção é feita no painel e anotada no pull request da publicação.
 - Dados de produção nunca são copiados para o `dev`.
+
+## 7. Backups
+Decisão de 30/10/2026: três destinos.
+- [x] **VPS (local):** destino "Local Disk" do EasyPanel, em `/etc/easypanel/backups/<projeto>/`. Restauração rápida, mas não protege contra perda do servidor.
+- [ ] **Google Drive:** destino "Google Drive" criado no EasyPanel; falta autorizar a conta Google no painel (OAuth). É a cópia fora do servidor.
+- [x] **Download:** cópia manual pelo painel, antes de cada deploy de produção (seção 6, passo 5).
+
+Agendamentos (o painel usa UTC; `0 6 * * *` = 03:00 em Brasília):
+- [x] `holocron-dev/db`: diário às 03:00, local, retenção de 7 cópias. Testado em 30/10/2026.
+- [ ] `holocron-prod/db`: diário às 03:00, local e Google Drive. Criar junto com a produção.
