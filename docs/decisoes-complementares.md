@@ -152,6 +152,14 @@ Implementação das D10 e D15 e da D-63b do núcleo, registrada em 30/10/2026.
 - Os fluxos rodam no worker de fila, depois do commit. Cada execução fica registrada, com o resultado ou o erro.
 - Só o administrador cria, desliga e religa fluxos (núcleo D-63b). As telas entram na Fase 3 (Configurações > Fluxos de tarefas).
 
+## D48 — Margem de dois dias na sugestão de prazo
+Decidida pelo administrador em 30/10/2026.
+- Toda sugestão de prazo (da IA ou de fluxo) conta sempre 2 dias a menos que o prazo legal.
+- Nos dias: 15 dias legais viram 13 na sugestão. No vencimento: 2 dias antes, em dias úteis ou corridos, conforme a contagem do prazo (ex.: legal terça 24/11 → sugerido sexta 20/11, em dias úteis).
+- Os valores legais ficam guardados na sugestão (`dias_legais`, `data_fim_legal`), para conferência.
+- Prazo de até 2 dias fica com 1 dia na sugestão.
+- Quem confirma pode ajustar; confirmado sem ajuste, o prazo nasce com a margem.
+
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.
 - `emails_sincronizados`: incluir `direcao` (recebido ou enviado), `alias_id`, `usuario_id`, `thread_id`, `processo_id` (nullable) e `lixeira` (soft delete).

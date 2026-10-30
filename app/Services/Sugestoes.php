@@ -10,6 +10,7 @@ use App\Models\Publicacao;
 use App\Models\SugestaoIa;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -17,9 +18,17 @@ use LogicException;
  * Sugestões da IA e dos fluxos (D15; núcleo D-106). Nada sugerido vale sem
  * uma pessoa: ela confirma, edita ou descarta. IA nunca cria prazo sozinha:
  * o prazo só nasce no aceite, feito por um usuário ativo.
+ *
+ * Toda sugestão de prazo já vem com margem de segurança: 2 dias a menos que
+ * o prazo legal (D48). Os valores legais ficam guardados ao lado.
  */
 class Sugestoes
 {
+    /**
+     * Dias de margem em toda sugestão de prazo (D48).
+     */
+    public const MARGEM_PRAZO_DIAS = 2;
+
     public function __construct(
         private Prazos $prazos,
         private Tarefas $tarefas,
@@ -30,6 +39,10 @@ class Sugestoes
      */
     public function registrar(Model $referencia, TipoSugestao $tipo, OrigemSugestao $origem, string $conteudo, ?array $dadosPropostos = null): SugestaoIa
     {
+        if ($tipo === TipoSugestao::Prazo && $dadosPropostos !== null) {
+            $dadosPropostos = $this->aplicarMargem($dadosPropostos);
+        }
+
         return SugestaoIa::create([
             'referencia_type' => $referencia->getMorphClass(),
             'referencia_id' => $referencia->getKey(),
@@ -39,6 +52,34 @@ class Sugestoes
             'dados_propostos' => $dadosPropostos,
             'situacao' => SituacaoSugestao::Pendente,
         ]);
+    }
+
+    /**
+     * Sugestão de prazo conta 2 dias a menos (D48): nos dias e, se houver,
+     * no vencimento (dias úteis ou corridos, conforme a contagem). Prazo de
+     * até 2 dias fica com 1 dia.
+     *
+     * @param  array<string, mixed>  $dados
+     * @return array<string, mixed>
+     */
+    private function aplicarMargem(array $dados): array
+    {
+        $dados['margem_dias'] = self::MARGEM_PRAZO_DIAS;
+
+        if (is_numeric($dados['dias'] ?? null)) {
+            $dados['dias_legais'] = (int) $dados['dias'];
+            $dados['dias'] = max(1, (int) $dados['dias'] - self::MARGEM_PRAZO_DIAS);
+        }
+
+        if (filled($dados['data_fim'] ?? null)) {
+            $legal = Carbon::parse($dados['data_fim']);
+            $dados['data_fim_legal'] = $legal->toDateString();
+            $dados['data_fim'] = (($dados['tipo_contagem'] ?? 'dias_uteis') === 'dias_corridos'
+                ? $legal->copy()->subDays(self::MARGEM_PRAZO_DIAS)
+                : $legal->copy()->subWeekdays(self::MARGEM_PRAZO_DIAS))->toDateString();
+        }
+
+        return $dados;
     }
 
     /**

@@ -162,6 +162,9 @@ class WorkflowESugestoesTest extends TestCase
         $this->assertSame(OrigemSugestao::Workflow, $sugestao->origem);
         $this->assertSame(SituacaoSugestao::Pendente, $sugestao->situacao);
         $this->assertSame($publicacao->id, $sugestao->dados_propostos['publicacao_id']);
+        // Margem de 2 dias (D48): 15 dias legais viram 13 na sugestão.
+        $this->assertSame(15, $sugestao->dados_propostos['dias_legais']);
+        $this->assertSame(13, $sugestao->dados_propostos['dias']);
 
         $sugestoes = app(Sugestoes::class);
 
@@ -188,6 +191,34 @@ class WorkflowESugestoesTest extends TestCase
         $this->assertSame(SituacaoSugestao::Editada, $sugestao->situacao);
         $this->assertTrue($sugestao->resultado->is($prazo));
         $this->assertSame($this->advogado->id, $sugestao->revisado_por);
+    }
+
+    public function test_sugestao_de_prazo_vence_dois_dias_antes_do_prazo_legal(): void
+    {
+        $sugestoes = app(Sugestoes::class);
+        $processo = Processo::factory()->create();
+
+        // 24/11/2026 é terça-feira: 2 dias úteis antes é sexta, 20/11.
+        $uteis = $sugestoes->registrar($processo, TipoSugestao::Prazo, OrigemSugestao::Ia, 'Contestação', [
+            'dias' => 15, 'tipo_contagem' => 'dias_uteis', 'data_inicio' => '2026-11-03', 'data_fim' => '2026-11-24',
+        ]);
+        $corridos = $sugestoes->registrar($processo, TipoSugestao::Prazo, OrigemSugestao::Ia, 'Prazo contratual', [
+            'dias' => 2, 'tipo_contagem' => 'dias_corridos', 'data_fim' => '2026-11-24',
+        ]);
+
+        $this->assertSame('2026-11-20', $uteis->dados_propostos['data_fim']);
+        $this->assertSame('2026-11-24', $uteis->dados_propostos['data_fim_legal']);
+        $this->assertSame(13, $uteis->dados_propostos['dias']);
+        $this->assertSame(2, $uteis->dados_propostos['margem_dias']);
+
+        $this->assertSame('2026-11-22', $corridos->dados_propostos['data_fim']);
+        $this->assertSame(1, $corridos->dados_propostos['dias']);
+
+        // Confirmado sem ajuste de datas, o prazo nasce com a margem.
+        $sugestoes->aceitar($uteis, $this->advogado, ['responsavel_id' => $this->advogado->id]);
+        $prazo = Prazo::query()->sole();
+        $this->assertSame('2026-11-20', $prazo->data_fim->toDateString());
+        $this->assertSame(13, $prazo->dias);
     }
 
     public function test_sugestao_da_ia_pode_ser_descartada_e_nao_e_revisada_duas_vezes(): void
