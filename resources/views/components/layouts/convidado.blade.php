@@ -16,7 +16,9 @@
         <main class="w-full max-w-sm">
             <div class="rounded-card bg-superficie p-8">
                 {{-- Logo para fundo claro, usada sem alteração (especificação 4.3). --}}
-                <img src="{{ asset('images/logo-holocron-claro.png') }}" alt="Holocron · Djuric Advocacia" class="mx-auto mb-8 h-16 w-auto">
+                <a href="{{ url('/') }}" title="Holocron" class="mb-8 block">
+                    <img src="{{ asset('images/logo-holocron-claro.png') }}" alt="Holocron · Djuric Advocacia" class="mx-auto h-16 w-auto">
+                </a>
 
                 <h1 class="mb-6 text-lg font-semibold">{{ $titulo }}</h1>
 

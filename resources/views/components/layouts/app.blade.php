@@ -7,7 +7,8 @@
         ->mapWithKeys(fn (array $grupo): array => [$grupo['chave'] => $grupo['estado'] === 'aberto'])
         ->all();
     $urlAtual = url()->current();
-    $logo = file_exists(public_path('images/logo-holocron.png')) ? asset('images/logo-holocron.png') : null;
+    // Versão para fundo escuro, se existir; senão, a versão recebida (fundo claro).
+    $logo = asset(file_exists(public_path('images/logo-holocron.png')) ? 'images/logo-holocron.png' : 'images/logo-holocron-claro.png');
 @endphp
 
 <!DOCTYPE html>
@@ -36,15 +37,8 @@
             class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-sidebar transition-transform lg:translate-x-0"
             :class="menuMovel && 'translate-x-0'"
         >
-            <a href="{{ route('inicio') }}" class="flex h-20 shrink-0 items-center px-6">
-                @if ($logo)
-                    <img src="{{ $logo }}" alt="Holocron" class="h-12 w-auto">
-                @else
-                    <span class="leading-tight">
-                        <span class="block text-xl font-semibold tracking-wide text-white">Holocron</span>
-                        <span class="block text-[10px] font-medium uppercase tracking-[0.3em] text-acento-texto">Djuric Advocacia</span>
-                    </span>
-                @endif
+            <a href="{{ route('inicio') }}" class="flex h-24 shrink-0 items-center px-5" title="Ir para o Início">
+                <img src="{{ $logo }}" alt="Holocron · Djuric Advocacia" class="h-auto max-h-16 w-full object-contain object-left">
             </a>
 
             <nav class="flex-1 overflow-y-auto px-3 pb-6 text-[15px]" aria-label="Menu principal">
