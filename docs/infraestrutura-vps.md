@@ -49,7 +49,7 @@ Atenção ao configurar o Cloudflare:
 
 ## 4.1 Cloudflare: proteções a configurar
 Checklist a ser conferido no painel da Cloudflare (não foi possível acessar daqui; conferir e marcar):
-- [ ] SSL/TLS em modo **Full (strict)**, com certificado válido na origem.
+- [x] SSL/TLS em modo **Full (strict)**, com certificado válido na origem (zona inteira; a zona `.com.br` só tem o Holocron). Registro antigo `ws.djuricadvocacia.com.br` apagado.
 - [ ] HSTS ativado, com `max-age` de pelo menos 6 meses, depois de confirmar HTTPS em todos os subdomínios.
 - [ ] Sempre usar HTTPS e versão mínima de TLS 1.2.
 - [ ] WAF (Web Application Firewall) ativo, com o conjunto de regras gerenciadas da Cloudflare.
