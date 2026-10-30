@@ -110,7 +110,7 @@ class Menu
                     ['rotulo' => 'Contatos', 'modulo' => Modulo::Contatos],
                     ['rotulo' => 'Mensagens'],
                     ['rotulo' => 'Tarefas', 'modulo' => Modulo::Tarefas],
-                    ['rotulo' => 'Notificações'],
+                    ['rotulo' => 'Notificações', 'rota' => 'notificacoes.index'],
                 ],
             ],
             [

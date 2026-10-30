@@ -9,6 +9,7 @@
 
         <title>{{ $titulo }} · {{ config('app.name') }}</title>
 
+        @include('partials.fonte')
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>

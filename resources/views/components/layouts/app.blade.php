@@ -20,6 +20,7 @@
 
         <title>{{ $titulo }} · {{ config('app.name') }}</title>
 
+        @include('partials.fonte')
         @fonts
         @include('partials.reverb')
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -41,7 +42,7 @@
                 <img src="{{ $logo }}" alt="Holocron · Djuric Advocacia" class="h-auto max-h-16 w-full object-contain object-left">
             </a>
 
-            <nav class="flex-1 overflow-y-auto px-3 pb-6 text-[15px]" aria-label="Menu principal">
+            <nav class="flex-1 overflow-y-auto px-3 pb-6 text-[0.9375rem]" aria-label="Menu principal">
                 <a
                     href="{{ route('inicio') }}"
                     @class([
@@ -140,7 +141,7 @@
                     </button>
                 </div>
 
-                <ul class="space-y-1 text-[15px]">
+                <ul class="space-y-1 text-[0.9375rem]">
                     @foreach ($grupo['itens'] as $item)
                         <li>
                             <a
@@ -163,34 +164,7 @@
         @endforeach
 
         <div class="lg:pl-64">
-            {{-- Topbar: busca global e cronômetro entram no D2 --}}
-            <header class="sticky top-0 z-20 flex h-16 items-center gap-4 bg-areia-clara/90 px-6 backdrop-blur">
-                <button type="button" class="rounded-pill p-2 text-titulo hover:bg-areia lg:hidden" @click="menuMovel = true" aria-label="Abrir menu">
-                    <x-icone nome="menu" />
-                </button>
-
-                <div class="flex-1"></div>
-
-                <div class="relative" x-data="{ aberto: false }" @click.outside="aberto = false">
-                    <button type="button" @click="aberto = ! aberto" class="flex items-center gap-3 rounded-pill px-3 py-2 hover:bg-areia" :aria-expanded="aberto">
-                        <span class="flex size-8 items-center justify-center rounded-full bg-acento text-sm font-semibold text-black">
-                            {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
-                        </span>
-                        <span class="hidden text-left text-sm sm:block">
-                            <span class="block font-medium text-titulo">{{ auth()->user()->name }}</span>
-                            <span class="block text-texto-secundario">{{ auth()->user()->perfil->rotulo() }}</span>
-                        </span>
-                    </button>
-
-                    <div x-cloak x-show="aberto" x-transition.opacity class="absolute right-0 mt-2 w-56 rounded-card bg-superficie p-2 text-sm shadow-suave">
-                        <a href="{{ route('seguranca') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Segurança da conta</a>
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit" class="block w-full rounded-pill px-3 py-2 text-left hover:bg-areia-clara">Sair</button>
-                        </form>
-                    </div>
-                </div>
-            </header>
+            <x-topbar />
 
             <main class="px-6 pb-10">
                 <h1 class="mb-6 text-2xl font-semibold text-titulo">{{ $titulo }}</h1>

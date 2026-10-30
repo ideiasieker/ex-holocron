@@ -35,6 +35,18 @@
         @case('usuario')
             <circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" />
             @break
+        @case('lupa')
+            <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+            @break
+        @case('mais')
+            <path d="M12 5v14M5 12h14" />
+            @break
+        @case('sino')
+            <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20a2 2 0 0 0 4 0" />
+            @break
+        @case('relogio')
+            <circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 1.5M9 2h6" />
+            @break
         @case('inicio')
             <path d="M3 11 12 4l9 7M5 10v10h14V10" />
             @break

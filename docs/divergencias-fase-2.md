@@ -158,3 +158,11 @@ Situação: **a revisar pelo administrador** (tarefa F2).
 | 88 | E8: índices nos campos de busca normalizados | Todas as colunas `*_busca` têm índice; um teste confere todas as tabelas | — | Implementado |
 | 89 | E8: testes de CNJ único, idempotency_key único, soma do rateio = 100 e responsável do prazo obrigatório | Em `tests/Feature/RestricoesDoBancoTest.php`, que também confere a convenção do CLAUDE.md (id, timestamps e campos de exclusão) em todas as tabelas, com a lista de exceções: tabelas do framework, de vínculo e registros imutáveis | — | Implementado |
 | 90 | E8: `migrate:fresh --seed` sem erro | Rodado em 30/10/2026 no MySQL do servidor, num banco temporário (apagado em seguida), duas vezes seguidas, sem erro. O banco do dev não foi tocado | Os testes automáticos usam SQLite | Aceito |
+
+## Topbar (D2)
+
+| # | Documento | Implementado | Motivo | Decisão |
+|---|---|---|---|---|
+| 91 | Tarefa D2: busca global e casca do cronômetro | Busca completa e cronômetro que mostra e para o registro ativo; acrescentados tamanho da fonte, botão "+" e sino de notificações | Pedido do administrador | D49 |
+| 92 | Botão "+": novo evento | Leva à página "em construção". A tabela de eventos da Agenda ainda não existe (ver item 63) | — | Pendente para a Fase 3 |
+| 93 | Resultados da busca | Cada resultado leva à página do módulo ("em construção"); as fichas de contato, processo, caso e tarefa entram na Fase 3 | — | Pendente para a Fase 3 |

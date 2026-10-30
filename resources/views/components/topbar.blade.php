@@ -1,0 +1,156 @@
+@php
+    $usuario = auth()->user();
+    $naoLidas = $usuario->unreadNotifications()->count();
+    $ultimasNotificacoes = $usuario->notifications()->limit(8)->get();
+    $cronometroAtivo = app(\App\Services\Cronometro::class)->ativo($usuario);
+@endphp
+
+{{-- Topbar (tarefa D2): busca global, atalho "+", cronômetro, tamanho da fonte, notificações e usuário. --}}
+<header class="sticky top-0 z-20 flex h-16 items-center gap-2 bg-areia-clara/90 px-4 backdrop-blur md:gap-3 md:px-6">
+    <button type="button" class="rounded-pill p-2 text-titulo hover:bg-areia lg:hidden" @click="menuMovel = true" aria-label="Abrir menu">
+        <x-icone nome="menu" />
+    </button>
+
+    {{-- Busca global --}}
+    <div class="relative max-w-xl flex-1" x-data="buscaGlobal(@js(route('busca')))" @click.outside="fechar()" @keydown.escape="fechar()">
+        <label for="busca-global" class="sr-only">Buscar</label>
+        <div class="flex items-center gap-2 rounded-pill bg-superficie px-3 py-2 shadow-suave">
+            <x-icone nome="lupa" class="size-4 text-texto-suave" />
+            <input
+                id="busca-global"
+                type="search"
+                autocomplete="off"
+                placeholder="Buscar contatos, processos, casos, tarefas…"
+                class="w-full bg-transparent text-sm outline-none placeholder:text-texto-suave"
+                x-model="termo"
+                x-on:input.debounce.300ms="buscar()"
+                @focus="termo.trim().length >= 2 && (aberta = true)"
+            >
+            <span x-cloak x-show="carregando" class="text-xs text-texto-suave">…</span>
+        </div>
+
+        <div x-cloak x-show="aberta" x-transition.opacity class="absolute left-0 right-0 mt-2 max-h-[70vh] overflow-y-auto rounded-card bg-superficie p-2 shadow-suave">
+            <template x-if="grupos.length === 0">
+                <p class="px-3 py-2 text-sm text-texto-secundario">Nada encontrado.</p>
+            </template>
+
+            <template x-for="grupo in grupos" :key="grupo.nome">
+                <div class="mb-2">
+                    <p class="px-3 pt-2 text-xs font-semibold uppercase tracking-wide text-texto-suave" x-text="grupo.nome"></p>
+                    <template x-for="(item, indice) in grupo.itens" :key="grupo.nome + indice">
+                        <a :href="item.url" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">
+                            <span class="block text-sm font-medium text-titulo" x-text="item.titulo"></span>
+                            <span class="block text-xs text-texto-secundario" x-text="item.detalhe"></span>
+                        </a>
+                    </template>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <div class="flex-1"></div>
+
+    {{-- Botão "+": criar tarefa, evento ou audiência --}}
+    <div class="relative" x-data="{ aberto: false }" @click.outside="aberto = false">
+        <button type="button" @click="aberto = ! aberto" class="flex size-9 items-center justify-center rounded-full bg-acento text-titulo hover:bg-acento-texto" :aria-expanded="aberto" aria-label="Criar">
+            <x-icone nome="mais" />
+        </button>
+
+        <div x-cloak x-show="aberto" x-transition.opacity class="absolute right-0 mt-2 w-52 rounded-card bg-superficie p-2 text-sm shadow-suave">
+            @foreach (\App\Http\Controllers\EmConstrucaoController::ATALHOS_CRIAR as $slug => $rotulo)
+                <a href="{{ route('em-construcao', $slug) }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">{{ $rotulo }}</a>
+            @endforeach
+        </div>
+    </div>
+
+    {{-- Cronômetro do timesheet --}}
+    @if ($cronometroAtivo)
+        <div
+            class="flex items-center gap-2 rounded-pill bg-superficie px-3 py-1.5 text-sm shadow-suave"
+            x-data="{ inicio: {{ $cronometroAtivo->iniciado_em->getTimestamp() }}, agora: Math.floor(Date.now() / 1000) }"
+            x-init="setInterval(() => agora = Math.floor(Date.now() / 1000), 1000)"
+            title="{{ $cronometroAtivo->atividade }}"
+        >
+            <x-icone nome="relogio" class="size-4 text-acento-forte" />
+            <span class="font-mono tabular-nums text-titulo" x-text="new Date(Math.max(0, agora - inicio) * 1000).toISOString().substring(11, 19)"></span>
+            <form method="POST" action="{{ route('cronometro.parar') }}">
+                @csrf
+                <button type="submit" class="rounded-pill px-2 text-xs font-semibold text-acento-forte hover:bg-acento-suave">Parar</button>
+            </form>
+        </div>
+    @else
+        <a href="{{ route('em-construcao', 'area-de-trabalho-tarefas') }}" class="rounded-pill p-2 text-texto-secundario hover:bg-areia" title="Cronômetro do timesheet (iniciar a partir de uma tarefa)" aria-label="Cronômetro">
+            <x-icone nome="relogio" />
+        </a>
+    @endif
+
+    {{-- Tamanho da fonte, sem limite --}}
+    <div class="hidden items-center rounded-pill bg-superficie shadow-suave sm:flex" x-data="tamanhoFonte()" aria-label="Tamanho da fonte">
+        <button type="button" @click="mudar(-1)" class="rounded-l-pill px-2.5 py-1.5 text-sm text-titulo hover:bg-areia-clara" aria-label="Diminuir a fonte" title="Diminuir a fonte">A−</button>
+        <button type="button" @click="padrao()" class="px-2 py-1.5 text-xs text-texto-secundario tabular-nums hover:bg-areia-clara" title="Voltar ao tamanho normal" x-text="tamanho + 'px'">16px</button>
+        <button type="button" @click="mudar(1)" class="rounded-r-pill px-2.5 py-1.5 text-base text-titulo hover:bg-areia-clara" aria-label="Aumentar a fonte" title="Aumentar a fonte">A+</button>
+    </div>
+
+    {{-- Notificações --}}
+    <div class="relative" x-data="{ aberto: false }" @click.outside="aberto = false">
+        <button type="button" @click="aberto = ! aberto" class="relative rounded-pill p-2 text-titulo hover:bg-areia" :aria-expanded="aberto" aria-label="Notificações{{ $naoLidas ? ", {$naoLidas} não lidas" : '' }}">
+            <x-icone nome="sino" />
+            @if ($naoLidas > 0)
+                <span class="absolute -right-0.5 -top-0.5 flex min-w-5 items-center justify-center rounded-full bg-acento px-1 text-[0.6875rem] font-semibold text-titulo">{{ $naoLidas > 99 ? '99+' : $naoLidas }}</span>
+            @endif
+        </button>
+
+        <div x-cloak x-show="aberto" x-transition.opacity class="absolute right-0 mt-2 w-80 rounded-card bg-superficie p-2 shadow-suave">
+            <div class="flex items-center justify-between px-3 py-2">
+                <p class="text-sm font-semibold text-titulo">Notificações</p>
+                @if ($naoLidas > 0)
+                    <form method="POST" action="{{ route('notificacoes.lidas') }}">
+                        @csrf
+                        <button type="submit" class="text-xs text-acento-forte hover:underline">Marcar todas como lidas</button>
+                    </form>
+                @endif
+            </div>
+
+            @forelse ($ultimasNotificacoes as $notificacao)
+                <div @class(['rounded-pill px-3 py-2', 'bg-acento-suave' => $notificacao->read_at === null])>
+                    <p class="text-sm font-medium text-titulo">{{ $notificacao->data['titulo'] ?? 'Aviso' }}</p>
+                    <p class="text-xs text-texto-secundario">{{ \Illuminate\Support\Str::limit($notificacao->data['mensagem'] ?? '', 120) }}</p>
+                    <p class="mt-0.5 text-[0.6875rem] text-texto-suave">{{ $notificacao->created_at->diffForHumans() }}</p>
+                </div>
+            @empty
+                <p class="px-3 py-2 text-sm text-texto-secundario">Nenhuma notificação.</p>
+            @endforelse
+
+            <a href="{{ route('notificacoes.index') }}" class="mt-1 block rounded-pill px-3 py-2 text-center text-sm text-acento-forte hover:bg-areia-clara">Ver todas</a>
+        </div>
+    </div>
+
+    {{-- Usuário --}}
+    <div class="relative" x-data="{ aberto: false }" @click.outside="aberto = false">
+        <button type="button" @click="aberto = ! aberto" class="flex items-center gap-3 rounded-pill px-2 py-1.5 hover:bg-areia" :aria-expanded="aberto">
+            <span class="flex size-8 items-center justify-center rounded-full bg-acento text-sm font-semibold text-titulo">
+                {{ mb_strtoupper(mb_substr($usuario->name, 0, 1)) }}
+            </span>
+            <span class="hidden text-left text-sm xl:block">
+                <span class="block font-medium text-titulo">{{ $usuario->name }}</span>
+                <span class="block text-texto-secundario">{{ $usuario->perfil->rotulo() }}</span>
+            </span>
+        </button>
+
+        <div x-cloak x-show="aberto" x-transition.opacity class="absolute right-0 mt-2 w-56 rounded-card bg-superficie p-2 text-sm shadow-suave">
+            <div class="flex items-center justify-between rounded-pill px-3 py-2 sm:hidden" x-data="tamanhoFonte()">
+                <span>Fonte</span>
+                <span class="flex gap-1">
+                    <button type="button" @click="mudar(-1)" class="rounded-pill px-2 hover:bg-areia-clara">A−</button>
+                    <button type="button" @click="padrao()" class="rounded-pill px-2 text-xs hover:bg-areia-clara" x-text="tamanho + 'px'"></button>
+                    <button type="button" @click="mudar(1)" class="rounded-pill px-2 hover:bg-areia-clara">A+</button>
+                </span>
+            </div>
+            <a href="{{ route('seguranca') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Segurança da conta</a>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="block w-full rounded-pill px-3 py-2 text-left hover:bg-areia-clara">Sair</button>
+            </form>
+        </div>
+    </div>
+</header>

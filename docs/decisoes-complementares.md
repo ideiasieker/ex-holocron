@@ -160,6 +160,14 @@ Decidida pelo administrador em 30/10/2026 e aperfeiçoada no mesmo dia.
 - Os valores legais ficam guardados na sugestão (`dias_legais`, `data_fim_legal`), para conferência.
 - Quem confirma pode ajustar; confirmado sem ajuste, o prazo nasce com a margem.
 
+## D49 — Topbar
+Decidida pelo administrador em 30/10/2026. Completa a tarefa D2.
+- **Busca global**: a partir do 2º caractere, 300 ms depois da última tecla, sem Enter, ignorando acentos. Procura em contatos (nome, CPF/CNPJ), processos (número CNJ, tipo de ação, nome de cliente ou parte), casos e tarefas, respeitando as permissões (módulo e registro).
+- **Tamanho da fonte**: botões A− e A+, sem limite (só nunca abaixo de 1 px), e um botão com o tamanho atual que volta ao normal (16 px). A escolha fica salva no navegador e vale também na tela de entrada.
+- **Botão "+"**, como no Astrea: nova tarefa, novo evento e nova audiência. As telas de cadastro entram na Fase 3.
+- **Sino de notificações**: contador de não lidas, as últimas 8, "marcar todas como lidas" e a página Notificações (também no menu).
+- **Cronômetro**: mostra o tempo do cronômetro ativo, correndo, com o botão Parar. Iniciar fica na tela de Timesheet (Fase 3), porque exige escolher tarefa e processo ou caso.
+
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.
 - `emails_sincronizados`: incluir `direcao` (recebido ou enviado), `alias_id`, `usuario_id`, `thread_id`, `processo_id` (nullable) e `lixeira` (soft delete).

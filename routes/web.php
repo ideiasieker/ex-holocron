@@ -6,8 +6,11 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RecuperarSenhaController;
 use App\Http\Controllers\Auth\RedefinirSenhaController;
 use App\Http\Controllers\Auth\SegurancaController;
+use App\Http\Controllers\BuscaGlobalController;
 use App\Http\Controllers\Configuracoes\ListaAuxiliarController;
+use App\Http\Controllers\CronometroController;
 use App\Http\Controllers\EmConstrucaoController;
+use App\Http\Controllers\NotificacaoController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\UsuarioDoisFatoresController;
 use App\Support\ListasAuxiliares;
@@ -42,6 +45,12 @@ Route::middleware('auth')->group(function () {
 
     Route::view('/', 'inicio')->name('inicio');
     Route::get('/em-construcao/{item}', EmConstrucaoController::class)->name('em-construcao');
+
+    // Topbar (tarefa D2): busca global, notificações e cronômetro.
+    Route::get('/busca', BuscaGlobalController::class)->middleware('throttle:120,1')->name('busca');
+    Route::get('/notificacoes', [NotificacaoController::class, 'index'])->name('notificacoes.index');
+    Route::post('/notificacoes/lidas', [NotificacaoController::class, 'marcarTodasComoLidas'])->name('notificacoes.lidas');
+    Route::post('/cronometro/parar', [CronometroController::class, 'parar'])->name('cronometro.parar');
 
     Route::get('/conta/senha', [AlterarSenhaController::class, 'edit'])->name('senha.edit');
     Route::put('/conta/senha', [AlterarSenhaController::class, 'update'])->name('senha.update');
