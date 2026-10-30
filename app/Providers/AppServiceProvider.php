@@ -6,6 +6,7 @@ use App\Enums\AcaoPermissao;
 use App\Enums\Modulo;
 use App\Enums\Perfil;
 use App\Exceptions\OneDriveNaoConfiguradoException;
+use App\Models\Audiencia;
 use App\Models\Prazo;
 use App\Models\User;
 use App\Services\Permissoes;
@@ -73,6 +74,12 @@ class AppServiceProvider extends ServiceProvider
             'aprovar-remarcacao',
             fn (User $usuario): bool => $usuario->ativo && in_array($usuario->perfil, [Perfil::Administrador, Perfil::AdvogadoPrincipal], true),
         );
+
+        // Concluir e reabrir tarefa (núcleo D-44; especificação 7.4; D44).
+        Gate::define(
+            'conferir-tarefas',
+            fn (User $usuario): bool => $usuario->ativo && in_array($usuario->perfil, [Perfil::Administrador, Perfil::AdvogadoPrincipal], true),
+        );
     }
 
     /**
@@ -83,6 +90,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Relation::morphMap([
             'prazo' => Prazo::class,
+            'audiencia' => Audiencia::class,
             'usuario' => User::class,
         ]);
     }

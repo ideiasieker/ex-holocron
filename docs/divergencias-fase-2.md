@@ -81,7 +81,7 @@ Situação: **a revisar pelo administrador** (tarefa F2).
 | 41 | Classes processuais "alinhadas à tabela do CNJ" | Tabela criada, sem carga inicial | A carga da tabela unificada do CNJ fica para a integração (Fase 4) | Pendente |
 | 42 | Especificação 8.1: vínculos de recurso, desdobramento e apenso entre processos | Ainda sem tabela | Fora da lista do bloco E | Pendente |
 | 43 | Especificação 8.1, Clientes: telefones, e-mails e endereços múltiplos, dados complementares e documentos | `contatos` tem um e-mail, um telefone e um WhatsApp | Fora da lista do bloco E; entra com a ficha do cliente | Pendente para a Fase 3 |
-| 44 | Núcleo D-87: aceite da proposta cria o caso com a tarefa "Inicial" de 15 dias | O caso já pode nascer do atendimento; a tarefa Inicial entra com a tabela de tarefas (E4) | Depende da E4 | Pendente para a E4 |
+| 44 | Núcleo D-87: aceite da proposta cria o caso com a tarefa "Inicial" de 15 dias | Implementado: o aceite marca a proposta, abre o caso e cria a tarefa Inicial (15 dias corridos, única, com todos os responsáveis do atendimento) | — | Implementado na E4 |
 | 45 | Revisão 1.1: `regra_rateio_id` como FK | Coluna criada em casos e processos; a FK entra na E5, com a tabela `regras_rateio` | Ordem das migrações | Pendente para a E5 |
 
 ## Publicações e prazos (E3)
@@ -98,3 +98,20 @@ Situação: **a revisar pelo administrador** (tarefa F2).
 | 53 | CLAUDE.md: toda entidade tem timestamps e campos de exclusão | `prazo_historico` só tem `criado_em`, sem exclusão | Registro imutável, como a auditoria | Implementação |
 | 54 | Núcleo D-107: publicação sem processo notifica o advogado pelo nome pesquisado e o administrador | Notifica Administradores e Advogados Principais ativos, gravando em `notifications` (tabela padrão do Laravel, chave uuid). A exibição entra com Notificações e a topbar | Decisão do administrador | D42, administrador, 30/10/2026 |
 | 55 | Especificação 8.1: andamentos sincronizados do DataJud | Tabela `andamentos` criada já na E3, com deduplicação; a sincronização entra na Fase 4 | Origem do prazo processual (D42) | Implementação |
+
+## Tarefas, audiências e timesheet (E4)
+
+| # | Documento | Implementado | Motivo | Decisão |
+|---|---|---|---|---|
+| 56 | Modelo 1.0: tarefa com `titulo`, `descricao` e um `responsavel_id` | `descricao` (obrigatória), `detalhes`, data obrigatória, lista obrigatória e um ou vários responsáveis (`tarefa_usuario`) | Núcleo D-42, D-49, D-89 | Implementação |
+| 57 | Núcleo D-45 x especificação 7.4: reabrir tarefa concluída | Administrador e Advogado Principal reabrem, com motivo e auditoria | Decisão do administrador | D44, administrador, 30/10/2026 |
+| 58 | Núcleo D-42: vínculo com processo, caso, atendimento ou nenhum | No máximo um dos três; `prazo_id` também opcional (modelo 1.0) | — | Implementação |
+| 59 | Tarefa Inicial: prioridade e lista não definidas | Prioridade Alta, lista "Inicial" (criada sozinha se não existir) | — | A confirmar |
+| 60 | Núcleo D-13: tarefa ligada a um andamento do caso ou processo | A tarefa se liga ao processo ou caso; ligação a um andamento específico ainda não existe | Andamentos chegaram na E3; a tela decide como mostrar | Pendente |
+| 61 | Núcleo D-46: ao concluir, perguntar se cria outra tarefa | Coluna `tarefa_anterior_id` para encadear o histórico; a pergunta entra com a tela | — | Pendente para a Fase 3 |
+| 62 | Modelo 1.0: audiência com `processo_id` NOT NULL | Vinculada a processo **ou** caso (um dos dois) | Especificação 6: "Audiência vinculada a processo ou caso" | Implementação |
+| 63 | Núcleo D-11, D-33: audiência é um Evento da Agenda; evento pode existir sem vínculo | Tabela `audiencias` própria (modelo 1.0, 4.2). A tabela de eventos da Agenda ainda não existe | Agenda não está na lista do bloco E | Pendente |
+| 64 | Núcleo D-86a: resultado realizada, adiada ou redesignada | Situação: designada, realizada, adiada, redesignada, cancelada. Remarcação aprovada marca a atual como redesignada e cria nova audiência ligada a ela | Preserva o histórico | Implementação |
+| 65 | Núcleo D-35: audiência recorrente | Coluna `serie` liga as ocorrências; cada uma tem situação própria | — | Implementação |
+| 66 | Especificação 7.5: um cronômetro ativo por usuário | Coluna `cronometro_de`, única, preenchida só enquanto o cronômetro corre. Minutos arredondados ao mais próximo, mínimo 1 | Garante a regra no banco | Implementação |
+| 67 | D20: tarefa ou prazo em atraso bloqueia honorários | Tarefa já sabe se está atrasada; o bloqueio entra com o financeiro (E5) | Depende da E5 | Pendente para a E5 |

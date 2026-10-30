@@ -124,6 +124,12 @@ Decidida pelo administrador em 30/10/2026. Atende à D-84 do núcleo ("possibili
 - Os cinco estados do sistema (Aberto, Cumprido, Perdido, Suspenso, Cancelado) podem ser renomeados, mas não excluídos nem desativados, porque têm efeito no sistema.
 - Todo prazo nasce Aberto.
 
+## D44 — Reabrir tarefa concluída
+Decidida pelo administrador em 30/10/2026. Segue a especificação funcional (7.4) no lugar da D-45 do núcleo ("concluída é irreversível").
+- Tarefa concluída pode ser reaberta só por Administrador ou Advogado Principal, com motivo obrigatório, registrado na auditoria.
+- Tarefa "feita" (ainda não concluída) volta a pendente por qualquer envolvido: responsável, quem criou, Administrador ou Advogado Principal.
+- Continuam valendo: marcar como feita é do responsável; concluir é de Administrador ou Advogado Principal; ao marcar como feita, todos eles são avisados, e a primeira conclusão encerra a conferência (núcleo D-44, D-53).
+
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.
 - `emails_sincronizados`: incluir `direcao` (recebido ou enviado), `alias_id`, `usuario_id`, `thread_id`, `processo_id` (nullable) e `lixeira` (soft delete).

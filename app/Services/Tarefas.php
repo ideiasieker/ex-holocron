@@ -1,0 +1,265 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\AcaoAuditoria;
+use App\Enums\OrigemTarefa;
+use App\Enums\Perfil;
+use App\Enums\PrioridadeTarefa;
+use App\Enums\SituacaoTarefa;
+use App\Models\Caso;
+use App\Models\ListaTarefa;
+use App\Models\Tarefa;
+use App\Models\User;
+use App\Notifications\TarefaAguardandoConferencia;
+use App\Support\NormalizadorBusca;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Notification;
+use LogicException;
+
+/**
+ * Ciclo da tarefa (D06, D44; núcleo D-44, D-52, D-53; especificação 7.4):
+ *
+ * pendente → em andamento → feita (responsável) → concluída (Administrador
+ * ou Advogado Principal). Feita volta a pendente por qualquer envolvido.
+ * Concluída só é reaberta por Administrador ou Advogado Principal, com motivo.
+ * Cancelamento por quem criou, Administrador ou Advogado Principal, com motivo.
+ */
+class Tarefas
+{
+    /**
+     * Prazo da tarefa Inicial, em dias corridos (núcleo D-88).
+     */
+    public const DIAS_TAREFA_INICIAL = 15;
+
+    public function __construct(private Auditoria $auditoria) {}
+
+    /**
+     * @param  array<string, mixed>  $dados
+     * @param  list<int>  $responsaveis
+     */
+    public function criar(array $dados, array $responsaveis, User $autor): Tarefa
+    {
+        if ($responsaveis === []) {
+            throw new LogicException('A tarefa precisa de pelo menos um responsável (núcleo D-42).');
+        }
+
+        return DB::transaction(function () use ($dados, $responsaveis, $autor): Tarefa {
+            $tarefa = Tarefa::create([
+                'origem' => OrigemTarefa::Manual,
+                ...$dados,
+                'situacao' => SituacaoTarefa::Pendente,
+                'criado_por' => $autor->id,
+            ]);
+
+            $tarefa->responsaveis()->sync($responsaveis);
+
+            return $tarefa;
+        });
+    }
+
+    /**
+     * Tarefa "Inicial" do caso: 15 dias corridos, única, com todos os
+     * responsáveis (núcleo D-87 a D-89).
+     *
+     * @param  list<int>  $responsaveis
+     */
+    public function criarTarefaInicial(Caso $caso, array $responsaveis, User $autor): Tarefa
+    {
+        return $this->criar([
+            'descricao' => 'Inicial',
+            'detalhes' => $caso->descricao,
+            'data' => today()->addDays(self::DIAS_TAREFA_INICIAL),
+            'lista_id' => $this->listaPadrao('Inicial')->id,
+            'prioridade' => PrioridadeTarefa::Alta,
+            'origem' => OrigemTarefa::Inicial,
+            'caso_id' => $caso->id,
+        ], $responsaveis, $autor);
+    }
+
+    public function iniciar(Tarefa $tarefa, User $usuario): Tarefa
+    {
+        $this->exigirSituacao($tarefa, [SituacaoTarefa::Pendente]);
+        $this->exigirResponsavel($tarefa, $usuario);
+
+        $tarefa->update(['situacao' => SituacaoTarefa::EmAndamento]);
+
+        return $tarefa;
+    }
+
+    /**
+     * Marcar como feita é do responsável e avisa quem confere (núcleo D-44, D-53).
+     */
+    public function marcarFeita(Tarefa $tarefa, User $usuario): Tarefa
+    {
+        $this->exigirSituacao($tarefa, [SituacaoTarefa::Pendente, SituacaoTarefa::EmAndamento]);
+        $this->exigirResponsavel($tarefa, $usuario);
+
+        $tarefa->update([
+            'situacao' => SituacaoTarefa::Feita,
+            'feita_por' => $usuario->id,
+            'feita_em' => now(),
+        ]);
+
+        Notification::send(
+            User::query()
+                ->where('ativo', true)
+                ->whereIn('perfil', [Perfil::Administrador, Perfil::AdvogadoPrincipal])
+                ->whereKeyNot($usuario->id)
+                ->get(),
+            new TarefaAguardandoConferencia($tarefa, $usuario),
+        );
+
+        return $tarefa;
+    }
+
+    /**
+     * Tarefa feita volta a pendente por qualquer envolvido (especificação 7.4).
+     */
+    public function voltarParaPendente(Tarefa $tarefa, User $usuario): Tarefa
+    {
+        $this->exigirSituacao($tarefa, [SituacaoTarefa::Feita]);
+
+        $envolvido = $tarefa->temResponsavel($usuario)
+            || $tarefa->criado_por === $usuario->id
+            || $this->confere($usuario);
+
+        if (! $envolvido) {
+            throw new AuthorizationException('Só quem está envolvido na tarefa pode reabri-la.');
+        }
+
+        $tarefa->update(['situacao' => SituacaoTarefa::Pendente, 'feita_por' => null, 'feita_em' => null]);
+
+        return $tarefa;
+    }
+
+    /**
+     * Conclusão definitiva, só por Administrador ou Advogado Principal. A
+     * primeira conclusão encerra a conferência para os demais (núcleo D-53).
+     */
+    public function concluir(Tarefa $tarefa, User $usuario): Tarefa
+    {
+        $this->exigirConferente($usuario);
+
+        return DB::transaction(function () use ($tarefa, $usuario): Tarefa {
+            $atual = Tarefa::query()->lockForUpdate()->findOrFail($tarefa->id);
+
+            if ($atual->situacao === SituacaoTarefa::Concluida) {
+                throw new LogicException("Tarefa já concluída por {$atual->concluidaPor?->name} em {$atual->concluida_em?->format('d/m/Y H:i')}.");
+            }
+
+            $this->exigirSituacao($atual, [SituacaoTarefa::Feita]);
+
+            $atual->update([
+                'situacao' => SituacaoTarefa::Concluida,
+                'concluida_por' => $usuario->id,
+                'concluida_em' => now(),
+            ]);
+
+            return $atual;
+        });
+    }
+
+    /**
+     * Reabrir tarefa concluída: só Administrador ou Advogado Principal, com
+     * motivo, registrado na auditoria (D44).
+     */
+    public function reabrir(Tarefa $tarefa, User $usuario, string $motivo): Tarefa
+    {
+        $this->exigirConferente($usuario);
+        $this->exigirSituacao($tarefa, [SituacaoTarefa::Concluida]);
+        $this->exigirMotivo($motivo, 'reabrir a tarefa');
+
+        $tarefa->update([
+            'situacao' => SituacaoTarefa::Pendente,
+            'feita_por' => null,
+            'feita_em' => null,
+            'concluida_por' => null,
+            'concluida_em' => null,
+        ]);
+
+        $this->auditoria->registrar(
+            acao: AcaoAuditoria::Editar,
+            entidade: 'tarefas',
+            entidadeId: $tarefa->id,
+            entidadeCodigoPublico: $tarefa->codigo_publico,
+            dadosDepois: ['tarefa' => 'reaberta', 'motivo' => $motivo],
+        );
+
+        return $tarefa;
+    }
+
+    /**
+     * Cancelar é evento de negócio, não exclusão (D06; núcleo D-52).
+     */
+    public function cancelar(Tarefa $tarefa, User $usuario, string $motivo): Tarefa
+    {
+        $this->exigirSituacao($tarefa, [SituacaoTarefa::Pendente, SituacaoTarefa::EmAndamento, SituacaoTarefa::Feita]);
+        $this->exigirMotivo($motivo, 'cancelar a tarefa');
+
+        if ($tarefa->criado_por !== $usuario->id && ! $this->confere($usuario)) {
+            throw new AuthorizationException('Só quem criou a tarefa, o Administrador ou o Advogado Principal cancela (núcleo D-52).');
+        }
+
+        $tarefa->update([
+            'situacao' => SituacaoTarefa::Cancelada,
+            'cancelada_por' => $usuario->id,
+            'cancelada_em' => now(),
+            'motivo_cancelamento' => $motivo,
+        ]);
+
+        return $tarefa;
+    }
+
+    private function listaPadrao(string $nome): ListaTarefa
+    {
+        return ListaTarefa::withTrashed()->firstOrCreate(
+            ['nome_busca' => NormalizadorBusca::normalizar($nome)],
+            ['nome' => $nome],
+        );
+    }
+
+    private function confere(User $usuario): bool
+    {
+        return Gate::forUser($usuario)->allows('conferir-tarefas');
+    }
+
+    /**
+     * @throws AuthorizationException
+     */
+    private function exigirConferente(User $usuario): void
+    {
+        if (! $this->confere($usuario)) {
+            throw new AuthorizationException('Só Administrador ou Advogado Principal conclui ou reabre tarefa (núcleo D-44).');
+        }
+    }
+
+    /**
+     * @throws AuthorizationException
+     */
+    private function exigirResponsavel(Tarefa $tarefa, User $usuario): void
+    {
+        if (! $tarefa->temResponsavel($usuario)) {
+            throw new AuthorizationException('Só um responsável pela tarefa faz este passo (núcleo D-44).');
+        }
+    }
+
+    /**
+     * @param  list<SituacaoTarefa>  $permitidas
+     */
+    private function exigirSituacao(Tarefa $tarefa, array $permitidas): void
+    {
+        if (! in_array($tarefa->situacao, $permitidas, true)) {
+            throw new LogicException("Não é possível fazer isso com uma tarefa {$tarefa->situacao->rotulo()}.");
+        }
+    }
+
+    private function exigirMotivo(string $motivo, string $acao): void
+    {
+        if (trim($motivo) === '') {
+            throw new LogicException("Informe o motivo para {$acao}.");
+        }
+    }
+}

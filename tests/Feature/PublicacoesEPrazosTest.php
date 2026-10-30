@@ -21,6 +21,7 @@ use App\Models\Publicacao;
 use App\Models\User;
 use App\Notifications\PublicacaoSemProcesso;
 use App\Services\Prazos;
+use App\Services\Remarcacoes;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -190,18 +191,18 @@ class PublicacoesEPrazosTest extends TestCase
         $principal = User::factory()->create(['perfil' => Perfil::AdvogadoPrincipal]);
         $prazo = $this->prazos->criar($this->dadosPrazo($advogado, Processo::factory()->create()), $advogado);
 
-        $solicitacao = $this->prazos->solicitarRemarcacao($prazo, ['data_fim' => '2026-12-01'], 'Suspensão de expediente no tribunal.', $estagiario);
+        $solicitacao = app(Remarcacoes::class)->solicitar($prazo, ['data_fim' => '2026-12-01'], 'Suspensão de expediente no tribunal.', $estagiario);
         $this->assertSame(SituacaoSolicitacao::Pendente, $solicitacao->fresh()->situacao);
         $this->assertSame('prazo', $solicitacao->referencia_type);
 
         try {
-            $this->prazos->decidir($solicitacao, true, $advogado);
+            app(Remarcacoes::class)->decidir($solicitacao, true, $advogado);
             $this->fail('Advogado aprovou remarcação.');
         } catch (AuthorizationException) {
             $this->assertSame(1, $prazo->fresh()->versao);
         }
 
-        $this->prazos->decidir($solicitacao, true, $principal, 'Conferido no site do tribunal.');
+        app(Remarcacoes::class)->decidir($solicitacao, true, $principal, 'Conferido no site do tribunal.');
 
         $prazo->refresh();
         $this->assertSame(2, $prazo->versao);
@@ -216,16 +217,16 @@ class PublicacoesEPrazosTest extends TestCase
     {
         $administrador = User::factory()->administrador()->create();
         $prazo = $this->prazos->criar($this->dadosPrazo($administrador, Processo::factory()->create()), $administrador);
-        $solicitacao = $this->prazos->solicitarRemarcacao($prazo, ['data_fim' => '2026-12-01'], 'Pedido.', $administrador);
+        $solicitacao = app(Remarcacoes::class)->solicitar($prazo, ['data_fim' => '2026-12-01'], 'Pedido.', $administrador);
 
-        $this->prazos->decidir($solicitacao, false, $administrador, 'Sem fundamento.');
+        app(Remarcacoes::class)->decidir($solicitacao, false, $administrador, 'Sem fundamento.');
 
         $this->assertSame(1, $prazo->fresh()->versao);
         $this->assertSame(SituacaoSolicitacao::Recusada, $solicitacao->fresh()->situacao);
 
         $this->expectException(LogicException::class);
 
-        $this->prazos->decidir($solicitacao->fresh(), true, $administrador);
+        app(Remarcacoes::class)->decidir($solicitacao->fresh(), true, $administrador);
     }
 
     public function test_publicacao_sem_processo_cadastrado_avisa_administrador_e_advogado_principal(): void

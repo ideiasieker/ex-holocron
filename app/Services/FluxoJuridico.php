@@ -5,10 +5,12 @@ namespace App\Services;
 use App\Enums\EventoCaso;
 use App\Enums\SituacaoCaso;
 use App\Models\Atendimento;
+use App\Models\AtendimentoProposta;
 use App\Models\Caso;
 use App\Models\Contato;
 use App\Models\Processo;
 use App\Models\Qualificacao;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -28,6 +30,32 @@ use LogicException;
  */
 class FluxoJuridico
 {
+    public function __construct(private Tarefas $tarefas) {}
+
+    /**
+     * Aceite da proposta: cria o caso a partir do atendimento e a tarefa
+     * "Inicial" de 15 dias corridos para os responsáveis do atendimento
+     * (núcleo D-86 a D-89).
+     */
+    public function aceitarProposta(AtendimentoProposta $proposta, User $autor): Caso
+    {
+        if ($proposta->aceita_em !== null) {
+            throw new LogicException('Esta proposta já foi aceita.');
+        }
+
+        return DB::transaction(function () use ($proposta, $autor): Caso {
+            $proposta->update(['aceita_em' => now()]);
+
+            $atendimento = $proposta->atendimento;
+            $caso = $this->abrirCasoDoAtendimento($atendimento);
+
+            $responsaveis = $atendimento->responsaveis()->pluck('users.id')->all();
+            $this->tarefas->criarTarefaInicial($caso, $responsaveis !== [] ? $responsaveis : [$autor->id], $autor);
+
+            return $caso;
+        });
+    }
+
     /**
      * Caminho 1: caso aberto a partir do atendimento. O contato principal do
      * atendimento entra como cliente.
