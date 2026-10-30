@@ -134,6 +134,25 @@ class FinanceiroTest extends TestCase
         $this->assertSame('100.00', $criminal->itens()->sum('percentual') == 100 ? '100.00' : 'erro');
     }
 
+    public function test_centavo_vai_para_a_menor_porcentagem_mesmo_fora_da_ordem(): void
+    {
+        // Menor porcentagem cadastrada no meio da regra, e um centavo não divisível.
+        $regra = app(RegrasRateio::class)->criar(
+            ['nome' => 'Regra 45/10/45', 'escopo' => EscopoRegraRateio::Global, 'vigencia_inicio' => '2026-01-01'],
+            [
+                ['beneficiario_tipo' => 'usuario', 'beneficiario_id' => $this->socio50->id, 'percentual' => 45],
+                ['beneficiario_tipo' => 'usuario', 'beneficiario_id' => $this->socio30->id, 'percentual' => 10],
+                ['beneficiario_tipo' => 'contato', 'beneficiario_id' => $this->indicador->id, 'percentual' => 45],
+            ],
+            $this->administrador,
+        );
+
+        $lancamento = $this->honorario(100.03, ['processo_id' => Processo::factory()->create(['regra_rateio_id' => $regra->id])->id]);
+
+        $this->assertSame(['45.01', '10.01', '45.01'], $lancamento->rateio()->orderBy('id')->pluck('valor_aplicado')->all());
+        $this->assertSame('100.03', number_format((float) $lancamento->rateio()->sum('valor_aplicado'), 2, '.', ''));
+    }
+
     public function test_so_administrador_e_advogado_principal_criam_regras(): void
     {
         $this->expectException(AuthorizationException::class);
@@ -153,10 +172,8 @@ class FinanceiroTest extends TestCase
         $lancamento = $this->honorario(1000.01, ['processo_id' => $processo->id]);
 
         $this->assertSame($regra->id, $lancamento->regra_rateio_id);
-        $this->assertSame(['500.00', '300.00', '200.00', '0.01'], $lancamento->rateio()->orderBy('id')->pluck('valor_aplicado')->all());
-        $sobra = $lancamento->rateio()->orderByDesc('id')->first();
-        $this->assertSame(TipoBeneficiario::Escritorio, $sobra->beneficiario_tipo);
-        $this->assertSame('Caixa do escritório', $sobra->beneficiario_tipo->rotulo());
+        // O centavo que sobra vai para a menor porcentagem: quem indicou, com 20% (D52).
+        $this->assertSame(['500.00', '300.00', '200.01'], $lancamento->rateio()->orderBy('id')->pluck('valor_aplicado')->all());
         $this->assertSame('1000.01', number_format((float) $lancamento->rateio()->sum('valor_aplicado'), 2, '.', ''));
 
         // Mudar a regra não altera o que já foi congelado (D07).
@@ -164,7 +181,7 @@ class FinanceiroTest extends TestCase
             ['beneficiario_tipo' => 'usuario', 'beneficiario_id' => $this->socio50->id, 'percentual' => 100],
         ], $this->administrador);
 
-        $this->assertSame(4, $lancamento->rateio()->count());
+        $this->assertSame(3, $lancamento->rateio()->count());
 
         $this->expectException(LogicException::class);
 

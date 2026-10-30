@@ -230,8 +230,9 @@ class Financeiro
 
     /**
      * Divide o honorário pela regra e congela o resultado (D07). Cada parte é
-     * arredondada para baixo, em centavos; o que sobra vai para o caixa da
-     * Djuric Advocacia, numa linha própria, e a soma bate com o valor (D52).
+     * arredondada para baixo, em centavos; o que sobra vai para o beneficiário
+     * com a menor porcentagem (usuário ou contato; no empate, o primeiro da
+     * regra), e a soma bate com o valor (D52).
      */
     public function congelarRateio(Lancamento $lancamento): void
     {
@@ -241,12 +242,17 @@ class Financeiro
 
         $regra = $lancamento->regraRateio()->with('itens')->firstOrFail();
         $totalCentavos = (int) round(((float) $lancamento->valor) * 100);
-        $distribuido = 0;
         $agora = now();
 
+        $partes = $regra->itens->mapWithKeys(fn ($item): array => [
+            $item->id => (int) floor($totalCentavos * ((float) $item->percentual) / 100),
+        ])->all();
+
+        $menorPercentual = $regra->itens->sortBy([['percentual', 'asc'], ['id', 'asc']])->first();
+        $partes[$menorPercentual->id] += $totalCentavos - array_sum($partes);
+
         foreach ($regra->itens as $item) {
-            $centavos = (int) floor($totalCentavos * ((float) $item->percentual) / 100);
-            $distribuido += $centavos;
+            $centavos = $partes[$item->id];
 
             // Retém só se o atraso é do mesmo processo ou caso deste lançamento (D46).
             $bloqueios = $item->beneficiario_tipo === TipoBeneficiario::Usuario
@@ -271,20 +277,6 @@ class Financeiro
                     'processos_ids' => $bloqueios->pluck('processo_id')->filter()->unique()->values()->all(),
                 ]);
             }
-        }
-
-        $sobra = $totalCentavos - $distribuido;
-
-        if ($sobra > 0) {
-            $lancamento->rateio()->create([
-                'regra_rateio_id' => $regra->id,
-                'beneficiario_tipo' => TipoBeneficiario::Escritorio,
-                'beneficiario_id' => 0,
-                'percentual_aplicado' => 0,
-                'valor_aplicado' => number_format($sobra / 100, 2, '.', ''),
-                'situacao' => SituacaoRateio::Previsto,
-                'congelado_em' => $agora,
-            ]);
         }
     }
 

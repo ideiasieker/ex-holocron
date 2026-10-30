@@ -1,5 +1,5 @@
 | 72 | Quem cria regras, escolhe a regra, aprova pagamento, paga e libera bloqueio | Administrador, Advogado Principal e Financeiro | Decisão do administrador | D51, administrador, 30/10/2026 |
-| 71 | Arredondamento do rateio não definido | Cada parte arredondada para baixo; a sobra vai para o caixa da Djuric Advocacia, numa linha própria | Decisão do administrador | D52, administrador, 30/10/2026 |
+| 71 | Arredondamento do rateio não definido | Cada parte arredondada para baixo; a sobra vai para o beneficiário com a menor porcentagem (no empate, o primeiro da regra) | Decisão do administrador | D52, administrador, 30/10/2026 |
 | 22 | Documentos não definem o perfil padrão de um usuário novo | Sem padrão: o perfil é obrigatório e escolhido pelo administrador | Decisão do administrador | D50, administrador, 30/10/2026 |
 | 21 | Especificação: política global de 2FA configurável | Não existe; só a dispensa por usuário (D33) | Decisão do administrador | D50, administrador, 30/10/2026 |
 # Divergências da Fase 2

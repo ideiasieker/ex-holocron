@@ -179,9 +179,10 @@ Decidida pelo administrador em 30/10/2026 (revisão F2). Ajusta a especificaçã
 - Esses três perfis veem todas as linhas do rateio. Os demais beneficiários continuam vendo só a própria linha.
 
 ## D52 — Centavos do rateio
-Decidida pelo administrador em 30/10/2026 (revisão F2).
+Decidida pelo administrador em 30/10/2026 (revisão F2, corrigida no mesmo dia).
 - Cada parte do rateio é arredondada para baixo, em centavos.
-- O que sobra vai sempre para o caixa da Djuric Advocacia, numa linha própria do rateio ("Caixa do escritório"). Ex.: R$ 1.000,01 em 50/30/20 → 500,00 + 300,00 + 200,00 + 0,01 para o caixa.
+- O centavo que sobra vai para o beneficiário com a **menor porcentagem**, seja usuário ou contato externo (ex.: quem indicou). No empate, vai para o primeiro deles na regra.
+- Ex.: R$ 1.000,01 em 50/30/20, com os 20% de quem indicou → 500,00 + 300,00 + 200,01.
 
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.
