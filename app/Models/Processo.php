@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\GatilhoWorkflow;
 use App\Enums\InstanciaProcesso;
 use App\Enums\NivelAcesso;
 use App\Enums\SituacaoProcesso;
@@ -13,6 +14,7 @@ use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
 use App\Models\Concerns\VinculaContatos;
 use App\Support\Avisos;
+use App\Support\Gatilhos;
 use App\Support\NumeroCnj;
 use Database\Factories\ProcessoFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -87,6 +89,12 @@ class Processo extends Model
         });
 
         // Sem regra de rateio, o administrador é avisado para escolher (D17, D18).
+        static::created(fn (Processo $processo) => Gatilhos::disparar(GatilhoWorkflow::ProcessoCriado, [
+            'processo_id' => $processo->id,
+            'area_id' => $processo->area_id,
+            'tipo' => $processo->tipo?->value,
+        ]));
+
         static::created(function (Processo $processo): void {
             if ($processo->regra_rateio_id === null) {
                 Avisos::paraAdministradores(

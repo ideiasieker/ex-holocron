@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\FontePublicacao;
+use App\Enums\GatilhoWorkflow;
 use App\Enums\Perfil;
 use App\Enums\SituacaoPublicacao;
 use App\Enums\VinculoPublicacao;
@@ -10,6 +11,7 @@ use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
 use App\Notifications\PublicacaoSemProcesso;
+use App\Support\Gatilhos;
 use Database\Factories\PublicacaoFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -83,6 +85,12 @@ class Publicacao extends Model
                     : 'n'.preg_replace('/\D/', '', (string) $publicacao->numero_processo_bruto),
             ]);
         });
+
+        static::created(fn (Publicacao $publicacao) => Gatilhos::disparar(GatilhoWorkflow::PublicacaoRecebida, [
+            'publicacao_id' => $publicacao->id,
+            'processo_id' => $publicacao->processo_id,
+            'tribunal' => $publicacao->tribunal,
+        ]));
 
         static::created(function (Publicacao $publicacao): void {
             if ($publicacao->processo_id === null && ! $publicacao->processoJaCadastrado()) {

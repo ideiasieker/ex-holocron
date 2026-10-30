@@ -6,8 +6,12 @@ use App\Enums\AcaoPermissao;
 use App\Enums\Modulo;
 use App\Enums\Perfil;
 use App\Exceptions\OneDriveNaoConfiguradoException;
+use App\Models\Atendimento;
 use App\Models\Audiencia;
+use App\Models\Caso;
 use App\Models\Prazo;
+use App\Models\Processo;
+use App\Models\Publicacao;
 use App\Models\Tarefa;
 use App\Models\User;
 use App\Services\Permissoes;
@@ -88,6 +92,12 @@ class AppServiceProvider extends ServiceProvider
             fn (User $usuario): bool => $usuario->ativo && $usuario->perfil === Perfil::Administrador,
         );
 
+        // Criar, desligar e religar fluxos de tarefas (núcleo D-63b).
+        Gate::define(
+            'administrar-fluxos',
+            fn (User $usuario): bool => $usuario->ativo && $usuario->perfil === Perfil::Administrador,
+        );
+
         // Concluir e reabrir tarefa (núcleo D-44; especificação 7.4; D44).
         Gate::define(
             'conferir-tarefas',
@@ -105,6 +115,10 @@ class AppServiceProvider extends ServiceProvider
             'prazo' => Prazo::class,
             'audiencia' => Audiencia::class,
             'tarefa' => Tarefa::class,
+            'processo' => Processo::class,
+            'caso' => Caso::class,
+            'atendimento' => Atendimento::class,
+            'publicacao' => Publicacao::class,
             'usuario' => User::class,
         ]);
     }

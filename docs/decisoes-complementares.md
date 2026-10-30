@@ -143,6 +143,15 @@ Decidida pelo administrador em 30/10/2026. Detalha as D20 e D22.
 - Honorários de processos sem atraso continuam liberados e podem ser pagos normalmente.
 - Ao liberar o bloqueio, sem outro atraso no mesmo processo, os valores retidos ali são liberados e o administrador recebe o total a pagar (D24).
 
+## D47 — Fluxos de tarefas e sugestões
+Implementação das D10 e D15 e da D-63b do núcleo, registrada em 30/10/2026.
+- Fluxo = gatilho + condição opcional + ações em ordem. Gatilhos: proposta aceita, caso aberto, caso convertido em processo, processo cadastrado, publicação recebida, audiência designada, tarefa concluída.
+- Ações: criar tarefa (para os responsáveis do processo, caso ou atendimento, ou para usuários escolhidos), sugerir prazo e notificar perfis.
+- O fluxo **não cria prazo**: a ação "sugerir prazo" gera uma sugestão, e o prazo só nasce quando uma pessoa confirma, informando responsável e datas (D15; núcleo D-10). A revisão 1.1 previa a ação "criar prazo"; ela foi trocada por "sugerir prazo".
+- Sugestões da IA ou dos fluxos são confirmadas, editadas ou descartadas por uma pessoa (núcleo D-106).
+- Os fluxos rodam no worker de fila, depois do commit. Cada execução fica registrada, com o resultado ou o erro.
+- Só o administrador cria, desliga e religa fluxos (núcleo D-63b). As telas entram na Fase 3 (Configurações > Fluxos de tarefas).
+
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.
 - `emails_sincronizados`: incluir `direcao` (recebido ou enviado), `alias_id`, `usuario_id`, `thread_id`, `processo_id` (nullable) e `lixeira` (soft delete).

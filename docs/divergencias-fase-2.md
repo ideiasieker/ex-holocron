@@ -128,3 +128,13 @@ Situação: **a revisar pelo administrador** (tarefa F2).
 | 73 | D22: honorários bloqueados ficam retidos | Retidos só os honorários não pagos do processo ou caso com atraso, anteriores e posteriores ao atraso; os demais seguem normais | Decisão do administrador | D46, administrador, 30/10/2026 |
 | 74 | D20: verificação de atraso | Todo dia às 7h (Brasília). Uma pendência por usuário e tarefa/prazo; a liberação é manual e vai para a auditoria | — | Implementação |
 | 75 | Agendador | Serviço `scheduler` criado no EasyPanel (dev), com `php artisan schedule:work` e `CONTAINER_ROLE=scheduler`. Criar também na produção | Infraestrutura | Feito no dev, 30/10/2026 |
+
+## Fluxos e sugestões (E6)
+
+| # | Documento | Implementado | Motivo | Decisão |
+|---|---|---|---|---|
+| 76 | Revisão 1.1: ação de fluxo `criar_prazo` | Ação `sugerir_prazo`: gera sugestão; o prazo nasce só na confirmação humana | D15: "IA sugere, workflow gera, humano confirma"; núcleo D-10: o cálculo final é do advogado | D47 |
+| 77 | Revisão 1.1: `sugestao_ia` com status pendente, aceita, rejeitada | Acrescentada "aceita com ajustes" (editada) e o vínculo com o que nasceu da sugestão | Núcleo D-106: confirma, edita ou descarta | D47 |
+| 78 | Revisão 1.1: sem registro das execuções | Tabela `workflow_execucoes` com contexto, resultado e erro | D10: determinístico e auditável | D47 |
+| 79 | Condição do fluxo em JSON, sem formato definido | Pares "campo do evento = valor" (ou lista de valores); todas precisam bater | Simples e previsível; formatos mais ricos entram com a tela | Implementação |
+| 80 | A tarefa "Inicial" (núcleo D-87) poderia ser um fluxo | Continua fixa no código (D44) | Regra obrigatória, que não deve poder ser desligada | Implementação |

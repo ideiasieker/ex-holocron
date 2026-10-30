@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\EventoCaso;
+use App\Enums\GatilhoWorkflow;
 use App\Enums\SituacaoCaso;
 use App\Models\Atendimento;
 use App\Models\AtendimentoProposta;
@@ -11,6 +12,7 @@ use App\Models\Contato;
 use App\Models\Processo;
 use App\Models\Qualificacao;
 use App\Models\User;
+use App\Support\Gatilhos;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -51,6 +53,12 @@ class FluxoJuridico
 
             $responsaveis = $atendimento->responsaveis()->pluck('users.id')->all();
             $this->tarefas->criarTarefaInicial($caso, $responsaveis !== [] ? $responsaveis : [$autor->id], $autor);
+
+            Gatilhos::disparar(GatilhoWorkflow::PropostaAceita, [
+                'atendimento_id' => $atendimento->id,
+                'caso_id' => $caso->id,
+                'usuario_id' => $autor->id,
+            ]);
 
             return $caso;
         });
@@ -152,6 +160,8 @@ class FluxoJuridico
                 'Caso convertido no processo '.($processo->numeroCnjFormatado() ?? $processo->codigo_publico).'.',
                 ['processo_id' => $processo->id, 'processo_codigo_publico' => $processo->codigo_publico],
             );
+
+            Gatilhos::disparar(GatilhoWorkflow::CasoConvertido, ['caso_id' => $caso->id, 'processo_id' => $processo->id]);
 
             return $processo;
         });

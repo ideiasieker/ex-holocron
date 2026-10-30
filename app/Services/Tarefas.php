@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\AcaoAuditoria;
+use App\Enums\GatilhoWorkflow;
 use App\Enums\OrigemTarefa;
 use App\Enums\Perfil;
 use App\Enums\PrioridadeTarefa;
@@ -12,6 +13,7 @@ use App\Models\ListaTarefa;
 use App\Models\Tarefa;
 use App\Models\User;
 use App\Notifications\TarefaAguardandoConferencia;
+use App\Support\Gatilhos;
 use App\Support\NormalizadorBusca;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
@@ -157,6 +159,13 @@ class Tarefas
                 'situacao' => SituacaoTarefa::Concluida,
                 'concluida_por' => $usuario->id,
                 'concluida_em' => now(),
+            ]);
+
+            Gatilhos::disparar(GatilhoWorkflow::TarefaConcluida, [
+                'tarefa_id' => $atual->id,
+                'processo_id' => $atual->processo_id,
+                'caso_id' => $atual->caso_id,
+                'atendimento_id' => $atual->atendimento_id,
             ]);
 
             return $atual;

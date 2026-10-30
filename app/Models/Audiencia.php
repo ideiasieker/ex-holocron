@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Enums\GatilhoWorkflow;
 use App\Enums\ModalidadeAudiencia;
 use App\Enums\SituacaoAudiencia;
 use App\Enums\TipoAudiencia;
 use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
+use App\Support\Gatilhos;
 use Database\Factories\AudienciaFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -71,6 +73,13 @@ class Audiencia extends Model
      */
     protected static function booted(): void
     {
+        static::created(fn (Audiencia $audiencia) => Gatilhos::disparar(GatilhoWorkflow::AudienciaDesignada, [
+            'audiencia_id' => $audiencia->id,
+            'processo_id' => $audiencia->processo_id,
+            'caso_id' => $audiencia->caso_id,
+            'tipo' => $audiencia->tipo?->value,
+        ]));
+
         static::saving(function (Audiencia $audiencia): void {
             if (($audiencia->processo_id === null) === ($audiencia->caso_id === null)) {
                 throw new InvalidArgumentException('A audiência se vincula a um processo ou a um caso (só um dos dois).');

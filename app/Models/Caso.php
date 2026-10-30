@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\EventoCaso;
+use App\Enums\GatilhoWorkflow;
 use App\Enums\NivelAcesso;
 use App\Enums\SituacaoCaso;
 use App\Models\Concerns\Auditavel;
@@ -10,6 +11,7 @@ use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
 use App\Models\Concerns\VinculaContatos;
 use App\Support\Avisos;
+use App\Support\Gatilhos;
 use Database\Factories\CasoFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -61,6 +63,12 @@ class Caso extends Model
      */
     protected static function booted(): void
     {
+        static::created(fn (Caso $caso) => Gatilhos::disparar(GatilhoWorkflow::CasoAberto, [
+            'caso_id' => $caso->id,
+            'atendimento_id' => $caso->atendimento_id,
+            'area_id' => $caso->area_id,
+        ]));
+
         static::created(function (Caso $caso): void {
             if ($caso->regra_rateio_id === null) {
                 Avisos::paraAdministradores(
