@@ -65,7 +65,7 @@ return [
         ],
 
         'auditoria' => [
-            'driver' => 'mysql',
+            'driver' => env('AUDITORIA_DB_DRIVER', 'mysql'),
             'host' => env('AUDITORIA_DB_HOST', '127.0.0.1'),
             'port' => env('AUDITORIA_DB_PORT', '3306'),
             'database' => env('AUDITORIA_DB_DATABASE', 'holocron_auditoria'),
