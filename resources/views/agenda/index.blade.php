@@ -1,8 +1,13 @@
 @php
     $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none';
-    $modos = ['lista' => 'Lista', 'dia' => 'Dia', 'semana' => 'Semana', 'mes' => 'Mês'];
-    $base = array_filter(['modo' => $modo, 'tipos' => $filtros['tipos'] ?? null, 'pessoa' => $filtros['pessoa'] ?? null, 'q' => $filtros['q'] ?? null]);
+    $modos = ['lista' => 'Lista', 'dia' => 'Dia', 'semana' => 'Semana', 'mes' => 'Mês', 'ano' => 'Ano'];
+    $base = array_filter(['modo' => $modo, 'tipos' => $filtros['tipos'] ?? null, 'pessoa' => $filtros['pessoa'] ?? null, 'q' => $filtros['q'] ?? null, 'etiqueta' => $filtros['etiqueta'] ?? null]);
     $link = fn (array $extra) => route('agenda.index', [...$base, ...$extra]);
+    // No período escolhido, anterior e próximo deslocam o intervalo inteiro.
+    $duracao = (int) $de->diffInDays($ate);
+    $navegar = fn (\Illuminate\Support\Carbon $inicio) => $modo === 'lista'
+        ? $link(['de' => $inicio->format('Y-m-d'), 'ate' => $inicio->copy()->addDays($duracao)->format('Y-m-d')])
+        : $link(['data' => $inicio->format('Y-m-d')]);
     $diasDaSemana = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 @endphp
 
@@ -15,9 +20,9 @@
         </nav>
 
         <div class="flex items-center gap-2">
-            <a href="{{ $link(['data' => $anterior->format('Y-m-d')]) }}" class="rounded-pill bg-superficie px-3 py-2 text-sm hover:bg-acento-suave" aria-label="Anterior">‹</a>
-            <a href="{{ $link(['data' => today()->format('Y-m-d')]) }}" class="rounded-pill bg-superficie px-3 py-2 text-sm hover:bg-acento-suave">Hoje</a>
-            <a href="{{ $link(['data' => $proxima->format('Y-m-d')]) }}" class="rounded-pill bg-superficie px-3 py-2 text-sm hover:bg-acento-suave" aria-label="Próximo">›</a>
+            <a href="{{ $navegar($anterior) }}" class="rounded-pill bg-superficie px-3 py-2 text-sm hover:bg-acento-suave" aria-label="Anterior">‹</a>
+            <a href="{{ $navegar(today()) }}" class="rounded-pill bg-superficie px-3 py-2 text-sm hover:bg-acento-suave">Hoje</a>
+            <a href="{{ $navegar($proxima) }}" class="rounded-pill bg-superficie px-3 py-2 text-sm hover:bg-acento-suave" aria-label="Próximo">›</a>
             <h2 class="ml-2 font-semibold text-titulo first-letter:uppercase">{{ $titulo }}</h2>
         </div>
 
@@ -30,7 +35,20 @@
     <form method="GET" action="{{ route('agenda.index') }}" class="mb-6 flex flex-wrap items-end gap-3 rounded-card bg-superficie p-4 shadow-suave"
         x-data="{ enviar() { const termo = this.$refs.termo.value.trim(); if (termo.length === 0 || termo.length >= 2) { this.$root.submit(); } } }">
         <input type="hidden" name="modo" value="{{ $modo }}">
-        <input type="hidden" name="data" value="{{ $data->format('Y-m-d') }}">
+        @if ($modo === 'lista')
+            {{-- Lista: início e fim escolhidos pelo usuário, até um ano. --}}
+            <div>
+                <label for="periodo-de" class="mb-1 block text-sm font-medium">De</label>
+                <input id="periodo-de" name="de" type="date" value="{{ $de->format('Y-m-d') }}" @change="$root.submit()" class="{{ $seletor }}">
+            </div>
+            <div>
+                <label for="periodo-ate" class="mb-1 block text-sm font-medium">Até</label>
+                <input id="periodo-ate" name="ate" type="date" value="{{ $ate->format('Y-m-d') }}" @change="$root.submit()" class="{{ $seletor }}">
+            </div>
+            @error('ate') <p class="w-full text-sm text-red-700">{{ $message }}</p> @enderror
+        @else
+            <input type="hidden" name="data" value="{{ $data->format('Y-m-d') }}">
+        @endif
 
         <fieldset class="flex flex-wrap gap-3">
             <legend class="mb-1 text-sm font-medium">Mostrar</legend>
@@ -71,7 +89,45 @@
         <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold">Filtrar</button></noscript>
     </form>
 
-    @if ($modo === 'mes')
+    @if ($modo === 'ano')
+        {{-- Ano: doze meses, com a quantidade de compromissos em cada dia. --}}
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            @for ($mes = 1; $mes <= 12; $mes++)
+                @php
+                    $primeiro = $data->copy()->setDate($data->year, $mes, 1);
+                    $inicioGrade = $primeiro->copy()->startOfWeek(\Illuminate\Support\Carbon::MONDAY);
+                    $fimGrade = $primeiro->copy()->endOfMonth()->endOfWeek(\Illuminate\Support\Carbon::SUNDAY);
+                    $doMes = $itens->filter(fn ($item) => $item['inicio']->month === $mes)->count();
+                @endphp
+                <section class="rounded-card bg-superficie p-3 shadow-suave">
+                    <a href="{{ $link(['modo' => 'mes', 'data' => $primeiro->format('Y-m-d')]) }}" class="mb-2 flex items-center justify-between text-sm font-semibold text-titulo hover:underline">
+                        <span class="first-letter:uppercase">{{ $primeiro->translatedFormat('F') }}</span>
+                        <span class="text-xs font-normal text-texto-secundario">{{ $doMes }}</span>
+                    </a>
+                    <div class="grid grid-cols-7 gap-1 text-center text-xs">
+                        @foreach ($diasDaSemana as $rotuloDia)
+                            <span class="text-texto-suave">{{ mb_substr($rotuloDia, 0, 1) }}</span>
+                        @endforeach
+                        @for ($dia = $inicioGrade->copy(); $dia->lte($fimGrade); $dia->addDay())
+                            @php $quantos = $dia->month === $mes ? $porDia->get($dia->format('Y-m-d'), collect())->count() : 0; @endphp
+                            @if ($dia->month !== $mes)
+                                <span></span>
+                            @else
+                                <a href="{{ $link(['modo' => 'dia', 'data' => $dia->format('Y-m-d')]) }}"
+                                    title="{{ $quantos }} {{ $quantos === 1 ? 'compromisso' : 'compromissos' }}"
+                                    @class([
+                                        'rounded-pill py-0.5 hover:ring-2 hover:ring-acento-texto',
+                                        'bg-acento font-semibold text-titulo' => $quantos > 0,
+                                        'text-texto' => $quantos === 0,
+                                        'ring-2 ring-acento-texto' => $dia->isToday(),
+                                    ])>{{ $dia->day }}</a>
+                            @endif
+                        @endfor
+                    </div>
+                </section>
+            @endfor
+        </div>
+    @elseif ($modo === 'mes')
         <div class="grid grid-cols-7 gap-2">
             @foreach ($diasDaSemana as $dia)
                 <p class="px-2 text-xs font-medium text-texto-secundario">{{ $dia }}</p>

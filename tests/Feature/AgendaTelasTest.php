@@ -195,4 +195,21 @@ class AgendaTelasTest extends TestCase
         $evento = $this->evento();
         $this->actingAs($this->advogado)->get(route('eventos.show', $evento))->assertOk()->assertSee('Adicionar ao Google Agenda');
     }
+
+    public function test_lista_com_inicio_e_fim_e_visao_anual(): void
+    {
+        $this->evento(['titulo' => 'Em dezembro', 'inicio' => '2026-12-15 10:00:00']);
+        $this->evento(['titulo' => 'Em novembro', 'inicio' => '2026-11-05 10:00:00']);
+
+        $this->actingAs($this->advogado)->get(route('agenda.index', ['modo' => 'lista', 'de' => '2026-12-01', 'ate' => '2026-12-31']))
+            ->assertOk()->assertSee('Em dezembro')->assertDontSee('Em novembro')->assertSee('De 01/12/2026 a 31/12/2026');
+
+        // Até um ano.
+        $this->actingAs($this->advogado)->get(route('agenda.index', ['modo' => 'lista', 'de' => '2026-01-01', 'ate' => '2027-06-01']))
+            ->assertSessionHasErrors('ate');
+
+        $ano = $this->actingAs($this->advogado)->get(route('agenda.index', ['modo' => 'ano']));
+        $ano->assertOk()->assertSee('dezembro');
+        $this->assertCount(2, $ano->viewData('itens'));
+    }
 }
