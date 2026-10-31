@@ -80,6 +80,13 @@ return [
 
     'locale' => env('APP_LOCALE', 'pt_BR'),
 
+    /*
+     * Assinatura da Agenda no Google Agenda (endereço secreto por usuário).
+     * Ligada só em produção: o Google precisa alcançar o endereço, e o dev
+     * fica atrás do Cloudflare Access (decisão do administrador, 31/10/2026).
+     */
+    'agenda_assinatura' => (bool) env('AGENDA_ASSINATURA', false),
+
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'pt_BR'),

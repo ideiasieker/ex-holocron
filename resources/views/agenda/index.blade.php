@@ -31,6 +31,27 @@
         @endcan
     </div>
 
+    {{-- Assinatura no Google Agenda: endereço secreto por usuário (D57). Só em produção. --}}
+    <details class="mb-4 rounded-card bg-superficie p-4 shadow-suave" @if (session('endereco_assinatura')) open @endif>
+        <summary class="cursor-pointer text-sm font-medium text-titulo">Ver os meus compromissos no Google Agenda</summary>
+        @if (! config('app.agenda_assinatura'))
+            <p class="mt-2 text-sm text-texto-secundario">A assinatura funciona só no ambiente de produção. Aqui, use o botão "Adicionar ao Google Agenda" de cada compromisso.</p>
+        @else
+            @if (session('endereco_assinatura'))
+                <p class="mt-3 text-sm">Copie o endereço abaixo. Ele aparece só agora; se perder, gere outro.</p>
+                <input readonly value="{{ session('endereco_assinatura') }}" onclick="this.select()" aria-label="Endereço de assinatura" class="mt-2 block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none">
+                <p class="mt-2 text-xs text-texto-secundario">No Google Agenda (computador): Outras agendas, "+", "Do URL", cole o endereço e clique em "Adicionar agenda". O Google atualiza sozinho, em algumas horas.</p>
+            @endif
+            <p class="mt-3 text-xs text-texto-secundario">Mostra os seus eventos, audiências, prazos e tarefas. Quem tiver o endereço vê esses compromissos: não compartilhe.{{ auth()->user()->agenda_chave_gerada_em ? ' Endereço atual gerado em '.auth()->user()->agenda_chave_gerada_em->format('d/m/Y H:i').'.' : '' }}</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+                <form method="POST" action="{{ route('agenda.assinatura.gerar') }}">@csrf<button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">{{ auth()->user()->agenda_chave_hash ? 'Gerar endereço novo (o anterior para de funcionar)' : 'Gerar endereço' }}</button></form>
+                @if (auth()->user()->agenda_chave_hash)
+                    <form method="POST" action="{{ route('agenda.assinatura.revogar') }}">@csrf @method('DELETE')<button type="submit" class="rounded-pill px-4 py-2 text-sm text-red-700 hover:bg-red-50">Desligar</button></form>
+                @endif
+            </div>
+        @endif
+    </details>
+
     {{-- Filtros: tipo, atribuição (pessoa ou equipe) e busca (especificação 8.1). --}}
     <form method="GET" action="{{ route('agenda.index') }}" class="mb-6 flex flex-wrap items-end gap-3 rounded-card bg-superficie p-4 shadow-suave"
         x-data="{ enviar() { const termo = this.$refs.termo.value.trim(); if (termo.length === 0 || termo.length >= 2) { this.$root.submit(); } } }">

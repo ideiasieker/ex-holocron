@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AgendaAssinaturaController;
 use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\AtendimentoController;
 use App\Http\Controllers\AtendimentoFichaController;
@@ -48,6 +49,12 @@ Route::middleware('guest')->group(function () {
         ->name('password.update');
 });
 
+// Assinatura da Agenda no Google Agenda: sem login, pela chave secreta (D57). Ligada só em produção.
+Route::get('/agenda/assinatura/{chave}.ics', [AgendaAssinaturaController::class, 'feed'])
+    ->where('chave', '[A-Za-z0-9]{48}')
+    ->middleware('throttle:60,1')
+    ->name('agenda.assinatura');
+
 Route::middleware('auth')->group(function () {
     Route::post('/sair', [LoginController::class, 'destroy'])->name('logout');
 
@@ -79,6 +86,8 @@ Route::middleware('auth')->group(function () {
     // Agenda (Fase 3, bloco C3).
     Route::middleware('can:agenda.acessar')->group(function () {
         Route::get('/agenda', AgendaController::class)->name('agenda.index');
+        Route::post('/agenda/assinatura', [AgendaAssinaturaController::class, 'gerar'])->name('agenda.assinatura.gerar');
+        Route::delete('/agenda/assinatura', [AgendaAssinaturaController::class, 'revogar'])->name('agenda.assinatura.revogar');
         Route::resource('eventos', EventoController::class)->except(['index']);
         Route::patch('/eventos/{evento}/situacao', [EventoController::class, 'situacao'])->name('eventos.situacao');
     });

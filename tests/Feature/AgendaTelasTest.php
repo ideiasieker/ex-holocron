@@ -212,4 +212,29 @@ class AgendaTelasTest extends TestCase
         $ano->assertOk()->assertSee('dezembro');
         $this->assertCount(2, $ano->viewData('itens'));
     }
+
+    public function test_assinatura_do_google_agenda_so_quando_ligada(): void
+    {
+        $this->evento(['titulo' => 'Reunião, com vírgula']);
+
+        // Desligada (dev): o endereço não existe.
+        config(['app.agenda_assinatura' => false]);
+        $this->actingAs($this->advogado)->post(route('agenda.assinatura.gerar'))->assertNotFound();
+
+        config(['app.agenda_assinatura' => true]);
+        $endereco = $this->actingAs($this->advogado)->post(route('agenda.assinatura.gerar'))->assertSessionHas('endereco_assinatura')->getSession()->get('endereco_assinatura');
+        $this->assertNotNull($this->advogado->fresh()->agenda_chave_hash);
+
+        auth()->logout();
+        $feed = $this->get($endereco);
+        $feed->assertOk()->assertHeader('Content-Type', 'text/calendar; charset=utf-8');
+        $this->assertStringContainsString('SUMMARY:Reunião\, com vírgula', $feed->getContent());
+        $this->assertStringContainsString('DTSTART;TZID=America/Sao_Paulo:20261105T100000', $feed->getContent());
+
+        // Chave errada ou revogada: nada.
+        $this->get(str_replace(substr($endereco, -10, 6), 'AAAAAA', $endereco))->assertNotFound();
+        $this->actingAs($this->advogado)->delete(route('agenda.assinatura.revogar'));
+        auth()->logout();
+        $this->get($endereco)->assertNotFound();
+    }
 }

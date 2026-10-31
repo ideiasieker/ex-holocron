@@ -17,7 +17,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'email', 'oab_numero', 'oab_uf', 'perfil', 'password', 'ativo'])]
-#[Hidden(['password', 'remember_token', 'dois_fatores_segredo', 'dois_fatores_codigos_recuperacao', 'dois_fatores_ultimo_passo'])]
+#[Hidden(['password', 'remember_token', 'agenda_chave_hash', 'dois_fatores_segredo', 'dois_fatores_codigos_recuperacao', 'dois_fatores_ultimo_passo'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -52,6 +52,7 @@ class User extends Authenticatable
             'dois_fatores_ultimo_passo' => 'integer',
             'dois_fatores_dispensado' => 'boolean',
             'perfil' => Perfil::class,
+            'agenda_chave_gerada_em' => 'datetime',
         ];
     }
 
