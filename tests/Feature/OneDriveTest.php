@@ -193,6 +193,23 @@ class OneDriveTest extends TestCase
         $this->assertSame('CR', $area->fresh()->pasta_prefixo);
     }
 
+    public function test_escolher_a_pasta_de_modelos(): void
+    {
+        $this->conectado();
+        Http::fake(fn (Request $requisicao) => str_contains($requisicao->url(), '/children')
+            ? Http::response(['value' => [['id' => 'MOD', 'name' => 'MODELOS', 'folder' => []]]])
+            : Http::response(['id' => str_contains($requisicao->url(), 'MOD') ? 'MOD' : 'RAIZ', 'name' => 'MODELOS', 'folder' => [], 'parentReference' => ['path' => '/drive/root:/DJURIC ADVOCACIA']]));
+
+        $this->actingAs($this->administrador)->get(route('configuracoes.onedrive.index', ['escolher' => 'modelos']))
+            ->assertOk()->assertSee('Escolher a pasta de modelos')->assertSee('MODELOS');
+
+        $this->actingAs($this->administrador)->post(route('configuracoes.onedrive.modelos'), ['item_id' => 'MOD'])->assertSessionHasNoErrors();
+        $this->assertSame('MOD', ConexaoOneDrive::atual()->modelos_item_id);
+        $this->assertSame('DJURIC ADVOCACIA/MODELOS', ConexaoOneDrive::atual()->modelos_caminho);
+
+        $this->actingAs($this->administrador)->get(route('documentos.modelos'))->assertOk()->assertSee('pasta=MOD', false);
+    }
+
     public function test_areas_dividem_n_novos_e_numero_parte_do_maior_existente(): void
     {
         $this->conectado();

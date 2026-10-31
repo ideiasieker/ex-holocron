@@ -31,13 +31,18 @@ class OneDriveController extends Controller
     public function index(Request $request): View
     {
         $conexao = ConexaoOneDrive::atual();
-        $pasta = (string) $request->query('pasta', 'root');
+        // O navegador escolhe a raiz ou a pasta de modelos; a de modelos começa na raiz.
+        $alvo = match ((string) $request->query('escolher')) {
+            'modelos' => 'modelos',
+            '1', 'raiz' => 'raiz',
+            default => null,
+        };
+        $pasta = (string) $request->query('pasta', $alvo === 'modelos' && $conexao?->raiz_item_id ? $conexao->raiz_item_id : 'root');
         $pastas = [];
         $atual = null;
         $erro = null;
 
-        // Navegador de pastas para escolher a raiz.
-        if ($conexao?->refresh_token && $request->boolean('escolher')) {
+        if ($conexao?->refresh_token && $alvo !== null) {
             try {
                 $atual = $pasta === 'root' ? ['id' => 'root', 'name' => 'Meus arquivos', 'parentReference' => []] : $this->onedrive->dados($pasta);
                 $pastas = array_values(array_filter($this->onedrive->filhos($pasta), fn (array $item): bool => isset($item['folder'])));
@@ -49,7 +54,7 @@ class OneDriveController extends Controller
         return view('configuracoes.onedrive', [
             'configurado' => $this->onedrive->configurado(),
             'conexao' => $conexao,
-            'escolhendo' => $request->boolean('escolher'),
+            'escolhendo' => $alvo,
             'atual' => $atual,
             'pastas' => $pastas,
             'erro' => $erro,
@@ -100,6 +105,40 @@ class OneDriveController extends Controller
      */
     public function raiz(Request $request): RedirectResponse
     {
+        $item = $this->pastaEscolhida($request);
+
+        if ($item instanceof RedirectResponse) {
+            return $item;
+        }
+
+        $this->onedrive->conexao()->update(['raiz_item_id' => $item['id'], 'raiz_caminho' => $item['caminho']]);
+
+        return redirect()->route('configuracoes.onedrive.index')->with('status', "Pasta raiz: {$item['caminho']}. Os vínculos usam o id da pasta, então renomear ou mover lá não perde nada.");
+    }
+
+    /**
+     * Pasta dos modelos de documentos (Documentos › Modelos).
+     */
+    public function modelos(Request $request): RedirectResponse
+    {
+        $item = $this->pastaEscolhida($request);
+
+        if ($item instanceof RedirectResponse) {
+            return $item;
+        }
+
+        $this->onedrive->conexao()->update(['modelos_item_id' => $item['id'], 'modelos_caminho' => $item['caminho']]);
+
+        return redirect()->route('configuracoes.onedrive.index')->with('status', "Pasta de modelos: {$item['caminho']}.");
+    }
+
+    /**
+     * Confere que o item é uma pasta que o sistema consegue listar.
+     *
+     * @return array{id: string, caminho: string}|RedirectResponse
+     */
+    private function pastaEscolhida(Request $request): array|RedirectResponse
+    {
         $dados = $request->validate(['item_id' => ['required', 'string', 'max:200']]);
 
         try {
@@ -114,10 +153,10 @@ class OneDriveController extends Controller
             return back()->withErrors(['onedrive' => $erro->getMessage()]);
         }
 
-        $caminho = trim(Str::after((string) ($item['parentReference']['path'] ?? ''), 'root:').'/'.$item['name'], '/');
-        $this->onedrive->conexao()->update(['raiz_item_id' => $item['id'], 'raiz_caminho' => $caminho]);
-
-        return redirect()->route('configuracoes.onedrive.index')->with('status', "Pasta raiz: {$caminho}. Os vínculos usam o id da pasta, então renomear ou mover lá não perde nada.");
+        return [
+            'id' => $item['id'],
+            'caminho' => trim(Str::after((string) ($item['parentReference']['path'] ?? ''), 'root:').'/'.$item['name'], '/'),
+        ];
     }
 
     /**

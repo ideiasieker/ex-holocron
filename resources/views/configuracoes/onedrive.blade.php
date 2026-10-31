@@ -26,35 +26,42 @@
                 <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Conectar ao OneDrive</button>
             </form>
         @else
-            <dl class="mb-4 grid gap-4 sm:grid-cols-3">
+            <dl class="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div><dt class="text-xs text-texto-secundario">Conta</dt><dd class="text-sm">{{ $conexao->conta_nome }} · {{ $conexao->conta_email }}</dd></div>
                 <div><dt class="text-xs text-texto-secundario">Conectada por</dt><dd class="text-sm">{{ $conexao->conectadoPor?->name }} em {{ $conexao->conectado_em?->format('d/m/Y H:i') }}</dd></div>
                 <div><dt class="text-xs text-texto-secundario">Pasta raiz</dt><dd class="text-sm">{{ $conexao->raiz_caminho ?? 'Não escolhida' }}</dd></div>
+                <div><dt class="text-xs text-texto-secundario">Pasta de modelos</dt><dd class="text-sm">{{ $conexao->modelos_caminho ?? 'Não escolhida' }}</dd></div>
             </dl>
             @if ($conexao->ultimo_erro)
                 <p class="mb-4 rounded-pill bg-red-50 px-4 py-2 text-sm text-red-700">Último erro: {{ $conexao->ultimo_erro }}</p>
             @endif
             <div class="flex flex-wrap gap-2">
                 <a href="{{ route('configuracoes.onedrive.index', ['escolher' => 1]) }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">{{ $conexao->raiz_item_id ? 'Trocar a pasta raiz' : 'Escolher a pasta raiz' }}</a>
+                <a href="{{ route('configuracoes.onedrive.index', ['escolher' => 'modelos']) }}" class="rounded-pill bg-superficie px-4 py-2 text-sm ring-1 ring-acento hover:bg-acento-suave">{{ $conexao->modelos_item_id ? 'Trocar a pasta de modelos' : 'Escolher a pasta de modelos' }}</a>
                 <form method="POST" action="{{ route('configuracoes.onedrive.conectar') }}">@csrf<button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-sm ring-1 ring-acento hover:bg-acento-suave">Conectar de novo</button></form>
                 <form method="POST" action="{{ route('configuracoes.onedrive.desconectar') }}">@csrf @method('DELETE')<button type="submit" class="rounded-pill px-4 py-2 text-sm text-red-700 hover:bg-red-50">Desconectar</button></form>
             </div>
         @endif
     </section>
 
-    {{-- Navegador para escolher a raiz. --}}
+    {{-- Navegador para escolher a raiz ou a pasta de modelos. --}}
     @if ($escolhendo && $conectado)
         <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
-            <h2 class="mb-1 font-semibold text-titulo">Escolher a pasta raiz</h2>
-            <p class="mb-4 text-xs text-texto-secundario">Entre nas pastas até a do escritório (ex.: DJURIC ADVOCACIA) e clique em "Usar esta pasta". Dentro dela devem ficar PROCESSOS e as demais.</p>
+            @if ($escolhendo === 'modelos')
+                <h2 class="mb-1 font-semibold text-titulo">Escolher a pasta de modelos</h2>
+                <p class="mb-4 text-xs text-texto-secundario">Entre na pasta onde ficam os modelos de documentos (.docx) do escritório e clique em "Usar esta pasta". Ela aparece em Documentos › Modelos.</p>
+            @else
+                <h2 class="mb-1 font-semibold text-titulo">Escolher a pasta raiz</h2>
+                <p class="mb-4 text-xs text-texto-secundario">Entre nas pastas até a do escritório (ex.: DJURIC ADVOCACIA) e clique em "Usar esta pasta". Dentro dela devem ficar PROCESSOS e as demais.</p>
+            @endif
             @if ($erro)
                 <p class="mb-4 text-sm text-red-700">{{ $erro }}</p>
             @elseif ($atual)
                 <div class="mb-4 flex flex-wrap items-center gap-3">
                     <p class="font-medium">{{ $atual['name'] }}</p>
                     @if ($atual['id'] !== 'root')
-                        <a href="{{ route('configuracoes.onedrive.index', ['escolher' => 1, 'pasta' => $atual['parentReference']['id'] ?? 'root']) }}" class="text-sm text-acento-forte hover:underline">‹ Voltar uma pasta</a>
-                        <form method="POST" action="{{ route('configuracoes.onedrive.raiz') }}" class="ml-auto">
+                        <a href="{{ route('configuracoes.onedrive.index', ['escolher' => $escolhendo, 'pasta' => $atual['parentReference']['id'] ?? 'root']) }}" class="text-sm text-acento-forte hover:underline">‹ Voltar uma pasta</a>
+                        <form method="POST" action="{{ route($escolhendo === 'modelos' ? 'configuracoes.onedrive.modelos' : 'configuracoes.onedrive.raiz') }}" class="ml-auto">
                             @csrf
                             <input type="hidden" name="item_id" value="{{ $atual['id'] }}">
                             <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Usar esta pasta</button>
@@ -63,7 +70,7 @@
                 </div>
                 <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                     @forelse ($pastas as $pasta)
-                        <li><a href="{{ route('configuracoes.onedrive.index', ['escolher' => 1, 'pasta' => $pasta['id']]) }}" class="block rounded-pill bg-areia-clara px-4 py-2 text-sm hover:bg-acento-suave">📁 {{ $pasta['name'] }}</a></li>
+                        <li><a href="{{ route('configuracoes.onedrive.index', ['escolher' => $escolhendo, 'pasta' => $pasta['id']]) }}" class="block rounded-pill bg-areia-clara px-4 py-2 text-sm hover:bg-acento-suave">📁 {{ $pasta['name'] }}</a></li>
                     @empty
                         <li class="text-sm text-texto-suave">Nenhuma pasta aqui.</li>
                     @endforelse

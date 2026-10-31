@@ -26,6 +26,8 @@ class ConexaoOneDrive extends Model
         'drive_id',
         'raiz_item_id',
         'raiz_caminho',
+        'modelos_item_id',
+        'modelos_caminho',
         'access_token',
         'refresh_token',
         'expira_em',

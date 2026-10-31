@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\OneDriveException;
+use App\Models\ConexaoOneDrive;
 use App\Services\AcessoArquivos;
 use App\Services\OneDrive;
 use Illuminate\Http\Request;
@@ -66,10 +67,17 @@ class DocumentoController extends Controller
         $erro = null;
         $raiz = $this->acesso->raiz();
 
+        $escolhida = ConexaoOneDrive::atual()?->modelos_item_id;
+
         if ($raiz !== null) {
             try {
-                $documentos = $this->onedrive->filhoPorNome($raiz, 'DOCUMENTOS');
-                $pasta = $documentos ? $this->onedrive->filhoPorNome($documentos['id'], 'MODELOS') : null;
+                // Pasta escolhida em Configurações › OneDrive; sem ela, DOCUMENTOS › MODELOS da raiz.
+                if ($escolhida !== null) {
+                    $pasta = ['id' => $escolhida];
+                } else {
+                    $documentos = $this->onedrive->filhoPorNome($raiz, 'DOCUMENTOS');
+                    $pasta = $documentos ? $this->onedrive->filhoPorNome($documentos['id'], 'MODELOS') : null;
+                }
             } catch (OneDriveException $falha) {
                 $erro = $falha->getMessage();
             }

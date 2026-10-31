@@ -298,6 +298,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/conectar', 'conectar')->name('conectar');
             Route::get('/retorno', 'retorno')->name('retorno');
             Route::post('/raiz', 'raiz')->name('raiz');
+            Route::post('/modelos', 'modelos')->name('modelos');
             Route::put('/areas', 'areas')->name('areas');
             Route::put('/sequencias', 'sequencias')->name('sequencias');
             Route::get('/vincular', 'vincular')->name('vincular');
