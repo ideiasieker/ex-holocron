@@ -17,6 +17,7 @@
         <span class="rounded-pill bg-superficie px-3 py-1 text-xs">Versão {{ $prazo->versao }}</span>
 
         <div class="ml-auto flex flex-wrap gap-2">
+            <a href="{{ \App\Support\GoogleAgenda::link('Prazo: '.$prazo->descricao, $prazo->data_fim, null, true, collect([$prazo->processo?->numeroCnjFormatado() ? 'Processo '.$prazo->processo->numeroCnjFormatado() : null, route('prazos.show', $prazo)])->filter()->implode("\n")) }}" target="_blank" rel="noopener" class="rounded-pill bg-superficie px-4 py-2 text-sm hover:bg-acento-suave">Adicionar ao Google Agenda</a>
             @can('prazos_audiencias.editar')
                 <form method="POST" action="{{ route('prazos.estado', $prazo) }}" class="flex items-center gap-2">
                     @csrf

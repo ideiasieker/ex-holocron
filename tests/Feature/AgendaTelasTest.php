@@ -20,6 +20,7 @@ use App\Services\Agenda;
 use App\Services\FluxoJuridico;
 use App\Services\Prazos;
 use App\Services\Tarefas;
+use App\Support\GoogleAgenda;
 use Database\Seeders\QualificacoesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -179,5 +180,19 @@ class AgendaTelasTest extends TestCase
         $this->actingAs($this->administrador)->get(route('agenda.index', ['modo' => 'semana', 'data' => '2026-11-05']))->assertSee('Reunião sigilosa');
 
         $this->actingAs($this->advogado)->delete(route('eventos.destroy', $restrito), ['motivo' => 'x'])->assertForbidden();
+    }
+
+    public function test_link_para_o_google_agenda(): void
+    {
+        $link = GoogleAgenda::link('Reunião', Carbon::parse('2026-11-10 15:00:00'), Carbon::parse('2026-11-10 16:30:00'), false, 'Pauta', 'Escritório');
+        $this->assertStringStartsWith('https://calendar.google.com/calendar/render?action=TEMPLATE', $link);
+        $this->assertStringContainsString('dates=20261110T150000%2F20261110T163000', $link);
+        $this->assertStringContainsString('ctz=America%2FSao_Paulo', $link);
+
+        $diaInteiro = GoogleAgenda::link('Prazo', Carbon::parse('2026-11-20'), null, true);
+        $this->assertStringContainsString('dates=20261120%2F20261121', $diaInteiro);
+
+        $evento = $this->evento();
+        $this->actingAs($this->advogado)->get(route('eventos.show', $evento))->assertOk()->assertSee('Adicionar ao Google Agenda');
     }
 }

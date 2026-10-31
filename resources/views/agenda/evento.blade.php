@@ -19,6 +19,7 @@
     <div class="mb-6 flex flex-wrap items-center gap-3">
         <span class="rounded-pill bg-acento-suave px-3 py-1 text-xs font-medium text-acento-forte">{{ $evento->situacao->rotulo() }}</span>
         <div class="ml-auto flex flex-wrap gap-2">
+            <a href="{{ \App\Support\GoogleAgenda::link($evento->titulo, $evento->inicio, $evento->fim, $evento->dia_inteiro, collect([$evento->descricao, $evento->link_meet ? 'Meet: '.$evento->link_meet : null])->filter()->implode("\n\n"), $evento->local) }}" target="_blank" rel="noopener" class="rounded-pill bg-superficie px-4 py-2 text-sm hover:bg-acento-suave">Adicionar ao Google Agenda</a>
             @if ($evento->link_meet)
                 <a href="{{ $evento->link_meet }}" target="_blank" rel="noopener" class="rounded-pill bg-superficie px-4 py-2 text-sm hover:bg-acento-suave">Entrar no Meet</a>
             @endif

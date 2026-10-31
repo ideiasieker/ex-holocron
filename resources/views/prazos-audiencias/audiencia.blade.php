@@ -15,11 +15,12 @@
     <div class="mb-6 flex flex-wrap items-center gap-3">
         <span class="rounded-pill bg-acento-suave px-3 py-1 text-xs font-medium text-acento-forte">{{ $audiencia->situacao->rotulo() }}</span>
         <span class="rounded-pill bg-superficie px-3 py-1 text-xs">{{ $audiencia->modalidade->rotulo() }}</span>
+        <a href="{{ \App\Support\GoogleAgenda::link('Audiência de '.mb_strtolower($audiencia->tipo->rotulo()).($audiencia->processo?->numeroCnjFormatado() ? ' · '.$audiencia->processo->numeroCnjFormatado() : ''), $audiencia->data_hora, null, false, collect([$audiencia->orgao, $audiencia->link ? 'Sala virtual: '.$audiencia->link : null, route('audiencias.show', $audiencia)])->filter()->implode("\n"), $audiencia->local) }}" target="_blank" rel="noopener" class="ml-auto rounded-pill bg-superficie px-4 py-2 text-sm hover:bg-acento-suave">Adicionar ao Google Agenda</a>
         @if ($audiencia->link)
-            <a href="{{ $audiencia->link }}" target="_blank" rel="noopener" class="ml-auto rounded-pill bg-superficie px-4 py-2 text-sm hover:bg-acento-suave">Entrar na sala</a>
+            <a href="{{ $audiencia->link }}" target="_blank" rel="noopener" class="rounded-pill bg-superficie px-4 py-2 text-sm hover:bg-acento-suave">Entrar na sala</a>
         @endif
         @can('prazos_audiencias.excluir')
-            <details class="relative {{ $audiencia->link ? '' : 'ml-auto' }}">
+            <details class="relative">
                 <summary class="cursor-pointer list-none rounded-pill px-4 py-2 text-sm text-red-700 hover:bg-red-50">Excluir</summary>
                 <form method="POST" action="{{ route('audiencias.destroy', $audiencia) }}" class="absolute right-0 z-10 mt-2 w-80 rounded-card bg-superficie p-4 shadow-suave">
                     @csrf
