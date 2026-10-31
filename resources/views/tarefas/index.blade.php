@@ -30,6 +30,9 @@
         </div>
     </div>
 
+    {{-- Período pela data da tarefa (pedido do administrador, 31/10/2026). --}}
+    <x-periodo-barra rota="tarefas.index" :modo="$modo" :periodo="$periodo" com-todas />
+
     {{-- Busca contínua (especificação 8.8): por texto, processo ou parte. --}}
     <form
         method="GET"
@@ -39,6 +42,11 @@
     >
         <input type="hidden" name="grupo" value="{{ $grupo }}">
         <input type="hidden" name="exibir" value="{{ $exibir }}">
+        @foreach (['modo', 'data', 'de', 'ate'] as $campoPeriodo)
+            @if (filled($filtros[$campoPeriodo] ?? null))
+                <input type="hidden" name="{{ $campoPeriodo }}" value="{{ $filtros[$campoPeriodo] }}">
+            @endif
+        @endforeach
 
         <div class="min-w-64 flex-1">
             <label for="q" class="mb-1 block text-sm font-medium">Buscar</label>

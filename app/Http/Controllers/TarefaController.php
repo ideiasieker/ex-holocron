@@ -14,10 +14,12 @@ use App\Models\Tarefa;
 use App\Models\User;
 use App\Services\Tarefas;
 use App\Support\CpfCnpj;
+use App\Support\Periodo;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -43,7 +45,12 @@ class TarefaController extends Controller
             'atrasadas' => ['nullable', 'in:1'],
             'etiqueta' => ['nullable', 'integer'],
             'exibir' => ['nullable', 'in:lista,kanban'],
+            ...Periodo::regras($request->input('de')),
         ]);
+
+        // Período por data da tarefa: lista (início e fim), dia, semana, mês ou ano; sem período, todas.
+        $modo = $filtros['modo'] ?? 'todas';
+        $periodo = $modo === 'todas' ? null : Periodo::calcular($modo, Carbon::parse($filtros['data'] ?? today())->startOfDay(), $filtros['de'] ?? null, $filtros['ate'] ?? null);
 
         $usuario = $request->user();
         $grupo = $filtros['grupo'] ?? 'a_concluir';
@@ -74,6 +81,7 @@ class TarefaController extends Controller
             ->when($filtros['lista'] ?? null, fn (Builder $busca, $lista) => $busca->where('lista_id', (int) $lista))
             ->when($filtros['prioridade'] ?? null, fn (Builder $busca, string $prioridade) => $busca->where('prioridade', $prioridade))
             ->when($filtros['atrasadas'] ?? null, fn (Builder $busca) => $busca->whereIn('situacao', [SituacaoTarefa::Pendente, SituacaoTarefa::EmAndamento])->whereDate('data', '<', today()))
+            ->when($periodo, fn (Builder $busca) => $busca->whereBetween('data', [$periodo['de']->toDateString(), $periodo['ate']->toDateString()]))
             ->orderBy('data')
             ->orderByRaw("case prioridade when 'urgente' then 0 when 'alta' then 1 when 'media' then 2 else 3 end");
 
@@ -87,6 +95,8 @@ class TarefaController extends Controller
             'listas' => ListaTarefa::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
             'prioridades' => PrioridadeTarefa::cases(),
             'etiquetas' => Etiqueta::ativas(),
+            'modo' => $modo,
+            'periodo' => $periodo,
         ]);
     }
 

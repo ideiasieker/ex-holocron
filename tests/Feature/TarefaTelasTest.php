@@ -226,4 +226,18 @@ class TarefaTelasTest extends TestCase
         $this->actingAs($this->administrador)->delete(route('tarefas.destroy', $tarefa), ['motivo' => 'Duplicada'])->assertRedirect(route('tarefas.index'));
         $this->assertSoftDeleted($tarefa);
     }
+
+    public function test_tarefas_por_periodo(): void
+    {
+        $this->tarefa(['descricao' => 'Daqui a três dias']);
+        $this->tarefa(['descricao' => 'No ano que vem', 'data' => today()->addYear()->toDateString()]);
+
+        $this->actingAs($this->advogado)->get(route('tarefas.index', ['modo' => 'semana', 'data' => today()->addDays(3)->toDateString()]))
+            ->assertOk()->assertSee('Daqui a três dias')->assertDontSee('No ano que vem');
+        $this->actingAs($this->advogado)->get(route('tarefas.index', ['modo' => 'lista', 'de' => today()->toDateString(), 'ate' => today()->addDays(10)->toDateString()]))
+            ->assertSee('Daqui a três dias')->assertDontSee('No ano que vem');
+        $this->actingAs($this->advogado)->get(route('tarefas.index', ['modo' => 'ano', 'data' => today()->addYear()->toDateString()]))
+            ->assertSee('No ano que vem')->assertDontSee('Daqui a três dias');
+        $this->actingAs($this->advogado)->get(route('tarefas.index'))->assertSee('Daqui a três dias')->assertSee('No ano que vem');
+    }
 }
