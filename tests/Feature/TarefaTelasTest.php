@@ -160,6 +160,28 @@ class TarefaTelasTest extends TestCase
         $this->actingAs($this->advogado)->get(route('tarefas.edit', $tarefa))->assertRedirect(route('tarefas.show', $tarefa));
     }
 
+    public function test_arrastar_no_quadro_volta_ao_quadro(): void
+    {
+        $tarefa = $this->tarefa();
+        $quadro = '/tarefas?exibir=kanban&grupo=a_concluir';
+
+        $this->actingAs($this->administrador)->get(route('tarefas.index', ['exibir' => 'kanban']))
+            ->assertOk()->assertSee('quadroTarefas', false)->assertSee("soltar('feita')", false)->assertSee('Redigir contestação');
+
+        // Soltar em "Feita" envia a ação de marcar como feita e volta ao quadro.
+        $this->actingAs($this->estagiario)->post(route('tarefas.feita', $tarefa), ['voltar' => $quadro])
+            ->assertRedirect(url($quadro));
+        $this->assertSame(SituacaoTarefa::Feita, $tarefa->fresh()->situacao);
+
+        // Movimento sem permissão: volta ao quadro com o erro.
+        $this->actingAs($this->estagiario)->post(route('tarefas.concluir', $tarefa), ['voltar' => $quadro])
+            ->assertRedirect(url($quadro))->assertSessionHasErrors('acao', null, 'acao');
+
+        // Endereço de fora da lista de tarefas é ignorado.
+        $this->actingAs($this->administrador)->post(route('tarefas.concluir', $tarefa), ['voltar' => 'https://exemplo.test/'])
+            ->assertRedirect(route('tarefas.show', $tarefa));
+    }
+
     public function test_comentarios_em_thread(): void
     {
         $tarefa = $this->tarefa();

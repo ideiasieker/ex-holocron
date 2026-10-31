@@ -6,6 +6,7 @@ import fichaContato from './ficha-contato';
 import mascara from './mascaras';
 import menuLateral from './menu-lateral';
 import participantesAtendimento from './participantes-atendimento';
+import quadroTarefas from './quadro-tarefas';
 import seletorContato from './seletor-contato';
 import tamanhoFonte from './tamanho-fonte';
 
@@ -18,4 +19,5 @@ Alpine.data('tamanhoFonte', tamanhoFonte);
 Alpine.data('fichaContato', fichaContato);
 Alpine.data('seletorContato', seletorContato);
 Alpine.data('participantesAtendimento', participantesAtendimento);
+Alpine.data('quadroTarefas', quadroTarefas);
 Alpine.start();

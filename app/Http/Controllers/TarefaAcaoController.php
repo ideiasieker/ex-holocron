@@ -48,7 +48,7 @@ class TarefaAcaoController extends Controller
             $concluiu = true;
         }, 'Tarefa concluída.');
 
-        return $concluiu ? $resposta->with('sugerir_proxima', true) : $resposta;
+        return $concluiu && ! $request->filled('voltar') ? $resposta->with('sugerir_proxima', true) : $resposta;
     }
 
     public function reabrir(Request $request, Tarefa $tarefa): RedirectResponse
@@ -93,12 +93,27 @@ class TarefaAcaoController extends Controller
             throw new AuthorizationException('Esta tarefa é de um processo ou caso restrito.');
         }
 
+        $destino = $this->destino($tarefa);
+
         try {
             $acao();
         } catch (LogicException|AuthorizationException $erro) {
-            return redirect()->route('tarefas.show', $tarefa)->withErrors(['acao' => $erro->getMessage()], 'acao');
+            return redirect()->to($destino)->withErrors(['acao' => $erro->getMessage()], 'acao');
         }
 
-        return redirect()->route('tarefas.show', $tarefa)->with('status', $mensagem);
+        return redirect()->to($destino)->with('status', $mensagem);
+    }
+
+    /**
+     * Do quadro (arrastar e soltar), volta ao quadro com os mesmos filtros.
+     * Só aceita endereço da própria lista de tarefas.
+     */
+    private function destino(Tarefa $tarefa): string
+    {
+        $voltar = (string) request()->input('voltar');
+
+        return str_starts_with($voltar, '/tarefas?') || $voltar === '/tarefas'
+            ? url($voltar)
+            : route('tarefas.show', $tarefa);
     }
 }

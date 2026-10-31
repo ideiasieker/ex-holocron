@@ -94,22 +94,52 @@
         <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold">Buscar</button></noscript>
     </form>
 
+    @if ($errors->acao->any() || $errors->has('motivo'))
+        <p class="mb-4 rounded-pill bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $errors->acao->first() ?: $errors->first('motivo') }}</p>
+    @endif
+
     @if ($exibir === 'kanban')
-        {{-- Quadro por situação. A tarefa muda de coluna pelas ações da ficha. --}}
-        <div class="grid gap-4 lg:grid-cols-4">
-            @foreach ($colunas as $situacao => $rotulo)
-                @php $daColuna = $tarefas->filter(fn ($tarefa) => $tarefa->situacao->value === $situacao); @endphp
-                <section class="rounded-card bg-areia-clara p-3">
-                    <h2 class="mb-3 px-1 text-sm font-semibold text-titulo">{{ $rotulo }} <span class="font-normal text-texto-secundario">({{ $daColuna->count() }})</span></h2>
-                    <div class="space-y-2">
-                        @forelse ($daColuna as $tarefa)
-                            @include('tarefas.partes.cartao')
-                        @empty
-                            <p class="px-1 text-xs text-texto-suave">Nenhuma.</p>
-                        @endforelse
-                    </div>
-                </section>
-            @endforeach
+        {{-- Quadro por situação: arraste o cartão para outra coluna (o servidor confere quem pode). --}}
+        <div x-data="quadroTarefas(@js(csrf_token()), @js(request()->getRequestUri()))">
+            <p x-show="aviso" x-cloak x-text="aviso" class="mb-4 rounded-pill bg-amber-100 px-4 py-3 text-sm text-amber-900" role="alert"></p>
+
+            <div class="grid gap-4 lg:grid-cols-4">
+                @foreach ($colunas as $situacao => $rotulo)
+                    @php $daColuna = $tarefas->filter(fn ($tarefa) => $tarefa->situacao->value === $situacao); @endphp
+                    <section
+                        class="rounded-card bg-areia-clara p-3 transition"
+                        :class="sobre === '{{ $situacao }}' ? 'ring-2 ring-acento-texto' : ''"
+                        @dragover.prevent="sobre = '{{ $situacao }}'"
+                        @dragleave="sobre = null"
+                        @drop.prevent="soltar('{{ $situacao }}')"
+                    >
+                        <h2 class="mb-3 px-1 text-sm font-semibold text-titulo">{{ $rotulo }} <span class="font-normal text-texto-secundario">({{ $daColuna->count() }})</span></h2>
+                        <div class="min-h-16 space-y-2">
+                            @forelse ($daColuna as $tarefa)
+                                <div
+                                    draggable="true"
+                                    class="cursor-grab active:cursor-grabbing"
+                                    @dragstart="comecar($event, @js([
+                                        'situacao' => $tarefa->situacao->value,
+                                        'acoes' => [
+                                            'iniciar' => route('tarefas.iniciar', $tarefa),
+                                            'feita' => route('tarefas.feita', $tarefa),
+                                            'pendente' => route('tarefas.pendente', $tarefa),
+                                            'concluir' => route('tarefas.concluir', $tarefa),
+                                            'reabrir' => route('tarefas.reabrir', $tarefa),
+                                        ],
+                                    ]))"
+                                    @dragend="terminar()"
+                                >
+                                    @include('tarefas.partes.cartao')
+                                </div>
+                            @empty
+                                <p class="px-1 text-xs text-texto-suave">Nenhuma.</p>
+                            @endforelse
+                        </div>
+                    </section>
+                @endforeach
+            </div>
         </div>
         @if ($tarefas->count() >= 200)
             <p class="mt-3 text-xs text-texto-secundario">O quadro mostra as 200 primeiras. Use os filtros para ver as demais.</p>
