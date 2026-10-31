@@ -3,6 +3,8 @@
         <p class="mb-6 rounded-pill bg-red-50 px-4 py-3 text-sm text-red-700">{{ $errors->first() }}</p>
     @endif
 
+    <div class="mb-4 flex justify-end"><a href="{{ route('usuarios.create') }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">+ Novo usuário</a></div>
+
     <div class="space-y-3">
         @foreach ($usuarios as $usuario)
             <article class="rounded-card bg-superficie shadow-suave p-5">
@@ -14,6 +16,7 @@
 
                     <p class="text-sm text-texto">{{ $usuario->perfil->rotulo() }}</p>
 
+                    <a href="{{ route('usuarios.edit', $usuario) }}" class="text-sm text-acento-forte hover:underline">Editar</a>
                     <a href="{{ route('usuarios.pastas', $usuario) }}" class="text-sm text-acento-forte hover:underline">Pastas em Arquivos</a>
 
                     <p @class(['text-sm', 'text-texto' => $usuario->ativo, 'text-red-700' => ! $usuario->ativo])>

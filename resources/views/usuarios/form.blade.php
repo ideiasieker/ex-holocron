@@ -1,0 +1,35 @@
+@php $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto'; @endphp
+
+<x-layouts.app :titulo="$usuario ? 'Editar '.$usuario->name : 'Novo usuário'">
+    @if ($errors->any())
+        <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $errors->first() }}</p>
+    @endif
+
+    <form method="POST" action="{{ $usuario ? route('usuarios.update', $usuario) : route('usuarios.store') }}" class="max-w-2xl space-y-4 rounded-card bg-superficie p-6 shadow-suave">
+        @csrf
+        @if ($usuario) @method('PUT') @endif
+        <div><label for="name" class="mb-1 block text-sm font-medium">Nome</label><input id="name" name="name" value="{{ old('name', $usuario?->name) }}" required maxlength="255" class="{{ $campo }}"></div>
+        <div><label for="email" class="mb-1 block text-sm font-medium">E-mail</label><input id="email" name="email" type="email" value="{{ old('email', $usuario?->email) }}" required maxlength="255" class="{{ $campo }}"></div>
+        <div>
+            <label for="perfil" class="mb-1 block text-sm font-medium">Perfil</label>
+            <select id="perfil" name="perfil" required class="{{ $campo }}">
+                @foreach (\App\Enums\Perfil::cases() as $perfil)
+                    <option value="{{ $perfil->value }}" @selected(old('perfil', $usuario?->perfil?->value) === $perfil->value)>{{ $perfil->rotulo() }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="grid grid-cols-[1fr_6rem] gap-3">
+            <div><label for="oab_numero" class="mb-1 block text-sm font-medium">OAB (número)</label><input id="oab_numero" name="oab_numero" value="{{ old('oab_numero', $usuario?->oab_numero) }}" maxlength="20" class="{{ $campo }}"></div>
+            <div><label for="oab_uf" class="mb-1 block text-sm font-medium">UF</label><input id="oab_uf" name="oab_uf" value="{{ old('oab_uf', $usuario?->oab_uf) }}" maxlength="2" class="{{ $campo }} uppercase"></div>
+        </div>
+        @if ($usuario)
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="ativo" value="1" @checked(old('ativo', $usuario->ativo)) class="accent-acento-forte"> Ativo (desativado não entra no sistema)</label>
+        @else
+            <p class="text-xs text-texto-secundario">O usuário recebe por e-mail o link para criar a senha. Na primeira entrada, cadastra o autenticador (2FA).</p>
+        @endif
+        <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Salvar</button>
+        @if ($usuario)
+            <a href="{{ route('usuarios.pastas', $usuario) }}" class="ml-3 text-sm text-acento-forte hover:underline">Pastas em Arquivos</a>
+        @endif
+    </form>
+</x-layouts.app>

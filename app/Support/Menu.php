@@ -186,12 +186,12 @@ class Menu
                 'coluna_secundaria' => true,
                 'itens' => [
                     ['rotulo' => 'Usuários', 'modulo' => Modulo::Configuracoes, 'rota' => 'usuarios.index'],
-                    ['rotulo' => 'Permissões', 'modulo' => Modulo::Configuracoes],
-                    ['rotulo' => 'Sistema', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.listas.inicio', 'filhos' => ['Áreas', 'Tratamentos', 'Qualificações', 'Etiquetas']],
+                    ['rotulo' => 'Permissões', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.permissoes'],
+                    ['rotulo' => 'Sistema', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.listas.inicio', 'filhos' => ['Áreas', 'Tratamentos', 'Qualificações', 'Etiquetas', 'Equipes', 'Feriados']],
                     ['rotulo' => 'Integrações', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.integracoes.index', 'filhos' => ['OneDrive', 'OABs monitoradas', 'Conta Google', 'Inteligência Artificial']],
-                    ['rotulo' => 'WhatsApp Business', 'modulo' => Modulo::Configuracoes, 'filhos' => ['Atendentes', 'Tratamentos', 'Respostas']],
-                    ['rotulo' => 'Fluxos de tarefas', 'modulo' => Modulo::Configuracoes, 'filhos' => ['Atendimento', 'Financeiro', 'Jurídico', 'Cliente']],
-                    ['rotulo' => 'Aparência', 'modulo' => Modulo::Configuracoes],
+                    ['rotulo' => 'WhatsApp Business', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.whatsapp', 'filhos' => ['Atendentes', 'Tratamentos', 'Respostas']],
+                    ['rotulo' => 'Fluxos de tarefas', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.fluxos', 'filhos' => ['Atendimento', 'Financeiro', 'Jurídico', 'Cliente']],
+                    ['rotulo' => 'Aparência', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.aparencia'],
                 ],
             ],
         ];

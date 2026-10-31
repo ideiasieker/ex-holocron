@@ -18,6 +18,7 @@ use App\Http\Controllers\CasoFichaController;
 use App\Http\Controllers\Configuracoes\ListaAuxiliarController;
 use App\Http\Controllers\Configuracoes\OabMonitoradaController;
 use App\Http\Controllers\Configuracoes\OneDriveController;
+use App\Http\Controllers\Configuracoes\SistemaController;
 use App\Http\Controllers\ContatoController;
 use App\Http\Controllers\CronometroController;
 use App\Http\Controllers\EmConstrucaoController;
@@ -235,6 +236,10 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('can:administrar-usuarios')->group(function () {
         Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
+        Route::get('/usuarios/novo', [UsuarioController::class, 'create'])->name('usuarios.create');
+        Route::post('/usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
+        Route::get('/usuarios/{usuario}/editar', [UsuarioController::class, 'edit'])->name('usuarios.edit');
+        Route::put('/usuarios/{usuario}', [UsuarioController::class, 'update'])->name('usuarios.update');
         Route::get('/usuarios/{usuario}/pastas', [UsuarioPastasController::class, 'index'])->name('usuarios.pastas');
         Route::post('/usuarios/{usuario}/pastas', [UsuarioPastasController::class, 'store'])->name('usuarios.pastas.liberar');
         Route::delete('/usuarios/{usuario}/pastas/{pastaLiberada}', [UsuarioPastasController::class, 'destroy'])->name('usuarios.pastas.revogar');
@@ -245,6 +250,21 @@ Route::middleware('auth')->group(function () {
 
     // Configurações > Sistema > Listas: só quem edita Configurações (administrador, D35, D41).
     // Configurações › Integrações: página com as integrações.
+    Route::middleware('can:configuracoes.editar')->prefix('/configuracoes')->name('configuracoes.')->controller(SistemaController::class)->group(function () {
+        Route::get('/permissoes', 'permissoes')->name('permissoes');
+        Route::post('/permissoes', 'salvarPermissoes')->name('permissoes.salvar');
+        Route::get('/feriados', 'feriados')->name('feriados');
+        Route::post('/feriados', 'salvarFeriado')->name('feriados.salvar');
+        Route::delete('/feriados/{feriado}', 'excluirFeriado')->name('feriados.excluir');
+        Route::get('/equipes', 'equipes')->name('equipes');
+        Route::post('/equipes', 'salvarEquipe')->name('equipes.salvar');
+        Route::put('/equipes/{equipe}', 'salvarEquipe')->name('equipes.atualizar');
+        Route::get('/fluxos', 'fluxos')->name('fluxos');
+        Route::post('/fluxos', 'salvarFluxo')->name('fluxos.salvar');
+        Route::post('/fluxos/{regra}/alternar', 'alternarFluxo')->name('fluxos.alternar');
+        Route::get('/whatsapp', 'whatsapp')->name('whatsapp');
+        Route::get('/aparencia', 'aparencia')->name('aparencia');
+    });
     Route::view('/configuracoes/integracoes', 'configuracoes.integracoes')->middleware('can:configuracoes.editar')->name('configuracoes.integracoes.index');
 
     // Configurações › Integrações › OneDrive (D02; D58).

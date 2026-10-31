@@ -3,18 +3,7 @@
         Valores usados nos cadastros. Só administradores veem esta tela. Itens desativados continuam nos registros antigos, mas deixam de aparecer para escolha.
     </p>
 
-    <nav class="mb-6 flex flex-wrap gap-2" aria-label="Listas">
-        @foreach ($listas as $chave => $item)
-            <a
-                href="{{ route('configuracoes.listas.index', $chave) }}"
-                @class([
-                    'rounded-pill px-4 py-2 text-sm',
-                    'bg-acento font-medium text-titulo' => $chave === $lista,
-                    'bg-superficie text-texto hover:bg-acento-suave' => $chave !== $lista,
-                ])
-            >{{ $item['rotulo'] }}</a>
-        @endforeach
-    </nav>
+    @include('configuracoes.partials.abas-sistema')
 
     @if ($errors->any())
         <p class="mb-6 rounded-pill bg-red-50 px-4 py-3 text-sm text-red-700">{{ $errors->first() }}</p>

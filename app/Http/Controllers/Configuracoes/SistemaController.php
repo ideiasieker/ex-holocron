@@ -1,0 +1,198 @@
+<?php
+
+namespace App\Http\Controllers\Configuracoes;
+
+use App\Enums\AbrangenciaFeriado;
+use App\Enums\AcaoPermissao;
+use App\Enums\GatilhoWorkflow;
+use App\Enums\GrupoWorkflow;
+use App\Enums\Modulo;
+use App\Enums\Perfil;
+use App\Enums\TipoAcaoWorkflow;
+use App\Enums\TipoDiaSemExpediente;
+use App\Http\Controllers\Controller;
+use App\Models\Equipe;
+use App\Models\Feriado;
+use App\Models\PermissaoPerfil;
+use App\Models\User;
+use App\Models\WorkflowRegra;
+use App\Services\FluxosDeTarefas;
+use App\Services\Permissoes;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+use LogicException;
+
+/**
+ * Configurações (bloco E): permissões (matriz D35), feriados, equipes,
+ * fluxos de tarefas, WhatsApp Business e Aparência.
+ */
+class SistemaController extends Controller
+{
+    // ---------------------------------------------------------------- Permissões (E2)
+
+    public function permissoes(Permissoes $permissoes): View
+    {
+        $matriz = [];
+
+        foreach (Perfil::cases() as $perfil) {
+            $usuario = new User(['perfil' => $perfil, 'ativo' => true]);
+
+            foreach (Modulo::cases() as $modulo) {
+                foreach (AcaoPermissao::cases() as $acao) {
+                    $matriz[$perfil->value][$modulo->value][$acao->value] = $permissoes->pode($usuario, $modulo, $acao);
+                }
+            }
+        }
+
+        return view('configuracoes.permissoes', ['matriz' => $matriz]);
+    }
+
+    public function salvarPermissoes(Request $request): RedirectResponse
+    {
+        $marcadas = $request->input('permitido', []);
+
+        foreach (Perfil::cases() as $perfil) {
+            foreach (Modulo::cases() as $modulo) {
+                foreach (AcaoPermissao::cases() as $acao) {
+                    $permitido = (bool) ($marcadas[$perfil->value][$modulo->value][$acao->value] ?? false);
+
+                    // O administrador nunca perde Configurações, para não se trancar fora.
+                    if ($perfil === Perfil::Administrador && $modulo === Modulo::Configuracoes) {
+                        $permitido = true;
+                    }
+
+                    $linha = PermissaoPerfil::query()->firstOrNew(['perfil' => $perfil->value, 'modulo' => $modulo->value, 'acao' => $acao->value]);
+
+                    if (! $linha->exists || $linha->permitido !== $permitido) {
+                        $linha->permitido = $permitido;
+                        $linha->save();
+                    }
+                }
+            }
+        }
+
+        return back()->with('status', 'Permissões salvas.');
+    }
+
+    // ---------------------------------------------------------------- Feriados (E3)
+
+    public function feriados(Request $request): View
+    {
+        $ano = (int) $request->query('ano', (string) today()->year);
+
+        return view('configuracoes.feriados', [
+            'ano' => $ano,
+            'feriados' => Feriado::query()->whereYear('data', $ano)->orderBy('data')->get(),
+        ]);
+    }
+
+    public function salvarFeriado(Request $request): RedirectResponse
+    {
+        $dados = $request->validate([
+            'data' => ['required', 'date'],
+            'descricao' => ['required', 'string', 'max:255'],
+            'tipo' => ['required', Rule::enum(TipoDiaSemExpediente::class)],
+            'abrangencia' => ['required', Rule::enum(AbrangenciaFeriado::class)],
+            'uf' => ['nullable', 'string', 'size:2', 'required_if:abrangencia,estadual,municipal'],
+            'municipio' => ['nullable', 'string', 'max:120', 'required_if:abrangencia,municipal'],
+            'tribunal' => ['nullable', 'string', 'max:60', 'required_if:abrangencia,tribunal'],
+            'ato_normativo' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        Feriado::create([...$dados, 'uf' => isset($dados['uf']) ? mb_strtoupper($dados['uf']) : null]);
+
+        return back()->with('status', 'Dia sem expediente cadastrado. Os prazos passam a considerá-lo.');
+    }
+
+    public function excluirFeriado(Request $request, Feriado $feriado): RedirectResponse
+    {
+        $feriado->excluir((string) $request->input('motivo', 'Cadastro removido pelo administrador.'));
+
+        return back()->with('status', 'Dia removido.');
+    }
+
+    // ---------------------------------------------------------------- Equipes (E3)
+
+    public function equipes(): View
+    {
+        return view('configuracoes.equipes', [
+            'equipes' => Equipe::query()->with('usuarios:id,name')->orderBy('nome')->get(),
+            'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
+        ]);
+    }
+
+    public function salvarEquipe(Request $request, ?Equipe $equipe = null): RedirectResponse
+    {
+        $dados = $request->validate([
+            'nome' => ['required', 'string', 'max:120'],
+            'ativo' => ['boolean'],
+            'usuarios' => ['array'],
+            'usuarios.*' => ['integer', 'exists:users,id'],
+        ]);
+
+        $equipe ??= new Equipe;
+        $equipe->fill(['nome' => $dados['nome'], 'ativo' => $request->boolean('ativo', true)])->save();
+        $equipe->usuarios()->sync($dados['usuarios'] ?? []);
+
+        return back()->with('status', "Equipe \"{$equipe->nome}\" salva.");
+    }
+
+    // ---------------------------------------------------------------- Fluxos de tarefas (E4)
+
+    public function fluxos(Request $request): View
+    {
+        $grupo = GrupoWorkflow::tryFrom((string) $request->query('grupo'));
+
+        return view('configuracoes.fluxos', [
+            'grupo' => $grupo,
+            'regras' => WorkflowRegra::query()->with('acoes')->when($grupo, fn ($consulta) => $consulta->where('grupo', $grupo))->orderByDesc('ativo')->orderBy('nome')->get(),
+        ]);
+    }
+
+    public function salvarFluxo(Request $request, FluxosDeTarefas $fluxos): RedirectResponse
+    {
+        $dados = $request->validate([
+            'nome' => ['required', 'string', 'max:255'],
+            'grupo' => ['required', Rule::enum(GrupoWorkflow::class)],
+            'gatilho' => ['required', Rule::enum(GatilhoWorkflow::class)],
+            'tipo' => ['required', Rule::in([TipoAcaoWorkflow::CriarTarefa->value, TipoAcaoWorkflow::Notificar->value])],
+            'descricao' => ['nullable', 'string', 'max:255', 'required_if:tipo,criar_tarefa'],
+            'dias' => ['nullable', 'integer', 'min:0', 'max:365'],
+            'mensagem' => ['nullable', 'string', 'max:500', 'required_if:tipo,notificar'],
+        ]);
+
+        $parametros = $dados['tipo'] === TipoAcaoWorkflow::CriarTarefa->value
+            ? ['descricao' => $dados['descricao'], 'dias' => (int) ($dados['dias'] ?? 0)]
+            : ['titulo' => $dados['nome'], 'mensagem' => $dados['mensagem']];
+
+        try {
+            $fluxos->criar(['nome' => $dados['nome'], 'grupo' => $dados['grupo'], 'gatilho' => $dados['gatilho']], [['tipo' => $dados['tipo'], 'parametros' => $parametros]], $request->user());
+        } catch (LogicException $erro) {
+            throw ValidationException::withMessages(['nome' => $erro->getMessage()]);
+        }
+
+        return back()->with('status', 'Fluxo criado e ligado. O worker da fila executa as ações quando o gatilho acontecer.');
+    }
+
+    public function alternarFluxo(Request $request, WorkflowRegra $regra, FluxosDeTarefas $fluxos): RedirectResponse
+    {
+        $regra->ativo ? $fluxos->desligar($regra, $request->user()) : $fluxos->religar($regra, $request->user());
+
+        return back()->with('status', $regra->fresh()->ativo ? 'Fluxo religado.' : 'Fluxo desligado.');
+    }
+
+    // ---------------------------------------------------------------- WhatsApp e Aparência (E5)
+
+    public function whatsapp(): View
+    {
+        return view('configuracoes.whatsapp');
+    }
+
+    public function aparencia(): View
+    {
+        return view('configuracoes.aparencia');
+    }
+}
