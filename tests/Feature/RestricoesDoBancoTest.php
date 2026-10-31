@@ -37,7 +37,7 @@ class RestricoesDoBancoTest extends TestCase
         'atendimento_contato', 'atendimento_usuario', 'audiencia_usuario', 'caixa_usuario',
         'caso_contato', 'caso_usuario', 'equipe_usuario', 'mensagem_destinatario',
         'processo_contato', 'processo_importante', 'processo_usuario', 'tarefa_usuario',
-        'regras_rateio_itens', 'oab_monitorada_usuario', 'publicacao_oab', 'evento_usuario',
+        'regras_rateio_itens', 'oab_monitorada_usuario', 'publicacao_oab', 'evento_usuario', 'etiquetaveis',
         // Registros imutáveis
         'lancamento_rateio', 'prazo_historico', 'registros_acesso', 'workflow_execucoes',
     ];

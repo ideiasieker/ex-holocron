@@ -13,6 +13,7 @@ use App\Models\Concerns\ControlaAcesso;
 use App\Models\Concerns\NormalizaBusca;
 use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
+use App\Models\Concerns\TemEtiquetas;
 use App\Models\Concerns\VinculaContatos;
 use App\Services\Publicacoes;
 use App\Support\Avisos;
@@ -34,7 +35,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Processo extends Model
 {
     /** @use HasFactory<ProcessoFactory> */
-    use Auditavel, ControlaAcesso, HasFactory, NormalizaBusca, RegistraExclusao, TemCodigoPublico, VinculaContatos;
+    use Auditavel, ControlaAcesso, HasFactory, NormalizaBusca, RegistraExclusao, TemCodigoPublico, TemEtiquetas, VinculaContatos;
 
     /**
      * Valores padrão iguais aos do banco, já disponíveis antes de recarregar.

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Equipe;
+use App\Models\Etiqueta;
 use App\Models\User;
 use App\Services\Agenda;
 use Illuminate\Http\Request;
@@ -28,6 +29,7 @@ class AgendaController extends Controller
             'tipos.*' => ['in:'.implode(',', array_keys(Agenda::TIPOS))],
             'pessoa' => ['nullable', 'string', 'max:30'],
             'q' => ['nullable', 'string', 'max:100'],
+            'etiqueta' => ['nullable', 'integer'],
         ]);
 
         $usuario = $request->user();
@@ -63,6 +65,7 @@ class AgendaController extends Controller
         };
 
         $pessoas = $this->pessoas($filtros['pessoa'] ?? null, $usuario);
+        $agenda->comEtiqueta(isset($filtros['etiqueta']) ? (int) $filtros['etiqueta'] : null);
         $itens = $agenda->itens($usuario, $de, $ate, $tipos, $pessoas, (string) ($filtros['q'] ?? ''));
 
         return view('agenda.index', [
@@ -79,6 +82,7 @@ class AgendaController extends Controller
             'porDia' => $itens->groupBy(fn (array $item): string => $item['inicio']->format('Y-m-d')),
             'atrasados' => $modo === 'lista' && $de->isToday() ? $agenda->atrasados($usuario, $tipos, $pessoas) : collect(),
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
+            'etiquetas' => Etiqueta::ativas(),
             'equipes' => Equipe::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
         ]);
     }

@@ -80,6 +80,8 @@
             </select>
         </div>
 
+        <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" />
+
         <div class="min-w-48 flex-1">
             <label for="q" class="mb-1 block text-sm font-medium">Buscar</label>
             <input id="q" name="q" x-ref="termo" value="{{ $filtros['q'] ?? '' }}" placeholder="Título, descrição ou local" autocomplete="off"

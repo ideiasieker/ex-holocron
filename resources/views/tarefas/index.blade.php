@@ -86,6 +86,8 @@
             </select>
         </div>
 
+        <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" />
+
         <label class="flex items-center gap-2 pb-2 text-sm">
             <input type="checkbox" name="atrasadas" value="1" @checked($filtros['atrasadas'] ?? false) @change="$root.submit()" class="accent-acento-forte">
             Só atrasadas

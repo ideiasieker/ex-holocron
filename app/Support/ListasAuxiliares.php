@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Area;
 use App\Models\EstadoPrazo;
+use App\Models\Etiqueta;
 use App\Models\Qualificacao;
 use App\Models\Tratamento;
 use Illuminate\Database\Eloquent\Model;
@@ -22,6 +23,7 @@ class ListasAuxiliares
         'tratamentos' => ['model' => Tratamento::class, 'rotulo' => 'Tratamentos', 'singular' => 'tratamento'],
         'qualificacoes' => ['model' => Qualificacao::class, 'rotulo' => 'Qualificações', 'singular' => 'qualificação'],
         'estados-prazo' => ['model' => EstadoPrazo::class, 'rotulo' => 'Estados do prazo', 'singular' => 'estado do prazo'],
+        'etiquetas' => ['model' => Etiqueta::class, 'rotulo' => 'Etiquetas', 'singular' => 'etiqueta'],
     ];
 
     /**

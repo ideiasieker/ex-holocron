@@ -8,6 +8,7 @@ use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\NormalizaBusca;
 use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
+use App\Models\Concerns\TemEtiquetas;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,7 +21,7 @@ use InvalidArgumentException;
  */
 class Evento extends Model
 {
-    use Auditavel, NormalizaBusca, RegistraExclusao, TemCodigoPublico;
+    use Auditavel, NormalizaBusca, RegistraExclusao, TemCodigoPublico, TemEtiquetas;
 
     /**
      * @var array<string, mixed>

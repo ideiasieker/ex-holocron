@@ -52,7 +52,8 @@
     @enderror
 
     <section class="rounded-card bg-superficie p-6 shadow-suave">
-        <h2 class="mb-4 text-lg font-semibold text-titulo">{{ $evento->titulo }}</h2>
+        <h2 class="mb-1 text-lg font-semibold text-titulo">{{ $evento->titulo }}</h2>
+        <x-etiquetas-chips :etiquetas="$evento->etiquetas" class="mb-4" />
         <dl class="grid gap-4 sm:grid-cols-3">
             {!! $dado('Quando', $quando) !!}
             {!! $dado('Local', $evento->local) !!}

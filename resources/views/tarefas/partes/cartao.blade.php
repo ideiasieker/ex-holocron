@@ -19,7 +19,7 @@
             <span class="text-texto-secundario">{{ $tarefa->comentarios_count }} {{ $tarefa->comentarios_count === 1 ? 'comentário' : 'comentários' }}</span>
         @endif
     </div>
-    <p class="font-medium text-titulo">{{ $tarefa->descricao }}</p>
+    <p class="font-medium text-titulo">{{ $tarefa->descricao }} <x-etiquetas-chips :etiquetas="$tarefa->etiquetas" /></p>
     @if ($vinculo)
         <p class="truncate text-xs text-texto-secundario">{{ \App\Http\Controllers\TarefaController::nomeDoVinculo($vinculo) }}</p>
     @endif

@@ -30,6 +30,7 @@
     <div class="mb-6 flex flex-wrap items-center gap-3">
         <span class="rounded-pill bg-acento-suave px-3 py-1 text-xs font-medium text-acento-forte">{{ $processo->situacao->rotulo() }}</span>
         <span class="rounded-pill bg-superficie px-3 py-1 text-xs">{{ $processo->tipo->rotulo() }}</span>
+        <x-etiquetas-chips :etiquetas="$processo->etiquetas" />
         @if ($processo->segredo_justica)
             <span class="rounded-pill bg-areia px-3 py-1 text-xs">Segredo de justiça</span>
         @elseif ($processo->acessoRestrito())

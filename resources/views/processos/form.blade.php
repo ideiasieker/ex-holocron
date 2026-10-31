@@ -224,6 +224,10 @@
             </section>
         </div>
 
+        <section class="rounded-card bg-superficie p-6 shadow-suave">
+            <x-etiquetas :selecionadas="$processo->exists ? $processo->etiquetas->pluck('id')->all() : []" />
+        </section>
+
         <div class="flex flex-wrap items-center gap-3">
             <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">{{ $editando ? 'Salvar' : 'Cadastrar processo' }}</button>
             <a href="{{ $editando ? route('processos.show', $processo) : route('processos.index') }}" class="rounded-pill px-4 py-2 text-sm hover:bg-acento-suave">Cancelar</a>

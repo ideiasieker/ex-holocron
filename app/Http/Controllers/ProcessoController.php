@@ -14,6 +14,7 @@ use App\Models\Area;
 use App\Models\ClasseProcessual;
 use App\Models\Contato;
 use App\Models\Equipe;
+use App\Models\Etiqueta;
 use App\Models\Processo;
 use App\Models\Publicacao;
 use App\Models\Qualificacao;
@@ -60,6 +61,7 @@ class ProcessoController extends Controller
             'area' => ['nullable', 'integer'],
             'importantes' => ['nullable', 'in:1'],
             'apensos' => ['nullable', 'in:1'],
+            'etiqueta' => ['nullable', 'integer'],
         ]);
 
         $usuario = $request->user();
@@ -68,7 +70,8 @@ class ProcessoController extends Controller
 
         $processos = Processo::query()
             ->visiveisPara($usuario)
-            ->with(['contatos', 'responsaveis', 'area', 'vinculoDeOrigem'])
+            ->with(['contatos', 'responsaveis', 'area', 'vinculoDeOrigem', 'etiquetas'])
+            ->when($filtros['etiqueta'] ?? null, fn (Builder $consulta, $etiqueta) => $consulta->comEtiqueta((int) $etiqueta))
             ->withExists(['marcadoComoImportantePor as importante' => fn (Builder $marcacoes) => $marcacoes->whereKey($usuario->id)])
             ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->where(function (Builder $busca) use ($termo, $digitos): void {
                 $busca->pesquisar($termo)
@@ -95,6 +98,7 @@ class ProcessoController extends Controller
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'areas' => Area::query()->orderBy('nome')->get(['id', 'nome']),
             'situacoes' => SituacaoProcesso::cases(),
+            'etiquetas' => Etiqueta::ativas(),
         ]);
     }
 
@@ -146,6 +150,8 @@ class ProcessoController extends Controller
                 $request->responsaveis(),
                 Polo::tryFrom((string) $request->validated('polo_cliente')),
             );
+
+            Etiqueta::sincronizar($processo, $request);
 
             if ($origem !== null) {
                 $this->processos->vincularProcessos($origem, $processo, TipoVinculoProcesso::from($request->validated('vinculo_tipo')), null, $request->user());
@@ -267,7 +273,10 @@ class ProcessoController extends Controller
     {
         Gate::authorize('ver-registro', $processo);
 
-        $this->processos->atualizar($processo, $request->dadosDoProcesso(), $request->responsaveis(), $request->user());
+        DB::transaction(function () use ($processo, $request): void {
+            $this->processos->atualizar($processo, $request->dadosDoProcesso(), $request->responsaveis(), $request->user());
+            Etiqueta::sincronizar($processo, $request);
+        });
 
         return redirect()->route('processos.show', $processo)->with('status', 'Processo atualizado.');
     }

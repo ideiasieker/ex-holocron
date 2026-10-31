@@ -7,6 +7,7 @@ use App\Enums\SituacaoTarefa;
 use App\Http\Requests\TarefaRequest;
 use App\Models\Atendimento;
 use App\Models\Caso;
+use App\Models\Etiqueta;
 use App\Models\ListaTarefa;
 use App\Models\Processo;
 use App\Models\Tarefa;
@@ -40,6 +41,7 @@ class TarefaController extends Controller
             'lista' => ['nullable', 'integer'],
             'prioridade' => ['nullable', 'in:'.collect(PrioridadeTarefa::cases())->pluck('value')->implode(',')],
             'atrasadas' => ['nullable', 'in:1'],
+            'etiqueta' => ['nullable', 'integer'],
             'exibir' => ['nullable', 'in:lista,kanban'],
         ]);
 
@@ -51,7 +53,8 @@ class TarefaController extends Controller
 
         $consulta = Tarefa::query()
             ->visiveisPara($usuario)
-            ->with(['responsaveis', 'lista', 'processo', 'caso', 'atendimento'])
+            ->with(['responsaveis', 'lista', 'processo', 'caso', 'atendimento', 'etiquetas'])
+            ->when($filtros['etiqueta'] ?? null, fn (Builder $busca, $etiqueta) => $busca->comEtiqueta((int) $etiqueta))
             ->withCount('comentarios')
             // Busca por texto e por processo (número ou parte) (especificação 8.1).
             ->when(mb_strlen($termo) >= 2, fn (Builder $busca) => $busca->where(function (Builder $texto) use ($termo, $digitos): void {
@@ -83,6 +86,7 @@ class TarefaController extends Controller
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'listas' => ListaTarefa::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
             'prioridades' => PrioridadeTarefa::cases(),
+            'etiquetas' => Etiqueta::ativas(),
         ]);
     }
 
@@ -130,11 +134,14 @@ class TarefaController extends Controller
             $tarefa = DB::transaction(function () use ($request): Tarefa {
                 $anteriorId = $request->validated('tarefa_anterior_id');
 
-                return $this->tarefas->criar([
+                $tarefa = $this->tarefas->criar([
                     ...$request->dadosDaTarefa(),
                     'lista_id' => $this->listaEscolhida($request),
                     'tarefa_anterior_id' => $anteriorId,
                 ], $request->responsaveis(), $request->user());
+                Etiqueta::sincronizar($tarefa, $request);
+
+                return $tarefa;
             });
         } catch (LogicException $erro) {
             return back()->withErrors(['lista_nova' => $erro->getMessage()])->withInput();
@@ -198,7 +205,10 @@ class TarefaController extends Controller
         $this->exigirVinculoVisivel($request->dadosDaTarefa());
 
         try {
-            $this->tarefas->atualizar($tarefa, [...$request->dadosDaTarefa(), 'lista_id' => $this->listaEscolhida($request)], $request->responsaveis());
+            DB::transaction(function () use ($tarefa, $request): void {
+                $this->tarefas->atualizar($tarefa, [...$request->dadosDaTarefa(), 'lista_id' => $this->listaEscolhida($request)], $request->responsaveis());
+                Etiqueta::sincronizar($tarefa, $request);
+            });
         } catch (LogicException $erro) {
             return back()->withErrors(['lista_nova' => $erro->getMessage()])->withInput();
         }

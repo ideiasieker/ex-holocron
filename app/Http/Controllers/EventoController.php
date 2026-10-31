@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\SituacaoEvento;
 use App\Models\Atendimento;
 use App\Models\Caso;
+use App\Models\Etiqueta;
 use App\Models\Evento;
 use App\Models\Processo;
 use App\Models\User;
@@ -55,6 +56,7 @@ class EventoController extends Controller
         $evento = DB::transaction(function () use ($dados, $responsaveis, $request): Evento {
             $evento = Evento::create([...$dados, 'criado_por' => $request->user()->id]);
             $evento->responsaveis()->sync($responsaveis);
+            Etiqueta::sincronizar($evento, $request);
 
             return $evento;
         });
@@ -86,9 +88,10 @@ class EventoController extends Controller
 
         [$dados, $responsaveis] = $this->validar($request);
 
-        DB::transaction(function () use ($evento, $dados, $responsaveis): void {
+        DB::transaction(function () use ($evento, $dados, $responsaveis, $request): void {
             $evento->update($dados);
             $evento->responsaveis()->sync($responsaveis);
+            Etiqueta::sincronizar($evento, $request);
         });
 
         return redirect()->route('eventos.show', $evento)->with('status', 'Evento atualizado.');

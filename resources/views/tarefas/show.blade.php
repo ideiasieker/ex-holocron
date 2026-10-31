@@ -57,6 +57,7 @@
     <div class="grid gap-6 lg:grid-cols-3">
         <section class="rounded-card bg-superficie p-6 shadow-suave lg:col-span-2">
             <h2 class="mb-1 text-lg font-semibold text-titulo">{{ $tarefa->descricao }}</h2>
+            <x-etiquetas-chips :etiquetas="$tarefa->etiquetas" class="mb-3" />
             @if ($tarefa->detalhes)
                 <p class="mb-4 whitespace-pre-line text-sm">{{ $tarefa->detalhes }}</p>
             @endif

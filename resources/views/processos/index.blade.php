@@ -74,6 +74,8 @@
             </select>
         </div>
 
+        <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" />
+
         <label class="flex items-center gap-2 pb-2 text-sm">
             <input type="checkbox" name="importantes" value="1" @checked($filtros['importantes'] ?? false) @change="$root.submit()" class="accent-acento-forte">
             Só meus importantes
@@ -104,6 +106,7 @@
                                 <span class="text-acento-forte" title="Importante para você">★</span>
                             @endif
                             {{ $processo->numeroCnjFormatado() ?? 'Extrajudicial' }}
+                            <x-etiquetas-chips :etiquetas="$processo->etiquetas" />
                         </p>
                         <p class="text-sm text-texto-secundario">
                             {{ collect([$cliente?->nome, $processo->tipo_acao])->filter()->implode(' · ') ?: \Illuminate\Support\Str::limit((string) $processo->objeto, 100) }}
