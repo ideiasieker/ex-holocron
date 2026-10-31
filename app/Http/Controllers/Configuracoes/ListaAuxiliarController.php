@@ -99,7 +99,12 @@ class ListaAuxiliarController extends Controller
             $regras['parte_contraria'] = ['boolean'];
         }
 
-        $dados = $request->validate($regras, ['nome.required' => 'Informe o nome.']);
+        if ($lista === 'etiquetas') {
+            $regras['nome'] = ['required', 'string', 'max:60'];
+            $regras['cor'] = ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'];
+        }
+
+        $dados = $request->validate($regras, ['nome.required' => 'Informe o nome.', 'cor.regex' => 'Escolha uma cor válida.']);
 
         if ($lista === 'qualificacoes') {
             $dados['polo'] = $dados['polo'] ?? null;

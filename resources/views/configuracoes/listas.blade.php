@@ -24,6 +24,13 @@
                 @include('configuracoes.partials.campos-qualificacao', ['qualificacao' => null])
             @endif
 
+            @if ($lista === 'etiquetas')
+                <div>
+                    <label for="cor-nova" class="mb-1 block text-sm font-medium">Cor</label>
+                    <input id="cor-nova" type="color" name="cor" value="{{ old('cor', \App\Models\Etiqueta::COR_PADRAO) }}" class="h-9 w-16 cursor-pointer rounded-pill bg-areia-clara">
+                </div>
+            @endif
+
             <div class="w-32"><x-botao>Incluir</x-botao></div>
         </form>
     </section>
@@ -32,9 +39,13 @@
         @forelse ($itens as $item)
             <article class="rounded-card bg-superficie p-4 shadow-suave" x-data="{ editando: false, excluindo: false }">
                 <div class="flex flex-wrap items-center gap-3">
-                    <p @class(['flex-1 font-medium', 'text-titulo' => $item->ativo, 'text-texto-suave line-through' => ! $item->ativo])>
-                        {{ $item->nome }}
-                    </p>
+                    @if ($lista === 'etiquetas')
+                        <p class="flex-1"><x-etiquetas-chips :etiquetas="collect([$item])" @class(['line-through opacity-60' => ! $item->ativo]) /></p>
+                    @else
+                        <p @class(['flex-1 font-medium', 'text-titulo' => $item->ativo, 'text-texto-suave line-through' => ! $item->ativo])>
+                            {{ $item->nome }}
+                        </p>
+                    @endif
 
                     @if ($lista === 'qualificacoes')
                         @if ($item->representa_cliente)
@@ -68,6 +79,13 @@
 
                     @if ($lista === 'qualificacoes')
                         @include('configuracoes.partials.campos-qualificacao', ['qualificacao' => $item])
+                    @endif
+
+                    @if ($lista === 'etiquetas')
+                        <div>
+                            <label for="cor-{{ $item->id }}" class="mb-1 block text-sm font-medium">Cor</label>
+                            <input id="cor-{{ $item->id }}" type="color" name="cor" value="{{ $item->cor }}" class="h-9 w-16 cursor-pointer rounded-pill bg-areia-clara">
+                        </div>
                     @endif
 
                     <label class="flex items-center gap-2 pb-2 text-sm">

@@ -7,6 +7,7 @@ use App\Enums\Polo;
 use App\Enums\SituacaoPrazo;
 use App\Models\Area;
 use App\Models\EstadoPrazo;
+use App\Models\Etiqueta;
 use App\Models\Qualificacao;
 use App\Models\Tratamento;
 use App\Models\User;
@@ -147,5 +148,21 @@ class ListasAuxiliaresTest extends TestCase
 
         $this->assertTrue($cliente->fresh()->ativo);
         $this->assertNotSoftDeleted($cliente);
+    }
+
+    public function test_etiqueta_tem_cor_escolhida_pelo_administrador(): void
+    {
+        $this->entrarComoAdministrador();
+
+        $this->post(route('configuracoes.listas.store', 'etiquetas'), ['nome' => 'Urgente', 'cor' => '#CE0000'])->assertRedirect();
+        $etiqueta = Etiqueta::query()->where('nome', 'Urgente')->firstOrFail();
+        $this->assertSame('#CE0000', $etiqueta->cor);
+        $this->assertSame('#FFFFFF', $etiqueta->corDoTexto());
+
+        $this->put(route('configuracoes.listas.update', ['etiquetas', $etiqueta->id]), ['nome' => 'Urgente', 'cor' => 'vermelho', 'ativo' => 1])->assertSessionHasErrors('cor');
+        $this->put(route('configuracoes.listas.update', ['etiquetas', $etiqueta->id]), ['nome' => 'Urgente', 'cor' => '#F5E663', 'ativo' => 1])->assertRedirect();
+        $this->assertSame('#F5E663', $etiqueta->fresh()->cor);
+
+        $this->get(route('configuracoes.listas.index', 'etiquetas'))->assertOk()->assertSee('background-color: #F5E663', false);
     }
 }

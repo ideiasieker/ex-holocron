@@ -244,14 +244,29 @@ class ImportadorAstrea
 
     private function carregarUsuarios(?int $usuarioPadrao): void
     {
-        foreach ($this->ler('Usuário.csv') as $linha) {
+        $linhas = iterator_to_array($this->ler('Usuário.csv'), false);
+
+        // O nome completo do usuário fica no contato ligado a ele no Astrea.
+        $codigosDosContatos = array_flip(array_filter(array_column($linhas, 'Contato')));
+        $nomes = [];
+
+        if ($codigosDosContatos !== []) {
+            foreach ($this->ler('Contatos.csv') as $contato) {
+                if (isset($codigosDosContatos[$contato['Código']])) {
+                    $nomes[$contato['Código']] = trim($contato['Nome']);
+                }
+            }
+        }
+
+        foreach ($linhas as $linha) {
             $email = mb_strtolower(trim($linha['Login']));
-            $apelido = NormalizadorBusca::normalizar($linha['Apelido']);
-            $usuario = User::query()->whereRaw('lower(email) = ?', [$email])->first()
-                ?? ($apelido ? User::query()->where('name_busca', 'like', $apelido.'%')->first() : null);
+            $nome = $nomes[$linha['Contato']] ?? '';
+            $nomeBusca = NormalizadorBusca::normalizar($nome);
+            $usuario = ($email !== '' ? User::query()->whereRaw('lower(email) = ?', [$email])->first() : null)
+                ?? ($nomeBusca !== '' ? User::query()->where('name_busca', $nomeBusca)->first() : null);
 
             if ($usuario === null && ! array_key_exists($linha['Código'], $this->usuarios)) {
-                $this->avisar("Usuário do Astrea sem correspondente no Holocron: {$linha['Apelido']} ({$email})".($usuarioPadrao ? '; usado o usuário padrão.' : '.'));
+                $this->avisar('Usuário do Astrea sem correspondente no Holocron: '.($nome ?: $linha['Apelido'])." ({$email})".($usuarioPadrao ? '; usado o usuário padrão.' : '.'));
             }
 
             $this->usuarios[$linha['Código']] = $usuario?->id ?? $usuarioPadrao;
@@ -273,7 +288,28 @@ class ImportadorAstrea
         }
 
         foreach ($this->ler('Etiquetas.csv') as $linha) {
-            $this->etiquetasAstrea[$linha['Código']] = trim($linha['Texto']);
+            $nome = Str::limit(trim($linha['Texto']), 60, '');
+            $this->etiquetasAstrea[$linha['Código']] = $nome;
+
+            if ($nome === '') {
+                continue;
+            }
+
+            // A etiqueta entra com a cor do Astrea; no diferencial, só muda o que veio.
+            $etiqueta = Etiqueta::withTrashed()->firstOrNew(['nome_busca' => NormalizadorBusca::normalizar($nome)], ['nome' => $nome]);
+            $cor = trim($linha['Cor'] ?? '');
+
+            if (preg_match('/^#[0-9A-Fa-f]{6}$/', $cor)) {
+                $etiqueta->cor = strtoupper($cor);
+            }
+
+            if (isset($this->presentes['Ativa'])) {
+                $etiqueta->ativo = $linha['Ativa'] !== 'Não';
+            }
+
+            if (! $etiqueta->exists || $etiqueta->isDirty()) {
+                $etiqueta->save();
+            }
         }
 
         foreach ($this->ler('Listas de tarefa.csv') as $linha) {
@@ -562,13 +598,13 @@ class ImportadorAstrea
 
         foreach ($this->ler('Tarefas.csv') as $linha) {
             $this->protegido('tarefa', $linha['Código'], function () use ($linha, &$listaPadrao): void {
-                $descricao = trim($linha['Descrição']) !== '' ? trim($linha['Descrição']) : '(sem descrição)';
+                [$titulo, $detalhes] = $this->tituloEDetalhes($linha['Descrição']);
                 $feita = $linha['Realizada'] === 'Sim';
                 $responsaveis = $this->usuariosDe([$linha['Responsável'], ...$this->lista($linha['Envolvidos'])]);
                 $fim = $this->data($linha['Data fim']);
                 $dados = [
-                    'descricao' => Str::limit(Str::squish($descricao), 250, '…'),
-                    'detalhes' => mb_strlen($descricao) > 250 ? $descricao : null,
+                    'descricao' => $titulo,
+                    'detalhes' => $detalhes,
                     'data' => ($this->data($linha['Data de vencimento']) ?? $this->data($linha['Data de criação']) ?? now())->toDateString(),
                     'prioridade' => match ($linha['Prioridade']) {
                         'Baixa' => PrioridadeTarefa::Baixa,
@@ -1034,6 +1070,32 @@ class ImportadorAstrea
         $texto = collect([$linha['Titulo'], $linha['Descrição'], $linha['Observação']])->map(fn (string $parte): string => trim($parte))->filter()->unique()->implode("\n\n");
 
         return $texto !== '' ? $texto : null;
+    }
+
+    /**
+     * No Astrea a descrição da tarefa costuma ser "título, linha em branco,
+     * detalhe". A primeira linha vira a descrição e o resto, os detalhes, com
+     * as quebras de linha. Primeira linha longa demais vai inteira para os detalhes.
+     *
+     * @return array{0: string, 1: ?string}
+     */
+    private function tituloEDetalhes(string $texto): array
+    {
+        $texto = trim(str_replace(["\r\n", "\r"], "\n", $texto));
+
+        if ($texto === '') {
+            return ['(sem descrição)', null];
+        }
+
+        [$primeira, $resto] = array_pad(explode("\n", $texto, 2), 2, '');
+        $primeira = Str::squish($primeira);
+        $resto = trim(preg_replace("/\n{3,}/", "\n\n", $resto));
+
+        if (mb_strlen($primeira) > 250) {
+            return [Str::limit($primeira, 250, '…'), $texto];
+        }
+
+        return [$primeira, $resto !== '' ? $resto : null];
     }
 
     private function etiquetar(Model $registro, string $codigos): void

@@ -171,7 +171,9 @@ class AnonimizarAstrea extends Command
                 break;
 
             case 'Tarefas.csv':
-                $l['Descrição'] = $f->sentence(8);
+                // Mesmo formato do Astrea: título, linha em branco e detalhe.
+                $l['Descrição'] = $f->randomElement(self::TAREFAS)
+                    .(str_contains($l['Descrição'], "\n") ? "\n\n".$f->randomElement(self::DETALHES).' '.rtrim($f->name(), '.').'.' : '');
                 $l['Comentários'] = $this->cadaItem($l['Comentários'], fn () => $f->sentence(10));
                 break;
 
@@ -204,6 +206,18 @@ class AnonimizarAstrea extends Command
     /**
      * Troca cada item de uma lista "a; b; c", mantendo a quantidade.
      */
+    /** Títulos fictícios de tarefas, em português. */
+    private const TAREFAS = [
+        'Protocolar contestação', 'Ligar para o cliente', 'Juntar procuração', 'Elaborar recurso de apelação', 'Conferir publicação',
+        'Preparar memoriais', 'Enviar contrato de honorários', 'Agendar reunião com o cliente', 'Calcular custas', 'Pedir certidão',
+        'Revisar petição inicial', 'Acompanhar audiência', 'Responder e-mail do cliente', 'Juntar comprovante de pagamento', 'Impugnar laudo pericial',
+    ];
+
+    /** Detalhes fictícios de tarefas. */
+    private const DETALHES = [
+        'Conferir os documentos enviados por', 'Combinar os próximos passos com', 'Pedir a cópia assinada para', 'Avisar sobre o prazo a', 'Retornar a ligação de',
+    ];
+
     private function cadaItem(string $valor, callable $gerar): string
     {
         if (trim($valor) === '') {

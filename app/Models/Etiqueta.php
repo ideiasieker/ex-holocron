@@ -24,7 +24,9 @@ class Etiqueta extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['nome', 'ativo', 'criado_por'];
+    protected $fillable = ['nome', 'cor', 'ativo', 'criado_por'];
+
+    public const COR_PADRAO = '#8A8444';
 
     /**
      * @return array<string, mixed>
@@ -92,6 +94,17 @@ class Etiqueta extends Model
      */
     public static function ativas(): Collection
     {
-        return self::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']);
+        return self::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome', 'cor']);
+    }
+
+    /**
+     * Cor do texto sobre a cor da etiqueta: branco nas escuras, texto padrão nas claras.
+     */
+    public function corDoTexto(): string
+    {
+        $hex = ltrim((string) $this->cor ?: self::COR_PADRAO, '#');
+        [$r, $g, $b] = array_map('hexdec', str_split(str_pad($hex, 6, '0'), 2));
+
+        return (0.299 * $r + 0.587 * $g + 0.114 * $b) > 160 ? '#2E2E2B' : '#FFFFFF';
     }
 }

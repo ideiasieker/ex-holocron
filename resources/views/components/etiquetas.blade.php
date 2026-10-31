@@ -11,8 +11,10 @@
     @if ($todas->isNotEmpty())
         <div class="mb-2 flex flex-wrap gap-2">
             @foreach ($todas as $etiqueta)
-                <label class="flex cursor-pointer items-center gap-1 rounded-pill bg-areia-clara px-3 py-1 text-xs has-[:checked]:bg-acento has-[:checked]:font-medium has-[:checked]:text-titulo">
-                    <input type="checkbox" name="etiquetas[]" value="{{ $etiqueta->id }}" @checked(in_array($etiqueta->id, $marcadas, true)) class="sr-only">
+                <label class="flex cursor-pointer items-center gap-1.5 rounded-pill bg-areia-clara px-3 py-1 text-xs has-[:checked]:bg-(--cor) has-[:checked]:font-medium has-[:checked]:text-(--cor-texto)"
+                    style="--cor: {{ $etiqueta->cor ?: \App\Models\Etiqueta::COR_PADRAO }}; --cor-texto: {{ $etiqueta->corDoTexto() }}">
+                    <input type="checkbox" name="etiquetas[]" value="{{ $etiqueta->id }}" @checked(in_array($etiqueta->id, $marcadas, true)) class="peer sr-only">
+                    <span class="size-2.5 rounded-full bg-(--cor) peer-checked:hidden" aria-hidden="true"></span>
                     {{ $etiqueta->nome }}
                 </label>
             @endforeach

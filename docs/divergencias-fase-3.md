@@ -160,13 +160,15 @@ Diferenças entre o que foi implementado nas páginas do menu e os documentos de
 ## Várias pastas e importação do Astrea
 | # | Documento | Feito | Motivo | Situação |
 |---|---|---|---|---|
-| 92 | Especificação 8.3: uma pasta por cliente | Pasta atual + anteriores por contato ou processo; associar, tornar atual e desassociar | Clientes migraram de pasta (D61) | Para aprovar |
-| 93 | Pasta de modelos fixa (item 88) | Escolhida em Configurações › OneDrive | Pedido do administrador (D61) | Para aprovar |
-| 94 | Área do processo (obrigatória) | O Astrea não tem área: deduzida pela pasta (CR = Criminal; E, ER, EC = Eleitoral), pela justiça do CNJ (5 = Trabalhista, 6 = Eleitoral) e pelas etiquetas; sem pista, Cível | Ajuste depois na ficha | Para aprovar |
-| 95 | CNJ único (D09) | 52 registros do Astrea repetem o número de outro: viram um processo só (partes, tarefas e históricos juntos) | O Holocron não aceita número repetido | Para aprovar |
-| 96 | Processo judicial exige CNJ válido | Número fora do padrão (23) entra como extrajudicial, com o número original no objeto | Evitar perder o registro | Para aprovar |
-| 97 | Históricos | 105 mil andamentos ligados aos processos. 110 mil vêm do Astrea sem o processo (110.109 andamentos e 369 eventos) e não têm como ser ligados | Limite do export; o DataJud (Fase 4) traz os andamentos pelo número | Para aprovar |
-| 98 | Publicações | Recebidas há mais de 30 dias antes do backup entram como tratadas; as recentes, a tratar | Evitar 4 mil pendências antigas | Para aprovar |
-| 99 | Auditoria | Cada registro importado é auditado, menos os andamentos (em lote, com um registro de resumo) | Volume | Para aprovar |
-| 100 | Não importados | Financeiro (decisão), anexos de documentos (41, ficam no Astrea), comentários avulsos (25) e a marcação "Importante" | Sem equivalente direto | Para aprovar |
-| 101 | Usuários do Astrea | Ligados pelo e-mail de login ou pelo apelido; quem não existir fica sem responsável (ou com o usuário padrão do comando) | Os usuários são cadastrados antes, em produção | Para aprovar |
+| 92 | Especificação 8.3: uma pasta por cliente | Pasta atual + anteriores por contato ou processo; associar, tornar atual e desassociar | Clientes migraram de pasta (D61) | Aprovado em 31/10/2026 |
+| 93 | Pasta de modelos fixa (item 88) | Escolhida em Configurações › OneDrive | Pedido do administrador (D61) | Aprovado em 31/10/2026 |
+| 94 | Área do processo (obrigatória) | O Astrea não tem área: deduzida pela pasta (CR = Criminal; E, ER, EC = Eleitoral), pela justiça do CNJ (5 = Trabalhista, 6 = Eleitoral) e pelas etiquetas; sem pista, Cível | Ajuste depois na ficha | Aprovado em 31/10/2026 |
+| 95 | CNJ único (D09) | 52 registros do Astrea repetem o número de outro: viram um processo só (partes, tarefas e históricos juntos) | O Holocron não aceita número repetido | Aprovado em 31/10/2026 |
+| 96 | Processo judicial exige CNJ válido | Número fora do padrão (23) entra como extrajudicial, com o número original no objeto | Evitar perder o registro | Aprovado em 31/10/2026 |
+| 97 | Históricos | 105 mil andamentos ligados aos processos. 110 mil vêm do Astrea sem o processo (110.109 andamentos e 369 eventos) e não têm como ser ligados | Limite do export; o DataJud (Fase 4) traz os andamentos pelo número | Aprovado em 31/10/2026 |
+| 98 | Publicações | Recebidas há mais de 30 dias antes do backup entram como tratadas; as recentes, a tratar | Evitar 4 mil pendências antigas | Aprovado em 31/10/2026 |
+| 99 | Auditoria | Cada registro importado é auditado, menos os andamentos (em lote, com um registro de resumo) | Volume | Aprovado em 31/10/2026 |
+| 100 | Não importados | Financeiro (decisão), anexos de documentos (41, ficam no Astrea), comentários avulsos (25) e a marcação "Importante" | Sem equivalente direto | Aprovado em 31/10/2026 |
+| 101 | Usuários do Astrea | Ligados pelo e-mail de login ou pelo nome completo (do contato ligado ao usuário no Astrea); quem não existir fica sem responsável (ou com o usuário padrão do comando) | Os usuários são cadastrados antes, em produção | Aprovado em 31/10/2026 |
+| 102 | Etiquetas com cor | Cada etiqueta tem uma cor (a do Astrea na importação; escolhida em Configurações › Sistema › Etiquetas) e aparece preenchida nessa cor, como no Astrea | Pedido do administrador | Aprovado em 31/10/2026 |
+| 103 | Texto das tarefas do Astrea | A primeira linha da descrição vira o título da tarefa; o resto, com as quebras de linha, vai para os detalhes | Pedido do administrador | Aprovado em 31/10/2026 |

@@ -61,10 +61,11 @@ class ImportadorAstreaTest extends TestCase
         foreach ($arquivos as $arquivo => $linhas) {
             $handle = fopen($pasta.'/'.$arquivo, 'w');
             fwrite($handle, "\xEF\xBB\xBF");
-            fputcsv($handle, array_keys($linhas[0]), ',', '"', '');
+            $cabecalho = array_keys(array_merge(...$linhas));
+            fputcsv($handle, $cabecalho, ',', '"', '');
 
             foreach ($linhas as $linha) {
-                fputcsv($handle, array_values($linha), ',', '"', '');
+                fputcsv($handle, array_map(fn (string $coluna): string => (string) ($linha[$coluna] ?? ''), $cabecalho), ',', '"', '');
             }
 
             fclose($handle);
@@ -82,6 +83,7 @@ class ImportadorAstreaTest extends TestCase
     {
         Queue::fake();
         $pablo = User::factory()->semDoisFatores()->create(['email' => 'pablo@exemplo.test']);
+        $ana = User::factory()->semDoisFatores()->create(['name' => 'Ana Lúcia Souza', 'email' => 'ana@djuric.test']);
         $cnj = $this->cnj('0001234', '20248190068');
         $processo = [
             'Código' => 'P1', 'Titulo' => 'Indenização', 'Clientes' => 'C1', 'Qualificações dos clientes' => 'Q1', 'Cliente principal' => 'Sim',
@@ -93,11 +95,11 @@ class ImportadorAstreaTest extends TestCase
         ];
 
         $total = $this->backup('BACKUP_TOTAL_1_2026-10-27', [
-            'Usuário.csv' => [['Código' => 'U1', 'Login' => 'pablo@exemplo.test', 'Apelido' => 'Pablo'], ['Código' => 'U2', 'Login' => 'saiu@exemplo.test', 'Apelido' => 'Zé']],
+            'Usuário.csv' => [['Código' => 'U1', 'Login' => 'pablo@exemplo.test', 'Apelido' => 'Pablo'], ['Código' => 'U2', 'Login' => 'saiu@exemplo.test', 'Apelido' => 'Zé'], ['Código' => 'U3', 'Login' => 'ana@antigo.test', 'Apelido' => 'Ana', 'Contato' => 'C3']],
             'Ações.csv' => [['Código' => 'A1', 'Nome' => 'Indenização por Dano Moral']],
             'Varas.csv' => [['Código' => 'V1', 'Nome' => 'Vara']],
             'Qualificações.csv' => [['Código' => 'Q1', 'Nome' => 'Autor', 'Tipo' => 'Ativo'], ['Código' => 'Q2', 'Nome' => 'Ré', 'Tipo' => 'Passivo']],
-            'Etiquetas.csv' => [['Código' => 'E1', 'Texto' => 'CÍVEL']],
+            'Etiquetas.csv' => [['Código' => 'E1', 'Texto' => 'CÍVEL', 'Cor' => '#ce0000', 'Ativa' => 'Sim']],
             'Listas de tarefa.csv' => [['Código' => 'L1', 'Nome' => 'Lista de tarefas']],
             'Contatos.csv' => [
                 ['Código' => 'C1', 'Nome' => 'MARIA DA SILVA', 'Apelido' => '', 'Tipo do contato' => 'Pessoa Física', 'Classificação' => 'Cliente', 'CPF' => '529.982.247-25',
@@ -105,6 +107,7 @@ class ImportadorAstreaTest extends TestCase
                     'Tipo dos endereços' => 'Casa', 'Ruas' => 'Rua A', 'Números' => '10', 'Complementos' => '', 'Bairros' => 'Centro', 'Cidades' => 'Macaé', 'Estados' => 'RJ', 'CEP' => '27910-000',
                     'Dia de nascimento' => '5', 'Mês de nascimento' => '3', 'Ano de nascimento' => '1980', 'Estado civil' => 'casada'],
                 ['Código' => 'C2', 'Nome' => 'Banco Exemplo S.A.', 'Apelido' => 'Banco', 'Tipo do contato' => 'Pessoa Jurídica', 'Classificação' => 'Contato', 'CPF' => ''],
+                ['Código' => 'C3', 'Nome' => 'ANA LUCIA SOUZA', 'Apelido' => 'Ana', 'Tipo do contato' => 'Pessoa Física', 'Classificação' => 'Contato', 'CPF' => ''],
             ],
             'Processos.csv' => [
                 $processo,
@@ -112,9 +115,12 @@ class ImportadorAstreaTest extends TestCase
                 [...$processo, 'Código' => 'P3', 'Tipo' => 'Caso', 'Número do processo' => '', 'Titulo' => 'Revisão de contrato', 'Pasta' => 'CR010', 'Contatos das partes' => ''],
             ],
             'Tarefas.csv' => [[
-                'Código' => 'T1', 'Descrição' => 'Fazer a inicial', 'Realizada' => 'Sim', 'Data de vencimento' => '14/01/2025 06:00', 'Processo' => 'P1', 'Prioridade' => 'Média',
-                'Responsável' => 'U1', 'Quem criou' => 'U2', 'Data fim' => '13/01/2025 10:00', 'Data de criação' => '02/12/2024 09:49', 'Listas de tarefa' => 'L1', 'Envolvidos' => '',
-                'Etiquetas' => '', 'Data da última alteração' => '', 'Quem alterou o status' => 'U1',
+                'Código' => 'T1', 'Descrição' => 'Fazer a inicial
+
+Pedir os documentos
+ao cliente', 'Realizada' => 'Sim', 'Data de vencimento' => '14/01/2025 06:00', 'Processo' => 'P1', 'Prioridade' => 'Média',
+                'Responsável' => 'U1', 'Quem criou' => 'U2', 'Data fim' => '13/01/2025 10:00', 'Data de criação' => '02/12/2024 09:49', 'Listas de tarefa' => 'L1', 'Envolvidos' => 'U3',
+                'Etiquetas' => 'E1', 'Data da última alteração' => '', 'Quem alterou o status' => 'U1',
                 'Comentários' => 'Primeiro; Segundo', 'Data comentário' => 'Mon Dec 02 12:49:30 UTC 2024; Thu Jan 09 14:04:51 UTC 2025', 'Autor comentário' => 'U1; U1',
             ]],
             'Eventos.csv' => [['Código' => 'EV1', 'Data de início' => '19/03/2026', 'Data de término' => '19/03/2026', 'Hora de início' => '09:00 ', 'Hora de fim' => ' 10:00', 'Dia inteiro' => 'Não',
@@ -160,6 +166,13 @@ class ImportadorAstreaTest extends TestCase
         $this->assertSame(SituacaoTarefa::Concluida, $tarefa->situacao);
         $this->assertSame(2, $tarefa->comentarios()->count());
         $this->assertSame($importado->id, $tarefa->processo_id);
+
+        // Título e detalhe separados; usuário achado pelo nome do contato; etiqueta com a cor do Astrea.
+        $this->assertSame('Fazer a inicial', $tarefa->descricao);
+        $this->assertSame('Pedir os documentos
+ao cliente', $tarefa->detalhes);
+        $this->assertTrue($tarefa->responsaveis()->whereKey($ana->id)->exists());
+        $this->assertSame('#CE0000', $tarefa->etiquetas()->firstOrFail()->cor);
         $this->assertNotNull(Evento::query()->whereNotNull('caso_id')->first());
         $this->assertSame('conciliacao', Audiencia::query()->firstOrFail()->tipo->value);
 
@@ -189,7 +202,7 @@ class ImportadorAstreaTest extends TestCase
         $this->assertSame(SituacaoProcesso::Arquivado, $importado->situacao);
         $this->assertSame('2ª Vara Cível', $importado->orgao_julgador);
         $this->assertSame(1, Processo::query()->count());
-        $this->assertSame(2, Contato::query()->count());
+        $this->assertSame(3, Contato::query()->count());
         $this->assertSame(2, Tarefa::query()->count());
         $this->assertSame(1, Andamento::query()->count());
         $this->assertSame(2, Publicacao::query()->count());
