@@ -21,10 +21,12 @@ use App\Http\Controllers\Configuracoes\OneDriveController;
 use App\Http\Controllers\Configuracoes\SistemaController;
 use App\Http\Controllers\ContatoController;
 use App\Http\Controllers\CronometroController;
+use App\Http\Controllers\DocumentoController;
 use App\Http\Controllers\EmConstrucaoController;
 use App\Http\Controllers\EventoController;
 use App\Http\Controllers\FinanceiroController;
 use App\Http\Controllers\InicioController;
+use App\Http\Controllers\MensagemController;
 use App\Http\Controllers\NotificacaoController;
 use App\Http\Controllers\PrazoAudienciaController;
 use App\Http\Controllers\PrazoController;
@@ -85,6 +87,21 @@ Route::middleware('auth')->group(function () {
     Route::post('/cronometro/parar', [CronometroController::class, 'parar'])->name('cronometro.parar');
     Route::post('/cronometro/iniciar', [TimesheetController::class, 'iniciar'])->name('cronometro.iniciar');
     Route::get('/timesheet', [TimesheetController::class, 'index'])->name('timesheet.index');
+
+    // Mensagens internas (bloco G)
+    Route::prefix('/mensagens')->name('mensagens.')->controller(MensagemController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/nova', 'create')->name('create');
+        Route::post('/', 'store')->middleware('throttle:60,1')->name('store');
+        Route::get('/{mensagem}', 'show')->name('show');
+        Route::post('/{mensagem}/responder', 'responder')->middleware('throttle:60,1')->name('responder');
+        Route::post('/{mensagem}/vincular', 'vincular')->name('vincular');
+    });
+
+    // Documentos (bloco G)
+    Route::get('/documentos/modelos', [DocumentoController::class, 'modelos'])->name('documentos.modelos');
+    Route::get('/documentos/{tipo}', [DocumentoController::class, 'lista'])->whereIn('tipo', ['contratos', 'procuracoes'])->name('documentos.lista');
+    Route::get('/documentos/em-breve/{item}', [DocumentoController::class, 'posterior'])->name('documentos.posterior');
 
     // Relatórios (bloco F): o acesso de cada um é conferido no controller (D45).
     Route::get('/relatorios/{relatorio}', [RelatorioController::class, 'show'])->name('relatorios.show');

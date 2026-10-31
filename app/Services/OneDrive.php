@@ -274,6 +274,21 @@ class OneDrive
      * O item é a pasta indicada ou está dentro dela?
      */
     /**
+     * Busca arquivos pelo nome dentro de uma pasta (e subpastas).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function buscar(string $pastaId, string $termo): array
+    {
+        $resposta = $this->verificar($this->graph()->get(
+            $this->item($pastaId, "/search(q='".str_replace("'", "''", $termo)."')"),
+            ['$select' => 'id,name,file,folder,size,createdDateTime,lastModifiedDateTime,webUrl,parentReference', '$top' => 200],
+        ));
+
+        return array_values(array_filter($resposta['value'] ?? [], fn (array $item): bool => isset($item['file'])));
+    }
+
+    /**
      * Caminho da pasta base até o item (base primeiro, item por último), ou
      * null quando o item não está dentro da base.
      *

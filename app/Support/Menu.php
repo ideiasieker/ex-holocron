@@ -108,7 +108,7 @@ class Menu
                 'itens' => [
                     ['rotulo' => 'Agenda', 'modulo' => Modulo::Agenda, 'rota' => 'agenda.index'],
                     ['rotulo' => 'Contatos', 'modulo' => Modulo::Contatos, 'rota' => 'contatos.index'],
-                    ['rotulo' => 'Mensagens'],
+                    ['rotulo' => 'Mensagens', 'rota' => 'mensagens.index'],
                     ['rotulo' => 'Tarefas', 'modulo' => Modulo::Tarefas, 'rota' => 'tarefas.index'],
                     ['rotulo' => 'Notificações', 'rota' => 'notificacoes.index'],
                 ],
@@ -120,12 +120,12 @@ class Menu
                 'estado' => 'fechado',
                 'itens' => [
                     ['rotulo' => 'Arquivos', 'modulo' => Modulo::Documentos, 'rota' => 'arquivos.index'],
-                    ['rotulo' => 'Contratos', 'modulo' => Modulo::Contratos],
-                    ['rotulo' => 'Procurações', 'modulo' => Modulo::Procuracoes],
-                    ['rotulo' => 'Modelos', 'modulo' => Modulo::Modelos],
-                    ['rotulo' => 'Criador de Peças', 'modulo' => Modulo::Modelos],
-                    ['rotulo' => 'Jurisprudência'],
-                    ['rotulo' => 'Inteligência Artificial'],
+                    ['rotulo' => 'Contratos', 'modulo' => Modulo::Contratos, 'rota' => 'documentos.lista', 'parametros' => ['contratos']],
+                    ['rotulo' => 'Procurações', 'modulo' => Modulo::Procuracoes, 'rota' => 'documentos.lista', 'parametros' => ['procuracoes']],
+                    ['rotulo' => 'Modelos', 'modulo' => Modulo::Modelos, 'rota' => 'documentos.modelos'],
+                    ['rotulo' => 'Criador de Peças', 'modulo' => Modulo::Modelos, 'rota' => 'documentos.posterior', 'parametros' => ['criador-de-pecas']],
+                    ['rotulo' => 'Jurisprudência', 'rota' => 'documentos.posterior', 'parametros' => ['jurisprudencia']],
+                    ['rotulo' => 'Inteligência Artificial', 'rota' => 'documentos.posterior', 'parametros' => ['inteligencia-artificial']],
                 ],
             ],
             [

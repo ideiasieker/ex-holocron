@@ -107,3 +107,52 @@ Diferenças entre o que foi implementado nas páginas do menu e os documentos de
 | 64 | Especificação 8.1 e D-25: sincronização com o Google Calendar | Botão "Adicionar ao Google Agenda" em evento, audiência e prazo, e assinatura automática por usuário (endereço secreto iCalendar), ligada só em produção. O link automático do Meet e a gravação na agenda do Google pela API vêm na Fase 4 | Decisão do administrador | D57, administrador, 31/10/2026 |
 | 65 | Evento: situação | Agendado, realizado e cancelado; o cancelado aparece riscado na Agenda. Excluir é só para evento lançado por engano | — | Aceita pelo administrador, 31/10/2026 |
 | 66 | Especificação 8.1: exibições em lista, dia, semana e mês | Também Ano (doze meses com os dias que têm compromisso). A Lista tem início e fim escolhidos, até um ano. A lista de Tarefas ganhou o mesmo período | Pedido do administrador | D57, administrador, 31/10/2026 |
+
+## OneDrive e Arquivos (antecipado da Fase 4)
+| # | Documento | O que foi feito | Por quê | Situação |
+|---|---|---|---|---|
+| 67 | Ordem das fases | OneDrive e Arquivos entraram antes do fim da Fase 3 | Pedido do administrador | D58, aprovado |
+| 68 | "Dados de produção não vão para o dev" | O dev usa as pastas reais do OneDrive; grava até a produção entrar no ar, depois só lê | Validação com a estrutura real | D58, aprovado |
+| 69 | Especificação 8.3: uma pasta por área | Áreas podem dividir pasta e prefixo (CR - CRIMINAL; as demais em N - NOVOS); número parte do maior existente ou do definido (N313, CR036) | Estrutura atual do escritório | D58, aprovado |
+| 70 | Especificação 8.1: edição via Office Online | Explorador com árvore, arrastar e soltar, pré-visualização no Holocron, editar online e no computador; sem "abrir no OneDrive" e sem "Mover" | Pedido do administrador | D60, aprovado |
+| 71 | Especificação 8.6: clientes externos não acessam pastas | Compartilhar por link (leitura ou escrita, qualquer pessoa ou só do escritório) ou convite por e-mail, só Administrador e Advogado Principal | Pedido do administrador | D59, aprovado |
+| 72 | Especificação 8.6: permissões de pastas | Automático pela associação ao processo (pasta do cliente) e pastas liberadas no cadastro do usuário; processo restrito continua escondido | Pedido do administrador | D60, aprovado |
+| 73 | Vincular pastas antigas (Astrea) | Só a tela de conferência; o vínculo fica para a importação do sistema antigo | Pedido do administrador | A importar |
+
+## Timesheet e Área de Trabalho (C4, C5)
+| # | Documento | O que foi feito | Por quê | Situação |
+|---|---|---|---|---|
+| 74 | Menu (seção 5) não tem Timesheet | Timesheet abre pelo ícone do cronômetro na topbar (/timesheet), com lançamento manual, cronômetro e período; a tarefa ganhou "Iniciar cronômetro" | O módulo existe (7.1, 7.5), mas não tem item de menu | Para aprovar |
+| 75 | Especificação 7.5: cada um lança só as próprias horas | Todos veem as horas de qualquer usuário (regime aberto); só o dono lança e exclui | Timesheet está nos módulos abertos (7.1) | Para aprovar |
+| 76 | Área de Trabalho: KPIs e widgets | Indicadores (vence hoje, 7 dias, atrasados, publicações a tratar, notificações novas), próximos 7 dias, atrasados, movimentações e notificações, sempre do próprio usuário | Versão simples; a estética entra na revisão visual | Para aprovar |
+
+## Financeiro (bloco D)
+| # | Documento | O que foi feito | Por quê | Situação |
+|---|---|---|---|---|
+| 77 | Especificação 8.1: caixas múltiplas, transferências, centros de custo | Livro Caixa único (saldo anterior, entradas, saídas e saldo do mês); categoria livre no lançamento | Não há tabela de caixas na revisão 1.1; entra com o Mercado Pago (Fase 4) ou em decisão nova | Para aprovar |
+| 78 | Parcelamento (núcleo D-119) | Valor total dividido em parcelas iguais em centavos; a diferença fica na última; uma por mês a partir do vencimento | Regra simples para a tela | Para aprovar |
+| 79 | Especificação 8.4: regras de pagamento por área (adiantamento do dia 10, mínimo da Gláucia) | Regras de rateio por percentual cadastráveis; adiantamento e mínimo mensal ainda não automáticos | Pedem regra de calendário própria; ficam para decisão | Para aprovar |
+| 80 | Extrato em PDF/Excel no OneDrive | Não feito nesta fase; os relatórios exportam CSV | Fase 4 (arquivamento automático) | Para aprovar |
+
+## Configurações (bloco E)
+| # | Documento | O que foi feito | Por quê | Situação |
+|---|---|---|---|---|
+| 81 | Especificação 8.6: cadastro de usuário igual ao de clientes (3 abas) | Cadastro simples (nome, e-mail, perfil, OAB, ativo) e link de senha por e-mail; pastas em Arquivos à parte | Os dados pessoais do usuário ficam para a revisão de cadastro | Para aprovar |
+| 82 | Matriz de permissões (D35) | Tela com perfil × módulo × ação; o administrador nunca perde Configurações | Evitar trancar o sistema | Para aprovar |
+| 83 | Fluxos de tarefas | Tela cria fluxo com uma ação (criar tarefa ou notificar), lista, desliga e religa; fluxos com várias ações e condições continuam pelo serviço | Versão simples | Para aprovar |
+| 84 | WhatsApp Business e Aparência | Telas informativas; cadastros e troca de logo/cores entram na Fase 4 e na revisão visual | Dependem da integração e do design | Para aprovar |
+
+## Relatórios (bloco F)
+| # | Documento | O que foi feito | Por quê | Situação |
+|---|---|---|---|---|
+| 85 | Exportação CSV/Excel/PDF | Os 10 relatórios por período, na tela e em CSV (abre no Excel) | PDF e Excel nativo ficam para depois | Para aprovar |
+| 86 | Relatório de Impostos | Base para a apuração: receitas recebidas por mês e despesas por categoria | Não há regra fiscal definida | Para aprovar |
+
+## Documentos e Mensagens (bloco G)
+| # | Documento | O que foi feito | Por quê | Situação |
+|---|---|---|---|---|
+| 87 | Contratos e Procurações como cadastro | Listas que buscam no OneDrive os arquivos com "contrato" ou "procuração" no nome, nas pastas que o usuário vê | Sem cadastro duplicado (D02); a geração por modelo vem com o Criador de Peças | Para aprovar |
+| 88 | Modelos: pasta configurável | Pasta fixa DOCUMENTOS › MODELOS da raiz, só administradores | Simples; pode virar configuração | Para aprovar |
+| 89 | Criador de Peças, Jurisprudência, IA | Telas de "fase posterior" | Fora da 0.1 (seção 9) | Para aprovar |
+| 90 | Mensagens internas | Conversas (recebidas, enviadas; administrador vê todas, com auditoria), resposta a todos, aviso ao destinatário, vínculo a processo e sugestão por CNJ com confirmação. Webmail na Fase 4 | D26 a D28 | Para aprovar |
+| 91 | Agenda no Google | Assinatura ligada também no dev | Pedido do administrador | D57 revista, aprovado |

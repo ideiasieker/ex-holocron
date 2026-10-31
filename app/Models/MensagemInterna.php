@@ -9,6 +9,7 @@ use App\Models\Concerns\TemCodigoPublico;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Mensagem interna entre usuários, vinculável a processo (D27, D28).
@@ -58,5 +59,13 @@ class MensagemInterna extends Model
     public function processo(): BelongsTo
     {
         return $this->belongsTo(Processo::class);
+    }
+
+    /**
+     * @return HasMany<MensagemInterna, $this>
+     */
+    public function respostas(): HasMany
+    {
+        return $this->hasMany(MensagemInterna::class, 'resposta_a_id');
     }
 }
