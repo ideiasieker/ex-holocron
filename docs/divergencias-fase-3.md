@@ -122,37 +122,37 @@ Diferenças entre o que foi implementado nas páginas do menu e os documentos de
 ## Timesheet e Área de Trabalho (C4, C5)
 | # | Documento | O que foi feito | Por quê | Situação |
 |---|---|---|---|---|
-| 74 | Menu (seção 5) não tem Timesheet | Timesheet abre pelo ícone do cronômetro na topbar (/timesheet), com lançamento manual, cronômetro e período; a tarefa ganhou "Iniciar cronômetro" | O módulo existe (7.1, 7.5), mas não tem item de menu | Para aprovar |
-| 75 | Especificação 7.5: cada um lança só as próprias horas | Todos veem as horas de qualquer usuário (regime aberto); só o dono lança e exclui | Timesheet está nos módulos abertos (7.1) | Para aprovar |
-| 76 | Área de Trabalho: KPIs e widgets | Indicadores (vence hoje, 7 dias, atrasados, publicações a tratar, notificações novas), próximos 7 dias, atrasados, movimentações e notificações, sempre do próprio usuário | Versão simples; a estética entra na revisão visual | Para aprovar |
+| 74 | Menu (seção 5) não tem Timesheet | Timesheet abre pelo ícone do cronômetro na topbar (/timesheet), com lançamento manual, cronômetro e período; a tarefa ganhou "Iniciar cronômetro" | O módulo existe (7.1, 7.5), mas não tem item de menu | Aprovado em 31/10/2026 |
+| 75 | Especificação 7.5: cada um lança só as próprias horas | Todos veem as horas de qualquer usuário (regime aberto); só o dono lança e exclui | Timesheet está nos módulos abertos (7.1) | Aprovado em 31/10/2026 |
+| 76 | Área de Trabalho: KPIs e widgets | Indicadores (vence hoje, 7 dias, atrasados, publicações a tratar, notificações novas), próximos 7 dias, atrasados, movimentações e notificações, sempre do próprio usuário | Versão simples; a estética entra na revisão visual | Aprovado em 31/10/2026 |
 
 ## Financeiro (bloco D)
 | # | Documento | O que foi feito | Por quê | Situação |
 |---|---|---|---|---|
-| 77 | Especificação 8.1: caixas múltiplas, transferências, centros de custo | Livro Caixa único (saldo anterior, entradas, saídas e saldo do mês); categoria livre no lançamento | Não há tabela de caixas na revisão 1.1; entra com o Mercado Pago (Fase 4) ou em decisão nova | Para aprovar |
-| 78 | Parcelamento (núcleo D-119) | Valor total dividido em parcelas iguais em centavos; a diferença fica na última; uma por mês a partir do vencimento | Regra simples para a tela | Para aprovar |
-| 79 | Especificação 8.4: regras de pagamento por área (adiantamento do dia 10, mínimo da Gláucia) | Regras de rateio por percentual cadastráveis; adiantamento e mínimo mensal ainda não automáticos | Pedem regra de calendário própria; ficam para decisão | Para aprovar |
-| 80 | Extrato em PDF/Excel no OneDrive | Não feito nesta fase; os relatórios exportam CSV | Fase 4 (arquivamento automático) | Para aprovar |
+| 77 | Especificação 8.1: caixas múltiplas, transferências, centros de custo | Livro Caixa único (saldo anterior, entradas, saídas e saldo do mês); categoria livre no lançamento | Não há tabela de caixas na revisão 1.1; entra com o Mercado Pago (Fase 4) ou em decisão nova | Aprovado em 31/10/2026 |
+| 78 | Parcelamento (núcleo D-119) | Valor total dividido em parcelas iguais em centavos; a diferença fica na última; uma por mês a partir do vencimento | Regra simples para a tela | Aprovado em 31/10/2026 |
+| 79 | Especificação 8.4: regras de pagamento por área (adiantamento do dia 10, mínimo da Gláucia) | Regras de rateio por percentual cadastráveis; adiantamento e mínimo mensal ainda não automáticos | Pedem regra de calendário própria; ficam para decisão | Aprovado em 31/10/2026 |
+| 80 | Extrato em PDF/Excel no OneDrive | Não feito nesta fase; os relatórios exportam CSV | Fase 4 (arquivamento automático) | Aprovado em 31/10/2026 |
 
 ## Configurações (bloco E)
 | # | Documento | O que foi feito | Por quê | Situação |
 |---|---|---|---|---|
-| 81 | Especificação 8.6: cadastro de usuário igual ao de clientes (3 abas) | Cadastro simples (nome, e-mail, perfil, OAB, ativo) e link de senha por e-mail; pastas em Arquivos à parte | Os dados pessoais do usuário ficam para a revisão de cadastro | Para aprovar |
-| 82 | Matriz de permissões (D35) | Tela com perfil × módulo × ação; o administrador nunca perde Configurações | Evitar trancar o sistema | Para aprovar |
-| 83 | Fluxos de tarefas | Tela cria fluxo com uma ação (criar tarefa ou notificar), lista, desliga e religa; fluxos com várias ações e condições continuam pelo serviço | Versão simples | Para aprovar |
-| 84 | WhatsApp Business e Aparência | Telas informativas; cadastros e troca de logo/cores entram na Fase 4 e na revisão visual | Dependem da integração e do design | Para aprovar |
+| 81 | Especificação 8.6: cadastro de usuário igual ao de clientes (3 abas) | Cadastro simples (nome, e-mail, perfil, OAB, ativo) e link de senha por e-mail; pastas em Arquivos à parte | Os dados pessoais do usuário ficam para a revisão de cadastro | Aprovado em 31/10/2026 |
+| 82 | Matriz de permissões (D35) | Tela com perfil × módulo × ação; o administrador nunca perde Configurações | Evitar trancar o sistema | Aprovado em 31/10/2026 |
+| 83 | Fluxos de tarefas | Tela cria fluxo com uma ação (criar tarefa ou notificar), lista, desliga e religa; fluxos com várias ações e condições continuam pelo serviço | Versão simples | Aprovado em 31/10/2026 |
+| 84 | WhatsApp Business e Aparência | Telas informativas; cadastros e troca de logo/cores entram na Fase 4 e na revisão visual | Dependem da integração e do design | Aprovado em 31/10/2026 |
 
 ## Relatórios (bloco F)
 | # | Documento | O que foi feito | Por quê | Situação |
 |---|---|---|---|---|
-| 85 | Exportação CSV/Excel/PDF | Os 10 relatórios por período, na tela e em CSV (abre no Excel) | PDF e Excel nativo ficam para depois | Para aprovar |
-| 86 | Relatório de Impostos | Base para a apuração: receitas recebidas por mês e despesas por categoria | Não há regra fiscal definida | Para aprovar |
+| 85 | Exportação CSV/Excel/PDF | Os 10 relatórios por período, na tela e em CSV (abre no Excel) | PDF e Excel nativo ficam para depois | Aprovado em 31/10/2026 |
+| 86 | Relatório de Impostos | Base para a apuração: receitas recebidas por mês e despesas por categoria | Não há regra fiscal definida | Aprovado em 31/10/2026 |
 
 ## Documentos e Mensagens (bloco G)
 | # | Documento | O que foi feito | Por quê | Situação |
 |---|---|---|---|---|
-| 87 | Contratos e Procurações como cadastro | Listas que buscam no OneDrive os arquivos com "contrato" ou "procuração" no nome, nas pastas que o usuário vê | Sem cadastro duplicado (D02); a geração por modelo vem com o Criador de Peças | Para aprovar |
-| 88 | Modelos: pasta configurável | Pasta fixa DOCUMENTOS › MODELOS da raiz, só administradores | Simples; pode virar configuração | Para aprovar |
-| 89 | Criador de Peças, Jurisprudência, IA | Telas de "fase posterior" | Fora da 0.1 (seção 9) | Para aprovar |
-| 90 | Mensagens internas | Conversas (recebidas, enviadas; administrador vê todas, com auditoria), resposta a todos, aviso ao destinatário, vínculo a processo e sugestão por CNJ com confirmação. Webmail na Fase 4 | D26 a D28 | Para aprovar |
+| 87 | Contratos e Procurações como cadastro | Listas que buscam no OneDrive os arquivos com "contrato" ou "procuração" no nome, nas pastas que o usuário vê | Sem cadastro duplicado (D02); a geração por modelo vem com o Criador de Peças | Aprovado em 31/10/2026 |
+| 88 | Modelos: pasta configurável | Pasta fixa DOCUMENTOS › MODELOS da raiz, só administradores | Simples; pode virar configuração | Aprovado em 31/10/2026 |
+| 89 | Criador de Peças, Jurisprudência, IA | Telas de "fase posterior" | Fora da 0.1 (seção 9) | Aprovado em 31/10/2026 |
+| 90 | Mensagens internas | Conversas (recebidas, enviadas; administrador vê todas, com auditoria), resposta a todos, aviso ao destinatário, vínculo a processo e sugestão por CNJ com confirmação. Webmail na Fase 4 | D26 a D28 | Aprovado em 31/10/2026 |
 | 91 | Agenda no Google | Assinatura ligada também no dev | Pedido do administrador | D57 revista, aprovado |
