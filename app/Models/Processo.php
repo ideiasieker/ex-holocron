@@ -8,6 +8,7 @@ use App\Enums\NivelAcesso;
 use App\Enums\SituacaoProcesso;
 use App\Enums\TipoProcesso;
 use App\Exceptions\NumeroCnjInvalidoException;
+use App\Jobs\CriarPastaNoOneDrive;
 use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\ControlaAcesso;
 use App\Models\Concerns\NormalizaBusca;
@@ -111,6 +112,9 @@ class Processo extends Model
         });
 
         // Sem regra de rateio, o administrador é avisado para escolher (D17, D18).
+        // Pasta no OneDrive, pelo worker, depois de gravar (D-58, D-71; D58).
+        static::created(fn (Processo $processo) => CriarPastaNoOneDrive::dispatch('processo', $processo->id)->afterCommit());
+
         static::created(fn (Processo $processo) => Gatilhos::disparar(GatilhoWorkflow::ProcessoCriado, [
             'processo_id' => $processo->id,
             'area_id' => $processo->area_id,

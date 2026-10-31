@@ -1,0 +1,92 @@
+@php
+    $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto';
+    $conectado = $conexao?->refresh_token !== null && $conexao?->refresh_token !== '';
+@endphp
+
+<x-layouts.app titulo="OneDrive">
+    @if ($errors->any())
+        <p class="mb-6 rounded-card bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $errors->first() }}</p>
+    @endif
+
+    @if (config('services.microsoft.somente_leitura'))
+        <p class="mb-6 rounded-card bg-amber-100 px-4 py-3 text-sm text-amber-900">
+            Este ambiente só lê o OneDrive: navega e abre os arquivos, mas não cria pastas nem envia arquivos. Criar e enviar é feito em produção.
+        </p>
+    @endif
+
+    <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
+        <h2 class="mb-4 font-semibold text-titulo">Conta</h2>
+
+        @if (! $configurado)
+            <p class="text-sm text-texto-secundario">Faltam ONEDRIVE_CLIENT_ID e ONEDRIVE_CLIENT_SECRET no .env deste ambiente (pelo painel do EasyPanel).</p>
+        @elseif (! $conectado)
+            <p class="mb-4 text-sm text-texto-secundario">Entre com a conta Microsoft 365 do escritório, a que tem a pasta do escritório no OneDrive.</p>
+            <form method="POST" action="{{ route('configuracoes.onedrive.conectar') }}">
+                @csrf
+                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Conectar ao OneDrive</button>
+            </form>
+        @else
+            <dl class="mb-4 grid gap-4 sm:grid-cols-3">
+                <div><dt class="text-xs text-texto-secundario">Conta</dt><dd class="text-sm">{{ $conexao->conta_nome }} · {{ $conexao->conta_email }}</dd></div>
+                <div><dt class="text-xs text-texto-secundario">Conectada por</dt><dd class="text-sm">{{ $conexao->conectadoPor?->name }} em {{ $conexao->conectado_em?->format('d/m/Y H:i') }}</dd></div>
+                <div><dt class="text-xs text-texto-secundario">Pasta raiz</dt><dd class="text-sm">{{ $conexao->raiz_caminho ?? 'Não escolhida' }}</dd></div>
+            </dl>
+            @if ($conexao->ultimo_erro)
+                <p class="mb-4 rounded-pill bg-red-50 px-4 py-2 text-sm text-red-700">Último erro: {{ $conexao->ultimo_erro }}</p>
+            @endif
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('configuracoes.onedrive.index', ['escolher' => 1]) }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">{{ $conexao->raiz_item_id ? 'Trocar a pasta raiz' : 'Escolher a pasta raiz' }}</a>
+                <form method="POST" action="{{ route('configuracoes.onedrive.conectar') }}">@csrf<button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-sm ring-1 ring-acento hover:bg-acento-suave">Conectar de novo</button></form>
+                <form method="POST" action="{{ route('configuracoes.onedrive.desconectar') }}">@csrf @method('DELETE')<button type="submit" class="rounded-pill px-4 py-2 text-sm text-red-700 hover:bg-red-50">Desconectar</button></form>
+            </div>
+        @endif
+    </section>
+
+    {{-- Navegador para escolher a raiz. --}}
+    @if ($escolhendo && $conectado)
+        <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
+            <h2 class="mb-1 font-semibold text-titulo">Escolher a pasta raiz</h2>
+            <p class="mb-4 text-xs text-texto-secundario">Entre nas pastas até a do escritório (ex.: DJURIC ADVOCACIA) e clique em "Usar esta pasta". Dentro dela devem ficar PROCESSOS e as demais.</p>
+            @if ($erro)
+                <p class="mb-4 text-sm text-red-700">{{ $erro }}</p>
+            @elseif ($atual)
+                <div class="mb-4 flex flex-wrap items-center gap-3">
+                    <p class="font-medium">{{ $atual['name'] }}</p>
+                    @if ($atual['id'] !== 'root')
+                        <a href="{{ route('configuracoes.onedrive.index', ['escolher' => 1, 'pasta' => $atual['parentReference']['id'] ?? 'root']) }}" class="text-sm text-acento-forte hover:underline">‹ Voltar uma pasta</a>
+                        <form method="POST" action="{{ route('configuracoes.onedrive.raiz') }}" class="ml-auto">
+                            @csrf
+                            <input type="hidden" name="item_id" value="{{ $atual['id'] }}">
+                            <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Usar esta pasta</button>
+                        </form>
+                    @endif
+                </div>
+                <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    @forelse ($pastas as $pasta)
+                        <li><a href="{{ route('configuracoes.onedrive.index', ['escolher' => 1, 'pasta' => $pasta['id']]) }}" class="block rounded-pill bg-areia-clara px-4 py-2 text-sm hover:bg-acento-suave">📁 {{ $pasta['name'] }}</a></li>
+                    @empty
+                        <li class="text-sm text-texto-suave">Nenhuma pasta aqui.</li>
+                    @endforelse
+                </ul>
+            @endif
+        </section>
+    @endif
+
+    {{-- Pasta de cada área dentro de PROCESSOS (especificação 8.3). --}}
+    <section class="rounded-card bg-superficie p-6 shadow-suave">
+        <h2 class="mb-1 font-semibold text-titulo">Pastas das áreas</h2>
+        <p class="mb-4 text-xs text-texto-secundario">Dentro de PROCESSOS, cada área tem a sua pasta. O prefixo forma o código do cliente (CR + número = CR001). Escreva o nome exatamente como está no OneDrive.</p>
+        <form method="POST" action="{{ route('configuracoes.onedrive.areas') }}" class="space-y-2">
+            @csrf
+            @method('PUT')
+            @foreach ($areas as $area)
+                <div class="grid items-center gap-3 sm:grid-cols-4">
+                    <span class="text-sm font-medium">{{ $area->nome }}</span>
+                    <input name="areas[{{ $area->id }}][pasta_prefixo]" value="{{ old('areas.'.$area->id.'.pasta_prefixo', $area->pasta_prefixo) }}" maxlength="10" placeholder="Prefixo (ex.: CR)" aria-label="Prefixo de {{ $area->nome }}" class="{{ $campo }} uppercase">
+                    <input name="areas[{{ $area->id }}][pasta_nome]" value="{{ old('areas.'.$area->id.'.pasta_nome', $area->pasta_nome) }}" maxlength="120" placeholder="Pasta (ex.: CR - CRIMINAL)" aria-label="Pasta de {{ $area->nome }}" class="{{ $campo }} sm:col-span-2">
+                </div>
+            @endforeach
+            <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Salvar as pastas das áreas</button>
+        </form>
+    </section>
+</x-layouts.app>

@@ -18,6 +18,20 @@ return [
         'key' => env('POSTMARK_API_KEY'),
     ],
 
+    /*
+     * Microsoft Graph (OneDrive). App registrado no Entra ID com permissões
+     * delegadas Files.ReadWrite, offline_access e User.Read (especificação 8.2).
+     * Os valores ficam só no .env de cada ambiente, pelo painel.
+     */
+    'microsoft' => [
+        'client_id' => env('ONEDRIVE_CLIENT_ID'),
+        'client_secret' => env('ONEDRIVE_CLIENT_SECRET'),
+        'tenant' => env('ONEDRIVE_TENANT_ID', 'common'),
+        'escopos' => 'offline_access User.Read Files.ReadWrite',
+        // Dev: lê as pastas reais, mas não cria pasta nem envia arquivo (D58).
+        'somente_leitura' => (bool) env('ONEDRIVE_SOMENTE_LEITURA', false),
+    ],
+
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],

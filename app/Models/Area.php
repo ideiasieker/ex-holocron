@@ -20,7 +20,7 @@ class Area extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['nome', 'ativo'];
+    protected $fillable = ['nome', 'pasta_prefixo', 'pasta_nome', 'ativo'];
 
     /**
      * @return array<string, mixed>

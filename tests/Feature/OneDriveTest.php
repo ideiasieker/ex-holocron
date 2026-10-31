@@ -1,0 +1,162 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\TipoProcesso;
+use App\Exceptions\OneDriveException;
+use App\Models\Area;
+use App\Models\ConexaoOneDrive;
+use App\Models\Contato;
+use App\Models\PastaOneDrive;
+use App\Models\User;
+use App\Services\FluxoJuridico;
+use App\Services\OneDrive;
+use App\Services\PastasOneDrive;
+use Database\Seeders\QualificacoesSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+/**
+ * OneDrive pelo Microsoft Graph (D02; especificação 8.2 e 8.3; D58), com as
+ * respostas da Microsoft simuladas.
+ */
+class OneDriveTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $administrador;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['services.microsoft.client_id' => 'cliente', 'services.microsoft.client_secret' => 'segredo', 'services.microsoft.somente_leitura' => false]);
+        $this->administrador = User::factory()->administrador()->semDoisFatores()->create();
+    }
+
+    private function conectado(): ConexaoOneDrive
+    {
+        return ConexaoOneDrive::create([
+            'conta_email' => 'escritorio@exemplo.test', 'drive_id' => 'DRIVE', 'raiz_item_id' => 'RAIZ', 'raiz_caminho' => 'DJURIC ADVOCACIA',
+            'access_token' => 'token', 'refresh_token' => 'renovar', 'expira_em' => now()->addHour(),
+        ]);
+    }
+
+    /**
+     * Graph simulado: pastas guardadas em memória; criar responde com um id novo.
+     *
+     * @param  list<string>  $criadas
+     */
+    private function graphFalso(array &$criadas): void
+    {
+        $pastas = [];
+
+        Http::fake(function (Request $requisicao) use (&$pastas, &$criadas) {
+            $url = urldecode($requisicao->url());
+
+            if (preg_match('#/items/([^/:]+):/([^:?]+)\?#', $url, $partes) === 1 && $requisicao->method() === 'GET') {
+                $chave = $partes[1].'/'.$partes[2];
+
+                return isset($pastas[$chave]) ? Http::response($pastas[$chave]) : Http::response(['error' => ['message' => 'not found']], 404);
+            }
+
+            if (preg_match('#/items/([^/]+)/children$#', $url, $partes) === 1 && $requisicao->method() === 'POST') {
+                $nome = $requisicao['name'];
+                $item = ['id' => 'ID-'.count($criadas), 'name' => $nome, 'folder' => [], 'webUrl' => 'https://onedrive.test/'.$nome];
+                $pastas[$partes[1].'/'.$nome] = $item;
+                $criadas[] = $nome;
+
+                return Http::response($item, 201);
+            }
+
+            return Http::response(['value' => []]);
+        });
+    }
+
+    public function test_conectar_confere_o_retorno_e_grava_a_conta(): void
+    {
+        Http::fake([
+            'login.microsoftonline.com/*' => Http::response(['access_token' => 'token', 'refresh_token' => 'renovar', 'expires_in' => 3600]),
+            'graph.microsoft.com/v1.0/me/drive*' => Http::response(['id' => 'DRIVE']),
+            'graph.microsoft.com/v1.0/me*' => Http::response(['displayName' => 'Escritório', 'mail' => 'escritorio@exemplo.test']),
+        ]);
+
+        $this->actingAs($this->administrador)->post(route('configuracoes.onedrive.conectar'))->assertRedirectContains('login.microsoftonline.com');
+        $estado = session('onedrive_estado');
+
+        // Estado errado: recusado.
+        $this->actingAs($this->administrador)->withSession(['onedrive_estado' => $estado])
+            ->get(route('configuracoes.onedrive.retorno', ['code' => 'x', 'state' => 'outro']))->assertSessionHasErrors('onedrive');
+        $this->assertNull(ConexaoOneDrive::atual());
+
+        $this->actingAs($this->administrador)->withSession(['onedrive_estado' => $estado])
+            ->get(route('configuracoes.onedrive.retorno', ['code' => 'x', 'state' => $estado]))->assertSessionHasNoErrors();
+
+        $conexao = ConexaoOneDrive::atual();
+        $this->assertSame('escritorio@exemplo.test', $conexao->conta_email);
+        $this->assertSame('DRIVE', $conexao->drive_id);
+        $this->assertSame('renovar', $conexao->refresh_token);
+        $this->assertStringNotContainsString('renovar', (string) \DB::table('conexoes_onedrive')->value('refresh_token'));
+    }
+
+    public function test_pastas_do_cliente_e_do_processo_sem_repetir_numero(): void
+    {
+        $this->seed(QualificacoesSeeder::class);
+        $this->conectado();
+        $criadas = [];
+        $this->graphFalso($criadas);
+        $area = Area::factory()->create(['nome' => 'Criminal', 'pasta_prefixo' => 'CR', 'pasta_nome' => 'CR - CRIMINAL']);
+
+        $joao = Contato::factory()->create(['nome' => 'João da Silva']);
+        $maria = Contato::factory()->create(['nome' => 'Maria Souza']);
+        $processo = app(FluxoJuridico::class)->abrirProcesso($joao, ['tipo' => TipoProcesso::Extrajudicial, 'area_id' => $area->id, 'objeto' => 'Defesa']);
+
+        $pastas = app(PastasOneDrive::class);
+        $pastaDoProcesso = $pastas->pastaDoProcesso($processo);
+        $pastas->pastaDoCliente($maria, $area);
+
+        $this->assertSame('CR001', $joao->fresh()->codigo_pasta);
+        $this->assertSame('CR002', $maria->fresh()->codigo_pasta);
+        $this->assertSame('CR001.1', $processo->fresh()->codigo_pasta);
+        $this->assertSame('CR001.1 - Defesa', $pastaDoProcesso->nome);
+        $this->assertContains('CR001 - JOÃO DA SILVA', $criadas);
+        $this->assertContains('Financeiro', $criadas);
+
+        // De novo: reaproveita, não cria outra.
+        $antes = count($criadas);
+        $pastas->pastaDoProcesso($processo->fresh());
+        $this->assertSame($antes, count($criadas));
+        $this->assertSame(1, PastaOneDrive::query()->where('referencia_type', 'processo')->where('tipo', 'principal')->count());
+    }
+
+    public function test_dev_so_le_e_nada_e_apagado(): void
+    {
+        config(['services.microsoft.somente_leitura' => true]);
+        $this->conectado();
+        $criadas = [];
+        $this->graphFalso($criadas);
+
+        $this->expectException(OneDriveException::class);
+        $this->expectExceptionMessage('só lê o OneDrive');
+
+        try {
+            app(OneDrive::class)->sessaoDeUpload('RAIZ', 'arquivo.pdf');
+        } finally {
+            // Regra fixa: o serviço não tem nenhuma chamada de exclusão.
+            $this->assertStringNotContainsString('->delete(', file_get_contents(app_path('Services/OneDrive.php')));
+            Http::assertNothingSent();
+        }
+    }
+
+    public function test_tela_de_configuracao(): void
+    {
+        $this->actingAs($this->administrador)->get(route('configuracoes.integracoes.index'))->assertOk()->assertSee('OneDrive');
+        $this->actingAs($this->administrador)->get(route('configuracoes.onedrive.index'))->assertOk()->assertSee('Conectar ao OneDrive');
+
+        $area = Area::factory()->create();
+        $this->actingAs($this->administrador)->put(route('configuracoes.onedrive.areas'), ['areas' => [$area->id => ['pasta_prefixo' => 'cr', 'pasta_nome' => 'CR - CRIMINAL']]])->assertSessionHasNoErrors();
+        $this->assertSame('CR', $area->fresh()->pasta_prefixo);
+    }
+}

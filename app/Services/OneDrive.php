@@ -1,0 +1,320 @@
+<?php
+
+namespace App\Services;
+
+use App\Exceptions\OneDriveException;
+use App\Models\ConexaoOneDrive;
+use App\Models\User;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Http;
+
+/**
+ * Microsoft Graph para o OneDrive do escritório (D02; especificação 8.2).
+ *
+ * Login delegado pela conta do escritório (OAuth com código), tokens
+ * criptografados em conexoes_onedrive e renovados sozinhos. Os arquivos
+ * nunca passam pelo servidor: o envio vai do navegador direto ao OneDrive
+ * por uma sessão de upload, e o download abre o endereço do próprio OneDrive.
+ */
+class OneDrive
+{
+    private const GRAPH = 'https://graph.microsoft.com/v1.0';
+
+    public function configurado(): bool
+    {
+        return filled(config('services.microsoft.client_id')) && filled(config('services.microsoft.client_secret'));
+    }
+
+    public function urlDeAutorizacao(string $estado): string
+    {
+        return $this->login('authorize').'?'.http_build_query([
+            'client_id' => config('services.microsoft.client_id'),
+            'response_type' => 'code',
+            'redirect_uri' => route('configuracoes.onedrive.retorno'),
+            'response_mode' => 'query',
+            'scope' => config('services.microsoft.escopos'),
+            'state' => $estado,
+            'prompt' => 'select_account',
+        ]);
+    }
+
+    /**
+     * Troca o código do login pelos tokens e grava a conta e o drive.
+     */
+    public function conectar(string $codigo, User $autor): ConexaoOneDrive
+    {
+        $tokens = $this->pedirTokens(['grant_type' => 'authorization_code', 'code' => $codigo, 'redirect_uri' => route('configuracoes.onedrive.retorno')]);
+
+        $requisicao = Http::withToken($tokens['access_token'])->acceptJson()->timeout(20);
+        $eu = $this->verificar($requisicao->get(self::GRAPH.'/me', ['$select' => 'displayName,mail,userPrincipalName']));
+        $drive = $this->verificar($requisicao->get(self::GRAPH.'/me/drive', ['$select' => 'id']));
+
+        $conexao = ConexaoOneDrive::atual() ?? new ConexaoOneDrive;
+        $trocouDeConta = $conexao->exists && $conexao->drive_id !== $drive['id'];
+
+        $conexao->fill([
+            'conta_email' => $eu['mail'] ?? $eu['userPrincipalName'] ?? null,
+            'conta_nome' => $eu['displayName'] ?? null,
+            'drive_id' => $drive['id'],
+            'access_token' => $tokens['access_token'],
+            'refresh_token' => $tokens['refresh_token'] ?? $conexao->refresh_token,
+            'expira_em' => now()->addSeconds((int) ($tokens['expires_in'] ?? 3600)),
+            'conectado_por' => $autor->id,
+            'conectado_em' => now(),
+            'ultimo_erro' => null,
+        ]);
+
+        // Outra conta: a raiz anterior não vale mais e precisa ser escolhida de novo.
+        if ($trocouDeConta) {
+            $conexao->fill(['raiz_item_id' => null, 'raiz_caminho' => null]);
+        }
+
+        $conexao->save();
+
+        return $conexao;
+    }
+
+    /**
+     * Pastas e arquivos dentro de uma pasta (até 1.000 itens).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function filhos(string $itemId): array
+    {
+        $itens = [];
+        $url = $this->item($itemId, '/children');
+        $parametros = ['$select' => 'id,name,folder,file,size,lastModifiedDateTime,webUrl,lastModifiedBy', '$top' => 200, '$orderby' => 'name'];
+
+        for ($pagina = 0; $pagina < 5 && $url !== null; $pagina++) {
+            $resposta = $this->verificar($this->graph()->get($url, $parametros));
+            $itens = [...$itens, ...($resposta['value'] ?? [])];
+            $url = $resposta['@odata.nextLink'] ?? null;
+            $parametros = [];
+        }
+
+        return $itens;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function dados(string $itemId): array
+    {
+        return $this->verificar($this->graph()->get($this->item($itemId), ['$select' => 'id,name,folder,file,size,webUrl,parentReference,lastModifiedDateTime']));
+    }
+
+    /**
+     * Pasta filha pelo nome, ou null quando não existe.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function filhoPorNome(string $paiId, string $nome): ?array
+    {
+        $resposta = $this->graph()->get($this->item($paiId, ':/'.rawurlencode($nome)), ['$select' => 'id,name,folder,webUrl']);
+
+        return $resposta->status() === 404 ? null : $this->verificar($resposta);
+    }
+
+    /**
+     * Cria a pasta; se já existe com o mesmo nome, devolve a existente (nunca duplica).
+     *
+     * @return array<string, mixed>
+     */
+    public function garantirPasta(string $paiId, string $nome): array
+    {
+        $existente = $this->filhoPorNome($paiId, $nome);
+
+        if ($existente !== null) {
+            return $existente;
+        }
+
+        $this->exigirGravacao();
+
+        return $this->verificar($this->graph()->post($this->item($paiId, '/children'), [
+            'name' => $nome,
+            'folder' => new \stdClass,
+            '@microsoft.graph.conflictBehavior' => 'fail',
+        ]));
+    }
+
+    /**
+     * Sessão de upload direto do navegador ao OneDrive. Arquivo com o mesmo
+     * nome é sobrescrito, e o OneDrive guarda a versão anterior (ninguém
+     * exclui pelo sistema, especificação 8.6).
+     */
+    public function sessaoDeUpload(string $pastaId, string $nomeArquivo): string
+    {
+        $this->exigirGravacao();
+
+        $resposta = $this->verificar($this->graph()->post($this->item($pastaId, ':/'.rawurlencode($nomeArquivo).':/createUploadSession'), [
+            'item' => ['@microsoft.graph.conflictBehavior' => 'replace'],
+        ]));
+
+        return $resposta['uploadUrl'];
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function versoes(string $itemId): array
+    {
+        return $this->verificar($this->graph()->get($this->item($itemId, '/versions')))['value'] ?? [];
+    }
+
+    public function urlDeDownload(string $itemId): string
+    {
+        $dados = $this->verificar($this->graph()->get($this->item($itemId), ['$select' => 'id,@microsoft.graph.downloadUrl']));
+
+        return $dados['@microsoft.graph.downloadUrl'] ?? throw new OneDriveException('Este item não tem download (é uma pasta?).');
+    }
+
+    /**
+     * O item está dentro da pasta raiz? Sobe pelos pais até a raiz (no máximo 30 níveis).
+     */
+    public function dentroDaRaiz(string $itemId): bool
+    {
+        return $this->dentroDe($itemId, (string) $this->conexao()->raiz_item_id);
+    }
+
+    /**
+     * O item é a pasta indicada ou está dentro dela?
+     */
+    public function dentroDe(string $itemId, string $pastaId): bool
+    {
+        $atual = $itemId;
+
+        for ($nivel = 0; $nivel < 30; $nivel++) {
+            if ($atual === $pastaId) {
+                return true;
+            }
+
+            $pai = $this->dados($atual)['parentReference']['id'] ?? null;
+
+            if ($pai === null) {
+                return false;
+            }
+
+            $atual = $pai;
+        }
+
+        return false;
+    }
+
+    /**
+     * Neste ambiente o OneDrive é só leitura (dev, D58)?
+     */
+    public function somenteLeitura(): bool
+    {
+        return (bool) config('services.microsoft.somente_leitura');
+    }
+
+    /**
+     * Regra fixa: o Holocron nunca apaga nada no OneDrive (não existe chamada
+     * de exclusão neste serviço); gravar é criar pasta ou sobrescrever arquivo.
+     */
+    private function exigirGravacao(): void
+    {
+        if ($this->somenteLeitura()) {
+            throw new OneDriveException('Este ambiente só lê o OneDrive: criar pastas e enviar arquivos é feito em produção.');
+        }
+    }
+
+    public function conexao(): ConexaoOneDrive
+    {
+        $conexao = ConexaoOneDrive::atual();
+
+        if ($conexao === null || blank($conexao->refresh_token) || blank($conexao->drive_id)) {
+            throw new OneDriveException('O OneDrive não está conectado. O administrador conecta em Configurações › Integrações › OneDrive.');
+        }
+
+        return $conexao;
+    }
+
+    private function graph(): PendingRequest
+    {
+        return Http::withToken($this->token())->acceptJson()->timeout(30)->retry(2, 500, throw: false);
+    }
+
+    private function item(string $itemId, string $sufixo = ''): string
+    {
+        return self::GRAPH.'/drives/'.rawurlencode($this->conexao()->drive_id).'/items/'.rawurlencode($itemId).$sufixo;
+    }
+
+    /**
+     * Token válido, renovado quando falta menos de 2 minutos.
+     */
+    private function token(): string
+    {
+        $conexao = $this->conexao();
+
+        if ($conexao->expira_em !== null && $conexao->expira_em->isAfter(now()->addMinutes(2)) && filled($conexao->access_token)) {
+            return $conexao->access_token;
+        }
+
+        try {
+            $tokens = $this->pedirTokens(['grant_type' => 'refresh_token', 'refresh_token' => $conexao->refresh_token]);
+        } catch (OneDriveException $erro) {
+            $conexao->update(['ultimo_erro' => $erro->getMessage()]);
+
+            throw $erro;
+        }
+
+        $conexao->update([
+            'access_token' => $tokens['access_token'],
+            'refresh_token' => $tokens['refresh_token'] ?? $conexao->refresh_token,
+            'expira_em' => now()->addSeconds((int) ($tokens['expires_in'] ?? 3600)),
+            'ultimo_erro' => null,
+        ]);
+
+        return $tokens['access_token'];
+    }
+
+    /**
+     * @param  array<string, string>  $campos
+     * @return array<string, mixed>
+     */
+    private function pedirTokens(array $campos): array
+    {
+        if (! $this->configurado()) {
+            throw new OneDriveException('Faltam ONEDRIVE_CLIENT_ID e ONEDRIVE_CLIENT_SECRET no .env deste ambiente.');
+        }
+
+        $resposta = Http::asForm()->acceptJson()->timeout(20)->post($this->login('token'), [
+            ...$campos,
+            'client_id' => config('services.microsoft.client_id'),
+            'client_secret' => config('services.microsoft.client_secret'),
+            'scope' => config('services.microsoft.escopos'),
+        ]);
+
+        if ($resposta->failed()) {
+            throw new OneDriveException('A Microsoft recusou o login: '.($resposta->json('error_description') ?? $resposta->status()).'. Conecte de novo.');
+        }
+
+        return $resposta->json();
+    }
+
+    private function login(string $acao): string
+    {
+        return 'https://login.microsoftonline.com/'.rawurlencode((string) config('services.microsoft.tenant')).'/oauth2/v2.0/'.$acao;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function verificar(Response $resposta): array
+    {
+        if ($resposta->failed()) {
+            $mensagem = $resposta->json('error.message') ?? 'erro '.$resposta->status();
+
+            throw new OneDriveException(match ($resposta->status()) {
+                401 => 'O acesso ao OneDrive expirou. O administrador precisa conectar de novo.',
+                403 => 'A conta conectada não tem permissão nesta pasta do OneDrive.',
+                404 => 'Pasta ou arquivo não encontrado no OneDrive. Pode ter sido movido ou apagado lá.',
+                default => "O OneDrive respondeu com erro: {$mensagem}",
+            });
+        }
+
+        return $resposta->json() ?? [];
+    }
+}

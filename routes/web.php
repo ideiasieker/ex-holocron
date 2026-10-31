@@ -16,6 +16,7 @@ use App\Http\Controllers\CasoController;
 use App\Http\Controllers\CasoFichaController;
 use App\Http\Controllers\Configuracoes\ListaAuxiliarController;
 use App\Http\Controllers\Configuracoes\OabMonitoradaController;
+use App\Http\Controllers\Configuracoes\OneDriveController;
 use App\Http\Controllers\ContatoController;
 use App\Http\Controllers\CronometroController;
 use App\Http\Controllers\EmConstrucaoController;
@@ -194,6 +195,23 @@ Route::middleware('auth')->group(function () {
     });
 
     // Configurações > Sistema > Listas: só quem edita Configurações (administrador, D35, D41).
+    // Configurações › Integrações: página com as integrações.
+    Route::view('/configuracoes/integracoes', 'configuracoes.integracoes')->middleware('can:configuracoes.editar')->name('configuracoes.integracoes.index');
+
+    // Configurações › Integrações › OneDrive (D02; D58).
+    Route::middleware('can:configuracoes.editar')
+        ->prefix('configuracoes/integracoes/onedrive')
+        ->name('configuracoes.onedrive.')
+        ->controller(OneDriveController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/conectar', 'conectar')->name('conectar');
+            Route::get('/retorno', 'retorno')->name('retorno');
+            Route::post('/raiz', 'raiz')->name('raiz');
+            Route::put('/areas', 'areas')->name('areas');
+            Route::delete('/', 'desconectar')->name('desconectar');
+        });
+
     // Configurações › Integrações › OABs monitoradas.
     Route::middleware('can:configuracoes.editar')
         ->prefix('configuracoes/integracoes/oabs')

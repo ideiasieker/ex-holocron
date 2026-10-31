@@ -11,6 +11,7 @@ use App\Models\Audiencia;
 use App\Models\Caso;
 use App\Models\Contato;
 use App\Models\EmailSincronizado;
+use App\Models\Evento;
 use App\Models\Lancamento;
 use App\Models\MensagemInterna;
 use App\Models\Prazo;
@@ -139,6 +140,7 @@ class AppServiceProvider extends ServiceProvider
             'email' => EmailSincronizado::class,
             'mensagem' => MensagemInterna::class,
             'usuario' => User::class,
+            'evento' => Evento::class,
         ]);
     }
 

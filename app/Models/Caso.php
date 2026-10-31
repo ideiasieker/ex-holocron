@@ -6,6 +6,7 @@ use App\Enums\EventoCaso;
 use App\Enums\GatilhoWorkflow;
 use App\Enums\NivelAcesso;
 use App\Enums\SituacaoCaso;
+use App\Jobs\CriarPastaNoOneDrive;
 use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\ControlaAcesso;
 use App\Models\Concerns\NormalizaBusca;
@@ -75,6 +76,9 @@ class Caso extends Model
      */
     protected static function booted(): void
     {
+        // Pasta no OneDrive, pelo worker, depois de gravar (D-58, D-71; D58).
+        static::created(fn (Caso $caso) => CriarPastaNoOneDrive::dispatch('caso', $caso->id)->afterCommit());
+
         static::created(fn (Caso $caso) => Gatilhos::disparar(GatilhoWorkflow::CasoAberto, [
             'caso_id' => $caso->id,
             'atendimento_id' => $caso->atendimento_id,
