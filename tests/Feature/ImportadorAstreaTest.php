@@ -11,6 +11,7 @@ use App\Models\Audiencia;
 use App\Models\Caso;
 use App\Models\Contato;
 use App\Models\Evento;
+use App\Models\ImportacaoExterna;
 use App\Models\Processo;
 use App\Models\Publicacao;
 use App\Models\Tarefa;
@@ -169,6 +170,8 @@ ao cliente', 'Realizada' => 'Sim', 'Data de vencimento' => '14/01/2025 06:00', '
         $this->assertSame('Primeiro @'.$pablo->name.' veja', $primeiro->texto);
         $this->assertSame([$pablo->id], $primeiro->mencionados);
         $this->assertSame('2024-12-02 09:49:30', $primeiro->created_at->format('Y-m-d H:i:s'));
+        // O MySQL limita o código externo a 40 caracteres (o SQLite dos testes não).
+        $this->assertLessThanOrEqual(40, ImportacaoExterna::query()->get()->max(fn ($item): int => strlen($item->codigo_externo)));
         $this->assertSame($importado->id, $tarefa->processo_id);
 
         // Título e detalhe separados; usuário achado pelo nome do contato; etiqueta com a cor do Astrea.

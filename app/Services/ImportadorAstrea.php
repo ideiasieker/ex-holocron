@@ -1153,7 +1153,7 @@ class ImportadorAstrea
             }
 
             // Chave estável: tarefa, data e autor (a posição muda se apagarem um comentário no Astrea).
-            $chave = implode('|', [$linha['Código'], $datas[$posicao] ?? '', $autores[$posicao] ?? '']);
+            $chave = $linha['Código'].':'.substr(hash('sha256', ($datas[$posicao] ?? '').'|'.($autores[$posicao] ?? '')), 0, 16);
             [$texto, $mencionados] = $this->mencoes($texto);
             $comentario = $this->achar('comentario', $chave)
                 ?? $this->comentarioDeImportacaoAntiga($tarefa, $autores[$posicao] ?? '', $datas[$posicao] ?? '');
