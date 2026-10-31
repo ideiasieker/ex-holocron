@@ -16,6 +16,7 @@ use Database\Factories\PublicacaoFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Notification;
 
@@ -132,6 +133,28 @@ class Publicacao extends Model
     public function processo(): BelongsTo
     {
         return $this->belongsTo(Processo::class);
+    }
+
+    /**
+     * OABs monitoradas pelas quais a publicação foi encontrada.
+     *
+     * @return BelongsToMany<OabMonitorada, $this>
+     */
+    public function oabs(): BelongsToMany
+    {
+        return $this->belongsToMany(OabMonitorada::class, 'publicacao_oab', 'publicacao_id', 'oab_monitorada_id')->withTimestamps();
+    }
+
+    /**
+     * Pode tratar quem vê o processo ou recebe a OAB da publicação (decisão do administrador, 30/10/2026).
+     */
+    public function podeSerTratadaPor(User $usuario): bool
+    {
+        if ($this->processo === null || $this->processo->visivelPara($usuario)) {
+            return true;
+        }
+
+        return $this->oabs()->whereHas('destinatarios', fn ($destinatarios) => $destinatarios->whereKey($usuario->id))->exists();
     }
 
     /**

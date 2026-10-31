@@ -12,6 +12,7 @@ use App\Http\Controllers\BuscaGlobalController;
 use App\Http\Controllers\CasoController;
 use App\Http\Controllers\CasoFichaController;
 use App\Http\Controllers\Configuracoes\ListaAuxiliarController;
+use App\Http\Controllers\Configuracoes\OabMonitoradaController;
 use App\Http\Controllers\ContatoController;
 use App\Http\Controllers\CronometroController;
 use App\Http\Controllers\EmConstrucaoController;
@@ -136,6 +137,18 @@ Route::middleware('auth')->group(function () {
     });
 
     // Configurações > Sistema > Listas: só quem edita Configurações (administrador, D35, D41).
+    // Configurações › Integrações › OABs monitoradas.
+    Route::middleware('can:configuracoes.editar')
+        ->prefix('configuracoes/integracoes/oabs')
+        ->name('configuracoes.integracoes.oabs.')
+        ->controller(OabMonitoradaController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::put('/{oab}', 'update')->whereNumber('oab')->name('update');
+            Route::delete('/{oab}', 'destroy')->whereNumber('oab')->name('destroy');
+        });
+
     Route::middleware('can:configuracoes.editar')
         ->prefix('configuracoes/listas')
         ->name('configuracoes.listas.')

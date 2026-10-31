@@ -5,11 +5,13 @@ namespace Tests\Feature;
 use App\Enums\NivelAcesso;
 use App\Enums\Perfil;
 use App\Enums\SituacaoPublicacao;
+use App\Enums\TipoOabMonitorada;
 use App\Enums\TipoProcesso;
 use App\Models\Andamento;
 use App\Models\Area;
 use App\Models\Audiencia;
 use App\Models\Contato;
+use App\Models\OabMonitorada;
 use App\Models\Prazo;
 use App\Models\Processo;
 use App\Models\Publicacao;
@@ -175,17 +177,29 @@ class PublicacaoTelasTest extends TestCase
         $this->assertStringContainsString('Vista ao perito.', $csv->streamedContent());
     }
 
-    public function test_publicacao_de_processo_privado_some_para_quem_nao_ve(): void
+    public function test_publicacao_de_processo_restrito_aparece_e_trata_quem_recebe_a_oab(): void
     {
         $privado = app(FluxoJuridico::class)->abrirProcesso(
             Contato::factory()->create(),
             ['tipo' => TipoProcesso::Extrajudicial, 'area_id' => Area::factory()->create()->id, 'nivel_acesso' => NivelAcesso::Privado],
             [$this->administrador->id => ['papel' => null]],
         );
-        $publicacao = $this->publicacao(['processo_id' => $privado->id, 'conteudo' => 'Conteúdo sigiloso.']);
+        $publicacao = $this->publicacao(['processo_id' => $privado->id, 'conteudo' => 'Conteúdo do processo restrito.']);
+        $estagiario = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Estagiario]);
 
-        $this->actingAs($this->advogado)->get(route('publicacoes.index'))->assertDontSee('Conteúdo sigiloso.');
-        $this->actingAs($this->advogado)->get(route('publicacoes.show', $publicacao))->assertForbidden();
-        $this->actingAs($this->administrador)->get(route('publicacoes.show', $publicacao))->assertOk()->assertSee('Conteúdo sigiloso.');
+        // Aparece na lista e na ficha para todos (D54); o processo continua fechado.
+        $this->actingAs($estagiario)->get(route('publicacoes.index'))->assertSee('Conteúdo do processo restrito.');
+        $this->actingAs($estagiario)->get(route('publicacoes.show', $publicacao))
+            ->assertOk()->assertSee('Processo de acesso restrito')->assertDontSee(route('processos.show', $privado))->assertDontSee('Marcar como tratada');
+        $this->actingAs($estagiario)->post(route('publicacoes.tratar', $publicacao), ['sem_acao' => 1])->assertForbidden();
+
+        // Quem recebe a OAB da publicação trata.
+        $oab = OabMonitorada::create(['tipo' => TipoOabMonitorada::Advogado, 'nome' => 'Dra. Ana Lima', 'oab_numero' => '123456', 'oab_uf' => 'RJ']);
+        $oab->destinatarios()->attach($estagiario->id);
+        $publicacao->oabs()->attach($oab->id);
+
+        $this->actingAs($estagiario)->get(route('publicacoes.index', ['oab' => 'minhas']))->assertSee(route('publicacoes.show', $publicacao));
+        $this->actingAs($estagiario)->post(route('publicacoes.tratar', $publicacao), ['sem_acao' => 1])->assertRedirect(route('publicacoes.index'));
+        $this->assertSame(SituacaoPublicacao::Tratada, $publicacao->fresh()->situacao);
     }
 }

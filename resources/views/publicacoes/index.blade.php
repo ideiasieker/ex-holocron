@@ -5,11 +5,12 @@
     // Chips dos filtros aplicados, cada um com o link que o retira (D-110).
     $nomes = [
         'q' => 'Busca', 'de' => 'De', 'ate' => 'Até', 'responsavel' => 'Responsável', 'tipo' => 'Tipo',
-        'vinculo' => 'Vínculo', 'tribunal' => 'Tribunal',
+        'vinculo' => 'Vínculo', 'tribunal' => 'Tribunal', 'oab' => 'OAB',
     ];
-    $valorDoChip = function (string $campo, $valor) use ($usuarios) {
+    $valorDoChip = function (string $campo, $valor) use ($usuarios, $oabs) {
         return match ($campo) {
             'responsavel' => $usuarios->firstWhere('id', (int) $valor)?->name ?? $valor,
+            'oab' => $valor === 'minhas' ? 'Minhas OABs' : ($oabs->firstWhere('id', (int) $valor)?->nomeExibido() ?? $valor),
             'vinculo' => $valor === 'vinculada' ? 'Com processo' : 'Sem processo',
             'de', 'ate' => \Illuminate\Support\Carbon::parse($valor)->format('d/m/Y'),
             default => $valor,
@@ -111,6 +112,17 @@
                 <option value="">Todos</option>
                 @foreach ($tribunais as $tribunal)
                     <option value="{{ $tribunal }}" @selected(($filtros['tribunal'] ?? '') === $tribunal)>{{ $tribunal }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div>
+            <label for="oab" class="mb-1 block text-sm font-medium">OAB</label>
+            <select id="oab" name="oab" @change="$root.submit()" class="{{ $seletor }}">
+                <option value="">Todas</option>
+                <option value="minhas" @selected(($filtros['oab'] ?? '') === 'minhas')>Minhas OABs</option>
+                @foreach ($oabs as $oab)
+                    <option value="{{ $oab->id }}" @selected(($filtros['oab'] ?? '') === (string) $oab->id)>{{ $oab->nomeExibido() }} · {{ $oab->inscricao() }}</option>
                 @endforeach
             </select>
         </div>

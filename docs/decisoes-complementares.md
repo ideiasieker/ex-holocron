@@ -189,6 +189,14 @@ Decidida pelo administrador em 30/10/2026 (Fase 3, bloco A). Ajusta a especifica
 - Razão social e nome fantasia de pessoa jurídica ficam exatamente como foram digitados, em maiúsculas ou minúsculas.
 - Pessoa física continua normalizada: Title Case, partículas em minúsculas, acentos preservados.
 
+## D54 — Publicações de processo restrito e OABs monitoradas
+Decidida pelo administrador em 30/10/2026 (Fase 3, bloco B4). Ajusta a núcleo D-66 só para publicações.
+- Toda publicação aparece na lista de Publicações e na ficha dela, também a de processo restrito. O processo continua restrito: a ficha dele, as partes e o restante seguem a D-66.
+- Trata a publicação de processo restrito quem vê o processo ou quem recebe a OAB pela qual ela foi encontrada.
+- Em Configurações › Integrações › OABs monitoradas, o administrador cadastra os advogados (do escritório ou de fora) e as sociedades de advogados pesquisados nos canais, e diz quem recebe as publicações de cada OAB.
+- O advogado do escritório usa a OAB do próprio cadastro de usuário; nesse caso, basta dizer quem recebe.
+- Publicação com processo cadastrado pelo mesmo número CNJ é vinculada sozinha e aparece na linha do tempo do processo (ajusta a D42).
+
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.
 - `emails_sincronizados`: incluir `direcao` (recebido ou enviado), `alias_id`, `usuario_id`, `thread_id`, `processo_id` (nullable) e `lixeira` (soft delete).

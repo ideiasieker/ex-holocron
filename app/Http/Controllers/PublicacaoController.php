@@ -8,6 +8,7 @@ use App\Enums\SituacaoPublicacao;
 use App\Enums\TipoAudiencia;
 use App\Enums\TipoContagem;
 use App\Enums\TipoPrazo;
+use App\Models\OabMonitorada;
 use App\Models\Processo;
 use App\Models\Publicacao;
 use App\Models\User;
@@ -15,6 +16,7 @@ use App\Services\Auditoria;
 use App\Services\Publicacoes;
 use App\Support\CpfCnpj;
 use App\Support\NumeroCnj;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -44,6 +46,7 @@ class PublicacaoController extends Controller
             'vinculo' => ['nullable', 'in:vinculada,pendente'],
             'situacao' => ['nullable', 'in:nao_tratada,tratada,descartada,todas'],
             'tribunal' => ['nullable', 'string', 'max:30'],
+            'oab' => ['nullable', 'string', 'max:20'],
             'formato' => ['nullable', 'in:csv'],
         ]);
 
@@ -76,16 +79,15 @@ class PublicacaoController extends Controller
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'tipos' => Publicacao::query()->whereNotNull('tipo_ato')->distinct()->orderBy('tipo_ato')->limit(100)->pluck('tipo_ato'),
             'tribunais' => Publicacao::query()->distinct()->orderBy('tribunal')->limit(100)->pluck('tribunal'),
+            'oabs' => OabMonitorada::query()->with('usuario')->get()->sortBy(fn (OabMonitorada $oab): string => $oab->nomeExibido())->values(),
         ]);
     }
 
     public function show(Request $request, Publicacao $publicacao): View
     {
-        $this->exigirVisivel($request->user(), $publicacao);
+        $publicacao->load(['processo.responsaveis', 'prazo', 'processo.contatos', 'oabs.usuario']);
 
-        $publicacao->load(['processo.responsaveis', 'prazo', 'processo.contatos']);
-
-        // Processo com o mesmo número CNJ: sugerido, nunca vinculado sem confirmação (D42).
+        // Número com outro formato: sugere o processo, vinculado só com confirmação.
         $sugerido = null;
         $numero = NumeroCnj::normalizar($publicacao->numero_processo_bruto);
 
@@ -96,6 +98,8 @@ class PublicacaoController extends Controller
         return view('publicacoes.show', [
             'publicacao' => $publicacao,
             'sugerido' => $sugerido,
+            'podeTratar' => $request->user()->can('publicacoes.editar') && $publicacao->podeSerTratadaPor($request->user()),
+            'veProcesso' => $publicacao->processo === null || $publicacao->processo->visivelPara($request->user()),
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'tiposPrazo' => TipoPrazo::cases(),
             'contagens' => TipoContagem::cases(),
@@ -204,15 +208,15 @@ class PublicacaoController extends Controller
     }
 
     /**
-     * Sem processo, ou de processo que o usuário pode ver.
+     * Toda publicação aparece na lista, também a de processo restrito
+     * (decisão do administrador em 30/10/2026, D54). O processo continua
+     * restrito; tratar fica com quem vê o processo ou recebe a OAB.
      *
      * @return Builder<Publicacao>
      */
     private function visiveis(User $usuario): Builder
     {
-        return Publicacao::query()->where(fn (Builder $consulta) => $consulta
-            ->whereNull('processo_id')
-            ->orWhereHas('processo', fn (Builder $processo) => $processo->visiveisPara($usuario)));
+        return Publicacao::query();
     }
 
     /**
@@ -243,6 +247,8 @@ class PublicacaoController extends Controller
             ->when($filtros['tipo'] ?? null, fn (Builder $busca, string $tipo) => $busca->where('tipo_ato', $tipo))
             ->when($filtros['vinculo'] ?? null, fn (Builder $busca, string $vinculo) => $busca->where('vinculo', $vinculo))
             ->when($filtros['tribunal'] ?? null, fn (Builder $busca, string $tribunal) => $busca->where('tribunal', $tribunal))
+            ->when(($filtros['oab'] ?? null) === 'minhas', fn (Builder $busca) => $busca->whereHas('oabs.destinatarios', fn (Builder $destinatarios) => $destinatarios->whereKey(auth()->id())))
+            ->when(is_numeric($filtros['oab'] ?? null), fn (Builder $busca) => $busca->whereHas('oabs', fn (Builder $oabs) => $oabs->whereKey((int) $filtros['oab'])))
             ->when($situacao !== 'todas', fn (Builder $busca) => $busca->where('situacao', $situacao));
     }
 
@@ -274,16 +280,12 @@ class PublicacaoController extends Controller
         }, 'publicacoes-'.now()->format('Y-m-d-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
-    private function exigirVisivel(User $usuario, Publicacao $publicacao): void
-    {
-        if ($publicacao->processo !== null) {
-            Gate::forUser($usuario)->authorize('ver-registro', $publicacao->processo);
-        }
-    }
-
     private function exigirEdicao(User $usuario, Publicacao $publicacao): void
     {
         Gate::forUser($usuario)->authorize('publicacoes.editar');
-        $this->exigirVisivel($usuario, $publicacao);
+
+        if (! $publicacao->podeSerTratadaPor($usuario)) {
+            throw new AuthorizationException('Esta publicação é de um processo restrito. Trata quem vê o processo ou recebe a OAB dela.');
+        }
     }
 }

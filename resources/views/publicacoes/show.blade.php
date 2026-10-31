@@ -1,7 +1,7 @@
 @php
     $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto';
     $rotulo = 'mb-1 block text-sm font-medium';
-    $podeEditar = auth()->user()->can('publicacoes.editar');
+    $podeEditar = $podeTratar;
     $aberta = $publicacao->situacao === \App\Enums\SituacaoPublicacao::NaoTratada;
     $processo = $publicacao->processo;
     $responsaveisDoProcesso = $processo?->responsaveis->pluck('id')->all() ?? [];
@@ -30,6 +30,7 @@
                 <div><dt class="text-xs text-texto-secundario">Disponibilização</dt><dd class="text-sm">{{ $publicacao->data_disponibilizacao?->format('d/m/Y') ?? '—' }}</dd></div>
                 <div><dt class="text-xs text-texto-secundario">Publicação</dt><dd class="text-sm">{{ $publicacao->data_publicacao?->format('d/m/Y') ?? '—' }}</dd></div>
                 <div><dt class="text-xs text-texto-secundario">Recebida em</dt><dd class="text-sm">{{ $publicacao->coletado_em->format('d/m/Y H:i') }}</dd></div>
+                <div class="sm:col-span-3"><dt class="text-xs text-texto-secundario">Encontrada pela OAB</dt><dd class="text-sm">{{ $publicacao->oabs->map(fn ($oab) => $oab->nomeExibido().' · '.$oab->inscricao())->implode('; ') ?: '—' }}</dd></div>
             </dl>
             <p class="whitespace-pre-line text-sm leading-relaxed">{{ $publicacao->conteudo }}</p>
         </section>
@@ -37,7 +38,11 @@
         {{-- Processo: tratar exige o vínculo (D-105a) --}}
         <section class="rounded-card bg-superficie p-6 shadow-suave">
             <h2 class="mb-4 font-semibold text-titulo">Processo</h2>
-            @if ($processo)
+            @if ($processo && ! $veProcesso)
+                {{-- Processo restrito: a publicação aparece, o processo não (D54, D-66). --}}
+                <p class="text-sm">{{ $processo->numeroCnjFormatado() ?? 'Processo extrajudicial' }}</p>
+                <p class="text-sm text-texto-secundario">Processo de acesso restrito.{{ $podeTratar ? ' Você recebe a OAB desta publicação e pode tratá-la.' : ' Trata quem vê o processo ou recebe a OAB da publicação.' }}</p>
+            @elseif ($processo)
                 <a href="{{ route('processos.show', $processo) }}" class="font-medium text-acento-forte hover:underline">{{ $processo->numeroCnjFormatado() ?? 'Processo extrajudicial' }}</a>
                 <p class="text-sm text-texto-secundario">{{ $processo->contatos->pluck('nome')->implode(', ') }}</p>
                 @if ($publicacao->prazo)

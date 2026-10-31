@@ -12,10 +12,11 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'perfil', 'password', 'ativo'])]
+#[Fillable(['name', 'email', 'oab_numero', 'oab_uf', 'perfil', 'password', 'ativo'])]
 #[Hidden(['password', 'remember_token', 'dois_fatores_segredo', 'dois_fatores_codigos_recuperacao', 'dois_fatores_ultimo_passo'])]
 class User extends Authenticatable
 {
@@ -78,6 +79,16 @@ class User extends Authenticatable
     public function eAdministrador(): bool
     {
         return $this->perfil === Perfil::Administrador;
+    }
+
+    /**
+     * OABs cujas publicações este usuário recebe.
+     *
+     * @return BelongsToMany<OabMonitorada, $this>
+     */
+    public function oabsRecebidas(): BelongsToMany
+    {
+        return $this->belongsToMany(OabMonitorada::class, 'oab_monitorada_usuario', 'usuario_id', 'oab_monitorada_id')->withTimestamps();
     }
 
     /**
