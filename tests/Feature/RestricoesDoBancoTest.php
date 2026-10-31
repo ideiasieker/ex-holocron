@@ -40,6 +40,8 @@ class RestricoesDoBancoTest extends TestCase
         'regras_rateio_itens', 'oab_monitorada_usuario', 'publicacao_oab', 'evento_usuario', 'etiquetaveis',
         // Registros imutáveis
         'lancamento_rateio', 'prazo_historico', 'registros_acesso', 'workflow_execucoes',
+        // Contadores
+        'sequencias_pasta',
     ];
 
     public function test_numero_cnj_e_unico_e_validado(): void
