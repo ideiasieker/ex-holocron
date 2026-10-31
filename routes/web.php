@@ -18,6 +18,7 @@ use App\Http\Controllers\EmConstrucaoController;
 use App\Http\Controllers\NotificacaoController;
 use App\Http\Controllers\ProcessoController;
 use App\Http\Controllers\ProcessoFichaController;
+use App\Http\Controllers\PublicacaoController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\UsuarioDoisFatoresController;
 use App\Support\ListasAuxiliares;
@@ -92,6 +93,15 @@ Route::middleware('auth')->group(function () {
             Route::patch('/envolvidos/{vinculo}', 'alterarPolo')->whereNumber('vinculo')->name('envolvidos.update');
             Route::post('/converter', 'converter')->name('converter');
         });
+    });
+
+    // Publicações (Fase 3, bloco B4).
+    Route::middleware('can:publicacoes.acessar')->prefix('/publicacoes')->name('publicacoes.')->controller(PublicacaoController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/{publicacao}', 'show')->name('show');
+        Route::post('/{publicacao}/vincular', 'vincular')->name('vincular');
+        Route::post('/{publicacao}/tratar', 'tratar')->name('tratar');
+        Route::post('/{publicacao}/descartar', 'descartar')->name('descartar');
     });
 
     // Processos (Fase 3, bloco B3).

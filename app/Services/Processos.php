@@ -168,13 +168,13 @@ class Processos
         });
     }
 
-    public function registrarAndamento(Processo $processo, Carbon $data, string $descricao): Andamento
+    public function registrarAndamento(Processo $processo, Carbon $data, string $descricao, FontePublicacao $fonte = FontePublicacao::Manual): Andamento
     {
         $andamento = new Andamento([
             'processo_id' => $processo->id,
             'data' => $data,
             'descricao' => trim($descricao),
-            'fonte' => FontePublicacao::Manual,
+            'fonte' => $fonte,
         ]);
 
         try {

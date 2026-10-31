@@ -138,7 +138,7 @@ class Menu
                     ['rotulo' => 'Casos', 'modulo' => Modulo::Casos, 'rota' => 'casos.index'],
                     ['rotulo' => 'Clientes', 'modulo' => Modulo::Clientes, 'rota' => 'clientes.index'],
                     ['rotulo' => 'Processos', 'modulo' => Modulo::Processos, 'rota' => 'processos.index'],
-                    ['rotulo' => 'Publicações', 'modulo' => Modulo::Publicacoes],
+                    ['rotulo' => 'Publicações', 'modulo' => Modulo::Publicacoes, 'rota' => 'publicacoes.index'],
                 ],
             ],
             [

@@ -11,6 +11,7 @@ use App\Enums\SituacaoTarefa;
 use App\Models\Atendimento;
 use App\Models\Caso;
 use App\Models\ListaTarefa;
+use App\Models\Publicacao;
 use App\Models\Tarefa;
 use App\Models\User;
 use App\Notifications\TarefaAguardandoConferencia;
@@ -240,6 +241,24 @@ class Tarefas
             'lista_id' => $this->listaPadrao('Atendimentos')->id,
             'prioridade' => PrioridadeTarefa::Media,
             'atendimento_id' => $atendimento->id,
+        ], $responsaveis, $autor);
+    }
+
+    /**
+     * Tarefa criada ao tratar uma publicação (núcleo D-105). Fica na lista
+     * "Publicações", ligada ao processo.
+     *
+     * @param  list<int>  $responsaveis
+     */
+    public function criarTarefaDaPublicacao(Publicacao $publicacao, string $descricao, CarbonInterface $data, array $responsaveis, User $autor, ?string $detalhes = null): Tarefa
+    {
+        return $this->criar([
+            'descricao' => $descricao,
+            'detalhes' => $detalhes,
+            'data' => $data->toDateString(),
+            'lista_id' => $this->listaPadrao('Publicações')->id,
+            'prioridade' => PrioridadeTarefa::Media,
+            'processo_id' => $publicacao->processo_id,
         ], $responsaveis, $autor);
     }
 
