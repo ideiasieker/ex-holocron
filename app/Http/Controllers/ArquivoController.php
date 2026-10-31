@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AcaoAuditoria;
-use App\Enums\Perfil;
 use App\Exceptions\OneDriveException;
 use App\Models\Area;
 use App\Models\ConexaoOneDrive;
@@ -11,6 +10,7 @@ use App\Models\Contato;
 use App\Models\PastaOneDrive;
 use App\Models\Processo;
 use App\Models\User;
+use App\Services\AcessoArquivos;
 use App\Services\Auditoria;
 use App\Services\OneDrive;
 use App\Services\PastasOneDrive;
@@ -34,7 +34,7 @@ use Illuminate\View\View;
  */
 class ArquivoController extends Controller
 {
-    public function __construct(private OneDrive $onedrive, private PastasOneDrive $pastas) {}
+    public function __construct(private OneDrive $onedrive, private PastasOneDrive $pastas, private AcessoArquivos $acesso) {}
 
     public function index(Request $request, RegistrosAcesso $acessos): View
     {
@@ -51,6 +51,9 @@ class ArquivoController extends Controller
             'atual' => null,
             'itens' => [],
             'erro' => null,
+            'caminho' => [],
+            'estruturais' => [],
+            'raizVirtual' => false,
             'areas' => Area::query()->whereNotNull('pasta_prefixo')->orderBy('nome')->get(['id', 'nome']),
             'contexto' => array_filter(['contato' => $tipo === 'contato' ? $entidade?->codigo_publico : null, 'processo' => $tipo === 'processo' ? $entidade?->codigo_publico : null]),
         ];
@@ -65,20 +68,25 @@ class ArquivoController extends Controller
         }
 
         try {
-            $base = $this->base($entidade, $usuario);
+            $raiz = $this->acesso->raiz();
+            $inicio = $entidade !== null ? $this->pastas->pastaDe($entidade)?->item_id : $raiz;
 
-            if ($base === null) {
+            if ($inicio === null) {
+                // Cliente ou processo ainda sem pasta: a tela oferece criar.
                 return view('arquivos.index', $dados);
             }
 
-            $pasta = (string) $request->query('pasta', $base);
-            $this->exigirDentro($pasta, $base);
+            $pasta = (string) $request->query('pasta', $inicio);
+            $caminho = $this->acesso->caminho($usuario, $pasta) ?? throw new AuthorizationException('Você não tem acesso a esta pasta. O administrador libera no seu cadastro.');
 
-            $dados['base'] = $base;
-            $dados['atual'] = $pasta === $base && $entidade === null ? ['id' => $base, 'name' => ConexaoOneDrive::atual()?->raiz_caminho, 'parentReference' => []] : $this->onedrive->dados($pasta);
-            $itens = $this->onedrive->filhos($pasta);
+            $dados['base'] = $raiz;
+            $dados['caminho'] = $caminho;
+            $dados['atual'] = end($caminho);
+            $dados['raizVirtual'] = $pasta === $raiz && ! $this->acesso->veTudo($usuario);
+            $itens = $this->acesso->itens($usuario, $pasta);
             usort($itens, fn (array $a, array $b): int => [isset($b['folder']), mb_strtolower($a['name'])] <=> [isset($a['folder']), mb_strtolower($b['name'])]);
             $dados['itens'] = $itens;
+            $dados['estruturais'] = array_values(array_map(fn (array $item): string => $item['id'], array_filter($itens, fn (array $item): bool => $dados['raizVirtual'] || $this->estrutural($item['id'], $item['name']))));
         } catch (OneDriveException $erro) {
             $dados['erro'] = $erro->getMessage();
         }
@@ -180,24 +188,27 @@ class ArquivoController extends Controller
     }
 
     /**
-     * Escolher o destino: navega só pelas pastas da área permitida.
+     * Subpastas para a árvore do explorador (só pastas, dentro da base permitida).
      */
-    public function destino(Request $request): View
+    public function pastas(Request $request): JsonResponse
     {
-        $item = $this->itemPermitido($request);
-        [$entidade] = $this->entidade($request);
-        $base = (string) $this->base($entidade, $request->user());
-        $pasta = (string) $request->query('destino', $base);
-        $this->exigirDentro($pasta, $base);
+        $pasta = (string) $request->query('pasta');
+        abort_if($pasta === '', 404);
+        $this->exigirPastaPermitida($request, $pasta, leitura: true);
 
-        return view('arquivos.mover', [
-            'arquivo' => $this->onedrive->dados($item),
-            'atual' => $pasta === $base && $entidade === null ? ['id' => $base, 'name' => ConexaoOneDrive::atual()?->raiz_caminho, 'parentReference' => []] : $this->onedrive->dados($pasta),
-            'pastas' => array_values(array_filter($this->onedrive->filhos($pasta), fn (array $filho): bool => isset($filho['folder']) && $filho['id'] !== $item)),
-            'base' => $base,
-            'contexto' => $this->contextoDaRequisicao($request),
-            'origem' => $request->query('pasta'),
-        ]);
+        try {
+            $filhas = array_values(array_filter($this->acesso->itens($request->user(), $pasta), fn (array $item): bool => isset($item['folder'])));
+        } catch (OneDriveException $erro) {
+            return response()->json(['erro' => $erro->getMessage()], 422);
+        }
+
+        usort($filhas, fn (array $a, array $b): int => mb_strtolower($a['name']) <=> mb_strtolower($b['name']));
+
+        return response()->json(array_map(fn (array $item): array => [
+            'id' => $item['id'],
+            'nome' => $item['name'],
+            'temFilhas' => ($item['folder']['childCount'] ?? 0) > 0,
+        ], $filhas));
     }
 
     public function mover(Request $request, Auditoria $auditoria): RedirectResponse
@@ -221,7 +232,7 @@ class ArquivoController extends Controller
 
         $auditoria->registrar(acao: AcaoAuditoria::Editar, entidade: 'onedrive', dadosAntes: ['item' => $dados['item'], 'pasta' => $dados['pasta'] ?? null], dadosDepois: ['item' => $dados['item'], 'pasta' => $dados['destino'], 'nome' => $movido['name'] ?? null]);
 
-        return redirect()->route('arquivos.index', [...$this->contextoDaRequisicao($request), 'pasta' => $dados['destino']])->with('status', '"'.($movido['name'] ?? 'Item').'" movido.');
+        return redirect()->route('arquivos.index', [...$this->contextoDaRequisicao($request), 'pasta' => $dados['pasta'] ?? $dados['destino']])->with('status', '"'.($movido['name'] ?? 'Item').'" movido.');
     }
 
     public function renomear(Request $request, Auditoria $auditoria): RedirectResponse
@@ -268,15 +279,26 @@ class ArquivoController extends Controller
      */
     private function exigirNaoEstrutural(string $itemId): void
     {
-        $conexao = ConexaoOneDrive::atual();
-        $nome = $this->onedrive->dados($itemId)['name'] ?? '';
-        $protegidos = Area::query()->whereNotNull('pasta_nome')->pluck('pasta_nome')->push(PastasOneDrive::PASTA_PROCESSOS)->map(fn (string $n): string => mb_strtolower($n));
+        $nome = (string) ($this->onedrive->dados($itemId)['name'] ?? '');
 
-        if ($itemId === $conexao?->raiz_item_id
-            || PastaOneDrive::query()->where('item_id', $itemId)->exists()
-            || $protegidos->contains(mb_strtolower($nome))) {
+        if ($this->estrutural($itemId, $nome)) {
             throw new OneDriveException("\"{$nome}\" faz parte da estrutura do escritório (raiz, PROCESSOS, área, cliente ou processo) e não é movida nem renomeada pelo Holocron.");
         }
+    }
+
+    /**
+     * @var array{ids: array<string, true>, nomes: array<string, true>}|null
+     */
+    private ?array $estrutura = null;
+
+    private function estrutural(string $itemId, string $nome): bool
+    {
+        $this->estrutura ??= [
+            'ids' => PastaOneDrive::query()->pluck('item_id')->push(ConexaoOneDrive::atual()?->raiz_item_id)->filter()->flip()->map(fn (): bool => true)->all(),
+            'nomes' => Area::query()->whereNotNull('pasta_nome')->pluck('pasta_nome')->push(PastasOneDrive::PASTA_PROCESSOS)->map(fn (string $n): string => mb_strtolower($n))->flip()->map(fn (): bool => true)->all(),
+        ];
+
+        return isset($this->estrutura['ids'][$itemId]) || isset($this->estrutura['nomes'][mb_strtolower($nome)]);
     }
 
     /**
@@ -423,47 +445,38 @@ class ArquivoController extends Controller
         return [null, null];
     }
 
-    /**
-     * Pasta de partida: a do cliente ou do processo; sem escolha, a raiz (só quem vê a raiz).
-     */
-    private function base(Contato|Processo|null $entidade, User $usuario): ?string
-    {
-        if ($entidade !== null) {
-            return $this->pastas->pastaDe($entidade)?->item_id;
-        }
-
-        return $this->veRaiz($usuario) ? ConexaoOneDrive::atual()?->raiz_item_id : null;
-    }
-
     private function veRaiz(User $usuario): bool
     {
-        return in_array($usuario->perfil, [Perfil::Administrador, Perfil::AdvogadoPrincipal], true);
+        return $this->acesso->veTudo($usuario);
     }
 
-    private function exigirDentro(string $item, string $base): void
-    {
-        if ($item !== $base && ! $this->onedrive->dentroDe($item, $base)) {
-            throw new AuthorizationException('Este item não está na pasta escolhida.');
-        }
-    }
-
-    private function exigirPastaPermitida(Request $request, string $pasta): void
+    /**
+     * Confere o acesso à pasta ou ao item (D60). A raiz de quem não vê tudo
+     * só se lista (leitura): não recebe envios, pastas nem itens movidos.
+     */
+    private function exigirPastaPermitida(Request $request, string $pasta, bool $leitura = false): void
     {
         [$entidade] = $this->entidade($request);
+        $usuario = $request->user();
 
-        if ($entidade instanceof Processo && ! $entidade->visivelPara($request->user())) {
+        if ($entidade instanceof Processo && ! $entidade->visivelPara($usuario)) {
             throw new AuthorizationException('Este processo é restrito.');
         }
 
-        $base = $this->base($entidade, $request->user()) ?? throw new AuthorizationException('Escolha um cliente ou processo.');
-        $this->exigirDentro($pasta, $base);
+        if (! $leitura && $pasta === $this->acesso->raiz() && ! $this->acesso->veTudo($usuario)) {
+            throw new AuthorizationException('Só o administrador e o advogado principal mexem na pasta raiz.');
+        }
+
+        if ($this->acesso->caminho($usuario, $pasta) === null) {
+            throw new AuthorizationException('Você não tem acesso a esta pasta. O administrador libera no seu cadastro.');
+        }
     }
 
     private function itemPermitido(Request $request): string
     {
         $item = (string) $request->query('item');
         abort_if($item === '', 404);
-        $this->exigirPastaPermitida($request, $item);
+        $this->exigirPastaPermitida($request, $item, leitura: true);
 
         return $item;
     }

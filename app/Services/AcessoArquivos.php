@@ -1,0 +1,153 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\Perfil;
+use App\Models\ConexaoOneDrive;
+use App\Models\PastaLiberada;
+use App\Models\PastaOneDrive;
+use App\Models\Processo;
+use App\Models\User;
+
+/**
+ * Quem vê o quê em Arquivos (D60; especificação 8.6):
+ * - Administrador e Advogado Principal veem toda a raiz.
+ * - Os demais veem a pasta do cliente de cada processo em que estão
+ *   associados (automático) e as pastas que o administrador liberou no
+ *   cadastro deles. Pastas de processo restrito que o usuário não vê ficam
+ *   escondidas para ele (núcleo D-66).
+ */
+class AcessoArquivos
+{
+    public function __construct(private OneDrive $onedrive, private PastasOneDrive $pastas) {}
+
+    public function veTudo(User $usuario): bool
+    {
+        return in_array($usuario->perfil, [Perfil::Administrador, Perfil::AdvogadoPrincipal], true);
+    }
+
+    public function raiz(): ?string
+    {
+        return ConexaoOneDrive::atual()?->raiz_item_id;
+    }
+
+    /**
+     * Pastas de entrada do usuário (id => nome): automáticas e liberadas.
+     *
+     * @return array<string, string>
+     */
+    public function pastasDoUsuario(User $usuario): array
+    {
+        $pastas = [];
+        $processos = Processo::query()->whereHas('responsaveis', fn ($consulta) => $consulta->whereKey($usuario->id))->get();
+
+        foreach ($processos as $processo) {
+            $cliente = $this->pastas->clienteDoProcesso($processo);
+            $pasta = ($cliente ? $this->pastas->pastaDe($cliente) : null) ?? $this->pastas->pastaDe($processo);
+
+            if ($pasta !== null) {
+                $pastas[$pasta->item_id] = $pasta->nome;
+            }
+        }
+
+        foreach (PastaLiberada::query()->where('usuario_id', $usuario->id)->get() as $liberada) {
+            $pastas[$liberada->item_id] = $liberada->nome;
+        }
+
+        asort($pastas, SORT_NATURAL | SORT_FLAG_CASE);
+
+        return $pastas;
+    }
+
+    /**
+     * Pastas de processos restritos que o usuário não vê.
+     *
+     * @return array<string, true>
+     */
+    public function ocultas(User $usuario): array
+    {
+        if ($this->veTudo($usuario)) {
+            return [];
+        }
+
+        $vinculadas = PastaOneDrive::query()->where('referencia_type', 'processo')->get(['referencia_id', 'item_id']);
+        $visiveis = Processo::query()->visiveisPara($usuario)->whereIn('id', $vinculadas->pluck('referencia_id'))->pluck('id')->flip();
+
+        return $vinculadas
+            ->reject(fn (PastaOneDrive $pasta): bool => $visiveis->has($pasta->referencia_id))
+            ->mapWithKeys(fn (PastaOneDrive $pasta): array => [$pasta->item_id => true])
+            ->all();
+    }
+
+    /**
+     * Caminho que o usuário pode ver até o item: a raiz e, para quem não vê
+     * tudo, a partir da pasta de entrada. Null quando o item não é permitido.
+     *
+     * @return list<array{id: string, name: string}>|null
+     */
+    public function caminho(User $usuario, string $itemId): ?array
+    {
+        $raiz = $this->raiz();
+
+        if ($raiz === null) {
+            return null;
+        }
+
+        $caminho = $this->onedrive->caminho($itemId, $raiz);
+
+        if ($caminho === null) {
+            return null;
+        }
+
+        $caminho[0]['name'] = (string) (ConexaoOneDrive::atual()?->raiz_caminho ?: $caminho[0]['name']);
+
+        if ($this->veTudo($usuario)) {
+            return $caminho;
+        }
+
+        $ocultas = $this->ocultas($usuario);
+
+        foreach ($caminho as $parte) {
+            if (isset($ocultas[$parte['id']])) {
+                return null;
+            }
+        }
+
+        if ($itemId === $raiz) {
+            return $caminho;
+        }
+
+        $entradas = $this->pastasDoUsuario($usuario);
+
+        foreach ($caminho as $posicao => $parte) {
+            if (isset($entradas[$parte['id']])) {
+                return [$caminho[0], ...array_slice($caminho, $posicao)];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * O que aparece dentro de uma pasta: na raiz, para quem não vê tudo, só
+     * as pastas de entrada; nas demais, os itens menos os processos ocultos.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function itens(User $usuario, string $pastaId): array
+    {
+        if ($pastaId === $this->raiz() && ! $this->veTudo($usuario)) {
+            $itens = [];
+
+            foreach ($this->pastasDoUsuario($usuario) as $id => $nome) {
+                $itens[] = ['id' => $id, 'name' => $nome, 'folder' => ['childCount' => 1]];
+            }
+
+            return $itens;
+        }
+
+        $ocultas = $this->ocultas($usuario);
+
+        return array_values(array_filter($this->onedrive->filhos($pastaId), fn (array $item): bool => ! isset($ocultas[$item['id']])));
+    }
+}

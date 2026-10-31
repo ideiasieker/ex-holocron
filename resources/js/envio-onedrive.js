@@ -1,22 +1,152 @@
 /**
- * Envio de arquivo direto do navegador ao OneDrive (D02: o arquivo não passa
- * pelo servidor). O Holocron abre a sessão; o navegador manda o arquivo em
- * partes de 3,2 MB; no fim, o Holocron registra na auditoria e a página
- * recarrega. Arquivo com o mesmo nome é sobrescrito, depois de confirmar.
+ * Explorador de Arquivos do OneDrive (D58).
+ *
+ * - Árvore de pastas: abre sob demanda, pedindo as subpastas ao Holocron.
+ * - Arrastar e soltar: um item do Holocron sobre uma pasta move (com
+ *   confirmação; o servidor recusa mexer na estrutura do escritório).
+ *   Arquivos do computador soltos na tela ou numa pasta são enviados.
+ * - Envio direto do navegador ao OneDrive (D02: o arquivo não passa pelo
+ *   servidor), em partes de 3,2 MB. Mesmo nome sobrescreve, depois de
+ *   confirmar; o OneDrive guarda a versão anterior. Nada é apagado.
+ *
+ * Toda ação termina recarregando a página.
  */
 const PARTE = 10 * 320 * 1024;
+const TIPO_ITEM = 'application/x-holocron-item';
 
-export default (urlSessao, urlConcluido, token, pasta, contexto) => ({
+export default (config) => ({
     enviando: false,
     progresso: 0,
     mensagem: '',
+    alvo: null,
+    nos: [],
+
+    async init() {
+        if (! config.urlPastas || ! config.caminho?.length) {
+            return;
+        }
+
+        const [base, ...abertos] = config.caminho;
+        this.nos = [{ id: base.id, nome: base.nome, nivel: 0, aberto: false, carregando: false, temFilhas: true }];
+
+        // Abre a árvore até a pasta atual.
+        for (const pasta of [base, ...abertos]) {
+            const no = this.nos.find((n) => n.id === pasta.id);
+
+            if (! no) {
+                break;
+            }
+
+            await this.abrir(no);
+        }
+    },
+
+    async alternar(no) {
+        if (no.aberto) {
+            this.fechar(no);
+
+            return;
+        }
+
+        await this.abrir(no);
+    },
+
+    async abrir(no) {
+        if (no.aberto || no.carregando) {
+            return;
+        }
+
+        no.carregando = true;
+
+        try {
+            const resposta = await fetch(`${config.urlPastas}${config.urlPastas.includes('?') ? '&' : '?'}pasta=${encodeURIComponent(no.id)}`, { headers: { Accept: 'application/json' } });
+            const filhas = resposta.ok ? await resposta.json() : [];
+            const posicao = this.nos.indexOf(no);
+
+            this.nos.splice(posicao + 1, 0, ...filhas.map((f) => ({ id: f.id, nome: f.nome, nivel: no.nivel + 1, aberto: false, carregando: false, temFilhas: f.temFilhas })));
+            no.aberto = true;
+            no.temFilhas = filhas.length > 0;
+        } finally {
+            no.carregando = false;
+        }
+    },
+
+    fechar(no) {
+        const posicao = this.nos.indexOf(no);
+        let fim = posicao + 1;
+
+        while (fim < this.nos.length && this.nos[fim].nivel > no.nivel) {
+            fim++;
+        }
+
+        this.nos.splice(posicao + 1, fim - posicao - 1);
+        no.aberto = false;
+    },
+
+    urlDaPasta(id) {
+        return `${config.urlIndex}${config.urlIndex.includes('?') ? '&' : '?'}pasta=${encodeURIComponent(id)}`;
+    },
+
+    // Arrastar um item do Holocron.
+    arrastar(evento, id, nome) {
+        evento.dataTransfer.setData(TIPO_ITEM, JSON.stringify({ id, nome }));
+        evento.dataTransfer.effectAllowed = 'move';
+    },
+
+    sobre(evento, id) {
+        if (! config.podeEnviar) {
+            return;
+        }
+
+        evento.preventDefault();
+        this.alvo = id;
+    },
+
+    async soltar(evento, pastaId, pastaNome) {
+        this.alvo = null;
+
+        if (! config.podeEnviar) {
+            return;
+        }
+
+        evento.preventDefault();
+        evento.stopPropagation();
+
+        const item = evento.dataTransfer.getData(TIPO_ITEM);
+
+        if (item) {
+            const { id, nome } = JSON.parse(item);
+
+            if (id === pastaId) {
+                return;
+            }
+
+            if (window.confirm(`Mover "${nome}" para "${pastaNome}"?`)) {
+                const formulario = this.$refs.formMover;
+                formulario.querySelector('[name=item]').value = id;
+                formulario.querySelector('[name=destino]').value = pastaId;
+                formulario.submit();
+            }
+
+            return;
+        }
+
+        const arquivos = Array.from(evento.dataTransfer.files ?? []);
+
+        if (arquivos.length) {
+            await this.enviarLista(arquivos, pastaId);
+        }
+    },
 
     async enviar(evento) {
         const arquivos = Array.from(evento.target.files ?? []);
         evento.target.value = '';
+        await this.enviarLista(arquivos, config.pasta);
+    },
 
+    async enviarLista(arquivos, pasta) {
         for (const arquivo of arquivos) {
-            if (! await this.enviarUm(arquivo)) {
+            if (! await this.enviarUm(arquivo, pasta)) {
                 return;
             }
         }
@@ -24,14 +154,14 @@ export default (urlSessao, urlConcluido, token, pasta, contexto) => ({
         window.location.reload();
     },
 
-    async enviarUm(arquivo) {
+    async enviarUm(arquivo, pasta) {
         this.mensagem = '';
         this.progresso = 0;
 
-        const resposta = await fetch(urlSessao, {
+        const resposta = await fetch(config.urlSessao, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': token },
-            body: JSON.stringify({ pasta, nome: arquivo.name, ...contexto }),
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': config.token },
+            body: JSON.stringify({ pasta, nome: arquivo.name, ...config.contexto }),
         });
         const sessao = await resposta.json();
 
@@ -72,10 +202,10 @@ export default (urlSessao, urlConcluido, token, pasta, contexto) => ({
             this.enviando = false;
         }
 
-        await fetch(urlConcluido, {
+        await fetch(config.urlConcluido, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': token },
-            body: JSON.stringify({ pasta, nome: sessao.nome, sobrescreveu: sessao.sobrescreve, ...contexto }),
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': config.token },
+            body: JSON.stringify({ pasta, nome: sessao.nome, sobrescreveu: sessao.sobrescreve, ...config.contexto }),
         });
 
         return true;

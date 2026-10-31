@@ -84,7 +84,7 @@ class OneDrive
     {
         $itens = [];
         $url = $this->item($itemId, '/children');
-        $parametros = ['$select' => 'id,name,folder,file,size,lastModifiedDateTime,webUrl,lastModifiedBy', '$top' => 200, '$orderby' => 'name'];
+        $parametros = ['$select' => 'id,name,folder,file,size,createdDateTime,lastModifiedDateTime,webUrl', '$top' => 200, '$orderby' => 'name'];
 
         for ($pagina = 0; $pagina < 5 && $url !== null; $pagina++) {
             $resposta = $this->verificar($this->graph()->get($url, $parametros));
@@ -273,6 +273,47 @@ class OneDrive
     /**
      * O item é a pasta indicada ou está dentro dela?
      */
+    /**
+     * Caminho da pasta base até o item (base primeiro, item por último), ou
+     * null quando o item não está dentro da base.
+     *
+     * @return list<array{id: string, name: string}>|null
+     */
+    public function caminho(string $itemId, string $baseId): ?array
+    {
+        $caminho = [];
+        $atual = $itemId;
+
+        for ($nivel = 0; $nivel < 30; $nivel++) {
+            if ($atual === $baseId) {
+                // Chegou na base: o nome vem de quem chama (ex.: raiz configurada).
+                array_unshift($caminho, ['id' => $baseId, 'name' => '']);
+
+                return $caminho;
+            }
+
+            try {
+                $dados = $this->dados($atual);
+            } catch (OneDriveException) {
+                return null;
+            }
+
+            array_unshift($caminho, ['id' => (string) $dados['id'], 'name' => (string) ($dados['name'] ?? '')]);
+
+            if ($atual === $baseId) {
+                return $caminho;
+            }
+
+            $atual = $dados['parentReference']['id'] ?? null;
+
+            if ($atual === null) {
+                return null;
+            }
+        }
+
+        return null;
+    }
+
     public function dentroDe(string $itemId, string $pastaId): bool
     {
         $atual = $itemId;

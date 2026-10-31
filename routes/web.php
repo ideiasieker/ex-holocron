@@ -33,6 +33,7 @@ use App\Http\Controllers\TarefaAcaoController;
 use App\Http\Controllers\TarefaController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\UsuarioDoisFatoresController;
+use App\Http\Controllers\UsuarioPastasController;
 use App\Support\ListasAuxiliares;
 use Illuminate\Support\Facades\Route;
 
@@ -91,7 +92,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/baixar', 'baixar')->name('baixar');
         Route::get('/versoes', 'versoes')->name('versoes');
         Route::get('/abrir', 'abrir')->name('abrir');
-        Route::get('/mover', 'destino')->name('destino');
+        Route::get('/pastas', 'pastas')->name('pastas');
         Route::post('/mover', 'mover')->name('mover');
         Route::post('/renomear', 'renomear')->name('renomear');
         Route::post('/nova-pasta', 'novaPasta')->name('nova-pasta');
@@ -208,6 +209,9 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('can:administrar-usuarios')->group(function () {
         Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
+        Route::get('/usuarios/{usuario}/pastas', [UsuarioPastasController::class, 'index'])->name('usuarios.pastas');
+        Route::post('/usuarios/{usuario}/pastas', [UsuarioPastasController::class, 'store'])->name('usuarios.pastas.liberar');
+        Route::delete('/usuarios/{usuario}/pastas/{pastaLiberada}', [UsuarioPastasController::class, 'destroy'])->name('usuarios.pastas.revogar');
         Route::post('/usuarios/{usuario}/dois-fatores/zerar', [UsuarioDoisFatoresController::class, 'zerar'])->name('usuarios.dois-fatores.zerar');
         Route::post('/usuarios/{usuario}/dois-fatores/dispensar', [UsuarioDoisFatoresController::class, 'dispensar'])->name('usuarios.dois-fatores.dispensar');
         Route::post('/usuarios/{usuario}/dois-fatores/exigir', [UsuarioDoisFatoresController::class, 'exigir'])->name('usuarios.dois-fatores.exigir');

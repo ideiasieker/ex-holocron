@@ -8,7 +8,9 @@ use App\Exceptions\OneDriveException;
 use App\Models\Area;
 use App\Models\ConexaoOneDrive;
 use App\Models\Contato;
+use App\Models\PastaLiberada;
 use App\Models\PastaOneDrive;
+use App\Models\Processo;
 use App\Models\User;
 use App\Services\FluxoJuridico;
 use App\Services\OneDrive;
@@ -17,6 +19,7 @@ use Database\Seeders\QualificacoesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 /**
@@ -230,18 +233,53 @@ class OneDriveTest extends TestCase
         $this->graphFalso($criadas);
         $area = Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS']);
         $contato = Contato::factory()->create(['nome' => 'Ana Lima']);
-        $advogado = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
 
         // Sem pasta: oferece criar.
-        $this->actingAs($advogado)->get(route('arquivos.index', ['contato' => $contato->codigo_publico]))->assertOk()->assertSee('Ainda não tem pasta');
-        $this->actingAs($advogado)->post(route('arquivos.pasta', ['contato' => $contato->codigo_publico]), ['area_id' => $area->id])->assertSessionHasNoErrors();
+        $this->actingAs($this->administrador)->get(route('arquivos.index', ['contato' => $contato->codigo_publico]))->assertOk()->assertSee('Ainda não tem pasta');
+        $this->actingAs($this->administrador)->post(route('arquivos.pasta', ['contato' => $contato->codigo_publico]), ['area_id' => $area->id])->assertSessionHasNoErrors();
         $pasta = app(PastasOneDrive::class)->pastaDe($contato->fresh());
         $this->assertNotNull($pasta);
 
-        $this->actingAs($advogado)->get(route('arquivos.index', ['contato' => $contato->codigo_publico]))->assertOk()->assertSee('Documentos')->assertSee('Enviar arquivos');
+        $this->actingAs($this->administrador)->get(route('arquivos.index', ['contato' => $contato->codigo_publico]))->assertOk()
+            ->assertSee('Documentos')->assertSee('Enviar arquivos')->assertDontSee('lastModifiedBy');
+    }
 
-        // Advogado sem cliente escolhido não vê a raiz.
-        $this->actingAs($advogado)->get(route('arquivos.index'))->assertOk()->assertSee('Escolha um cliente ou processo');
+    public function test_usuario_ve_pastas_dos_seus_processos_e_as_liberadas(): void
+    {
+        Queue::fake();
+        $this->conectado();
+        $criadas = [];
+        $this->graphFalso($criadas);
+        $onedrive = app(OneDrive::class);
+        $planilhas = $onedrive->garantirPasta('RAIZ', 'PLANILHAS');
+        $financeiro = $onedrive->garantirPasta('RAIZ', 'FINANCEIRO');
+        $doProcesso = $onedrive->garantirPasta('RAIZ', 'N010 - CLIENTE DO PEDRO');
+        $pedro = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado, 'name' => 'Pedro']);
+
+        // Sem nada: a raiz fica vazia e outras pastas são proibidas.
+        $this->actingAs($pedro)->get(route('arquivos.index'))->assertOk()->assertDontSee('PLANILHAS')->assertDontSee('FINANCEIRO');
+        $this->actingAs($pedro)->get(route('arquivos.index', ['pasta' => $planilhas['id']]))->assertForbidden();
+
+        // Automático: pasta do processo em que está associado.
+        $processo = Processo::factory()->create();
+        $processo->responsaveis()->attach($pedro->id, ['papel' => 'responsavel']);
+        PastaOneDrive::create(['referencia_type' => 'processo', 'referencia_id' => $processo->id, 'tipo' => PastaOneDrive::PRINCIPAL, 'drive_id' => 'DRIVE', 'item_id' => $doProcesso['id'], 'nome' => $doProcesso['name']]);
+
+        // Liberada pelo administrador no cadastro do usuário.
+        $this->actingAs($this->administrador)->post(route('usuarios.pastas.liberar', $pedro), ['item' => $planilhas['id']])->assertSessionHasNoErrors();
+        $this->actingAs($this->administrador)->get(route('usuarios.pastas', $pedro))->assertOk()->assertSee('PLANILHAS')->assertSee('N010 - CLIENTE DO PEDRO');
+
+        $this->actingAs($pedro)->get(route('arquivos.index'))->assertOk()->assertSee('PLANILHAS')->assertSee('N010 - CLIENTE DO PEDRO')->assertDontSee('FINANCEIRO')->assertDontSee('Enviar arquivos');
+        $this->actingAs($pedro)->get(route('arquivos.index', ['pasta' => $planilhas['id']]))->assertOk()->assertSee('Enviar arquivos');
+        $this->actingAs($pedro)->get(route('arquivos.index', ['pasta' => $financeiro['id']]))->assertForbidden();
+
+        // Na raiz, quem não vê tudo não envia.
+        $this->actingAs($pedro)->postJson(route('arquivos.sessao'), ['pasta' => 'RAIZ', 'nome' => 'x.pdf'])->assertForbidden();
+
+        // Revogar corta o acesso.
+        $liberada = PastaLiberada::query()->where('usuario_id', $pedro->id)->firstOrFail();
+        $this->actingAs($this->administrador)->delete(route('usuarios.pastas.revogar', [$pedro, $liberada]))->assertRedirect();
+        $this->actingAs($pedro)->get(route('arquivos.index', ['pasta' => $planilhas['id']]))->assertForbidden();
     }
 
     public function test_envio_abre_a_sessao_e_fora_da_pasta_e_proibido(): void
@@ -316,5 +354,29 @@ class OneDriveTest extends TestCase
             ->assertSessionHasNoErrors()->assertSessionHas('link_novo', 'https://1drv.ms/f/link-teste');
 
         Http::assertSent(fn ($p) => str_contains($p->url(), '/createLink') && $p->data() === ['type' => 'view', 'scope' => 'anonymous']);
+    }
+
+    public function test_explorador_lista_subpastas_para_a_arvore_e_protege_a_estrutura(): void
+    {
+        $this->conectado();
+        $criadas = [];
+        $this->graphFalso($criadas);
+        $area = Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS']);
+        $contato = Contato::factory()->create(['nome' => 'Ana Lima']);
+        $pasta = app(PastasOneDrive::class)->pastaDoCliente($contato, $area);
+        $avulsa = app(OneDrive::class)->garantirPasta($pasta->item_id, 'Escaneados');
+        $contexto = ['contato' => $contato->codigo_publico];
+
+        // Árvore: só pastas, dentro da pasta do cliente.
+        $this->actingAs($this->administrador)->getJson(route('arquivos.pastas', [...$contexto, 'pasta' => $pasta->item_id]))
+            ->assertOk()->assertJsonFragment(['nome' => 'Documentos'])->assertJsonFragment(['nome' => 'Escaneados']);
+        $this->actingAs($this->administrador)->getJson(route('arquivos.pastas', [...$contexto, 'pasta' => 'OUTRA']))->assertForbidden();
+
+        // Na tela, a pasta comum é arrastável; Documentos (estrutura) não.
+        $tela = $this->actingAs($this->administrador)->get(route('arquivos.index', $contexto))->assertOk()->assertSee('Arraste arquivos');
+        $html = $tela->getContent();
+        $this->assertStringContainsString('arrastar($event, \''.$avulsa['id']."'", $html);
+        $documentos = app(PastasOneDrive::class)->pastaDe($contato, PastaOneDrive::DOCUMENTOS);
+        $this->assertStringNotContainsString('arrastar($event, \''.$documentos->item_id."'", $html);
     }
 }

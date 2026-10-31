@@ -85,7 +85,7 @@ return [
      * Ligada só em produção: o Google precisa alcançar o endereço, e o dev
      * fica atrás do Cloudflare Access (decisão do administrador, 31/10/2026).
      */
-    'agenda_assinatura' => (bool) env('AGENDA_ASSINATURA', false),
+    'agenda_assinatura' => (bool) env('AGENDA_ASSINATURA', true),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 

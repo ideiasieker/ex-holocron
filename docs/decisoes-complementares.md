@@ -212,7 +212,7 @@ Decidida pelo administrador em 31/10/2026 (Fase 3, bloco C3). Ajusta a núcleo D
 Decidida pelo administrador em 31/10/2026 (Fase 3, bloco C3).
 - A Agenda tem as visões Lista (com início e fim escolhidos, até um ano), Dia, Semana, Mês e Ano. A lista de Tarefas tem o mesmo filtro de período.
 - Etiquetas: marcadores livres em eventos, tarefas e processos, criados no próprio formulário ou em Configurações › Sistema. Prazos e audiências usam as do processo. Filtro por etiqueta na Agenda e nas listas de Tarefas e Processos.
-- Google Agenda: botão "Adicionar ao Google Agenda" em cada evento, audiência e prazo, e assinatura automática por usuário (endereço secreto no formato iCalendar, que o Google lê sozinho). A assinatura fica ligada só em produção (`AGENDA_ASSINATURA=true`); só o hash da chave é gravado, gerar de novo invalida o anterior.
+- Google Agenda: botão "Adicionar ao Google Agenda" em cada evento, audiência e prazo, e assinatura automática por usuário (endereço secreto no formato iCalendar, que o Google lê sozinho). A assinatura fica ligada nos dois ambientes, dev e produção (revisto pelo administrador em 31/10/2026; desliga com `AGENDA_ASSINATURA=false`); só o hash da chave é gravado, gerar de novo invalida o anterior.
 
 ## D58 — OneDrive antecipado, pastas reais e nunca apagar
 Decidida pelo administrador em 31/10/2026. Antecipa da Fase 4 a ligação com o OneDrive e a tela Arquivos; depois a Fase 3 continua do C4 (Timesheet).
@@ -230,6 +230,14 @@ Decidida pelo administrador em 31/10/2026.
 - Permissão escolhida a cada vez: só leitura (visualizar e baixar) ou leitura e escrita. O link pode ser para qualquer pessoa com o link ou só para quem é do escritório; a política do Microsoft 365 do escritório pode bloquear o link para qualquer pessoa.
 - Só o Administrador e o Advogado Principal compartilham, por serem arquivos de clientes. A tela mostra quem já tem acesso e permite desativar um link ou convite: isso só corta o acesso e não apaga arquivo (D58 continua valendo).
 - Cada link, convite e desativação vai para a auditoria.
+
+## D60 — Quem vê o quê em Arquivos e explorador
+Decidida pelo administrador em 31/10/2026 (aplica a especificação 8.6).
+- Administrador e Advogado Principal veem toda a raiz do OneDrive.
+- Os demais veem, automaticamente, a pasta do cliente de cada processo em que estão associados, e as pastas que o administrador libera no cadastro do usuário (Usuários › Pastas em Arquivos), por exemplo PLANILHAS, D - DJURIC & DJURIC e DFF. Revogar só corta o acesso pelo Holocron. Pastas de processo restrito que o usuário não vê ficam escondidas. Na raiz, quem não vê tudo só lista as suas pastas; não envia nem cria nada ali.
+- Arquivos é um explorador: árvore de pastas, caminho clicável, arrastar e soltar para mover (com confirmação) e para enviar arquivos do computador. Sem botão "Mover" e sem "Abrir no OneDrive".
+- A lista mostra a data de criação ou atualização; quem alterou fica nas versões.
+- Arquivos do Office têm "Editar online" (Office Online) e "Editar no computador" (programa instalado); os dois salvam no mesmo arquivo do OneDrive, que guarda as versões.
 
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.

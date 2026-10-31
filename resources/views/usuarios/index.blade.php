@@ -14,6 +14,8 @@
 
                     <p class="text-sm text-texto">{{ $usuario->perfil->rotulo() }}</p>
 
+                    <a href="{{ route('usuarios.pastas', $usuario) }}" class="text-sm text-acento-forte hover:underline">Pastas em Arquivos</a>
+
                     <p @class(['text-sm', 'text-texto' => $usuario->ativo, 'text-red-700' => ! $usuario->ativo])>
                         {{ $usuario->ativo ? 'Ativo' : 'Inativo' }}
                     </p>

@@ -4,7 +4,9 @@
         $entidade instanceof \App\Models\Contato => $entidade->nome.($entidade->codigo_pasta ? ' · '.$entidade->codigo_pasta : ''),
         default => null,
     };
-    $podeEnviar = ! $somenteLeitura && auth()->user()->can('documentos.criar');
+    // Na raiz de quem não vê tudo só se lista: nada é enviado nem criado ali (D60).
+    $podeEnviar = ! $somenteLeitura && ! $raizVirtual && auth()->user()->can('documentos.criar');
+    $podeEditar = ! $somenteLeitura && auth()->user()->can('documentos.editar');
     $tamanho = function (?int $bytes): string {
         if ($bytes === null) {
             return '';
@@ -12,6 +14,34 @@
 
         return $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '.').' MB' : max(1, (int) round($bytes / 1024)).' KB';
     };
+    // Data na lista: criado ou atualizado. Quem alterou fica só nas versões.
+    $quando = function (array $item): string {
+        $atualizado = isset($item['lastModifiedDateTime']) ? \Illuminate\Support\Carbon::parse($item['lastModifiedDateTime'])->timezone('America/Sao_Paulo') : null;
+        $criado = isset($item['createdDateTime']) ? \Illuminate\Support\Carbon::parse($item['createdDateTime'])->timezone('America/Sao_Paulo') : null;
+
+        if ($atualizado === null) {
+            return $criado ? 'Criado em '.$criado->format('d/m/Y H:i') : '';
+        }
+
+        return ($criado && $criado->diffInMinutes($atualizado) < 1 ? 'Criado em ' : 'Atualizado em ').$atualizado->format('d/m/Y H:i');
+    };
+    $office = fn (array $item): ?string => match (mb_strtolower(pathinfo((string) $item['name'], PATHINFO_EXTENSION))) {
+        'doc', 'docx', 'docm', 'dot', 'dotx', 'rtf' => 'ms-word',
+        'xls', 'xlsx', 'xlsm', 'xlsb' => 'ms-excel',
+        'ppt', 'pptx', 'pptm' => 'ms-powerpoint',
+        default => null,
+    };
+    $configuracao = $atual ? [
+        'urlSessao' => route('arquivos.sessao'),
+        'urlConcluido' => route('arquivos.concluido'),
+        'urlPastas' => route('arquivos.pastas', $contexto),
+        'urlIndex' => route('arquivos.index', $contexto),
+        'token' => csrf_token(),
+        'pasta' => $atual['id'],
+        'contexto' => $contexto,
+        'podeEnviar' => ! $somenteLeitura && $podeEditar,
+        'caminho' => array_map(fn (array $p): array => ['id' => $p['id'], 'nome' => $p['name']], $caminho),
+    ] : [];
 @endphp
 
 <x-layouts.app titulo="Arquivos">
@@ -25,25 +55,25 @@
         </p>
     @else
         {{-- Escolher cliente ou processo. Quem vê a raiz navega direto nela; o atalho fica recolhido. --}}
-        <details class="mb-6 rounded-card bg-superficie p-4 shadow-suave" @if (! $veRaiz || $entidade) open @endif>
-        <summary class="cursor-pointer text-sm font-medium text-titulo">Ir para a pasta de um cliente ou processo</summary>
-        @if ($entidade && $veRaiz)
-            <a href="{{ route('arquivos.index') }}" class="mt-2 inline-block text-sm text-acento-forte hover:underline">‹ Voltar à pasta raiz</a>
-        @endif
-        <form method="GET" action="{{ route('arquivos.index') }}" class="mt-4 grid gap-4 lg:grid-cols-2">
-            <div>
-                <x-seletor-contato nome="contato_id" rotulo="Cliente" :contato="$entidade instanceof \App\Models\Contato ? $entidade : null" />
-                <button type="submit" class="-mt-2 rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Abrir a pasta do cliente</button>
-            </div>
-            <div>
-                <x-seletor-contato nome="processo_id" rotulo="Processo" :url="route('processos.buscar')" vazio="Nenhum processo encontrado." />
-                <button type="submit" class="-mt-2 rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Abrir a pasta do processo</button>
-            </div>
-        </form>
+        <details class="mb-6 rounded-card bg-superficie p-4 shadow-suave" @if ($entidade && ! $base) open @endif>
+            <summary class="cursor-pointer text-sm font-medium text-titulo">Ir para a pasta de um cliente ou processo</summary>
+            @if ($entidade)
+                <a href="{{ route('arquivos.index') }}" class="mt-2 inline-block text-sm text-acento-forte hover:underline">‹ Voltar à pasta raiz</a>
+            @endif
+            <form method="GET" action="{{ route('arquivos.index') }}" class="mt-4 grid gap-4 lg:grid-cols-2">
+                <div>
+                    <x-seletor-contato nome="contato_id" rotulo="Cliente" :contato="$entidade instanceof \App\Models\Contato ? $entidade : null" />
+                    <button type="submit" class="-mt-2 rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Abrir a pasta do cliente</button>
+                </div>
+                <div>
+                    <x-seletor-contato nome="processo_id" rotulo="Processo" :url="route('processos.buscar')" vazio="Nenhum processo encontrado." />
+                    <button type="submit" class="-mt-2 rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Abrir a pasta do processo</button>
+                </div>
+            </form>
         </details>
 
         @if ($somenteLeitura)
-            <p class="mb-4 rounded-pill bg-amber-100 px-4 py-2 text-sm text-amber-900">Este ambiente só lê o OneDrive: enviar e criar pastas é feito em produção.</p>
+            <p class="mb-4 rounded-pill bg-amber-100 px-4 py-2 text-sm text-amber-900">Este ambiente só lê o OneDrive: enviar, mover e criar pastas é feito em produção.</p>
         @endif
 
         @if ($entidade && ! $base)
@@ -71,88 +101,137 @@
             </section>
         @elseif (! $base)
             <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Escolha um cliente ou processo para abrir a pasta.</p>
+        @elseif ($erro && ! $atual)
+            <p class="rounded-card bg-superficie p-6 text-sm text-red-700 shadow-suave">{{ $erro }}</p>
         @else
-            <section class="rounded-card bg-superficie p-6 shadow-suave">
-                <div class="mb-4 flex flex-wrap items-center gap-3">
-                    <div class="flex-1">
-                        <h2 class="font-semibold text-titulo">{{ $nomeDaEntidade ?? 'Pasta raiz' }}</h2>
-                        <p class="text-sm text-texto-secundario">📁 {{ trim(\Illuminate\Support\Str::after((string) ($atual['parentReference']['path'] ?? ''), 'root:').'/'.($atual['name'] ?? ''), '/') }}</p>
+            <div x-data="envioOneDrive(@js($configuracao))" class="grid gap-4 lg:grid-cols-[18rem_1fr]">
+
+                {{-- Formulário usado ao soltar um item sobre uma pasta. --}}
+                <form method="POST" action="{{ route('arquivos.mover', $contexto) }}" x-ref="formMover" class="hidden">
+                    @csrf
+                    <input type="hidden" name="item">
+                    <input type="hidden" name="destino">
+                    <input type="hidden" name="pasta" value="{{ $atual['id'] }}">
+                </form>
+
+                {{-- Árvore de pastas --}}
+                <nav class="max-h-[75vh] overflow-auto rounded-card bg-superficie p-3 shadow-suave" aria-label="Pastas">
+                    <ul class="space-y-0.5 text-sm">
+                        <template x-for="no in nos" :key="no.id">
+                            <li class="flex items-center gap-1 rounded-pill pr-2"
+                                :style="`padding-left: ${no.nivel * 0.9}rem`"
+                                :class="{ 'bg-acento-suave': no.id === @js($atual['id']) || alvo === no.id }"
+                                @dragover="sobre($event, no.id)" @dragleave="alvo = null" @drop="soltar($event, no.id, no.nome)">
+                                <button type="button" class="w-5 shrink-0 text-xs text-texto-secundario" @click="alternar(no)" :aria-label="no.aberto ? 'Fechar pasta' : 'Abrir pasta'" :class="{ 'invisible': ! no.temFilhas }">
+                                    <span x-text="no.carregando ? '…' : (no.aberto ? '▾' : '▸')"></span>
+                                </button>
+                                <a :href="urlDaPasta(no.id)" class="flex-1 truncate py-1 hover:underline" :title="no.nome">📁 <span x-text="no.nome"></span></a>
+                            </li>
+                        </template>
+                    </ul>
+                </nav>
+
+                {{-- Conteúdo da pasta --}}
+                <section class="rounded-card bg-superficie p-6 shadow-suave"
+                         :class="{ 'ring-2 ring-acento': alvo === 'aqui' }"
+                         @dragover="sobre($event, 'aqui')" @dragleave.self="alvo = null" @drop="soltar($event, @js($atual['id']), @js($atual['name']))">
+                    <div class="mb-4 flex flex-wrap items-center gap-3">
+                        <div class="flex-1">
+                            <h2 class="font-semibold text-titulo">{{ $nomeDaEntidade ?? 'Pasta raiz' }}</h2>
+                            {{-- Caminho clicável; também recebe itens arrastados. --}}
+                            <p class="flex flex-wrap items-center gap-1 text-sm text-texto-secundario">
+                                @foreach ($caminho as $parte)
+                                    @if (! $loop->first)<span>›</span>@endif
+                                    @if ($loop->last)
+                                        <span class="font-medium text-texto">{{ $parte['name'] }}</span>
+                                    @else
+                                        <a href="{{ route('arquivos.index', [...$contexto, 'pasta' => $parte['id']]) }}" class="rounded-pill px-1 hover:underline"
+                                           :class="{ 'bg-acento-suave': alvo === @js($parte['id']) }"
+                                           @dragover.stop="sobre($event, @js($parte['id']))" @dragleave="alvo = null" @drop="soltar($event, @js($parte['id']), @js($parte['name']))">{{ $parte['name'] }}</a>
+                                    @endif
+                                @endforeach
+                            </p>
+                        </div>
+                        @if ($veRaiz && ! $erro)
+                            <a href="{{ route('arquivos.compartilhar', [...$contexto, 'item' => $atual['id'], 'pasta' => $atual['id']]) }}" class="rounded-pill bg-superficie px-4 py-2 text-sm ring-1 ring-acento hover:bg-acento-suave">Compartilhar esta pasta</a>
+                        @endif
+                        @if ($podeEnviar && ! $erro)
+                            <details class="relative">
+                                <summary class="cursor-pointer list-none rounded-pill bg-superficie px-4 py-2 text-sm ring-1 ring-acento hover:bg-acento-suave">+ Nova pasta</summary>
+                                <form method="POST" action="{{ route('arquivos.nova-pasta', $contexto) }}" class="absolute right-0 z-10 mt-2 flex w-80 gap-2 rounded-card bg-superficie p-3 shadow-suave">
+                                    @csrf
+                                    <input type="hidden" name="pasta" value="{{ $atual['id'] }}">
+                                    <input name="nome" required maxlength="200" placeholder="Nome da pasta" aria-label="Nome da pasta" class="flex-1 rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none">
+                                    <button type="submit" class="rounded-pill bg-acento px-3 py-2 text-sm font-semibold text-titulo">Criar</button>
+                                </form>
+                            </details>
+                            <label class="inline-flex cursor-pointer items-center gap-2 rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">
+                                <input type="file" multiple class="sr-only" @change="enviar($event)" :disabled="enviando">
+                                Enviar arquivos
+                            </label>
+                        @endif
                     </div>
-                    @if (($atual['id'] ?? null) !== $base)
-                        <a href="{{ route('arquivos.index', [...$contexto, 'pasta' => $atual['parentReference']['id'] ?? $base]) }}" class="rounded-pill bg-superficie px-4 py-2 text-sm ring-1 ring-acento hover:bg-acento-suave">‹ Voltar uma pasta</a>
+
+                    @if ($erro)
+                        <p class="mb-4 text-sm text-red-700">{{ $erro }}</p>
                     @endif
-                    @if ($veRaiz && ! $erro)
-                        <a href="{{ route('arquivos.compartilhar', [...$contexto, 'item' => $atual['id'], 'pasta' => $atual['id']]) }}" class="rounded-pill bg-superficie px-4 py-2 text-sm ring-1 ring-acento hover:bg-acento-suave">Compartilhar esta pasta</a>
-                    @endif
+
+                    <p x-show="enviando" x-cloak class="mb-2 text-sm">Enviando… <span x-text="progresso"></span>%</p>
+                    <p x-show="mensagem" x-cloak x-text="mensagem" class="mb-2 text-sm text-red-700"></p>
+
+                    <ul class="space-y-1">
+                        @forelse ($itens as $item)
+                            @php
+                                $pasta = isset($item['folder']);
+                                $arrastavel = $podeEditar && ! in_array($item['id'], $estruturais, true);
+                            @endphp
+                            <li class="flex flex-wrap items-center gap-3 rounded-pill px-3 py-2 text-sm hover:bg-areia-clara"
+                                @if ($arrastavel) draggable="true" @dragstart="arrastar($event, @js($item['id']), @js($item['name']))" @endif
+                                @if ($pasta) :class="{ 'bg-acento-suave': alvo === @js($item['id']) }" @dragover.stop="sobre($event, @js($item['id']))" @dragleave="alvo = null" @drop="soltar($event, @js($item['id']), @js($item['name']))" @endif>
+                                @if ($pasta)
+                                    <a href="{{ route('arquivos.index', [...$contexto, 'pasta' => $item['id']]) }}" class="min-w-64 flex-1 font-medium text-acento-forte hover:underline" draggable="false">📁 {{ $item['name'] }}</a>
+                                    @unless ($raizVirtual)
+                                        <span class="text-xs text-texto-secundario">{{ $item['folder']['childCount'] ?? '' }}</span>
+                                    @endunless
+                                @else
+                                    <a href="{{ route('arquivos.abrir', [...$contexto, 'item' => $item['id'], 'pasta' => $atual['id']]) }}" class="min-w-64 flex-1 hover:underline" draggable="false">📄 {{ $item['name'] }}</a>
+                                    <span class="w-20 text-xs text-texto-secundario">{{ $tamanho($item['size'] ?? null) }}</span>
+                                    <span class="w-44 text-xs text-texto-secundario">{{ $quando($item) }}</span>
+                                    {{-- Office: editar online ou no programa instalado, salvando no mesmo arquivo do OneDrive (versões guardadas lá). --}}
+                                    @if ($podeEditar && ($programa = $office($item)) && ! empty($item['webUrl']))
+                                        <a href="{{ $item['webUrl'] }}" target="_blank" rel="noopener" class="text-xs text-acento-forte hover:underline">Editar online</a>
+                                        <a href="{{ $programa }}:ofe|u|{{ $item['webUrl'] }}" class="text-xs text-acento-forte hover:underline">Editar no computador</a>
+                                    @endif
+                                    <a href="{{ route('arquivos.baixar', [...$contexto, 'item' => $item['id']]) }}" class="text-xs text-acento-forte hover:underline">Baixar</a>
+                                    <a href="{{ route('arquivos.versoes', [...$contexto, 'item' => $item['id'], 'pasta' => $atual['id']]) }}" class="text-xs text-acento-forte hover:underline">Versões</a>
+                                @endif
+                                @if ($veRaiz)
+                                    <a href="{{ route('arquivos.compartilhar', [...$contexto, 'item' => $item['id'], 'pasta' => $atual['id']]) }}" class="text-xs text-acento-forte hover:underline">Compartilhar</a>
+                                @endif
+                                {{-- Renomear (a estrutura do escritório é protegida). Não existe excluir. --}}
+                                @if ($arrastavel)
+                                    <details class="relative">
+                                        <summary class="cursor-pointer list-none text-xs text-acento-forte hover:underline">Renomear</summary>
+                                        <form method="POST" action="{{ route('arquivos.renomear', $contexto) }}" class="absolute right-0 z-10 mt-2 flex w-80 gap-2 rounded-card bg-superficie p-3 shadow-suave">
+                                            @csrf
+                                            <input type="hidden" name="item" value="{{ $item['id'] }}">
+                                            <input type="hidden" name="pasta" value="{{ $atual['id'] }}">
+                                            <input name="nome" required maxlength="200" value="{{ $item['name'] }}" aria-label="Novo nome" class="flex-1 rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none">
+                                            <button type="submit" class="rounded-pill bg-acento px-3 py-2 text-sm font-semibold text-titulo">Salvar</button>
+                                        </form>
+                                    </details>
+                                @endif
+                            </li>
+                        @empty
+                            <li class="text-sm text-texto-suave">Pasta vazia.</li>
+                        @endforelse
+                    </ul>
+
                     @if ($podeEnviar && ! $erro)
-                        {{-- Nova pasta aqui. --}}
-                        <details class="relative">
-                            <summary class="cursor-pointer list-none rounded-pill bg-superficie px-4 py-2 text-sm ring-1 ring-acento hover:bg-acento-suave">+ Nova pasta</summary>
-                            <form method="POST" action="{{ route('arquivos.nova-pasta', $contexto) }}" class="absolute right-0 z-10 mt-2 flex w-80 gap-2 rounded-card bg-superficie p-3 shadow-suave">
-                                @csrf
-                                <input type="hidden" name="pasta" value="{{ $atual['id'] }}">
-                                <input name="nome" required maxlength="200" placeholder="Nome da pasta" aria-label="Nome da pasta" class="flex-1 rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none">
-                                <button type="submit" class="rounded-pill bg-acento px-3 py-2 text-sm font-semibold text-titulo">Criar</button>
-                            </form>
-                        </details>
+                        <p class="mt-6 text-xs text-texto-secundario">Arraste arquivos do computador para esta área (ou para uma pasta) para enviar. Arraste um arquivo ou pasta sobre outra pasta, na lista, na árvore ou no caminho, para mover. Com o mesmo nome, o arquivo é sobrescrito e o OneDrive guarda a versão anterior. Nada é apagado pelo Holocron.</p>
                     @endif
-                </div>
-
-                @if ($erro)
-                    <p class="mb-4 text-sm text-red-700">{{ $erro }}</p>
-                @endif
-
-                {{-- Envio direto ao OneDrive. Mesmo nome sobrescreve, com confirmação; nada é apagado. --}}
-                @if ($podeEnviar && ! $erro)
-                    <div class="mb-4 rounded-card bg-areia-clara p-4" x-data="envioOneDrive(@js(route('arquivos.sessao')), @js(route('arquivos.concluido')), @js(csrf_token()), @js($atual['id']), @js($contexto))">
-                        <label class="inline-flex cursor-pointer items-center gap-2 rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">
-                            <input type="file" multiple class="sr-only" @change="enviar($event)" :disabled="enviando">
-                            Enviar arquivos para esta pasta
-                        </label>
-                        <span x-show="enviando" x-cloak class="ml-3 text-sm">Enviando… <span x-text="progresso"></span>%</span>
-                        <p x-show="mensagem" x-cloak x-text="mensagem" class="mt-2 text-sm text-red-700"></p>
-                        <p class="mt-2 text-xs text-texto-secundario">Os arquivos vão direto ao OneDrive. Com o mesmo nome, o arquivo é sobrescrito e o OneDrive guarda a versão anterior. Nada é apagado pelo Holocron.</p>
-                    </div>
-                @endif
-
-                <ul class="space-y-1">
-                    @forelse ($itens as $item)
-                        <li class="flex flex-wrap items-center gap-3 rounded-pill px-3 py-2 text-sm hover:bg-areia-clara">
-                            @if (isset($item['folder']))
-                                <a href="{{ route('arquivos.index', [...$contexto, 'pasta' => $item['id']]) }}" class="min-w-64 flex-1 font-medium text-acento-forte hover:underline">📁 {{ $item['name'] }}</a>
-                                <span class="text-xs text-texto-secundario">{{ $item['folder']['childCount'] ?? '' }}</span>
-                            @else
-                                <a href="{{ route('arquivos.abrir', [...$contexto, 'item' => $item['id'], 'pasta' => $atual['id']]) }}" class="min-w-64 flex-1 hover:underline">📄 {{ $item['name'] }}</a>
-                                <span class="w-20 text-xs text-texto-secundario">{{ $tamanho($item['size'] ?? null) }}</span>
-                                <span class="w-40 text-xs text-texto-secundario">{{ isset($item['lastModifiedDateTime']) ? \Illuminate\Support\Carbon::parse($item['lastModifiedDateTime'])->timezone('America/Sao_Paulo')->format('d/m/Y H:i') : '' }} · {{ $item['lastModifiedBy']['user']['displayName'] ?? '' }}</span>
-                                <a href="{{ route('arquivos.baixar', [...$contexto, 'item' => $item['id']]) }}" class="text-xs text-acento-forte hover:underline">Baixar</a>
-                                <a href="{{ route('arquivos.versoes', [...$contexto, 'item' => $item['id'], 'pasta' => $atual['id']]) }}" class="text-xs text-acento-forte hover:underline">Versões</a>
-                            @endif
-                            {{-- Mover e renomear (a estrutura do escritório é protegida). Não existe excluir. --}}
-                            @if ($podeEnviar && auth()->user()->can('documentos.editar'))
-                                <a href="{{ route('arquivos.destino', [...$contexto, 'item' => $item['id'], 'pasta' => $atual['id'], 'destino' => $atual['id']]) }}" class="text-xs text-acento-forte hover:underline">Mover</a>
-                            @endif
-                            @if ($veRaiz)
-                                <a href="{{ route('arquivos.compartilhar', [...$contexto, 'item' => $item['id'], 'pasta' => $atual['id']]) }}" class="text-xs text-acento-forte hover:underline">Compartilhar</a>
-                            @endif
-                            @if ($podeEnviar && auth()->user()->can('documentos.editar'))
-                                <details class="relative">
-                                    <summary class="cursor-pointer list-none text-xs text-acento-forte hover:underline">Renomear</summary>
-                                    <form method="POST" action="{{ route('arquivos.renomear', $contexto) }}" class="absolute right-0 z-10 mt-2 flex w-80 gap-2 rounded-card bg-superficie p-3 shadow-suave">
-                                        @csrf
-                                        <input type="hidden" name="item" value="{{ $item['id'] }}">
-                                        <input type="hidden" name="pasta" value="{{ $atual['id'] }}">
-                                        <input name="nome" required maxlength="200" value="{{ $item['name'] }}" aria-label="Novo nome" class="flex-1 rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none">
-                                        <button type="submit" class="rounded-pill bg-acento px-3 py-2 text-sm font-semibold text-titulo">Salvar</button>
-                                    </form>
-                                </details>
-                            @endif
-                        </li>
-                    @empty
-                        <li class="text-sm text-texto-suave">Pasta vazia.</li>
-                    @endforelse
-                </ul>
-            </section>
+                </section>
+            </div>
         @endif
     @endif
 </x-layouts.app>

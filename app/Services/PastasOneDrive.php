@@ -220,7 +220,7 @@ class PastasOneDrive
         return $maior;
     }
 
-    private function clienteDoProcesso(Processo $processo): ?Contato
+    public function clienteDoProcesso(Processo $processo): ?Contato
     {
         $clientes = Qualificacao::withTrashed()->where('representa_cliente', true)->pluck('id')->all();
 
