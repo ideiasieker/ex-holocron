@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Configuracoes;
 
+use App\Enums\MostrarEtiquetaEm;
 use App\Enums\Polo;
+use App\Enums\TipoEtiqueta;
 use App\Http\Controllers\Controller;
 use App\Models\Qualificacao;
 use App\Support\ListasAuxiliares;
@@ -102,9 +104,18 @@ class ListaAuxiliarController extends Controller
         if ($lista === 'etiquetas') {
             $regras['nome'] = ['required', 'string', 'max:60'];
             $regras['cor'] = ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'];
+            $regras['tipo'] = ['nullable', Rule::enum(TipoEtiqueta::class)];
+            $regras['mostrar_em'] = ['nullable', 'array'];
+            $regras['mostrar_em.*'] = [Rule::enum(MostrarEtiquetaEm::class)];
         }
 
         $dados = $request->validate($regras, ['nome.required' => 'Informe o nome.', 'cor.regex' => 'Escolha uma cor válida.']);
+
+        if ($lista === 'etiquetas') {
+            $dados['tipo'] = $dados['tipo'] ?? TipoEtiqueta::Geral->value;
+            // Nenhuma opção marcada significa "Todos": grava nulo, não uma lista vazia.
+            $dados['mostrar_em'] = filled($dados['mostrar_em'] ?? null) ? array_values(array_unique($dados['mostrar_em'])) : null;
+        }
 
         if ($lista === 'qualificacoes') {
             $dados['polo'] = $dados['polo'] ?? null;

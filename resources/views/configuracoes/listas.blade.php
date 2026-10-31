@@ -29,6 +29,7 @@
                     <label for="cor-nova" class="mb-1 block text-sm font-medium">Cor</label>
                     <input id="cor-nova" type="color" name="cor" value="{{ old('cor', \App\Models\Etiqueta::COR_PADRAO) }}" class="h-9 w-16 cursor-pointer rounded-pill bg-areia-clara">
                 </div>
+                @include('configuracoes.partials.campos-etiqueta', ['etiqueta' => null, 'chave' => 'nova'])
             @endif
 
             <div class="w-32"><x-botao>Incluir</x-botao></div>
@@ -40,7 +41,13 @@
             <article class="rounded-card bg-superficie p-4 shadow-suave" x-data="{ editando: false, excluindo: false }">
                 <div class="flex flex-wrap items-center gap-3">
                     @if ($lista === 'etiquetas')
-                        <p class="flex-1"><x-etiquetas-chips :etiquetas="collect([$item])" @class(['line-through opacity-60' => ! $item->ativo]) /></p>
+                        <div class="flex-1">
+                            <p><x-etiquetas-chips :etiquetas="collect([$item])" @class(['line-through opacity-60' => ! $item->ativo]) /></p>
+                            <p class="mt-1 text-xs text-texto-secundario">
+                                {{ $item->tipo->rotulo() }} · Mostrar em:
+                                {{ $item->mostrar_em ? collect($item->mostrar_em)->map(fn (string $valor) => \App\Enums\MostrarEtiquetaEm::from($valor)->rotulo())->implode(', ') : 'todos' }}
+                            </p>
+                        </div>
                     @else
                         <p @class(['flex-1 font-medium', 'text-titulo' => $item->ativo, 'text-texto-suave line-through' => ! $item->ativo])>
                             {{ $item->nome }}
@@ -86,6 +93,7 @@
                             <label for="cor-{{ $item->id }}" class="mb-1 block text-sm font-medium">Cor</label>
                             <input id="cor-{{ $item->id }}" type="color" name="cor" value="{{ $item->cor }}" class="h-9 w-16 cursor-pointer rounded-pill bg-areia-clara">
                         </div>
+                        @include('configuracoes.partials.campos-etiqueta', ['etiqueta' => $item, 'chave' => $item->id])
                     @endif
 
                     <label class="flex items-center gap-2 pb-2 text-sm">

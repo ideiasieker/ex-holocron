@@ -1,9 +1,12 @@
 @php
     $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none';
+    $colunasOrdenaveis = ['numero' => 'Número CNJ', 'acao' => 'Ação', 'area' => 'Área', 'tribunal' => 'Tribunal', 'tipo' => 'Tipo', 'situacao' => 'Situação'];
+    $ordemAtual = $filtros['ordem'] ?? null;
+    $direcaoAtual = $filtros['direcao'] ?? 'asc';
 @endphp
 
 <x-layouts.app titulo="Processos">
-    <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+    <div class="mb-6 flex flex-wrap items-start justify-between gap-4 print:hidden">
         <p class="max-w-2xl text-texto-secundario">
             Processos judiciais, com número CNJ, e extrajudiciais. Nascem da conversão de um caso ou são cadastrados direto.
         </p>
@@ -17,7 +20,7 @@
     <form
         method="GET"
         action="{{ route('processos.index') }}"
-        class="mb-6 flex flex-wrap items-end gap-3 rounded-card bg-superficie p-4 shadow-suave"
+        class="mb-6 flex flex-wrap items-end gap-3 rounded-card bg-superficie p-4 shadow-suave print:hidden"
         x-data="{ enviar() { const termo = this.$refs.termo.value.trim(); if (termo.length === 0 || termo.length >= 2) { this.$root.submit(); } } }"
     >
         <div class="min-w-64 flex-1">
@@ -86,54 +89,89 @@
             Mostrar apensos
         </label>
 
+        @if ($ordemAtual)
+            <input type="hidden" name="ordem" value="{{ $ordemAtual }}">
+            <input type="hidden" name="direcao" value="{{ $direcaoAtual }}">
+        @endif
+
         <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold">Buscar</button></noscript>
     </form>
 
-    <p class="mb-3 text-sm text-texto-secundario">
-        {{ $processos->total() }} {{ $processos->total() === 1 ? 'processo' : 'processos' }}
-    </p>
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-texto-secundario">
+            {{ $processos->total() }} {{ $processos->total() === 1 ? 'processo' : 'processos' }}
+        </p>
 
-    <section class="space-y-2">
-        @forelse ($processos as $processo)
-            @php
-                $cliente = $processo->contatos->firstWhere('pivot.principal', true) ?? $processo->contatos->first();
-            @endphp
-            <a href="{{ route('processos.show', $processo) }}" class="block rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
-                <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
-                    <div class="min-w-64 flex-1">
-                        <p class="font-semibold text-titulo">
-                            @if ($processo->importante)
-                                <span class="text-acento-forte" title="Importante para você">★</span>
-                            @endif
-                            {{ $processo->numeroCnjFormatado() ?? 'Extrajudicial' }}
+        <div class="flex items-center gap-2 text-sm print:hidden" x-data>
+            <a href="{{ request()->fullUrlWithQuery(['formato' => 'csv', 'page' => null]) }}" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave">Exportar CSV</a>
+            <button type="button" @click="window.print()" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave">Imprimir</button>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
+        <table class="w-full min-w-[60rem] text-left text-sm">
+            <thead class="text-xs uppercase tracking-wide text-texto-secundario">
+                <tr>
+                    @foreach ($colunasOrdenaveis as $chave => $rotulo)
+                        @php
+                            $ativa = $ordemAtual === $chave;
+                            $proximaDirecao = $ativa && $direcaoAtual === 'asc' ? 'desc' : 'asc';
+                        @endphp
+                        <th scope="col" class="px-3 py-3 font-medium" @if ($ativa) aria-sort="{{ $direcaoAtual === 'asc' ? 'ascending' : 'descending' }}" @endif>
+                            <a href="{{ request()->fullUrlWithQuery(['ordem' => $chave, 'direcao' => $proximaDirecao, 'page' => null]) }}" class="inline-flex items-center gap-1 hover:text-titulo">
+                                {{ $rotulo }}
+                                <span aria-hidden="true">{{ $ativa ? ($direcaoAtual === 'asc' ? '▲' : '▼') : '↕' }}</span>
+                            </a>
+                        </th>
+                    @endforeach
+                    <th scope="col" class="px-3 py-3 font-medium">Cliente</th>
+                    <th scope="col" class="px-3 py-3 font-medium">Responsáveis</th>
+                    <th scope="col" class="px-3 py-3 font-medium">Restrições</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($processos as $processo)
+                    @php
+                        $cliente = $processo->contatos->firstWhere('pivot.principal', true) ?? $processo->contatos->first();
+                    @endphp
+                    <tr class="border-t border-borda hover:bg-areia-clara">
+                        <td class="px-3 py-3 font-semibold text-titulo">
+                            <a href="{{ route('processos.show', $processo) }}" class="hover:underline">
+                                @if ($processo->importante)
+                                    <span class="text-acento-forte" title="Importante para você">★</span>
+                                @endif
+                                {{ $processo->numeroCnjFormatado() ?? 'Extrajudicial' }}
+                            </a>
                             <x-etiquetas-chips :etiquetas="$processo->etiquetas" />
-                        </p>
-                        <p class="text-sm text-texto-secundario">
-                            {{ collect([$cliente?->nome, $processo->tipo_acao])->filter()->implode(' · ') ?: \Illuminate\Support\Str::limit((string) $processo->objeto, 100) }}
-                        </p>
-                    </div>
+                        </td>
+                        <td class="px-3 py-3">{{ $cliente?->nome ?? '—' }}</td>
+                        <td class="px-3 py-3">{{ $processo->tipo_acao ?? '—' }}</td>
+                        <td class="px-3 py-3">{{ $processo->tribunal ?? '—' }}</td>
+                        <td class="px-3 py-3">{{ $processo->area?->nome ?? '—' }}</td>
+                        <td class="px-3 py-3">{{ $processo->tipo?->rotulo() ?? '—' }}</td>
+                        <td class="px-3 py-3">{{ $processo->situacao->rotulo() }}</td>
+                        <td class="px-3 py-3">{{ $processo->responsaveis->pluck('name')->implode(', ') ?: '—' }}</td>
+                        <td class="px-3 py-3">
+                            <div class="flex flex-wrap gap-2">
+                                @if ($processo->vinculoDeOrigem)
+                                    <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $processo->vinculoDeOrigem->tipo->rotulo() }}</span>
+                                @endif
+                                @if ($processo->segredo_justica)
+                                    <span class="rounded-pill bg-areia px-3 py-1 text-xs">Segredo de justiça</span>
+                                @elseif ($processo->acessoRestrito())
+                                    <span class="rounded-pill bg-areia px-3 py-1 text-xs">{{ $processo->nivel_acesso->rotulo() }}</span>
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="9" class="px-3 py-6 text-center text-texto-secundario">Nenhum processo encontrado.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 
-                    <p class="w-24 text-sm">{{ $processo->tribunal ?? '—' }}</p>
-                    <p class="w-32 text-sm">{{ $processo->area?->nome ?? '—' }}</p>
-                    <p class="w-48 truncate text-sm">{{ $processo->responsaveis->pluck('name')->implode(', ') }}</p>
-
-                    <div class="flex flex-wrap gap-2">
-                        @if ($processo->vinculoDeOrigem)
-                            <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $processo->vinculoDeOrigem->tipo->rotulo() }}</span>
-                        @endif
-                        @if ($processo->segredo_justica)
-                            <span class="rounded-pill bg-areia px-3 py-1 text-xs">Segredo de justiça</span>
-                        @elseif ($processo->acessoRestrito())
-                            <span class="rounded-pill bg-areia px-3 py-1 text-xs">{{ $processo->nivel_acesso->rotulo() }}</span>
-                        @endif
-                        <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $processo->situacao->rotulo() }}</span>
-                    </div>
-                </div>
-            </a>
-        @empty
-            <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhum processo encontrado.</p>
-        @endforelse
-    </section>
-
-    <div class="mt-6">{{ $processos->links() }}</div>
+    <div class="mt-6 print:hidden">{{ $processos->links() }}</div>
 </x-layouts.app>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\MostrarEtiquetaEm;
 use App\Enums\PrioridadeTarefa;
 use App\Enums\SituacaoTarefa;
 use App\Http\Requests\TarefaRequest;
@@ -94,7 +95,7 @@ class TarefaController extends Controller
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'listas' => ListaTarefa::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
             'prioridades' => PrioridadeTarefa::cases(),
-            'etiquetas' => Etiqueta::ativas(),
+            'etiquetas' => Etiqueta::ativas(MostrarEtiquetaEm::Tarefa),
             'modo' => $modo,
             'periodo' => $periodo,
         ]);

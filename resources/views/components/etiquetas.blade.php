@@ -1,9 +1,10 @@
 {{-- Etiquetas do registro: escolher as existentes ou criar novas, separadas por vírgula. --}}
-@props(['selecionadas' => []])
+{{-- $em: "processo", "tarefa", "evento"... Só mostra as etiquetas que podem ser usadas nesse tipo de registro. --}}
+@props(['selecionadas' => [], 'em' => null])
 
 @php
     $marcadas = array_map('intval', (array) old('etiquetas', $selecionadas));
-    $todas = \App\Models\Etiqueta::ativas();
+    $todas = \App\Models\Etiqueta::ativas(\App\Enums\MostrarEtiquetaEm::tryFrom((string) $em));
 @endphp
 
 <fieldset class="mb-4">

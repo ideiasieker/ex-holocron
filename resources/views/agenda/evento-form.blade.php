@@ -99,7 +99,7 @@
         </div>
 
         <section class="rounded-card bg-superficie p-6 shadow-suave">
-            <x-etiquetas :selecionadas="$evento->exists ? $evento->etiquetas->pluck('id')->all() : []" />
+            <x-etiquetas em="evento" :selecionadas="$evento->exists ? $evento->etiquetas->pluck('id')->all() : []" />
         </section>
 
         <div class="flex flex-wrap items-center gap-3">

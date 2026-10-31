@@ -28,7 +28,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body
-        class="min-h-screen bg-areia-clara font-sans text-base text-texto antialiased"
+        class="min-h-screen bg-superficie font-sans text-base text-texto antialiased"
         x-data="menuLateral(@js($estadoInicial))"
         @keydown.escape.window="fecharColuna(); menuMovel = false"
     >
@@ -37,7 +37,7 @@
 
         {{-- Sidebar preta fixa --}}
         <aside
-            class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-sidebar transition-transform lg:translate-x-0"
+            class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-sidebar transition-transform print:hidden lg:translate-x-0"
             :class="menuMovel && 'translate-x-0'"
         >
             <a href="{{ route('inicio') }}" class="flex h-24 shrink-0 items-center px-5" title="Ir para o Início">
@@ -50,7 +50,7 @@
                     @class([
                         'mb-1 flex h-9 items-center gap-3 rounded-pill px-3',
                         'bg-acento font-medium text-black' => request()->routeIs('inicio'),
-                        'text-texto hover:bg-superficie/70 hover:text-titulo' => ! request()->routeIs('inicio'),
+                        'text-texto hover:bg-areia-clara hover:text-titulo' => ! request()->routeIs('inicio'),
                     ])
                 >
                     <x-icone nome="inicio" />
@@ -69,7 +69,7 @@
                             @class([
                                 'mb-1 flex h-9 items-center gap-3 rounded-pill px-3',
                                 'bg-acento font-medium text-black' => $grupoAtivo,
-                                'text-texto hover:bg-superficie/70 hover:text-titulo' => ! $grupoAtivo,
+                                'text-texto hover:bg-areia-clara hover:text-titulo' => ! $grupoAtivo,
                             ])
                         >
                             <x-icone :nome="$grupo['icone']" />
@@ -83,9 +83,9 @@
                             @class([
                                 'mb-1 flex h-9 w-full items-center gap-3 rounded-pill px-3 text-left',
                                 'font-medium text-titulo' => $grupoAtivo,
-                                'text-texto hover:bg-superficie/70 hover:text-titulo' => ! $grupoAtivo,
+                                'text-texto hover:bg-areia-clara hover:text-titulo' => ! $grupoAtivo,
                             ])
-                            :class="coluna === '{{ $grupo['chave'] }}' && 'bg-superficie/70 text-titulo'"
+                            :class="coluna === '{{ $grupo['chave'] }}' && 'bg-areia-clara text-titulo'"
                         >
                             <x-icone :nome="$grupo['icone']" />
                             <span class="flex-1">{{ $grupo['rotulo'] }}</span>
@@ -99,7 +99,7 @@
                             @class([
                                 'mb-1 flex h-9 w-full items-center gap-3 rounded-pill px-3 text-left',
                                 'font-medium text-titulo' => $grupoAtivo,
-                                'text-texto hover:bg-superficie/70 hover:text-titulo' => ! $grupoAtivo,
+                                'text-texto hover:bg-areia-clara hover:text-titulo' => ! $grupoAtivo,
                             ])
                         >
                             <x-icone :nome="$grupo['icone']" />
@@ -115,7 +115,7 @@
                                         @class([
                                             'flex h-8 items-center rounded-pill px-3',
                                             'bg-acento font-medium text-black' => $itemAtivo($item),
-                                            'text-texto-secundario hover:bg-superficie/70 hover:text-titulo' => ! $itemAtivo($item),
+                                            'text-texto-secundario hover:bg-areia-clara hover:text-titulo' => ! $itemAtivo($item),
                                         ])
                                     >{{ $item['rotulo'] }}</a>
                                 </li>
@@ -165,7 +165,7 @@
             </section>
         @endforeach
 
-        <div class="lg:pl-64">
+        <div class="lg:pl-64 print:pl-0">
             <x-topbar />
 
             <main class="px-6 pb-10">

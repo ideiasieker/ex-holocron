@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Enums\MostrarEtiquetaEm;
+use App\Enums\TipoEtiqueta;
 use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\NormalizaBusca;
 use App\Models\Concerns\RegistraExclusao;
 use App\Support\NormalizadorBusca;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -14,8 +17,9 @@ use LogicException;
 
 /**
  * Etiqueta: marcador livre de eventos, tarefas e processos (decisão do
- * administrador em 31/10/2026). Criada no próprio formulário ou em
- * Configurações › Sistema.
+ * administrador em 31/10/2026). Tem tipo (área, pasta, pessoa, equipe) e
+ * "Mostrar em", como no Astrea. Criada no próprio formulário ou em
+ * Configurações › Listas.
  */
 class Etiqueta extends Model
 {
@@ -24,7 +28,7 @@ class Etiqueta extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['nome', 'cor', 'ativo', 'criado_por'];
+    protected $fillable = ['nome', 'cor', 'tipo', 'mostrar_em', 'ativo', 'criado_por'];
 
     public const COR_PADRAO = '#8A8444';
 
@@ -33,7 +37,7 @@ class Etiqueta extends Model
      */
     protected function casts(): array
     {
-        return ['ativo' => 'boolean'];
+        return ['ativo' => 'boolean', 'tipo' => TipoEtiqueta::class, 'mostrar_em' => 'array'];
     }
 
     /**
@@ -86,15 +90,36 @@ class Etiqueta extends Model
             throw ValidationException::withMessages(['etiquetas_novas' => $erro->getMessage()]);
         }
 
+        $onde = MostrarEtiquetaEm::deRegistro($registro);
+
+        if ($onde !== null) {
+            $recusadas = self::query()
+                ->whereIn('id', $ids)
+                ->where(fn (Builder $consulta) => $consulta->whereNotNull('mostrar_em')->whereJsonDoesntContain('mostrar_em', $onde->value))
+                ->pluck('nome');
+
+            if ($recusadas->isNotEmpty()) {
+                throw ValidationException::withMessages(['etiquetas' => 'Esta etiqueta não pode ser usada aqui: '.$recusadas->implode(', ').'.']);
+            }
+        }
+
         $registro->etiquetas()->sync($ids);
     }
 
     /**
+     * Etiquetas ativas. Com $onde, só as que podem ser usadas naquele tipo de registro.
+     *
      * @return Collection<int, Etiqueta>
      */
-    public static function ativas(): Collection
+    public static function ativas(?MostrarEtiquetaEm $onde = null): Collection
     {
-        return self::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome', 'cor']);
+        return self::query()
+            ->where('ativo', true)
+            ->when($onde, fn (Builder $consulta, MostrarEtiquetaEm $em) => $consulta->where(fn (Builder $permitidas) => $permitidas
+                ->whereNull('mostrar_em')
+                ->orWhereJsonContains('mostrar_em', $em->value)))
+            ->orderBy('nome')
+            ->get(['id', 'nome', 'cor', 'tipo', 'mostrar_em']);
     }
 
     /**

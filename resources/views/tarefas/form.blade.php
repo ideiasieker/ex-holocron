@@ -119,7 +119,7 @@
         </div>
 
         <section class="rounded-card bg-superficie p-6 shadow-suave">
-            <x-etiquetas :selecionadas="$tarefa->exists ? $tarefa->etiquetas->pluck('id')->all() : []" />
+            <x-etiquetas em="tarefa" :selecionadas="$tarefa->exists ? $tarefa->etiquetas->pluck('id')->all() : []" />
         </section>
 
         <div class="flex flex-wrap items-center gap-3">

@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AcaoAuditoria;
 use App\Enums\InstanciaProcesso;
 use App\Enums\LadoAdvogado;
+use App\Enums\MostrarEtiquetaEm;
 use App\Enums\NivelAcesso;
 use App\Enums\Polo;
 use App\Enums\SituacaoProcesso;
@@ -20,6 +22,7 @@ use App\Models\Publicacao;
 use App\Models\Qualificacao;
 use App\Models\RegraRateio;
 use App\Models\User;
+use App\Services\Auditoria;
 use App\Services\ConflitosDeInteresse;
 use App\Services\Processos;
 use App\Services\RegistrosAcesso;
@@ -28,10 +31,12 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Processos: lista, processo direto, ficha e edição (núcleo D-55 a D-67,
@@ -51,7 +56,7 @@ class ProcessoController extends Controller
 
     public function __construct(private Processos $processos) {}
 
-    public function index(Request $request): View
+    public function index(Request $request, Auditoria $auditoria): View|StreamedResponse
     {
         $filtros = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
@@ -62,13 +67,16 @@ class ProcessoController extends Controller
             'importantes' => ['nullable', 'in:1'],
             'apensos' => ['nullable', 'in:1'],
             'etiqueta' => ['nullable', 'integer'],
+            'ordem' => ['nullable', 'in:numero,acao,area,tribunal,tipo,situacao'],
+            'direcao' => ['nullable', 'in:asc,desc'],
+            'formato' => ['nullable', 'in:csv'],
         ]);
 
         $usuario = $request->user();
         $termo = trim((string) ($filtros['q'] ?? ''));
         $digitos = CpfCnpj::digitos($termo);
 
-        $processos = Processo::query()
+        $consulta = Processo::query()
             ->visiveisPara($usuario)
             ->with(['contatos', 'responsaveis', 'area', 'vinculoDeOrigem', 'etiquetas'])
             ->when($filtros['etiqueta'] ?? null, fn (Builder $consulta, $etiqueta) => $consulta->comEtiqueta((int) $etiqueta))
@@ -88,9 +96,16 @@ class ProcessoController extends Controller
             ->when($filtros['importantes'] ?? null, fn (Builder $consulta) => $consulta->whereHas('marcadoComoImportantePor', fn (Builder $marcacoes) => $marcacoes->whereKey($usuario->id)))
             // Apensos ficam dentro do principal; aparecem na lista só quando pedidos.
             ->when(! ($filtros['apensos'] ?? null) && mb_strlen($termo) < 2, fn (Builder $consulta) => $consulta->whereDoesntHave('vinculoDeOrigem', fn (Builder $vinculo) => $vinculo->where('tipo', TipoVinculoProcesso::Apenso)))
-            ->latest('id')
-            ->paginate(25)
-            ->withQueryString();
+            ->tap(fn (Builder $ordenavel) => $this->ordenar($ordenavel, $filtros['ordem'] ?? null, $filtros['direcao'] ?? 'asc'));
+
+        // Exportação com os mesmos filtros e ordem, sem paginação (D-109). Fica na auditoria.
+        if (($filtros['formato'] ?? null) === 'csv') {
+            $auditoria->registrar(acao: AcaoAuditoria::Exportar, entidade: 'processos', dadosDepois: ['filtros' => $filtros]);
+
+            return $this->exportar($consulta->get());
+        }
+
+        $processos = $consulta->paginate(25)->withQueryString();
 
         return view('processos.index', [
             'processos' => $processos,
@@ -98,7 +113,7 @@ class ProcessoController extends Controller
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'areas' => Area::query()->orderBy('nome')->get(['id', 'nome']),
             'situacoes' => SituacaoProcesso::cases(),
-            'etiquetas' => Etiqueta::ativas(),
+            'etiquetas' => Etiqueta::ativas(MostrarEtiquetaEm::Processo),
         ]);
     }
 
@@ -341,5 +356,52 @@ class ProcessoController extends Controller
             'situacoes' => SituacaoProcesso::cases(),
             'niveis' => NivelAcesso::cases(),
         ];
+    }
+
+    /**
+     * Ordena a lista pelas colunas exibidas. Sem coluna válida, usa o mais recente.
+     */
+    private function ordenar(Builder $consulta, ?string $ordem, string $direcao): Builder
+    {
+        if ($ordem === 'area') {
+            $consulta->addSelect(['area_nome' => Area::query()->select('nome')->whereColumn('areas.id', 'processos.area_id')->limit(1)]);
+
+            return $consulta->orderBy('area_nome', $direcao)->orderByDesc('id');
+        }
+
+        $colunas = ['numero' => 'numero_cnj', 'acao' => 'tipo_acao', 'tribunal' => 'tribunal', 'tipo' => 'tipo', 'situacao' => 'situacao'];
+
+        if (! isset($colunas[$ordem])) {
+            return $consulta->latest('id');
+        }
+
+        return $consulta->orderBy($colunas[$ordem], $direcao)->orderByDesc('id');
+    }
+
+    /**
+     * Exporta a lista atual em CSV (separador ponto e vírgula, como os demais relatórios).
+     */
+    private function exportar(Collection $processos): StreamedResponse
+    {
+        return response()->streamDownload(function () use ($processos): void {
+            $saida = fopen('php://output', 'w');
+            fwrite($saida, "\xEF\xBB\xBF");
+            fputcsv($saida, ['Número CNJ', 'Cliente', 'Ação', 'Tribunal', 'Área', 'Responsáveis', 'Tipo', 'Situação'], ';');
+
+            foreach ($processos as $processo) {
+                $cliente = $processo->contatos->firstWhere('pivot.principal', true) ?? $processo->contatos->first();
+
+                fputcsv($saida, [
+                    $processo->numeroCnjFormatado() ?? 'Extrajudicial',
+                    $cliente?->nome,
+                    $processo->tipo_acao,
+                    $processo->tribunal,
+                    $processo->area?->nome,
+                    $processo->responsaveis->pluck('name')->implode(', '),
+                    $processo->tipo?->rotulo(),
+                    $processo->situacao->rotulo(),
+                ], ';');
+            }
+        }, 'processos-'.now()->format('Y-m-d-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 }

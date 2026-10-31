@@ -221,3 +221,21 @@ Abas:
 - Novidades > Notícias.
 - Kanban: detalhe de um card.
 - Migração: tela de acesso.
+
+## 22. Etiquetas: diferenças e o que foi feito (31/10/2026)
+
+Observado na tela Etiquetas do Astrea (sem dados de clientes):
+
+- Lista com colunas Nome, Mostrar em e ações Editar e Excluir. "Todos" é o valor padrão.
+- Formulário: Etiqueta, Cor, Mostrar em (multiseleção) e Pré-visualização.
+- Tipos de registro em "Mostrar em": Processos e casos, Publicação, Contato, Tarefa, Evento, Histórico manual, Andamento automático, Prazo e Audiência.
+- Nomes de etiqueta agrupam áreas, pastas de cliente ou escritório, pessoas (responsáveis) e equipes.
+
+Diferenças e situação no Holocron:
+
+1. **Mostrar em:** implementado. Sem marcação vale para todos. Os formulários e filtros de Processo, Tarefa e Evento só oferecem as etiquetas válidas para o tipo, e o servidor recusa as demais.
+2. **Tipo de etiqueta:** implementado (Geral, Área, Pasta ou escritório, Pessoa, Equipe). Só classifica a lista; não muda o que a etiqueta marca.
+3. **Publicação, Contato, Caso, Histórico manual e Andamento automático:** aparecem como opções, mas as telas desses registros ainda não usam etiquetas.
+4. **Prazo e Audiência:** têm modelo próprio, mas o formulário ainda não usa etiquetas.
+5. **Pré-visualização:** o Astrea tem; o Holocron não.
+6. **Criação rápida pelo formulário do registro:** a etiqueta nova é criada como Geral (todos os tipos). No Astrea, cor e "Mostrar em" são escolhidos na criação.
