@@ -182,6 +182,24 @@ class ContatoTelasTest extends TestCase
         $this->get(route('clientes.index'))->assertOk()->assertSee($cliente->nome)->assertDontSee('João Araújo');
     }
 
+    public function test_indice_alfabetico_em_contatos_e_clientes(): void
+    {
+        Contato::factory()->create(['nome' => 'Érica Lima']);
+        Contato::factory()->create(['nome' => 'Fábio Souza']);
+        Contato::factory()->cliente()->create(['nome' => 'Empresa Cliente']);
+        Contato::factory()->cliente()->create(['nome' => 'Zeta Cliente']);
+        $numero = Contato::factory()->create(['nome' => '3M do Brasil']);
+
+        $this->actingAs($this->administrador);
+
+        $this->get(route('contatos.index', ['letra' => 'e']))->assertOk()
+            ->assertSee('Érica Lima')->assertSee('Empresa Cliente')->assertDontSee('Fábio Souza')->assertDontSee($numero->nome);
+        $this->get(route('contatos.index', ['letra' => '#']))->assertSee($numero->nome)->assertDontSee('Érica Lima');
+        $this->get(route('clientes.index', ['letra' => 'e']))->assertOk()
+            ->assertSee('Empresa Cliente')->assertDontSee('Érica Lima')->assertDontSee('Zeta Cliente');
+        $this->get(route('contatos.index', ['letra' => 'ab']))->assertSessionHasErrors('letra');
+    }
+
     public function test_busca_do_seletor_devolve_json(): void
     {
         Contato::factory()->create(['nome' => 'Construtora Ávila', 'tipo_pessoa' => TipoPessoa::Juridica, 'cpf_cnpj' => null]);

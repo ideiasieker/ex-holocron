@@ -174,7 +174,13 @@ class AnonimizarAstrea extends Command
                 // Mesmo formato do Astrea: título, linha em branco e detalhe.
                 $l['Descrição'] = $f->randomElement(self::TAREFAS)
                     .(str_contains($l['Descrição'], "\n") ? "\n\n".$f->randomElement(self::DETALHES).' '.rtrim($f->name(), '.').'.' : '');
-                $l['Comentários'] = $this->cadaItem($l['Comentários'], fn () => $f->sentence(10));
+                // Comentários em português; as menções "@[Nome](código)" ficam, com outro nome.
+                $l['Comentários'] = $this->cadaItem($l['Comentários'], function (string $original) use ($f): string {
+                    preg_match_all('/@\[[^\]]+\]\(([^)\s]+)\)/', $original, $mencoes);
+                    $prefixo = implode(' ', array_map(fn (string $codigo): string => '@['.$f->firstName().' '.$f->lastName().']('.$codigo.')', $mencoes[1]));
+
+                    return trim($prefixo.' '.$f->randomElement(self::COMENTARIOS));
+                });
                 break;
 
             case 'Eventos.csv':
@@ -213,6 +219,13 @@ class AnonimizarAstrea extends Command
         'Revisar petição inicial', 'Acompanhar audiência', 'Responder e-mail do cliente', 'Juntar comprovante de pagamento', 'Impugnar laudo pericial',
     ];
 
+    /** Comentários fictícios de tarefas. */
+    private const COMENTARIOS = [
+        'Cliente enviou os documentos por e-mail.', 'Petição protocolada, aguardando despacho.', 'Liguei e deixei recado.', 'Prazo conferido no sistema do tribunal.',
+        'Pode revisar antes de protocolar?', 'Feito, segue o comprovante na pasta.', 'Aguardando retorno do cliente.', 'Audiência confirmada com o cliente.',
+        'Ajustei o texto conforme combinado.', 'Falta a procuração assinada.',
+    ];
+
     /** Detalhes fictícios de tarefas. */
     private const DETALHES = [
         'Conferir os documentos enviados por', 'Combinar os próximos passos com', 'Pedir a cópia assinada para', 'Avisar sobre o prazo a', 'Retornar a ligação de',
@@ -224,7 +237,7 @@ class AnonimizarAstrea extends Command
             return $valor;
         }
 
-        return implode('; ', array_map(fn (string $item): string => trim($item) === '' ? '' : (string) $gerar(), explode('; ', $valor)));
+        return implode('; ', array_map(fn (string $item): string => trim($item) === '' ? '' : (string) $gerar($item), explode('; ', $valor)));
     }
 
     /**

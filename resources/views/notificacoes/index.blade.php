@@ -10,7 +10,11 @@
         @forelse ($notificacoes as $notificacao)
             <article @class(['rounded-card p-4 shadow-suave', 'bg-acento-suave' => $notificacao->read_at === null, 'bg-superficie' => $notificacao->read_at !== null])>
                 <div class="flex flex-wrap items-baseline justify-between gap-2">
-                    <p class="font-medium text-titulo">{{ $notificacao->data['titulo'] ?? 'Aviso' }}</p>
+                    @if (! empty($notificacao->data['url']))
+                        <a href="{{ $notificacao->data['url'] }}" class="font-medium text-titulo hover:underline">{{ $notificacao->data['titulo'] ?? 'Aviso' }}</a>
+                    @else
+                        <p class="font-medium text-titulo">{{ $notificacao->data['titulo'] ?? 'Aviso' }}</p>
+                    @endif
                     <p class="text-xs text-texto-suave">{{ $notificacao->created_at->format('d/m/Y H:i') }}</p>
                 </div>
                 <p class="mt-1 text-sm text-texto">{{ $notificacao->data['mensagem'] ?? '' }}</p>

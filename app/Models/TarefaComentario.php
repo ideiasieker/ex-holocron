@@ -9,7 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Comentário da tarefa, em thread (especificação 8.1).
+ * Comentário da tarefa, em thread (especificação 8.1), com menções "@Nome"
+ * (ids em mencionados, ver App\Support\Mencoes).
  */
 class TarefaComentario extends Model
 {
@@ -18,7 +19,15 @@ class TarefaComentario extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['tarefa_id', 'resposta_a_id', 'autor_id', 'texto'];
+    protected $fillable = ['tarefa_id', 'resposta_a_id', 'autor_id', 'texto', 'mencionados'];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['mencionados' => 'array'];
+    }
 
     /**
      * @return BelongsTo<Tarefa, $this>

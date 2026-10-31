@@ -36,9 +36,11 @@ use App\Models\ProcessoVinculo;
 use App\Models\Publicacao;
 use App\Models\Qualificacao;
 use App\Models\Tarefa;
+use App\Models\TarefaComentario;
 use App\Models\User;
 use App\Support\CpfCnpj;
 use App\Support\Importacao;
+use App\Support\Mencoes;
 use App\Support\NormalizadorBusca;
 use App\Support\NumeroCnj;
 use DateTime;
@@ -172,6 +174,9 @@ class ImportadorAstrea
     /** @var array<string, ?int> código Astrea do usuário => id no Holocron */
     private array $usuarios = [];
 
+    /** @var array<string, int> código Astrea do usuário => id no Holocron (só os achados, sem o padrão) */
+    private array $usuariosAchados = [];
+
     /** @var array<string, string> */
     private array $acoes = [];
 
@@ -270,6 +275,10 @@ class ImportadorAstrea
             }
 
             $this->usuarios[$linha['Código']] = $usuario?->id ?? $usuarioPadrao;
+
+            if ($usuario !== null) {
+                $this->usuariosAchados[$linha['Código']] = $usuario->id;
+            }
         }
     }
 
@@ -626,6 +635,10 @@ class ImportadorAstrea
                     $existente->responsaveis()->syncWithoutDetaching($responsaveis);
                     $this->contar('tarefas atualizadas');
 
+                    if (isset($this->presentes['Comentários'])) {
+                        $this->comentarios($existente, $linha);
+                    }
+
                     return;
                 }
 
@@ -712,7 +725,7 @@ class ImportadorAstrea
                     $evento = Evento::create([
                         ...$vinculo,
                         'titulo' => Str::limit('Audiência: '.($nome ?: 'sem nome'), 250, '…'),
-                        'descricao' => $this->texto($linha['Comentários']),
+                        'descricao' => $this->texto($this->semMarcacao($linha['Comentários'])),
                         'inicio' => $quando,
                         'local' => $this->texto($local, 255),
                         'situacao' => $linha['Status'] === 'Feito' ? SituacaoEvento::Realizado : SituacaoEvento::Agendado,
@@ -738,7 +751,7 @@ class ImportadorAstrea
                     'modalidade' => preg_match('/virtual|videoconf|remot|teams|zoom|meet/', $texto) === 1 ? ModalidadeAudiencia::Remota : ModalidadeAudiencia::Presencial,
                     'local' => $this->texto($local, 255),
                     'situacao' => $linha['Status'] === 'Feito' ? SituacaoAudiencia::Realizada : SituacaoAudiencia::Designada,
-                    'observacoes' => collect([$nome, $linha['Comentários']])->map(fn (string $parte): string => trim($parte))->filter()->implode("\n\n") ?: null,
+                    'observacoes' => collect([$nome, $this->semMarcacao($linha['Comentários'])])->map(fn (string $parte): string => trim($parte))->filter()->implode("\n\n") ?: null,
                     'criado_por' => $responsaveis[0] ?? null,
                 ]);
                 $audiencia->responsaveis()->syncWithoutDetaching($responsaveis);
@@ -1139,11 +1152,105 @@ class ImportadorAstrea
                 continue;
             }
 
-            $comentario = $tarefa->comentarios()->make(['texto' => trim($texto), 'autor_id' => $this->usuarios[$autores[$posicao] ?? ''] ?? null]);
-            $comentario->created_at = $this->data(preg_replace('/ [A-Z]{3,4} (\d{4})$/', ' $1', $datas[$posicao] ?? ''));
+            // Chave estável: tarefa, data e autor (a posição muda se apagarem um comentário no Astrea).
+            $chave = implode('|', [$linha['Código'], $datas[$posicao] ?? '', $autores[$posicao] ?? '']);
+            [$texto, $mencionados] = $this->mencoes($texto);
+            $comentario = $this->achar('comentario', $chave)
+                ?? $this->comentarioDeImportacaoAntiga($tarefa, $autores[$posicao] ?? '', $datas[$posicao] ?? '');
+            $novo = ! $comentario instanceof TarefaComentario || ! $comentario->exists;
+
+            if (! $novo && $this->achar('comentario', $chave) === null) {
+                $this->registrar('comentario', $chave, $comentario);
+            }
+
+            if ($novo) {
+                $comentario = $tarefa->comentarios()->make();
+            }
+
+            $comentario->fill(['texto' => $texto, 'mencionados' => $mencionados ?: null, 'autor_id' => $this->usuarios[$autores[$posicao] ?? ''] ?? null]);
+            $comentario->created_at = $this->dataUtc($datas[$posicao] ?? '') ?? $comentario->created_at;
             $comentario->save();
-            $this->contar('comentários de tarefas');
+
+            if ($novo) {
+                $this->registrar('comentario', $chave, $comentario);
+                $this->contar('comentários de tarefas');
+            } else {
+                $this->contar('comentários atualizados');
+            }
         }
+    }
+
+    /**
+     * Menção do Astrea "@[Nome](código do usuário)" vira "@Nome" (o nome do
+     * usuário no Holocron, quando achado), com o id em mencionados. Sem aviso:
+     * a importação não notifica.
+     *
+     * @return array{0: string, 1: list<int>}
+     */
+    private function mencoes(string $texto): array
+    {
+        $ids = [];
+        $nomes = once(fn () => User::query()->pluck('name', 'id')->all());
+
+        $texto = preg_replace_callback('/@\[([^\]]+)\](?:\(([^)\s]+)\))?/u', function (array $achado) use (&$ids, $nomes): string {
+            $id = isset($achado[2]) ? ($this->usuariosAchados[$achado[2]] ?? null) : null;
+
+            if ($id !== null) {
+                $ids[] = $id;
+
+                return '@'.($nomes[$id] ?? trim($achado[1]));
+            }
+
+            return '@'.trim($achado[1]);
+        }, trim($texto));
+
+        return [$texto, array_values(array_unique([...$ids, ...Mencoes::extrair($texto)]))];
+    }
+
+    /**
+     * Comentário gravado por uma importação anterior a esta versão (sem chave
+     * própria e com a hora em UTC): achado pela tarefa, autor e hora antiga,
+     * para ser corrigido em vez de duplicado.
+     */
+    private function comentarioDeImportacaoAntiga(Tarefa $tarefa, string $autor, string $data): ?TarefaComentario
+    {
+        $horaAntiga = $this->data(preg_replace('/ [A-Z]{3,4} (\d{4})$/', ' $1', trim($data)));
+
+        if ($horaAntiga === null) {
+            return null;
+        }
+
+        return $tarefa->comentarios()
+            ->where('autor_id', $this->usuarios[$autor] ?? null)
+            ->where('created_at', $horaAntiga->format('Y-m-d H:i:s'))
+            ->first();
+    }
+
+    /** Texto sem a marcação de menção do Astrea, para campos sem menções. */
+    private function semMarcacao(string $texto): string
+    {
+        return (string) preg_replace('/@\[([^\]]+)\](?:\([^)\s]+\))?/u', '@$1', $texto);
+    }
+
+    /**
+     * Data dos comentários ("Mon Dec 02 12:49:30 UTC 2024"), em UTC, convertida
+     * para o horário de Brasília, que é como o Holocron guarda.
+     */
+    private function dataUtc(string $valor): ?Carbon
+    {
+        $valor = trim($valor);
+
+        if (preg_match('/^(\w{3} \w{3} \d{2} \d{2}:\d{2}:\d{2}) (?:UTC|GMT) (\d{4})$/', $valor, $partes)) {
+            $data = DateTime::createFromFormat('!D M d H:i:s Y', $partes[1].' '.$partes[2], new DateTimeZone('UTC'));
+
+            if ($data !== false) {
+                $data->setTimezone(new DateTimeZone('America/Sao_Paulo'));
+
+                return Carbon::parse($data->format('Y-m-d H:i:s'), (string) config('app.timezone'));
+            }
+        }
+
+        return $this->data(preg_replace('/ [A-Z]{3,4} (\d{4})$/', ' $1', $valor));
     }
 
     private function telefones(Contato $contato, array $linha): void

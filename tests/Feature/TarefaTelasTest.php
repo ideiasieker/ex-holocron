@@ -194,6 +194,28 @@ class TarefaTelasTest extends TestCase
         $this->actingAs($this->advogado)->get(route('tarefas.show', $tarefa))->assertOk()->assertSee('Use o modelo novo.')->assertSee('Combinado.');
     }
 
+    public function test_mencao_no_comentario_avisa_o_usuario(): void
+    {
+        $tarefa = $this->tarefa();
+        $this->estagiario->update(['name' => 'Bruna Lopes Teixeira']);
+        User::factory()->semDoisFatores()->create(['name' => 'Bruno Carvalho', 'perfil' => Perfil::Advogado]);
+
+        $this->actingAs($this->advogado)->post(route('tarefas.comentarios.store', $tarefa), ['texto' => "@Bruna Lopes Teixeira pode revisar?\n@{$this->advogado->name} anotado"]);
+
+        $comentario = $tarefa->comentarios()->sole();
+        $this->assertEqualsCanonicalizing([$this->estagiario->id, $this->advogado->id], $comentario->mencionados);
+
+        // Só a mencionada é avisada (o autor não), com link para o comentário.
+        $aviso = $this->estagiario->notifications()->sole();
+        $this->assertSame('mencao', $aviso->data['tipo']);
+        $this->assertStringContainsString('#comentario-'.$comentario->id, $aviso->data['url']);
+        $this->assertSame(0, $this->advogado->notifications()->count());
+
+        $this->actingAs($this->estagiario)->get(route('tarefas.show', $tarefa))->assertOk()
+            ->assertSee('<span class="rounded-pill bg-acento-suave px-1 font-medium text-acento-forte">@Bruna Lopes Teixeira</span>', false)
+            ->assertSee('Bruno Carvalho');
+    }
+
     public function test_lista_filtros_quadro_e_restricao(): void
     {
         $minha = $this->tarefa(['descricao' => 'Revisar cálculo']);

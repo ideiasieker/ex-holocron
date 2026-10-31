@@ -79,6 +79,18 @@
         <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold">Buscar</button></noscript>
     </form>
 
+    {{-- Índice alfabético (como no Astrea). Mantém os outros filtros. --}}
+    @php $letraAtual = $filtros['letra'] ?? null; @endphp
+    <nav class="mb-6 flex flex-wrap gap-1" aria-label="Filtrar pela letra inicial">
+        <a href="{{ route($rotaLista, request()->except('letra', 'page')) }}"
+            @class(['rounded-pill px-3 py-1 text-sm', 'bg-acento font-semibold text-titulo' => $letraAtual === null, 'bg-superficie text-texto hover:bg-acento-suave' => $letraAtual !== null])>Todas</a>
+        @foreach ([...range('a', 'z'), '#'] as $letra)
+            <a href="{{ route($rotaLista, [...request()->except('letra', 'page'), 'letra' => $letra]) }}"
+                @if ($letraAtual === $letra) aria-current="true" @endif
+                @class(['min-w-8 rounded-pill px-2 py-1 text-center text-sm uppercase', 'bg-acento font-semibold text-titulo' => $letraAtual === $letra, 'bg-superficie text-texto hover:bg-acento-suave' => $letraAtual !== $letra])>{{ $letra }}</a>
+        @endforeach
+    </nav>
+
     <p class="mb-3 text-sm text-texto-secundario">
         {{ $contatos->total() }} {{ $contatos->total() === 1 ? 'registro' : 'registros' }}
     </p>

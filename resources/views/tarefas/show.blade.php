@@ -154,8 +154,8 @@
 
         <div class="mb-6 space-y-4">
             @forelse ($tarefa->comentarios as $comentario)
-                <article x-data="{ respondendo: false }">
-                    <p class="whitespace-pre-line text-sm">{{ $comentario->texto }}</p>
+                <article id="comentario-{{ $comentario->id }}" x-data="{ respondendo: false }">
+                    <p class="whitespace-pre-line text-sm">{{ \App\Support\Mencoes::destacar($comentario->texto, $comentario->mencionados) }}</p>
                     <p class="mt-1 text-xs text-texto-secundario">
                         {{ $comentario->autor?->name }} · {{ $comentario->created_at->format('d/m/Y H:i') }}
                         <button type="button" class="ml-2 text-acento-forte hover:underline" @click="respondendo = ! respondendo">Responder</button>
@@ -164,8 +164,8 @@
                     @if ($comentario->respostas->isNotEmpty())
                         <div class="ml-6 mt-3 space-y-3 rounded-card bg-areia-clara p-3">
                             @foreach ($comentario->respostas->sortBy('id') as $resposta)
-                                <div>
-                                    <p class="whitespace-pre-line text-sm">{{ $resposta->texto }}</p>
+                                <div id="comentario-{{ $resposta->id }}">
+                                    <p class="whitespace-pre-line text-sm">{{ \App\Support\Mencoes::destacar($resposta->texto, $resposta->mencionados) }}</p>
                                     <p class="mt-1 text-xs text-texto-secundario">{{ $resposta->autor?->name }} · {{ $resposta->created_at->format('d/m/Y H:i') }}</p>
                                 </div>
                             @endforeach
@@ -175,7 +175,7 @@
                     <form x-show="respondendo" x-cloak method="POST" action="{{ route('tarefas.comentarios.store', $tarefa) }}" class="ml-6 mt-3">
                         @csrf
                         <input type="hidden" name="resposta_a_id" value="{{ $comentario->id }}">
-                        <textarea name="texto" rows="2" required maxlength="5000" placeholder="Sua resposta" aria-label="Resposta" class="{{ $areaTexto }}"></textarea>
+                        <x-texto-com-mencoes name="texto" rows="2" placeholder="Sua resposta (use @ para mencionar)" aria-label="Resposta" :class="$areaTexto" />
                         <button type="submit" class="mt-2 {{ $botao }} bg-acento text-titulo hover:bg-acento-texto">Responder</button>
                     </form>
                 </article>
@@ -187,7 +187,7 @@
         <form method="POST" action="{{ route('tarefas.comentarios.store', $tarefa) }}">
             @csrf
             <label for="comentario-texto" class="mb-1 block text-sm font-medium">Novo comentário</label>
-            <textarea id="comentario-texto" name="texto" rows="3" required maxlength="5000" class="{{ $areaTexto }}">{{ old('texto') }}</textarea>
+            <x-texto-com-mencoes id="comentario-texto" name="texto" rows="3" placeholder="Escreva o comentário. Use @ para mencionar alguém." :class="$areaTexto" :valor="old('texto')" />
             @error('texto', 'comentario') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
             <button type="submit" class="mt-2 {{ $botao }} bg-acento text-titulo hover:bg-acento-texto">Comentar</button>
         </form>

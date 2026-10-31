@@ -156,11 +156,16 @@ class ContatoController extends Controller
             'perfil' => ['nullable', 'in:contato,cliente'],
             'situacao' => ['nullable', 'in:ativos,inativos,todos'],
             'ordem' => ['nullable', 'in:nome,recentes'],
+            'letra' => ['nullable', 'regex:/^([a-z]|#)$/'],
         ]);
 
         $consulta = $this->filtrarPorTermo(Contato::query(), (string) ($filtros['q'] ?? ''))
             ->with(['telefones', 'emails'])
             ->when($filtros['tipo'] ?? null, fn (Builder $consulta, string $tipo) => $consulta->where('tipo_pessoa', $tipo))
+            // Índice alfabético (como no Astrea): pela primeira letra do nome, sem acento; "#" é número ou símbolo.
+            ->when($filtros['letra'] ?? null, fn (Builder $consulta, string $letra) => $letra === '#'
+                ? $consulta->whereRaw("substr(nome_busca, 1, 1) not between 'a' and 'z'")
+                : $consulta->where('nome_busca', 'like', $letra.'%'))
             ->when($apenasClientes, fn (Builder $consulta) => $consulta->where('perfil', PerfilContato::Cliente))
             ->when(! $apenasClientes && ($filtros['perfil'] ?? null), fn (Builder $consulta) => $consulta->where('perfil', $filtros['perfil']))
             ->when(($filtros['situacao'] ?? 'ativos') !== 'todos', fn (Builder $consulta) => $consulta->where('ativo', ($filtros['situacao'] ?? 'ativos') === 'ativos'));

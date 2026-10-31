@@ -113,7 +113,11 @@
 
             @forelse ($ultimasNotificacoes as $notificacao)
                 <div @class(['rounded-pill px-3 py-2', 'bg-acento-suave' => $notificacao->read_at === null])>
-                    <p class="text-sm font-medium text-titulo">{{ $notificacao->data['titulo'] ?? 'Aviso' }}</p>
+                    @if (! empty($notificacao->data['url']))
+                        <a href="{{ $notificacao->data['url'] }}" class="text-sm font-medium text-titulo hover:underline">{{ $notificacao->data['titulo'] ?? 'Aviso' }}</a>
+                    @else
+                        <p class="text-sm font-medium text-titulo">{{ $notificacao->data['titulo'] ?? 'Aviso' }}</p>
+                    @endif
                     <p class="text-xs text-texto-secundario">{{ \Illuminate\Support\Str::limit($notificacao->data['mensagem'] ?? '', 120) }}</p>
                     <p class="mt-0.5 text-[0.6875rem] text-texto-suave">{{ $notificacao->created_at->diffForHumans() }}</p>
                 </div>

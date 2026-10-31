@@ -121,7 +121,7 @@ Pedir os documentos
 ao cliente', 'Realizada' => 'Sim', 'Data de vencimento' => '14/01/2025 06:00', 'Processo' => 'P1', 'Prioridade' => 'Média',
                 'Responsável' => 'U1', 'Quem criou' => 'U2', 'Data fim' => '13/01/2025 10:00', 'Data de criação' => '02/12/2024 09:49', 'Listas de tarefa' => 'L1', 'Envolvidos' => 'U3',
                 'Etiquetas' => 'E1', 'Data da última alteração' => '', 'Quem alterou o status' => 'U1',
-                'Comentários' => 'Primeiro; Segundo', 'Data comentário' => 'Mon Dec 02 12:49:30 UTC 2024; Thu Jan 09 14:04:51 UTC 2025', 'Autor comentário' => 'U1; U1',
+                'Comentários' => 'Primeiro @[Pablo Antigo](U1) veja; Segundo', 'Data comentário' => 'Mon Dec 02 12:49:30 UTC 2024; Thu Jan 09 14:04:51 UTC 2025', 'Autor comentário' => 'U1; U1',
             ]],
             'Eventos.csv' => [['Código' => 'EV1', 'Data de início' => '19/03/2026', 'Data de término' => '19/03/2026', 'Hora de início' => '09:00 ', 'Hora de fim' => ' 10:00', 'Dia inteiro' => 'Não',
                 'Descrição' => 'Reunião', 'Detalhes' => '', 'Responsável' => 'U1', 'Quem criou' => 'U1', 'Status' => 'Feito', 'Processo' => 'P3', 'Etiquetas' => '', 'Envolvidos' => '']],
@@ -165,6 +165,10 @@ ao cliente', 'Realizada' => 'Sim', 'Data de vencimento' => '14/01/2025 06:00', '
         $tarefa = Tarefa::query()->firstOrFail();
         $this->assertSame(SituacaoTarefa::Concluida, $tarefa->situacao);
         $this->assertSame(2, $tarefa->comentarios()->count());
+        $primeiro = $tarefa->comentarios()->oldest('id')->firstOrFail();
+        $this->assertSame('Primeiro @'.$pablo->name.' veja', $primeiro->texto);
+        $this->assertSame([$pablo->id], $primeiro->mencionados);
+        $this->assertSame('2024-12-02 09:49:30', $primeiro->created_at->format('Y-m-d H:i:s'));
         $this->assertSame($importado->id, $tarefa->processo_id);
 
         // Título e detalhe separados; usuário achado pelo nome do contato; etiqueta com a cor do Astrea.
@@ -204,6 +208,7 @@ ao cliente', $tarefa->detalhes);
         $this->assertSame(1, Processo::query()->count());
         $this->assertSame(3, Contato::query()->count());
         $this->assertSame(2, Tarefa::query()->count());
+        $this->assertSame(2, $tarefa->comentarios()->count());
         $this->assertSame(1, Andamento::query()->count());
         $this->assertSame(2, Publicacao::query()->count());
     }

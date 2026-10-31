@@ -17,13 +17,16 @@ use App\Models\Tarefa;
 use App\Models\TarefaComentario;
 use App\Models\User;
 use App\Notifications\TarefaAguardandoConferencia;
+use App\Support\Avisos;
 use App\Support\Gatilhos;
+use App\Support\Mencoes;
 use App\Support\NormalizadorBusca;
 use Carbon\CarbonInterface;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use LogicException;
 
 /**
@@ -336,11 +339,27 @@ class Tarefas
             throw new LogicException('Esse comentário não é desta tarefa.');
         }
 
-        return $tarefa->comentarios()->create([
+        $mencionados = Mencoes::extrair($texto);
+
+        $comentario = $tarefa->comentarios()->create([
             'autor_id' => $autor->id,
             'texto' => trim($texto),
+            'mencionados' => $mencionados ?: null,
             'resposta_a_id' => $respostaA,
         ]);
+
+        // Quem foi mencionado (e vê a tarefa) recebe um aviso com o link.
+        $avisar = User::query()->whereIn('id', $mencionados)->whereKeyNot($autor->id)->where('ativo', true)->get()
+            ->filter(fn (User $usuario): bool => $tarefa->visivelPara($usuario));
+
+        foreach ($avisar as $usuario) {
+            Avisos::paraUsuario($usuario, 'mencao', "{$autor->name} mencionou você", '"'.Str::limit($tarefa->descricao, 80).'": '.Str::limit(trim($texto), 200), [
+                'tarefa_id' => $tarefa->id,
+                'url' => route('tarefas.show', $tarefa).'#comentario-'.$comentario->id,
+            ]);
+        }
+
+        return $comentario;
     }
 
     private function listaPadrao(string $nome): ListaTarefa
