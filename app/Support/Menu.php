@@ -156,9 +156,9 @@ class Menu
                 'icone' => 'financeiro',
                 'estado' => 'fechado',
                 'itens' => [
-                    ['rotulo' => 'Livro Caixa', 'modulo' => Modulo::Financeiro],
-                    ['rotulo' => 'Honorários', 'modulo' => Modulo::Financeiro],
-                    ['rotulo' => 'Lançamentos', 'modulo' => Modulo::Financeiro],
+                    ['rotulo' => 'Livro Caixa', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.livro-caixa'],
+                    ['rotulo' => 'Honorários', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.honorarios'],
+                    ['rotulo' => 'Lançamentos', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.lancamentos'],
                 ],
             ],
             [

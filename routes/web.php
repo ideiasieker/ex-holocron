@@ -22,6 +22,7 @@ use App\Http\Controllers\ContatoController;
 use App\Http\Controllers\CronometroController;
 use App\Http\Controllers\EmConstrucaoController;
 use App\Http\Controllers\EventoController;
+use App\Http\Controllers\FinanceiroController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\NotificacaoController;
 use App\Http\Controllers\PrazoAudienciaController;
@@ -82,6 +83,25 @@ Route::middleware('auth')->group(function () {
     Route::post('/cronometro/parar', [CronometroController::class, 'parar'])->name('cronometro.parar');
     Route::post('/cronometro/iniciar', [TimesheetController::class, 'iniciar'])->name('cronometro.iniciar');
     Route::get('/timesheet', [TimesheetController::class, 'index'])->name('timesheet.index');
+
+    // Financeiro (bloco D)
+    Route::middleware('can:financeiro.acessar')->prefix('/financeiro')->name('financeiro.')->controller(FinanceiroController::class)->group(function () {
+        Route::get('/lancamentos', 'lancamentos')->name('lancamentos');
+        Route::get('/lancamentos/novo', 'novo')->name('lancamentos.novo');
+        Route::post('/lancamentos', 'store')->name('lancamentos.store');
+        Route::get('/lancamentos/{lancamento}', 'show')->name('lancamentos.show');
+        Route::post('/lancamentos/{lancamento}/informar', 'informar')->name('lancamentos.informar');
+        Route::post('/lancamentos/{lancamento}/pagar', 'pagar')->name('lancamentos.pagar');
+        Route::post('/lancamentos/{lancamento}/regra', 'regra')->name('lancamentos.regra');
+        Route::get('/honorarios', 'honorarios')->name('honorarios');
+        Route::post('/honorarios/{linha}/pagar', 'pagarHonorario')->name('honorarios.pagar');
+        Route::get('/regras/nova', 'novaRegra')->name('regras.nova');
+        Route::post('/regras', 'salvarRegra')->name('regras.store');
+        Route::get('/regras/{regra}/editar', 'editarRegra')->name('regras.editar');
+        Route::put('/regras/{regra}', 'salvarRegra')->name('regras.update');
+        Route::get('/livro-caixa', 'livroCaixa')->name('livro-caixa');
+        Route::post('/bloqueios/{bloqueio}/liberar', 'liberarBloqueio')->name('bloqueios.liberar');
+    });
     Route::post('/timesheet', [TimesheetController::class, 'store'])->name('timesheet.store');
     Route::delete('/timesheet/{timesheet}', [TimesheetController::class, 'destroy'])->name('timesheet.destroy');
 
