@@ -1147,13 +1147,18 @@ class ImportadorAstrea
             $datas = [$datas[0] ?? ''];
         }
 
+        $repeticoes = [];
+
         foreach ($textos as $posicao => $texto) {
             if (trim($texto) === '') {
                 continue;
             }
 
             // Chave estável: tarefa, data e autor (a posição muda se apagarem um comentário no Astrea).
-            $chave = $linha['Código'].':'.substr(hash('sha256', ($datas[$posicao] ?? '').'|'.($autores[$posicao] ?? '')), 0, 16);
+            // Mesmo autor e mesma hora na mesma tarefa: a ordem entre eles desempata.
+            $base = ($datas[$posicao] ?? '').'|'.($autores[$posicao] ?? '');
+            $repeticoes[$base] = ($repeticoes[$base] ?? 0) + 1;
+            $chave = $linha['Código'].':'.substr(hash('sha256', $base.'|'.$repeticoes[$base]), 0, 16);
             [$texto, $mencionados] = $this->mencoes($texto);
             $comentario = $this->achar('comentario', $chave)
                 ?? $this->comentarioDeImportacaoAntiga($tarefa, $autores[$posicao] ?? '', $datas[$posicao] ?? '');
