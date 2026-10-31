@@ -1,0 +1,117 @@
+@php
+    $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none';
+@endphp
+
+<x-layouts.app titulo="Casos">
+    <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <p class="max-w-2xl text-texto-secundario">
+            Trabalho jurídico antes do processo. Nasce do aceite de uma proposta no atendimento ou é aberto direto, e pode virar processo.
+        </p>
+
+        @can('casos.criar')
+            <a href="{{ route('casos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Novo caso</a>
+        @endcan
+    </div>
+
+    {{-- Busca contínua (especificação 8.8): recarrega a página 300 ms depois da última tecla, a partir do 2º caractere. --}}
+    <form
+        method="GET"
+        action="{{ route('casos.index') }}"
+        class="mb-6 flex flex-wrap items-end gap-3 rounded-card bg-superficie p-4 shadow-suave"
+        x-data="{ enviar() { const termo = this.$refs.termo.value.trim(); if (termo.length === 0 || termo.length >= 2) { this.$root.submit(); } } }"
+    >
+        <div class="min-w-64 flex-1">
+            <label for="q" class="mb-1 block text-sm font-medium">Buscar</label>
+            <input
+                id="q"
+                name="q"
+                x-ref="termo"
+                value="{{ $filtros['q'] ?? '' }}"
+                placeholder="Nome do envolvido ou descrição"
+                autocomplete="off"
+                @if (filled($filtros['q'] ?? null)) autofocus onfocus="this.setSelectionRange(this.value.length, this.value.length)" @endif
+                @input.debounce.300ms="enviar()"
+                class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto"
+            >
+        </div>
+
+        <div>
+            <label for="situacao" class="mb-1 block text-sm font-medium">Situação</label>
+            <select id="situacao" name="situacao" @change="$root.submit()" class="{{ $seletor }}">
+                <option value="">Todas</option>
+                @foreach ($situacoes as $situacao)
+                    <option value="{{ $situacao->value }}" @selected(($filtros['situacao'] ?? '') === $situacao->value)>{{ $situacao->rotulo() }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        {{-- Filtro Convertidos, sem duplicar registro (D-23b, D40). --}}
+        <div>
+            <label for="convertidos" class="mb-1 block text-sm font-medium">Convertidos</label>
+            <select id="convertidos" name="convertidos" @change="$root.submit()" class="{{ $seletor }}">
+                <option value="">Todos</option>
+                <option value="sim" @selected(($filtros['convertidos'] ?? '') === 'sim')>Só convertidos em processo</option>
+                <option value="nao" @selected(($filtros['convertidos'] ?? '') === 'nao')>Ainda não convertidos</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="responsavel" class="mb-1 block text-sm font-medium">Responsável</label>
+            <select id="responsavel" name="responsavel" @change="$root.submit()" class="{{ $seletor }}">
+                <option value="">Todos</option>
+                @foreach ($usuarios as $usuario)
+                    <option value="{{ $usuario->id }}" @selected((int) ($filtros['responsavel'] ?? 0) === $usuario->id)>{{ $usuario->name }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div>
+            <label for="area" class="mb-1 block text-sm font-medium">Área</label>
+            <select id="area" name="area" @change="$root.submit()" class="{{ $seletor }}">
+                <option value="">Todas</option>
+                @foreach ($areas as $area)
+                    <option value="{{ $area->id }}" @selected((int) ($filtros['area'] ?? 0) === $area->id)>{{ $area->nome }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold">Buscar</button></noscript>
+    </form>
+
+    <p class="mb-3 text-sm text-texto-secundario">
+        {{ $casos->total() }} {{ $casos->total() === 1 ? 'caso' : 'casos' }}
+    </p>
+
+    <section class="space-y-2">
+        @forelse ($casos as $caso)
+            @php
+                $cliente = $caso->contatos->firstWhere('pivot.principal', true) ?? $caso->contatos->first();
+            @endphp
+            <a href="{{ route('casos.show', $caso) }}" class="block rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
+                <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
+                    <div class="min-w-64 flex-1">
+                        <p class="font-semibold text-titulo">{{ $cliente?->nome ?? 'Sem cliente' }}</p>
+                        <p class="text-sm text-texto-secundario">{{ \Illuminate\Support\Str::limit($caso->descricao, 140) }}</p>
+                    </div>
+
+                    <p class="w-32 text-sm">{{ $caso->area?->nome ?? '—' }}</p>
+                    <p class="w-48 truncate text-sm">{{ $caso->responsaveis->pluck('name')->implode(', ') }}</p>
+
+                    <div class="flex flex-wrap gap-2">
+                        @if ($caso->acessoRestrito())
+                            <span class="rounded-pill bg-areia px-3 py-1 text-xs">{{ $caso->nivel_acesso->rotulo() }}</span>
+                        @endif
+                        @if ($caso->foiConvertido())
+                            <span class="rounded-pill bg-acento-suave px-3 py-1 text-xs font-medium text-acento-forte">Convertido</span>
+                        @endif
+                        <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $caso->situacao->rotulo() }}</span>
+                    </div>
+                </div>
+            </a>
+        @empty
+            <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhum caso encontrado.</p>
+        @endforelse
+    </section>
+
+    <div class="mt-6">{{ $casos->links() }}</div>
+</x-layouts.app>

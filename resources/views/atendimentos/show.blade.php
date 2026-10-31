@@ -147,7 +147,14 @@
                     <h3 class="mb-1 mt-4 text-xs text-texto-secundario">Caso aberto</h3>
                     <ul class="space-y-1 text-sm">
                         @foreach ($atendimento->casos as $caso)
-                            <li>{{ \Illuminate\Support\Str::limit($caso->descricao, 100) }} <span class="text-texto-secundario">· {{ $caso->situacao->rotulo() }}</span></li>
+                            <li>
+                                @can('ver-registro', $caso)
+                                    <a href="{{ route('casos.show', $caso) }}" class="text-acento-forte hover:underline">{{ \Illuminate\Support\Str::limit($caso->descricao, 100) }}</a>
+                                @else
+                                    Caso de acesso restrito
+                                @endcan
+                                <span class="text-texto-secundario">· {{ $caso->situacao->rotulo() }}</span>
+                            </li>
                         @endforeach
                     </ul>
                 @endif

@@ -8,12 +8,18 @@ namespace App\Enums;
 enum EventoCaso: string
 {
     case Aberto = 'aberto';
+    case SituacaoAlterada = 'situacao_alterada';
+    case ContatoVinculado = 'contato_vinculado';
+    case ContatoDesvinculado = 'contato_desvinculado';
     case ConvertidoEmProcesso = 'convertido_em_processo';
 
     public function rotulo(): string
     {
         return match ($this) {
             self::Aberto => 'Caso aberto',
+            self::SituacaoAlterada => 'Situação alterada',
+            self::ContatoVinculado => 'Envolvido incluído',
+            self::ContatoDesvinculado => 'Envolvido retirado',
             self::ConvertidoEmProcesso => 'Convertido em processo',
         };
     }

@@ -26,7 +26,7 @@ trait VinculaContatos
     public function contatos(): BelongsToMany
     {
         return $this->belongsToMany(Contato::class, $this->tabelaDeContatos())
-            ->withPivot(['qualificacao_id', 'polo', 'principal'])
+            ->withPivot(['id', 'qualificacao_id', 'polo', 'principal'])
             ->withTimestamps();
     }
 

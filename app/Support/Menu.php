@@ -135,7 +135,7 @@ class Menu
                 'estado' => 'aberto',
                 'itens' => [
                     ['rotulo' => 'Atendimento', 'modulo' => Modulo::Atendimento, 'rota' => 'atendimentos.index'],
-                    ['rotulo' => 'Casos', 'modulo' => Modulo::Casos],
+                    ['rotulo' => 'Casos', 'modulo' => Modulo::Casos, 'rota' => 'casos.index'],
                     ['rotulo' => 'Clientes', 'modulo' => Modulo::Clientes, 'rota' => 'clientes.index'],
                     ['rotulo' => 'Processos', 'modulo' => Modulo::Processos],
                     ['rotulo' => 'Publicações', 'modulo' => Modulo::Publicacoes],

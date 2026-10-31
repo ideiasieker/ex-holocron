@@ -9,6 +9,7 @@ use App\Models\AtendimentoDocumento;
 use App\Models\AtendimentoProposta;
 use App\Services\Atendimentos;
 use App\Services\Tarefas;
+use App\Support\Dinheiro;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -36,7 +37,7 @@ class AtendimentoFichaController extends Controller
             'condicoes' => ['nullable', 'string', 'max:5000'],
         ]);
 
-        $dados['valor'] = $this->valorEmReais($dados['valor']);
+        $dados['valor'] = Dinheiro::paraDecimal($dados['valor']);
 
         if ($dados['valor'] === null) {
             return back()->withErrors(['valor' => 'Informe o valor em reais, por exemplo 1.500,00.'], 'proposta')->withInput();
@@ -153,27 +154,6 @@ class AtendimentoFichaController extends Controller
         );
 
         return $this->voltar($atendimento, 'tarefas', 'Tarefa criada.');
-    }
-
-    /**
-     * "1.500,00", "1500,5" ou "1500" viram 1500.00. Valor inválido vira null.
-     */
-    private function valorEmReais(string $texto): ?string
-    {
-        $limpo = str_replace(['R$', ' ', "\u{00A0}"], '', trim($texto));
-
-        if (str_contains($limpo, ',')) {
-            $limpo = str_replace(['.', ','], ['', '.'], $limpo);
-        } elseif (preg_match('/^\d{1,3}(\.\d{3})+$/', $limpo) === 1) {
-            // "1.500" é mil e quinhentos, não um e meio.
-            $limpo = str_replace('.', '', $limpo);
-        }
-
-        if (! is_numeric($limpo) || (float) $limpo < 0) {
-            return null;
-        }
-
-        return number_format((float) $limpo, 2, '.', '');
     }
 
     private function voltar(Atendimento $atendimento, string $aba, string $mensagem): RedirectResponse

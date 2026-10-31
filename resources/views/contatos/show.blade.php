@@ -212,12 +212,17 @@
 
         {{-- Casos --}}
         <section x-show="aba === 'casos'" x-cloak class="space-y-2">
+            @can('casos.criar')
+                <div class="flex justify-end">
+                    <a href="{{ route('casos.create', ['contato' => $contato->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Novo caso</a>
+                </div>
+            @endcan
             @forelse ($casos as $caso)
-                <article class="flex flex-wrap items-center gap-4 rounded-card bg-superficie p-4 shadow-suave">
+                <a href="{{ route('casos.show', $caso) }}" class="flex flex-wrap items-center gap-4 rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
                     <p class="min-w-64 flex-1">{{ \Illuminate\Support\Str::limit($caso->descricao, 160) }}</p>
                     <span class="text-sm text-texto-secundario">{{ $qualificacoes[$caso->pivot->qualificacao_id] ?? '' }}</span>
                     <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $caso->situacao->rotulo() }}</span>
-                </article>
+                </a>
             @empty
                 <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhum caso.</p>
             @endforelse

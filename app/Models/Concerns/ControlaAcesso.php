@@ -6,6 +6,8 @@ use App\Enums\NivelAcesso;
 use App\Enums\Perfil;
 use App\Models\Equipe;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Eixo registro de caso e processo (núcleo D-57, D-59, D-66, D-70; modelo
@@ -20,6 +22,40 @@ use App\Models\User;
  */
 trait ControlaAcesso
 {
+    /**
+     * A mesma regra de visivelPara(), na consulta: a lista pagina só o que o
+     * usuário pode ver.
+     *
+     * @param  Builder<static>  $query
+     */
+    public function scopeVisiveisPara(Builder $query, User $usuario): void
+    {
+        if (in_array($usuario->perfil, [Perfil::Administrador, Perfil::AdvogadoPrincipal], true)) {
+            return;
+        }
+
+        $temSegredo = in_array('segredo_justica', $this->getFillable(), true);
+        $equipes = DB::table('equipe_usuario')->where('usuario_id', $usuario->id)->pluck('equipe_id')->all();
+
+        $query->where(function (Builder $visiveis) use ($usuario, $temSegredo, $equipes): void {
+            $visiveis->where(function (Builder $publicos) use ($temSegredo): void {
+                $publicos->where('nivel_acesso', NivelAcesso::Publico);
+
+                if ($temSegredo) {
+                    $publicos->where('segredo_justica', false);
+                }
+            })
+                ->orWhereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereKey($usuario->id))
+                ->orWhere(function (Builder $daEquipe) use ($temSegredo, $equipes): void {
+                    $daEquipe->where('nivel_acesso', NivelAcesso::Equipe)->whereIn('equipe_id', $equipes);
+
+                    if ($temSegredo) {
+                        $daEquipe->where('segredo_justica', false);
+                    }
+                });
+        });
+    }
+
     public function acessoRestrito(): bool
     {
         return $this->nivel_acesso !== NivelAcesso::Publico || (bool) ($this->segredo_justica ?? false);

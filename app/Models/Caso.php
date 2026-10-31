@@ -8,6 +8,7 @@ use App\Enums\NivelAcesso;
 use App\Enums\SituacaoCaso;
 use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\ControlaAcesso;
+use App\Models\Concerns\NormalizaBusca;
 use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
 use App\Models\Concerns\VinculaContatos;
@@ -29,7 +30,7 @@ use Illuminate\Support\Facades\Auth;
 class Caso extends Model
 {
     /** @use HasFactory<CasoFactory> */
-    use Auditavel, ControlaAcesso, HasFactory, RegistraExclusao, TemCodigoPublico, VinculaContatos;
+    use Auditavel, ControlaAcesso, HasFactory, NormalizaBusca, RegistraExclusao, TemCodigoPublico, VinculaContatos;
 
     /**
      * Valores padrão iguais aos do banco, já disponíveis antes de recarregar.
@@ -90,6 +91,38 @@ class Caso extends Model
                 );
             }
         });
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function camposPesquisaveis(): array
+    {
+        return ['descricao'];
+    }
+
+    /**
+     * @return HasMany<Tarefa, $this>
+     */
+    public function tarefas(): HasMany
+    {
+        return $this->hasMany(Tarefa::class);
+    }
+
+    /**
+     * @return BelongsTo<Equipe, $this>
+     */
+    public function equipe(): BelongsTo
+    {
+        return $this->belongsTo(Equipe::class);
+    }
+
+    /**
+     * @return BelongsTo<RegraRateio, $this>
+     */
+    public function regraRateio(): BelongsTo
+    {
+        return $this->belongsTo(RegraRateio::class);
     }
 
     protected function tabelaDeContatos(): string

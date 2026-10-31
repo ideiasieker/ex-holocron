@@ -9,6 +9,8 @@ use App\Http\Controllers\Auth\RecuperarSenhaController;
 use App\Http\Controllers\Auth\RedefinirSenhaController;
 use App\Http\Controllers\Auth\SegurancaController;
 use App\Http\Controllers\BuscaGlobalController;
+use App\Http\Controllers\CasoController;
+use App\Http\Controllers\CasoFichaController;
 use App\Http\Controllers\Configuracoes\ListaAuxiliarController;
 use App\Http\Controllers\ContatoController;
 use App\Http\Controllers\CronometroController;
@@ -75,6 +77,17 @@ Route::middleware('auth')->group(function () {
             Route::delete('/documentos/{documento}', 'removerDocumento')->name('documentos.destroy');
             Route::post('/registros', 'adicionarRegistro')->name('registros.store');
             Route::post('/tarefas', 'criarTarefa')->name('tarefas.store');
+        });
+    });
+
+    // Casos (Fase 3, bloco B2).
+    Route::middleware('can:casos.acessar')->group(function () {
+        Route::resource('casos', CasoController::class);
+
+        Route::prefix('/casos/{caso}')->name('casos.')->controller(CasoFichaController::class)->group(function () {
+            Route::post('/envolvidos', 'vincular')->name('envolvidos.store');
+            Route::delete('/envolvidos/{vinculo}', 'desvincular')->whereNumber('vinculo')->name('envolvidos.destroy');
+            Route::post('/converter', 'converter')->name('converter');
         });
     });
 

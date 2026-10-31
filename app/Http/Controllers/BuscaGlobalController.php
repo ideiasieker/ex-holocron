@@ -68,17 +68,16 @@ class BuscaGlobalController extends Controller
 
         if (Gate::forUser($usuario)->allows(Modulo::Casos->value.'.acessar')) {
             $grupos[] = $this->grupo('Casos', Caso::query()
+                ->visiveisPara($usuario)
                 ->where(function (Builder $consulta) use ($termo): void {
                     $consulta->whereHas('contatos', fn (Builder $contatos) => $contatos->pesquisar($termo))
-                        ->orWhere('descricao', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $termo).'%');
+                        ->orWhere(fn (Builder $descricao) => $descricao->pesquisar($termo));
                 })
-                ->latest('id')->limit(self::POR_GRUPO * 3)->get()
-                ->filter(fn (Caso $caso): bool => Gate::forUser($usuario)->allows('ver-registro', $caso))
-                ->take(self::POR_GRUPO)
+                ->latest('id')->limit(self::POR_GRUPO)->get()
                 ->map(fn (Caso $caso): array => [
                     'titulo' => Str::limit($caso->descricao, 60),
                     'detalhe' => $caso->situacao->rotulo(),
-                    'url' => route('em-construcao', 'juridico-casos'),
+                    'url' => route('casos.show', $caso),
                 ]));
         }
 

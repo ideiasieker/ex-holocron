@@ -29,3 +29,14 @@ Diferenças entre o que foi implementado nas páginas do menu e os documentos de
 | 16 | Núcleo D-87: aceite cria o caso | Qualquer versão pode ser aceita, uma vez só. O aceite exige permissão de criar casos, preenche o resultado "Caso aberto" quando vazio e grava um registro | — | Aceita pelo administrador, 30/10/2026 |
 | 17 | Especificação 8.1: o campo financeiro alimenta a geração do contrato | Os dados ficam prontos na proposta aceita. A geração do contrato fica para Documentos (bloco G) | — | Pendente para G |
 | 18 | Convenção: toda coluna de busca tem índice | A descrição do atendimento é texto longo; no MySQL o índice é de prefixo (191 caracteres) | Limite do MySQL para texto | Aceita pelo administrador, 30/10/2026 |
+
+## Casos (bloco B2)
+
+| # | Documento | Implementado | Motivo | Decisão |
+|---|---|---|---|---|
+| 19 | Núcleo D-73: envolvidos vindos da consulta pública do processo | Por enquanto só a entrada manual. A consulta pública vem com o DataJud (Fase 4) | Integração é da Fase 4 | Pendente para a Fase 4 |
+| 20 | D40: histórico registra a abertura e a conversão | Também registra mudança de situação e inclusão ou retirada de envolvido, com autor, data e hora | Histórico completo do caso | Implementação |
+| 21 | Núcleo D-68: caso tem pelo menos um contato | O caso não fica sem cliente: retirar o último cliente é bloqueado. Se o principal sai, o próximo cliente passa a principal | O cliente principal recebe as comunicações | Implementação |
+| 22 | D17: a regra de rateio é escolhida em campo próprio | Escolhida na edição do caso por Administrador, Advogado Principal ou Financeiro (D51). Ao escolher, vale para os honorários do caso ainda sem regra e o aviso de regra pendente sai dos não lidos. Escolhida, não volta a ficar pendente. Os demais veem só "Escolhida" ou "Pendente" | Regras visíveis só a quem as gere | Implementação |
+| 23 | D39: conversão em processo | A conversão pede tipo, número CNJ (judicial), área (obrigatória no processo), tribunal, instância, órgão julgador, distribuição, tipo de ação e valor da causa. Exige permissão de criar processos. O link para a ficha do processo entra no B3 | — | Implementação |
+| 24 | Núcleo D-75: situações do caso | O caso nasce Aberto; a situação muda na edição | — | Implementação |
