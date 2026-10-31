@@ -33,6 +33,11 @@ class Prazos
     public const AVISO_VENCIMENTO = 'prazo_vencendo';
 
     /**
+     * Antecedência do aviso de prazo, em dias úteis (D55).
+     */
+    public const DIAS_UTEIS_DE_AVISO = 2;
+
+    /**
      * @param  array<string, mixed>  $dados
      */
     public function criar(array $dados, User $autor, Publicacao|Andamento|null $origem = null): Prazo
@@ -114,14 +119,13 @@ class Prazos
     }
 
     /**
-     * Aviso ao responsável no dia útil anterior ao fim do prazo, uma vez por
-     * versão (núcleo D-27, D-87a: sem outro lembrete).
+     * Aviso ao responsável dois dias úteis antes do fim do prazo, uma vez por
+     * versão (D55, ajusta o "um dia antes" da núcleo D-27; D-87a: sem outro lembrete).
      */
     public function avisarVencimentos(): int
     {
         $amanha = today()->addDay();
-        $proximoUtil = DiasUteis::somar(today(), 1);
-        $limite = $proximoUtil->greaterThan($amanha) ? $proximoUtil : $amanha;
+        $limite = DiasUteis::somar(today(), self::DIAS_UTEIS_DE_AVISO);
         $avisados = 0;
 
         Prazo::query()

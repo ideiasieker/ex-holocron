@@ -70,15 +70,12 @@ class Audiencias
             throw new LogicException('Esta audiência já tem resultado.');
         }
 
-        if ($situacao === SituacaoAudiencia::Realizada && blank($resultado)) {
-            throw new LogicException('Conte o que aconteceu na audiência realizada.');
-        }
-
+        // Realizada: as anotações são opcionais. Adiada ou cancelada: o motivo é obrigatório.
         if ($situacao !== SituacaoAudiencia::Realizada && blank($resultado)) {
             throw new LogicException('Informe o motivo.');
         }
 
-        $audiencia->update(['situacao' => $situacao, 'resultado' => trim((string) $resultado)]);
+        $audiencia->update(['situacao' => $situacao, 'resultado' => filled($resultado) ? trim($resultado) : null]);
 
         return $audiencia;
     }

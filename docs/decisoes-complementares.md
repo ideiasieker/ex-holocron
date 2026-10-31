@@ -197,6 +197,12 @@ Decidida pelo administrador em 30/10/2026 (Fase 3, bloco B4). Ajusta a núcleo D
 - O advogado do escritório usa a OAB do próprio cadastro de usuário; nesse caso, basta dizer quem recebe.
 - Publicação com processo cadastrado pelo mesmo número CNJ é vinculada sozinha e aparece na linha do tempo do processo (ajusta a D42).
 
+## D55 — Aviso de prazo e audiência
+Decidida pelo administrador em 30/10/2026 (Fase 3, bloco C2). Ajusta a núcleo D-27 e a D-86a.
+- O aviso de prazo ao responsável vem dois dias úteis antes do fim, uma vez por versão do prazo.
+- Audiência realizada não exige relato; tem um campo de anotações opcional. Adiada ou cancelada exige o motivo.
+- Ao criar audiência, o sistema sugere tarefas conforme o tipo (conciliação, instrução, una, julgamento, oitiva) e o polo do cliente, com os prazos da lei citados; o usuário escolhe, ajusta a data e cria.
+
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.
 - `emails_sincronizados`: incluir `direcao` (recebido ou enviado), `alias_id`, `usuario_id`, `thread_id`, `processo_id` (nullable) e `lixeira` (soft delete).

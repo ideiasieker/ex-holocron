@@ -36,13 +36,35 @@
         <p class="mb-6 rounded-pill bg-red-50 px-4 py-3 text-sm text-red-700">{{ $message }}</p>
     @enderror
 
-    {{-- Ao criar audiência, o sistema sugere uma tarefa (núcleo D-16). --}}
-    @if ($sugerirTarefa && auth()->user()->can('tarefas.criar'))
-        <section x-data="{ visivel: true }" x-show="visivel" class="mb-6 flex flex-wrap items-center gap-4 rounded-card bg-acento-suave p-6">
-            <p class="flex-1 text-sm"><span class="font-semibold text-titulo">Criar uma tarefa de preparação para esta audiência?</span> Sugestão, não obrigatória.</p>
-            <a href="{{ route('tarefas.create', array_filter(['processo' => $audiencia->processo?->codigo_publico, 'caso' => $audiencia->caso?->codigo_publico])) }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Criar tarefa</a>
-            <button type="button" @click="visivel = false" class="rounded-pill px-3 py-2 text-sm hover:bg-superficie">Agora não</button>
-        </section>
+    {{-- Tarefas sugeridas conforme o tipo da audiência e o lado do cliente (núcleo D-16). --}}
+    @if ($sugestoes !== [] && auth()->user()->can('tarefas.criar'))
+        <details class="mb-6 rounded-card bg-acento-suave p-6" @if ($sugerirTarefa || $errors->sugestoes->any()) open @endif>
+            <summary class="cursor-pointer font-semibold text-titulo">Tarefas sugeridas para esta audiência</summary>
+            <p class="mt-2 text-xs text-texto-secundario">
+                Lado do cliente: {{ $poloCliente?->rotulo() ?? 'não informado (informe o polo do cliente nas partes do processo)' }}. Marque, ajuste a data e crie. Os prazos citados não substituem o prazo processual.
+            </p>
+            @if ($errors->sugestoes->any())
+                <p class="mt-2 text-sm text-red-700">{{ $errors->sugestoes->first() }}</p>
+            @endif
+            <form method="POST" action="{{ route('audiencias.tarefas', $audiencia) }}" class="mt-4 space-y-3">
+                @csrf
+                @foreach ($sugestoes as $sugestao)
+                    <div class="flex flex-wrap items-start gap-3 rounded-card bg-superficie p-3">
+                        <input type="hidden" name="sugestoes[{{ $sugestao['chave'] }}][criar]" value="0">
+                        <input type="checkbox" name="sugestoes[{{ $sugestao['chave'] }}][criar]" value="1" checked aria-label="Criar: {{ $sugestao['descricao'] }}" class="mt-2 accent-acento-forte">
+                        <div class="min-w-64 flex-1">
+                            <input name="sugestoes[{{ $sugestao['chave'] }}][descricao]" value="{{ $sugestao['descricao'] }}" maxlength="255" aria-label="Descrição" class="{{ $campo }}">
+                            @if ($sugestao['detalhes'])
+                                <p class="mt-1 text-xs text-texto-secundario">{{ $sugestao['detalhes'] }}</p>
+                            @endif
+                        </div>
+                        <input type="date" name="sugestoes[{{ $sugestao['chave'] }}][data]" value="{{ $sugestao['data']->format('Y-m-d') }}" aria-label="Data" class="rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none">
+                        <span class="rounded-pill bg-areia-clara px-3 py-2 text-xs">{{ $sugestao['prioridade']->rotulo() }}</span>
+                    </div>
+                @endforeach
+                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Criar as tarefas marcadas</button>
+            </form>
+        </details>
     @endif
 
     <div class="grid gap-6 lg:grid-cols-3">
@@ -65,7 +87,7 @@
                 {!! $dado('Observações', $audiencia->observacoes) !!}
                 @if ($audiencia->resultado)
                     <div class="sm:col-span-3">
-                        <dt class="text-xs text-texto-secundario">Resultado</dt>
+                        <dt class="text-xs text-texto-secundario">{{ $audiencia->situacao === \App\Enums\SituacaoAudiencia::Realizada ? 'Anotações' : 'Motivo' }}</dt>
                         <dd class="whitespace-pre-line text-sm">{{ $audiencia->resultado }}</dd>
                     </div>
                 @endif
@@ -106,7 +128,7 @@
                             <label class="flex items-center gap-2"><input type="radio" name="situacao" value="adiada" x-model="situacao" class="accent-acento-forte"> Adiada</label>
                             <label class="flex items-center gap-2"><input type="radio" name="situacao" value="cancelada" x-model="situacao" class="accent-acento-forte"> Cancelada</label>
                         </div>
-                        <textarea name="resultado" rows="3" maxlength="10000" :placeholder="situacao === 'realizada' ? 'O que aconteceu na audiência' : 'Motivo'" aria-label="Resultado" class="{{ $areaTexto }}">{{ old('resultado') }}</textarea>
+                        <textarea name="resultado" rows="3" maxlength="10000" :placeholder="situacao === 'realizada' ? 'Anotações (opcional)' : 'Motivo (obrigatório)'" aria-label="Anotações ou motivo" class="{{ $areaTexto }}">{{ old('resultado') }}</textarea>
                         <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Registrar</button>
                     </form>
                     <p class="mt-2 text-xs text-texto-secundario">Com nova data, use "Redesignar".</p>

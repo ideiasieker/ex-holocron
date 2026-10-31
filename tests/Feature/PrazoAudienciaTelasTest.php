@@ -15,6 +15,7 @@ use App\Models\EstadoPrazo;
 use App\Models\Prazo;
 use App\Models\Processo;
 use App\Models\SolicitacaoRemarcacao;
+use App\Models\Tarefa;
 use App\Models\User;
 use App\Services\FluxoJuridico;
 use App\Services\Prazos;
@@ -129,15 +130,15 @@ class PrazoAudienciaTelasTest extends TestCase
 
     public function test_aviso_no_dia_util_anterior_ao_fim_uma_vez(): void
     {
-        // Sexta, 06/11/2026: o prazo de segunda, 09/11, é avisado hoje.
+        // Sexta, 06/11/2026: dois dias úteis à frente vão até terça, 10/11 (D55).
         Carbon::setTestNow('2026-11-06 07:00:00');
         $prazo = $this->prazo(['data_fim' => '2026-11-09']);
-        $this->prazo(['descricao' => 'Outro', 'data_fim' => '2026-11-12']);
+        $this->prazo(['descricao' => 'Terça', 'data_fim' => '2026-11-10']);
+        $this->prazo(['descricao' => 'Quinta', 'data_fim' => '2026-11-12']);
 
-        $this->assertSame(1, app(Prazos::class)->avisarVencimentos());
+        $this->assertSame(2, app(Prazos::class)->avisarVencimentos());
         $this->assertSame(0, app(Prazos::class)->avisarVencimentos());
-        $aviso = $this->advogado->notifications()->where('data->tipo', Prazos::AVISO_VENCIMENTO)->sole();
-        $this->assertSame($prazo->id, $aviso->data['prazo_id']);
+        $this->assertTrue($this->advogado->notifications()->where('data->tipo', Prazos::AVISO_VENCIMENTO)->where('data->prazo_id', $prazo->id)->exists());
 
         Carbon::setTestNow();
     }
@@ -161,9 +162,14 @@ class PrazoAudienciaTelasTest extends TestCase
         $this->assertSame(1, $serie->pluck('serie')->unique()->count());
         $this->assertSame(7, (int) $serie[0]->data_hora->diffInDays($serie[1]->data_hora));
 
-        // Resultado: realizada exige o relato.
-        $this->actingAs($this->advogado)->post(route('audiencias.resultado', $serie[0]), ['situacao' => 'realizada'])->assertSessionHasErrors('resultado', null, 'resultado');
-        $this->actingAs($this->advogado)->post(route('audiencias.resultado', $serie[0]), ['situacao' => 'realizada', 'resultado' => 'Ouvidas duas testemunhas.'])->assertSessionHasNoErrors();
+        // Sugestões de tarefa pelo tipo (instrução) e criação das marcadas.
+        $this->actingAs($this->advogado)->get(route('audiencias.show', $serie[0]))->assertOk()->assertSee('Intimar as testemunhas');
+        $this->actingAs($this->advogado)->post(route('audiencias.tarefas', $serie[0]), ['sugestoes' => ['roteiro' => ['criar' => 1], 'confirmar' => ['criar' => 0]]])->assertSessionHasNoErrors();
+        $this->assertSame(1, Tarefa::query()->where('processo_id', $this->processo->id)->count());
+
+        // Realizada sem anotações; adiada exige o motivo.
+        $this->actingAs($this->advogado)->post(route('audiencias.resultado', $serie[2]), ['situacao' => 'adiada'])->assertSessionHasErrors('resultado', null, 'resultado');
+        $this->actingAs($this->advogado)->post(route('audiencias.resultado', $serie[0]), ['situacao' => 'realizada'])->assertSessionHasNoErrors();
         $this->assertSame(SituacaoAudiencia::Realizada, $serie[0]->fresh()->situacao);
 
         // Redesignar: o administrador remarca direto; nasce outra ligada à anterior.

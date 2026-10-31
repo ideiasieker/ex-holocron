@@ -85,6 +85,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('audiencias', AudienciaController::class)->only(['create', 'store', 'show', 'update', 'destroy']);
         Route::post('/audiencias/{audiencia}/resultado', [AudienciaController::class, 'resultado'])->name('audiencias.resultado');
         Route::post('/audiencias/{audiencia}/remarcar', [AudienciaController::class, 'remarcar'])->name('audiencias.remarcar');
+        Route::post('/audiencias/{audiencia}/tarefas', [AudienciaController::class, 'criarTarefas'])->name('audiencias.tarefas');
 
         Route::post('/remarcacoes/{solicitacao}/decidir', RemarcacaoController::class)->whereNumber('solicitacao')->name('remarcacoes.decidir');
     });

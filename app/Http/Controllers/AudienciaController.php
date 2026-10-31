@@ -11,10 +11,13 @@ use App\Models\Processo;
 use App\Models\User;
 use App\Services\Audiencias;
 use App\Services\Remarcacoes;
+use App\Services\Tarefas;
+use App\Support\TarefasDaAudiencia;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -115,6 +118,8 @@ class AudienciaController extends Controller
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'modalidades' => ModalidadeAudiencia::cases(),
             'sugerirTarefa' => (bool) $request->session()->get('sugerir_tarefa'),
+            'sugestoes' => $audiencia->situacao === SituacaoAudiencia::Designada ? TarefasDaAudiencia::para($audiencia) : [],
+            'poloCliente' => TarefasDaAudiencia::poloDoCliente($audiencia),
         ]);
     }
 
@@ -194,6 +199,50 @@ class AudienciaController extends Controller
         $this->remarcacoes->pedir($audiencia, $novos, $dados['motivo'], $request->user());
 
         return redirect()->route('audiencias.show', $audiencia)->with('status', 'Pedido de remarcação enviado ao administrador e ao advogado principal.');
+    }
+
+    /**
+     * Cria as tarefas escolhidas entre as sugeridas para a audiência (núcleo D-16).
+     */
+    public function criarTarefas(Request $request, Audiencia $audiencia, Tarefas $tarefas): RedirectResponse
+    {
+        Gate::authorize('tarefas.criar');
+        $this->exigirVisivel($request->user(), $audiencia);
+
+        $sugestoes = collect(TarefasDaAudiencia::para($audiencia))->keyBy('chave');
+
+        $dados = $request->validateWithBag('sugestoes', [
+            'sugestoes' => ['required', 'array'],
+            'sugestoes.*.criar' => ['nullable', 'boolean'],
+            'sugestoes.*.descricao' => ['nullable', 'string', 'max:255'],
+            'sugestoes.*.data' => ['nullable', 'date', 'after_or_equal:today'],
+        ], ['sugestoes.*.data.after_or_equal' => 'A data da tarefa não pode ser anterior a hoje.']);
+
+        $escolhidas = collect($dados['sugestoes'])->filter(fn (array $item, string $chave): bool => ! empty($item['criar']) && $sugestoes->has($chave));
+
+        if ($escolhidas->isEmpty()) {
+            return back()->withErrors(['sugestoes' => 'Marque ao menos uma tarefa.'], 'sugestoes');
+        }
+
+        $responsaveis = $audiencia->responsaveis()->pluck('users.id')->all();
+
+        DB::transaction(function () use ($escolhidas, $sugestoes, $tarefas, $audiencia, $responsaveis, $request): void {
+            foreach ($escolhidas as $chave => $item) {
+                $sugestao = $sugestoes[$chave];
+
+                $tarefas->criarTarefaDaAudiencia(
+                    $audiencia,
+                    filled($item['descricao'] ?? null) ? trim($item['descricao']) : $sugestao['descricao'],
+                    filled($item['data'] ?? null) ? Carbon::parse($item['data']) : $sugestao['data'],
+                    $sugestao['prioridade'],
+                    $sugestao['detalhes'] ?: null,
+                    $responsaveis,
+                    $request->user(),
+                );
+            }
+        });
+
+        return redirect()->route('audiencias.show', $audiencia)->with('status', $escolhidas->count() === 1 ? 'Tarefa criada.' : "{$escolhidas->count()} tarefas criadas.");
     }
 
     public function destroy(Request $request, Audiencia $audiencia): RedirectResponse

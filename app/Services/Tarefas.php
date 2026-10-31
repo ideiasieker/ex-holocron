@@ -9,6 +9,7 @@ use App\Enums\Perfil;
 use App\Enums\PrioridadeTarefa;
 use App\Enums\SituacaoTarefa;
 use App\Models\Atendimento;
+use App\Models\Audiencia;
 use App\Models\Caso;
 use App\Models\ListaTarefa;
 use App\Models\Publicacao;
@@ -260,6 +261,25 @@ class Tarefas
             'lista_id' => $this->listaPadrao('Publicações')->id,
             'prioridade' => PrioridadeTarefa::Media,
             'processo_id' => $publicacao->processo_id,
+        ], $responsaveis, $autor);
+    }
+
+    /**
+     * Tarefa escolhida entre as sugeridas para a audiência (núcleo D-16).
+     * Fica na lista "Audiências", ligada ao processo ou caso da audiência.
+     *
+     * @param  list<int>  $responsaveis
+     */
+    public function criarTarefaDaAudiencia(Audiencia $audiencia, string $descricao, CarbonInterface $data, PrioridadeTarefa $prioridade, ?string $detalhes, array $responsaveis, User $autor): Tarefa
+    {
+        return $this->criar([
+            'descricao' => $descricao,
+            'detalhes' => $detalhes,
+            'data' => $data->toDateString(),
+            'lista_id' => $this->listaPadrao('Audiências')->id,
+            'prioridade' => $prioridade,
+            'processo_id' => $audiencia->processo_id,
+            'caso_id' => $audiencia->processo_id === null ? $audiencia->caso_id : null,
         ], $responsaveis, $autor);
     }
 
