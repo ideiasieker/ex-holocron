@@ -12,7 +12,7 @@
         'informacoes' => 'Informações',
         'partes' => 'Partes ('.$processo->contatos->count().')',
         'equipe' => 'Equipe',
-        'andamentos' => 'Andamentos ('.$processo->andamentos->count().')',
+        'andamentos' => 'Linha do tempo ('.$linhaDoTempo->count().')',
         'agenda' => 'Prazos e audiências ('.($processo->prazos->count() + $processo->audiencias->count()).')',
         'tarefas' => 'Tarefas ('.$processo->tarefas->count().')',
     ];
@@ -380,13 +380,27 @@
                 </form>
             @endif
 
-            @forelse ($processo->andamentos as $andamento)
-                <article class="rounded-card bg-superficie p-4 shadow-suave">
-                    <p class="whitespace-pre-line text-sm">{{ $andamento->descricao }}</p>
-                    <p class="mt-1 text-xs text-texto-secundario">{{ $andamento->data->format('d/m/Y H:i') }} · {{ $andamento->fonte === \App\Enums\FontePublicacao::Manual ? 'manual' : $andamento->fonte->value }}</p>
-                </article>
+            {{-- Linha do tempo: andamentos e publicações, do mais recente ao mais antigo. --}}
+            @forelse ($linhaDoTempo as $item)
+                @if ($item instanceof \App\Models\Publicacao)
+                    <a href="{{ route('publicacoes.show', $item) }}" class="block rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
+                        <p class="mb-1 flex flex-wrap gap-2 text-xs">
+                            <span class="rounded-pill bg-acento-suave px-2 text-acento-forte">Publicação</span>
+                            @if ($item->tipo_ato) <span class="rounded-pill bg-areia-clara px-2">{{ $item->tipo_ato }}</span> @endif
+                            <span class="rounded-pill bg-areia-clara px-2">{{ $item->situacao->rotulo() }}</span>
+                        </p>
+                        <p class="text-sm">{{ \Illuminate\Support\Str::limit((string) $item->conteudo, 400) }}</p>
+                        <p class="mt-1 text-xs text-texto-secundario">{{ $item->data_disponibilizacao?->format('d/m/Y') ?? $item->coletado_em->format('d/m/Y') }} · {{ $item->tribunal }}{{ $item->orgao ? ' · '.$item->orgao : '' }}</p>
+                    </a>
+                @else
+                    <article class="rounded-card bg-superficie p-4 shadow-suave">
+                        <p class="mb-1 text-xs"><span class="rounded-pill bg-areia-clara px-2">Andamento</span></p>
+                        <p class="whitespace-pre-line text-sm">{{ $item->descricao }}</p>
+                        <p class="mt-1 text-xs text-texto-secundario">{{ $item->data->format('d/m/Y H:i') }} · {{ $item->fonte === \App\Enums\FontePublicacao::Manual ? 'manual' : $item->fonte->rotulo() }}</p>
+                    </article>
+                @endif
             @empty
-                <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhum andamento.</p>
+                <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nada na linha do tempo ainda.</p>
             @endforelse
         </div>
 

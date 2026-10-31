@@ -75,6 +75,11 @@ class Publicacao extends Model
     protected static function booted(): void
     {
         static::saving(function (Publicacao $publicacao): void {
+            // Processo já cadastrado com o mesmo número CNJ: vínculo automático (decisão do administrador, 30/10/2026).
+            if (! $publicacao->exists && $publicacao->processo_id === null) {
+                $publicacao->processo_id = $publicacao->processoComOMesmoNumero()?->id;
+            }
+
             $publicacao->hash_conteudo = hash('sha256', trim((string) $publicacao->conteudo));
             $publicacao->vinculo = $publicacao->processo_id === null ? VinculoPublicacao::Pendente : VinculoPublicacao::Vinculada;
             $publicacao->chave_deduplicacao = implode('|', [
@@ -111,9 +116,14 @@ class Publicacao extends Model
      */
     public function processoJaCadastrado(): bool
     {
+        return $this->processoComOMesmoNumero() !== null;
+    }
+
+    public function processoComOMesmoNumero(): ?Processo
+    {
         $numero = preg_replace('/\D/', '', (string) $this->numero_processo_bruto);
 
-        return $numero !== '' && Processo::query()->where('numero_cnj', $numero)->exists();
+        return $numero === '' ? null : Processo::query()->where('numero_cnj', $numero)->first();
     }
 
     /**

@@ -14,6 +14,7 @@ use App\Models\Concerns\NormalizaBusca;
 use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
 use App\Models\Concerns\VinculaContatos;
+use App\Services\Publicacoes;
 use App\Support\Avisos;
 use App\Support\Gatilhos;
 use App\Support\NumeroCnj;
@@ -98,6 +99,13 @@ class Processo extends Model
 
             if ($processo->tipo === TipoProcesso::Judicial && ! NumeroCnj::valido($processo->numero_cnj)) {
                 throw NumeroCnjInvalidoException::para($processo->numero_cnj);
+            }
+        });
+
+        // Publicações que chegaram antes do cadastro, com o mesmo número, são vinculadas sozinhas.
+        static::saved(function (Processo $processo): void {
+            if ($processo->numero_cnj !== null && ($processo->wasRecentlyCreated || $processo->wasChanged('numero_cnj'))) {
+                app(Publicacoes::class)->vincularPendentes($processo);
             }
         });
 
@@ -228,6 +236,14 @@ class Processo extends Model
     public function andamentos(): HasMany
     {
         return $this->hasMany(Andamento::class)->orderByDesc('data')->orderByDesc('id');
+    }
+
+    /**
+     * @return HasMany<Publicacao, $this>
+     */
+    public function publicacoes(): HasMany
+    {
+        return $this->hasMany(Publicacao::class);
     }
 
     /**

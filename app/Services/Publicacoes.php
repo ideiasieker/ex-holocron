@@ -9,6 +9,7 @@ use App\Models\Processo;
 use App\Models\Publicacao;
 use App\Models\User;
 use App\Support\DiasUteis;
+use App\Support\NumeroCnj;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Carbon;
@@ -50,6 +51,34 @@ class Publicacoes
             ->where('data->tipo', 'publicacao_sem_processo')
             ->where('data->publicacao_id', $publicacao->id)
             ->update(['read_at' => now()]);
+    }
+
+    /**
+     * Processo cadastrado ou com o número CNJ corrigido: recolhe as
+     * publicações que esperavam por ele (decisão do administrador, 30/10/2026).
+     */
+    public function vincularPendentes(Processo $processo): int
+    {
+        if ($processo->numero_cnj === null) {
+            return 0;
+        }
+
+        $vinculadas = 0;
+
+        Publicacao::query()
+            ->whereNull('processo_id')
+            ->where('situacao', SituacaoPublicacao::NaoTratada)
+            ->whereIn('numero_processo_bruto', array_filter([$processo->numero_cnj, NumeroCnj::formatar($processo->numero_cnj)]))
+            ->each(function (Publicacao $publicacao) use ($processo, &$vinculadas): void {
+                try {
+                    $this->vincular($publicacao, $processo);
+                    $vinculadas++;
+                } catch (LogicException) {
+                    // A mesma publicação já está no processo: fica para análise na lista.
+                }
+            });
+
+        return $vinculadas;
     }
 
     /**

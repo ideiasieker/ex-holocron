@@ -15,6 +15,7 @@ use App\Models\ClasseProcessual;
 use App\Models\Contato;
 use App\Models\Equipe;
 use App\Models\Processo;
+use App\Models\Publicacao;
 use App\Models\Qualificacao;
 use App\Models\RegraRateio;
 use App\Models\User;
@@ -230,8 +231,17 @@ class ProcessoController extends Controller
             ->filter()
             ->values();
 
+        // Linha do tempo: andamentos e publicações juntos, do mais recente ao mais antigo.
+        $linhaDoTempo = $processo->andamentos
+            ->concat($processo->publicacoes()->get())
+            ->sortByDesc(fn ($item): string => $item instanceof Publicacao
+                ? ($item->data_disponibilizacao ?? $item->coletado_em)->format('Y-m-d').' 23:59:59'
+                : $item->data->format('Y-m-d H:i:s'))
+            ->values();
+
         return view('processos.show', [
             'processo' => $processo,
+            'linhaDoTempo' => $linhaDoTempo,
             'alertas' => $alertas,
             'importante' => $processo->marcadoComoImportantePor()->whereKey($usuario->id)->exists(),
             'qualificacoes' => Qualificacao::withTrashed()->orderBy('nome')->get(),

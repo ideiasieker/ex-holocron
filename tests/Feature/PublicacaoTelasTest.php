@@ -59,13 +59,36 @@ class PublicacaoTelasTest extends TestCase
         ]);
     }
 
-    public function test_sem_processo_sugere_o_cadastrado_e_vincula_com_confirmacao(): void
+    public function test_com_processo_cadastrado_vincula_sozinha_e_entra_na_linha_do_tempo(): void
     {
-        $publicacao = $this->publicacao(['numero_processo_bruto' => '00012340420268190001']);
-        $this->assertNull($publicacao->processo_id);
+        $publicacao = $this->publicacao(['numero_processo_bruto' => self::CNJ, 'conteudo' => 'Designada audiência de conciliação.']);
 
-        $this->actingAs($this->advogado)->get(route('publicacoes.show', $publicacao))
-            ->assertOk()->assertSee('Vincular a este processo');
+        $this->assertSame($this->processo->id, $publicacao->processo_id);
+        $this->assertSame(0, $this->administrador->notifications()->where('data->tipo', 'publicacao_sem_processo')->count());
+
+        $this->actingAs($this->advogado)->get(route('processos.show', $this->processo))
+            ->assertOk()->assertSee('Designada audiência de conciliação.')->assertSee(route('publicacoes.show', $publicacao));
+    }
+
+    public function test_processo_cadastrado_depois_recolhe_as_publicacoes(): void
+    {
+        $publicacao = $this->publicacao(['numero_processo_bruto' => '0005678-83.2026.8.19.0000']);
+        $this->assertNull($publicacao->processo_id);
+        $this->assertSame(1, $this->administrador->notifications()->whereNull('read_at')->where('data->tipo', 'publicacao_sem_processo')->count());
+
+        $novo = app(FluxoJuridico::class)->abrirProcesso(
+            Contato::factory()->create(),
+            ['tipo' => TipoProcesso::Judicial, 'numero_cnj' => '0005678-83.2026.8.19.0000', 'area_id' => $this->processo->area_id],
+        );
+
+        $this->assertSame($novo->id, $publicacao->fresh()->processo_id);
+        $this->assertSame(0, $this->administrador->notifications()->whereNull('read_at')->where('data->tipo', 'publicacao_sem_processo')->count());
+    }
+
+    public function test_vinculo_manual_quando_o_numero_nao_bate(): void
+    {
+        $publicacao = $this->publicacao(['numero_processo_bruto' => 'Proc. 1234/2026']);
+        $this->assertNull($publicacao->processo_id);
 
         $this->actingAs($this->advogado)->post(route('publicacoes.vincular', $publicacao), ['processo_id' => $this->processo->id])->assertRedirect();
         $this->assertSame($this->processo->id, $publicacao->fresh()->processo_id);
