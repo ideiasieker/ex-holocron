@@ -3,15 +3,18 @@
 namespace App\Services;
 
 use App\Enums\AcaoAuditoria;
+use App\Enums\Perfil;
 use App\Enums\SituacaoAudiencia;
 use App\Enums\SituacaoSolicitacao;
 use App\Models\Audiencia;
 use App\Models\Prazo;
 use App\Models\SolicitacaoRemarcacao;
 use App\Models\User;
+use App\Notifications\Aviso;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Notification;
 use LogicException;
 
 /**
@@ -47,6 +50,47 @@ class Remarcacoes
             'solicitante_id' => $solicitante->id,
             'situacao' => SituacaoSolicitacao::Pendente,
         ]);
+    }
+
+    /**
+     * Quem decide (Administrador ou Advogado Principal) remarca direto: o
+     * pedido e a aprovação ficam registrados juntos (núcleo D-85a).
+     *
+     * @param  array<string, mixed>  $dadosPropostos
+     */
+    public function remarcarDireto(Prazo|Audiencia $referencia, array $dadosPropostos, string $motivo, User $decisor): SolicitacaoRemarcacao
+    {
+        if (Gate::forUser($decisor)->denies('aprovar-remarcacao')) {
+            throw new AuthorizationException('Só Administrador ou Advogado Principal remarca (núcleo D-85a). Faça um pedido de remarcação.');
+        }
+
+        return DB::transaction(fn (): SolicitacaoRemarcacao => $this->decidir(
+            $this->solicitar($referencia, $dadosPropostos, $motivo, $decisor),
+            true,
+            $decisor,
+            'Remarcação feita direto por quem decide.',
+        ));
+    }
+
+    /**
+     * Pedido de remarcação: avisa quem decide.
+     *
+     * @param  array<string, mixed>  $dadosPropostos
+     */
+    public function pedir(Prazo|Audiencia $referencia, array $dadosPropostos, string $motivo, User $solicitante): SolicitacaoRemarcacao
+    {
+        $solicitacao = $this->solicitar($referencia, $dadosPropostos, $motivo, $solicitante);
+        $descricao = $referencia instanceof Prazo ? "do prazo \"{$referencia->descricao}\"" : 'da audiência de '.$referencia->data_hora?->format('d/m/Y H:i');
+
+        Notification::send(
+            User::query()->where('ativo', true)->whereIn('perfil', [Perfil::Administrador, Perfil::AdvogadoPrincipal])->whereKeyNot($solicitante->id)->get(),
+            new Aviso('remarcacao_pedida', 'Pedido de remarcação', "{$solicitante->name} pediu a remarcação {$descricao}. Motivo: {$motivo}", [
+                'solicitacao_id' => $solicitacao->id,
+                $referencia instanceof Prazo ? 'prazo_id' : 'audiencia_id' => $referencia->id,
+            ]),
+        );
+
+        return $solicitacao;
     }
 
     /**

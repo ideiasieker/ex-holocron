@@ -147,7 +147,7 @@ class Menu
                 'icone' => 'prazos',
                 'estado' => 'unico',
                 'itens' => [
-                    ['rotulo' => 'Prazos e Audiências', 'modulo' => Modulo::PrazosAudiencias],
+                    ['rotulo' => 'Prazos e Audiências', 'modulo' => Modulo::PrazosAudiencias, 'rota' => 'prazos-audiencias.index'],
                 ],
             ],
             [

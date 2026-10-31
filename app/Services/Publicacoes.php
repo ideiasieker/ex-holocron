@@ -8,7 +8,6 @@ use App\Models\Audiencia;
 use App\Models\Processo;
 use App\Models\Publicacao;
 use App\Models\User;
-use App\Support\DiasUteis;
 use App\Support\NumeroCnj;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Notifications\DatabaseNotification;
@@ -194,9 +193,7 @@ class Publicacoes
 
         $fim = filled($dados['data_fim'] ?? null)
             ? Carbon::parse($dados['data_fim'])
-            : ($dados['tipo_contagem'] === TipoContagem::DiasUteis->value
-                ? DiasUteis::somar($inicio, $dias, $processo->tribunal ?? $publicacao->tribunal)
-                : $inicio->copy()->addDays($dias));
+            : Prazos::calcularFim($inicio, $dias, TipoContagem::from($dados['tipo_contagem']), $processo->tribunal ?? $publicacao->tribunal);
 
         $this->prazos->criar([
             'descricao' => $dados['descricao'],

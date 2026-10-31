@@ -404,14 +404,19 @@
             @endforelse
         </div>
 
-        {{-- Prazos e audiências (as telas próprias vêm no bloco C) --}}
+        {{-- Prazos e audiências do processo --}}
         <div x-show="aba === 'agenda'" x-cloak class="grid gap-6 lg:grid-cols-2">
             <section class="rounded-card bg-superficie p-6 shadow-suave">
-                <h2 class="mb-4 font-semibold text-titulo">Prazos</h2>
+                <div class="mb-4 flex items-center justify-between">
+                    <h2 class="font-semibold text-titulo">Prazos</h2>
+                    @can('prazos_audiencias.criar')
+                        <a href="{{ route('prazos.create', ['processo' => $processo->codigo_publico]) }}" class="text-sm text-acento-forte hover:underline">+ Novo prazo</a>
+                    @endcan
+                </div>
                 <ul class="space-y-2 text-sm">
                     @forelse ($processo->prazos->sortBy('data_fim') as $prazo)
                         <li>
-                            <span class="font-medium">{{ $prazo->data_fim?->format('d/m/Y') }}</span> · {{ $prazo->descricao }}
+                            <a href="{{ route('prazos.show', $prazo) }}" class="font-medium text-acento-forte hover:underline">{{ $prazo->data_fim?->format('d/m/Y') }} · {{ $prazo->descricao }}</a>
                             <span class="text-texto-secundario">· {{ $prazo->estado?->nome }} · {{ $prazo->responsavel?->name }}</span>
                         </li>
                     @empty
@@ -420,11 +425,16 @@
                 </ul>
             </section>
             <section class="rounded-card bg-superficie p-6 shadow-suave">
-                <h2 class="mb-4 font-semibold text-titulo">Audiências</h2>
+                <div class="mb-4 flex items-center justify-between">
+                    <h2 class="font-semibold text-titulo">Audiências</h2>
+                    @can('prazos_audiencias.criar')
+                        <a href="{{ route('audiencias.create', ['processo' => $processo->codigo_publico]) }}" class="text-sm text-acento-forte hover:underline">+ Nova audiência</a>
+                    @endcan
+                </div>
                 <ul class="space-y-2 text-sm">
                     @forelse ($processo->audiencias->sortBy('data_hora') as $audiencia)
                         <li>
-                            <span class="font-medium">{{ $audiencia->data_hora?->format('d/m/Y H:i') }}</span> · {{ $audiencia->tipo?->rotulo() }}
+                            <a href="{{ route('audiencias.show', $audiencia) }}" class="font-medium text-acento-forte hover:underline">{{ $audiencia->data_hora?->format('d/m/Y H:i') }} · {{ $audiencia->tipo?->rotulo() }}</a>
                             <span class="text-texto-secundario">· {{ $audiencia->situacao?->rotulo() }}</span>
                         </li>
                     @empty

@@ -80,3 +80,17 @@ Diferenças entre o que foi implementado nas páginas do menu e os documentos de
 | 47 | D06: cancelada é evento de negócio, não exclusão | "Cancelar" (quem criou, Administrador ou Advogado Principal, com motivo visível) e "Excluir" (só Administrador e Advogado Principal, com motivo, para tarefa criada por engano) ficam separados | — | Aceita pelo administrador, 30/10/2026 |
 | 48 | Especificação 8.1, Agenda: "Tarefas sem data" no painel lateral | Toda tarefa tem data (núcleo D-42). Não existe tarefa sem data; o painel sai da Agenda (C3) | Confirmado pelo administrador | Administrador, 30/10/2026 |
 | 49 | Núcleo D-54: painel de atrasos conta só tarefas a concluir | Fica para a Área de Trabalho (C5). A lista já tem o filtro "Só atrasadas" | — | Pendente para C5 |
+
+## Prazos e Audiências (bloco C2)
+
+| # | Documento | Implementado | Motivo | Decisão |
+|---|---|---|---|---|
+| 50 | Núcleo D-85a: remarcação só pelo advogado principal ou administrador; qualquer usuário cria a solicitação | Quem decide remarca direto (o pedido e a aprovação ficam registrados juntos, na auditoria). Os demais enviam o pedido, que avisa administradores e advogados principais; eles aprovam ou recusam na aba "Pedidos de remarcação" ou na ficha. O pedido não é editado nem apagado | Evita pedido e aprovação em duas telas para quem decide | Implementação |
+| 51 | Núcleo D-84 e D43: estados do prazo | O estado muda na ficha, por quem edita no módulo; não gera versão (só datas e responsável geram, D08) e fica na auditoria. "Perdido" não é automático: prazo aberto com o fim passado aparece como "Atrasado" (e já bloqueia honorários, D20) | O advogado confirma a perda | Implementação |
+| 52 | Núcleo D-27 e D-87a: aviso um dia antes, sem outro lembrete | Aviso ao responsável no dia útil anterior ao fim (sexta-feira para o prazo de segunda), uma vez por versão do prazo, pelo comando diário das 7h | Fim de semana não tem quem leia | Implementação |
+| 53 | Núcleo D-86a: resultado realizada, adiada ou redesignada, com campos próprios | Realizada (relato obrigatório), adiada e cancelada (motivo obrigatório). Redesignar é a remarcação: a audiência fica "redesignada" e nasce a nova, ligada a ela, com os mesmos responsáveis | — | Implementação |
+| 54 | Núcleo D-35: audiência recorrente | Até 52 ocorrências, com intervalo em dias; cada uma é uma audiência própria, com situação e resultado, ligadas pela série | — | Implementação |
+| 55 | Núcleo D-16: ao criar audiência, o sistema sugere a tarefa | A ficha da audiência nova pergunta "Criar uma tarefa de preparação?" e abre a tarefa já ligada ao processo ou caso | — | Implementação |
+| 56 | Núcleo D-85a | Data, local, link e modalidade da audiência só mudam pela remarcação; responsáveis, órgão e observações são editados na ficha. Audiência nova precisa ser no futuro | — | Implementação |
+| 57 | Núcleo D-34, D-37, D-39, D-40, D-41: lembrete automático ao cliente, status de envio e erro sem canal | Dependem do envio por WhatsApp e e-mail (Fase 4) | Integração é da Fase 4 | Pendente para a Fase 4 |
+| 58 | Núcleo D-11: audiência listada em Audiências e na Agenda | Lista em Prazos e Audiências; a Agenda vem no C3 | — | Pendente para C3 |

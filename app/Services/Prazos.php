@@ -2,11 +2,18 @@
 
 namespace App\Services;
 
+use App\Enums\SituacaoPrazo;
 use App\Enums\SituacaoPublicacao;
+use App\Enums\TipoContagem;
 use App\Models\Andamento;
+use App\Models\EstadoPrazo;
 use App\Models\Prazo;
 use App\Models\Publicacao;
 use App\Models\User;
+use App\Support\Avisos;
+use App\Support\DiasUteis;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -23,6 +30,8 @@ use LogicException;
  */
 class Prazos
 {
+    public const AVISO_VENCIMENTO = 'prazo_vencendo';
+
     /**
      * @param  array<string, mixed>  $dados
      */
@@ -76,6 +85,72 @@ class Prazos
 
             return $prazo;
         });
+    }
+
+    /**
+     * Data final em dias úteis (com os feriados do tribunal) ou corridos. O
+     * cálculo final é do advogado responsável (núcleo D-10).
+     */
+    public static function calcularFim(CarbonInterface $inicio, int $dias, TipoContagem $contagem, ?string $tribunal = null): Carbon
+    {
+        return $contagem === TipoContagem::DiasUteis
+            ? DiasUteis::somar($inicio, $dias, $tribunal)
+            : Carbon::parse($inicio)->addDays($dias);
+    }
+
+    /**
+     * Estado do prazo: aberto, cumprido, perdido, suspenso, cancelado ou outro
+     * cadastrado (núcleo D-84; D43). A mudança fica na auditoria.
+     */
+    public function mudarEstado(Prazo $prazo, EstadoPrazo $estado, User $autor): Prazo
+    {
+        if (! $estado->ativo) {
+            throw new LogicException('Este estado está desativado.');
+        }
+
+        $prazo->update(['estado_id' => $estado->id]);
+
+        return $prazo;
+    }
+
+    /**
+     * Aviso ao responsável no dia útil anterior ao fim do prazo, uma vez por
+     * versão (núcleo D-27, D-87a: sem outro lembrete).
+     */
+    public function avisarVencimentos(): int
+    {
+        $amanha = today()->addDay();
+        $proximoUtil = DiasUteis::somar(today(), 1);
+        $limite = $proximoUtil->greaterThan($amanha) ? $proximoUtil : $amanha;
+        $avisados = 0;
+
+        Prazo::query()
+            ->with(['responsavel', 'processo'])
+            ->where('estado_id', EstadoPrazo::doSistema(SituacaoPrazo::Aberto)->id)
+            ->whereDate('data_fim', '>=', $amanha)
+            ->whereDate('data_fim', '<=', $limite)
+            ->each(function (Prazo $prazo) use (&$avisados): void {
+                $jaAvisado = $prazo->responsavel->notifications()
+                    ->where('data->tipo', self::AVISO_VENCIMENTO)
+                    ->where('data->prazo_id', $prazo->id)
+                    ->where('data->versao', $prazo->versao)
+                    ->exists();
+
+                if ($jaAvisado || ! $prazo->responsavel->ativo) {
+                    return;
+                }
+
+                Avisos::paraUsuario(
+                    $prazo->responsavel,
+                    self::AVISO_VENCIMENTO,
+                    'Prazo vence em '.$prazo->data_fim->format('d/m/Y'),
+                    "\"{$prazo->descricao}\" no processo ".($prazo->processo?->numeroCnjFormatado() ?? 'extrajudicial').' vence em '.$prazo->data_fim->format('d/m/Y').'.',
+                    ['prazo_id' => $prazo->id, 'versao' => $prazo->versao, 'processo_id' => $prazo->processo_id],
+                );
+                $avisados++;
+            });
+
+        return $avisados;
     }
 
     private function gravarVersao(Prazo $prazo, User $autor, string $motivo): void

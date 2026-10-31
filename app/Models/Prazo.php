@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Perfil;
 use App\Enums\SituacaoPrazo;
 use App\Enums\TipoContagem;
 use App\Enums\TipoPrazo;
@@ -9,6 +10,7 @@ use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
 use Database\Factories\PrazoFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -81,6 +83,36 @@ class Prazo extends Model
                 throw new LogicException('Prazo não é sobrescrito: use App\Services\Prazos::recalcular(), que grava nova versão (D08).');
             }
         });
+    }
+
+    /**
+     * Prazo de processo restrito aparece só para quem vê o processo ou é o
+     * responsável (núcleo D-66).
+     *
+     * @param  Builder<static>  $query
+     */
+    public function scopeVisiveisPara(Builder $query, User $usuario): void
+    {
+        if (in_array($usuario->perfil, [Perfil::Administrador, Perfil::AdvogadoPrincipal], true)) {
+            return;
+        }
+
+        $query->where(fn (Builder $visiveis) => $visiveis
+            ->whereHas('processo', fn (Builder $processo) => $processo->visiveisPara($usuario))
+            ->orWhere('responsavel_id', $usuario->id));
+    }
+
+    public function visivelPara(User $usuario): bool
+    {
+        return static::query()->whereKey($this->id)->visiveisPara($usuario)->exists();
+    }
+
+    /**
+     * Aberto e com a data final já passada.
+     */
+    public function estaAtrasado(): bool
+    {
+        return $this->estaEm(SituacaoPrazo::Aberto) && $this->data_fim->isBefore(today());
     }
 
     /**

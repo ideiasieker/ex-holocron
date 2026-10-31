@@ -15,3 +15,10 @@ Schedule::command('atendimentos:avisar-gravacoes')
     ->timezone('America/Sao_Paulo')
     ->withoutOverlapping()
     ->onOneServer();
+
+// Prazo vencendo: aviso ao responsável no dia útil anterior (D-27, D-87a). Todo dia às 7h.
+Schedule::command('prazos:avisar-vencimentos')
+    ->dailyAt('07:00')
+    ->timezone('America/Sao_Paulo')
+    ->withoutOverlapping()
+    ->onOneServer();

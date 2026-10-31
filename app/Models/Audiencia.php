@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\GatilhoWorkflow;
 use App\Enums\ModalidadeAudiencia;
+use App\Enums\Perfil;
 use App\Enums\SituacaoAudiencia;
 use App\Enums\TipoAudiencia;
 use App\Models\Concerns\Auditavel;
@@ -11,10 +12,12 @@ use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
 use App\Support\Gatilhos;
 use Database\Factories\AudienciaFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use InvalidArgumentException;
 
@@ -85,6 +88,40 @@ class Audiencia extends Model
                 throw new InvalidArgumentException('A audiência se vincula a um processo ou a um caso (só um dos dois).');
             }
         });
+    }
+
+    /**
+     * Audiência de processo ou caso restrito aparece só para quem vê o
+     * registro ou é responsável por ela (núcleo D-66).
+     *
+     * @param  Builder<static>  $query
+     */
+    public function scopeVisiveisPara(Builder $query, User $usuario): void
+    {
+        if (in_array($usuario->perfil, [Perfil::Administrador, Perfil::AdvogadoPrincipal], true)) {
+            return;
+        }
+
+        $query->where(fn (Builder $visiveis) => $visiveis
+            ->where(fn (Builder $semRestricao) => $semRestricao
+                ->where(fn (Builder $processo) => $processo->whereNull('processo_id')->orWhereHas('processo', fn (Builder $p) => $p->visiveisPara($usuario)))
+                ->where(fn (Builder $caso) => $caso->whereNull('caso_id')->orWhereHas('caso', fn (Builder $c) => $c->visiveisPara($usuario))))
+            ->orWhereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereKey($usuario->id)));
+    }
+
+    public function visivelPara(User $usuario): bool
+    {
+        return static::query()->whereKey($this->id)->visiveisPara($usuario)->exists();
+    }
+
+    /**
+     * Audiência que veio desta, quando foi redesignada.
+     *
+     * @return HasOne<Audiencia, $this>
+     */
+    public function audienciaSeguinte(): HasOne
+    {
+        return $this->hasOne(Audiencia::class, 'audiencia_anterior_id');
     }
 
     /**

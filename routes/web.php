@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AtendimentoController;
 use App\Http\Controllers\AtendimentoFichaController;
+use App\Http\Controllers\AudienciaController;
 use App\Http\Controllers\Auth\AlterarSenhaController;
 use App\Http\Controllers\Auth\DoisFatoresController;
 use App\Http\Controllers\Auth\LoginController;
@@ -17,9 +18,12 @@ use App\Http\Controllers\ContatoController;
 use App\Http\Controllers\CronometroController;
 use App\Http\Controllers\EmConstrucaoController;
 use App\Http\Controllers\NotificacaoController;
+use App\Http\Controllers\PrazoAudienciaController;
+use App\Http\Controllers\PrazoController;
 use App\Http\Controllers\ProcessoController;
 use App\Http\Controllers\ProcessoFichaController;
 use App\Http\Controllers\PublicacaoController;
+use App\Http\Controllers\RemarcacaoController;
 use App\Http\Controllers\TarefaAcaoController;
 use App\Http\Controllers\TarefaController;
 use App\Http\Controllers\UsuarioController;
@@ -69,6 +73,21 @@ Route::middleware('auth')->group(function () {
         Route::resource('contatos', ContatoController::class);
     });
     Route::get('/clientes', [ContatoController::class, 'clientes'])->name('clientes.index');
+
+    // Prazos e Audiências (Fase 3, bloco C2).
+    Route::middleware('can:prazos_audiencias.acessar')->group(function () {
+        Route::get('/prazos-e-audiencias', PrazoAudienciaController::class)->name('prazos-audiencias.index');
+
+        Route::resource('prazos', PrazoController::class)->only(['create', 'store', 'show', 'destroy']);
+        Route::patch('/prazos/{prazo}/estado', [PrazoController::class, 'estado'])->name('prazos.estado');
+        Route::post('/prazos/{prazo}/remarcar', [PrazoController::class, 'remarcar'])->name('prazos.remarcar');
+
+        Route::resource('audiencias', AudienciaController::class)->only(['create', 'store', 'show', 'update', 'destroy']);
+        Route::post('/audiencias/{audiencia}/resultado', [AudienciaController::class, 'resultado'])->name('audiencias.resultado');
+        Route::post('/audiencias/{audiencia}/remarcar', [AudienciaController::class, 'remarcar'])->name('audiencias.remarcar');
+
+        Route::post('/remarcacoes/{solicitacao}/decidir', RemarcacaoController::class)->whereNumber('solicitacao')->name('remarcacoes.decidir');
+    });
 
     // Tarefas (Fase 3, bloco C1).
     Route::middleware('can:tarefas.acessar')->group(function () {
