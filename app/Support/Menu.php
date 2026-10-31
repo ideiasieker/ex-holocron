@@ -44,7 +44,7 @@ class Menu
 
                 $itens[] = [
                     'rotulo' => $item['rotulo'],
-                    'url' => $temRota ? route($rota) : route('em-construcao', Str::slug($grupo['rotulo'].' '.$item['rotulo'])),
+                    'url' => $temRota ? route($rota, $item['parametros'] ?? []) : route('em-construcao', Str::slug($grupo['rotulo'].' '.$item['rotulo'])),
                     'rota' => $temRota ? $rota : null,
                     'filhos' => $item['filhos'] ?? [],
                 ];
@@ -171,6 +171,8 @@ class Menu
                 'itens' => array_map(
                     fn (string $rotulo): array => [
                         'rotulo' => $rotulo,
+                        'rota' => 'relatorios.show',
+                        'parametros' => [array_search($rotulo, ['area' => 'Área', 'audiencias' => 'Audiências', 'advogado' => 'Advogado', 'cliente' => 'Cliente', 'estagiario' => 'Estagiário', 'indicacao' => 'Indicação', 'honorarios' => 'Honorários', 'impostos' => 'Impostos', 'tarefas' => 'Tarefas', 'atendimentos' => 'Atendimentos'], true)],
                         'modulo' => in_array($rotulo, ['Advogado', 'Cliente', 'Indicação', 'Honorários', 'Impostos'], true)
                             ? Modulo::RelatoriosFinanceiros
                             : Modulo::Relatorios,

@@ -31,6 +31,7 @@ use App\Http\Controllers\PrazoController;
 use App\Http\Controllers\ProcessoController;
 use App\Http\Controllers\ProcessoFichaController;
 use App\Http\Controllers\PublicacaoController;
+use App\Http\Controllers\RelatorioController;
 use App\Http\Controllers\RemarcacaoController;
 use App\Http\Controllers\TarefaAcaoController;
 use App\Http\Controllers\TarefaController;
@@ -84,6 +85,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/cronometro/parar', [CronometroController::class, 'parar'])->name('cronometro.parar');
     Route::post('/cronometro/iniciar', [TimesheetController::class, 'iniciar'])->name('cronometro.iniciar');
     Route::get('/timesheet', [TimesheetController::class, 'index'])->name('timesheet.index');
+
+    // Relatórios (bloco F): o acesso de cada um é conferido no controller (D45).
+    Route::get('/relatorios/{relatorio}', [RelatorioController::class, 'show'])->name('relatorios.show');
 
     // Financeiro (bloco D)
     Route::middleware('can:financeiro.acessar')->prefix('/financeiro')->name('financeiro.')->controller(FinanceiroController::class)->group(function () {
