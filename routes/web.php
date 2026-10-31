@@ -22,6 +22,7 @@ use App\Http\Controllers\ContatoController;
 use App\Http\Controllers\CronometroController;
 use App\Http\Controllers\EmConstrucaoController;
 use App\Http\Controllers\EventoController;
+use App\Http\Controllers\InicioController;
 use App\Http\Controllers\NotificacaoController;
 use App\Http\Controllers\PrazoAudienciaController;
 use App\Http\Controllers\PrazoController;
@@ -31,6 +32,7 @@ use App\Http\Controllers\PublicacaoController;
 use App\Http\Controllers\RemarcacaoController;
 use App\Http\Controllers\TarefaAcaoController;
 use App\Http\Controllers\TarefaController;
+use App\Http\Controllers\TimesheetController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\UsuarioDoisFatoresController;
 use App\Http\Controllers\UsuarioPastasController;
@@ -70,7 +72,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/verificar', 'confirmar')->name('confirmar');
     });
 
-    Route::view('/', 'inicio')->name('inicio');
+    Route::get('/', InicioController::class)->name('inicio');
     Route::get('/em-construcao/{item}', EmConstrucaoController::class)->name('em-construcao');
 
     // Topbar (tarefa D2): busca global, notificações e cronômetro.
@@ -78,6 +80,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/notificacoes', [NotificacaoController::class, 'index'])->name('notificacoes.index');
     Route::post('/notificacoes/lidas', [NotificacaoController::class, 'marcarTodasComoLidas'])->name('notificacoes.lidas');
     Route::post('/cronometro/parar', [CronometroController::class, 'parar'])->name('cronometro.parar');
+    Route::post('/cronometro/iniciar', [TimesheetController::class, 'iniciar'])->name('cronometro.iniciar');
+    Route::get('/timesheet', [TimesheetController::class, 'index'])->name('timesheet.index');
+    Route::post('/timesheet', [TimesheetController::class, 'store'])->name('timesheet.store');
+    Route::delete('/timesheet/{timesheet}', [TimesheetController::class, 'destroy'])->name('timesheet.destroy');
 
     // Contatos e Clientes (Fase 3, bloco A). Módulo aberto: todos os perfis entram (D35).
     Route::middleware('can:contatos.acessar')->group(function () {

@@ -79,7 +79,7 @@
             </form>
         </div>
     @else
-        <a href="{{ route('tarefas.index') }}" class="rounded-pill p-2 text-texto-secundario hover:bg-areia" title="Cronômetro do timesheet (iniciar a partir de uma tarefa)" aria-label="Cronômetro">
+        <a href="{{ route('timesheet.index') }}" class="rounded-pill p-2 text-texto-secundario hover:bg-areia" title="Timesheet: lançar horas ou iniciar o cronômetro" aria-label="Cronômetro">
             <x-icone nome="relogio" />
         </a>
     @endif

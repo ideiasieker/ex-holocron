@@ -62,4 +62,20 @@ class Timesheet extends Model
     {
         return $this->belongsTo(Tarefa::class);
     }
+
+    /**
+     * @return BelongsTo<Processo, $this>
+     */
+    public function processo(): BelongsTo
+    {
+        return $this->belongsTo(Processo::class);
+    }
+
+    /**
+     * @return BelongsTo<Caso, $this>
+     */
+    public function caso(): BelongsTo
+    {
+        return $this->belongsTo(Caso::class);
+    }
 }

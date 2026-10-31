@@ -83,6 +83,9 @@
 
             {{-- Ações conforme a situação (núcleo D-44, D-52; D44) --}}
             <div class="mt-6 flex flex-wrap gap-2">
+                @if (($tarefa->processo_id || $tarefa->caso_id) && ! app(\App\Services\Cronometro::class)->ativo(auth()->user()))
+                    <form method="POST" action="{{ route('cronometro.iniciar') }}">@csrf<input type="hidden" name="tarefa_id" value="{{ $tarefa->id }}"><button type="submit" class="{{ $botao }} bg-superficie font-normal ring-1 ring-acento hover:bg-acento-suave">⏱ Iniciar cronômetro</button></form>
+                @endif
                 @if ($pode['iniciar'])
                     <form method="POST" action="{{ route('tarefas.iniciar', $tarefa) }}">@csrf<button type="submit" class="{{ $botao }} bg-superficie font-normal ring-1 ring-acento hover:bg-acento-suave">Iniciar</button></form>
                 @endif
