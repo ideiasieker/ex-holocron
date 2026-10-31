@@ -34,15 +34,43 @@ class Processos
         private FluxoJuridico $fluxo,
         private Financeiro $financeiro,
         private Auditoria $auditoria,
+        private ConflitosDeInteresse $conflitos,
     ) {}
 
     /**
      * @param  array<string, mixed>  $dados
      * @param  array<int, array{papel: ?string}>  $responsaveis
      */
-    public function abrir(Contato $cliente, array $dados, array $responsaveis): Processo
+    public function abrir(Contato $cliente, array $dados, array $responsaveis, ?Polo $poloCliente = null): Processo
     {
-        return $this->fluxo->abrirProcesso($cliente, $dados, $responsaveis);
+        return $this->fluxo->abrirProcesso($cliente, $dados, $responsaveis, $poloCliente);
+    }
+
+    /**
+     * Muda o polo de uma parte e confere de novo o conflito de interesse (D-17a).
+     */
+    public function alterarPolo(Processo $processo, int $vinculoId, ?Polo $polo): void
+    {
+        $vinculo = DB::table('processo_contato')->where('processo_id', $processo->id)->where('id', $vinculoId)->first()
+            ?? throw new LogicException('Esta parte não está no processo.');
+
+        DB::table('processo_contato')->where('id', $vinculo->id)->update(['polo' => $polo?->value, 'updated_at' => now()]);
+
+        $this->auditoria->registrar(
+            acao: AcaoAuditoria::Editar,
+            entidade: $processo->getTable(),
+            entidadeId: $processo->id,
+            entidadeCodigoPublico: $processo->codigo_publico,
+            dadosAntes: ['contato_vinculado' => $vinculo->contato_id, 'polo' => $vinculo->polo],
+            dadosDepois: ['contato_vinculado' => $vinculo->contato_id, 'polo' => $polo?->value],
+        );
+
+        $this->conflitos->verificarVinculo(
+            $processo,
+            Contato::withTrashed()->findOrFail($vinculo->contato_id),
+            Qualificacao::withTrashed()->findOrFail($vinculo->qualificacao_id),
+            $polo,
+        );
     }
 
     /**

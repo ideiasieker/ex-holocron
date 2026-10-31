@@ -33,6 +33,7 @@ class CasoRequest extends FormRequest
 
         return [
             'cliente_id' => [$editando ? 'prohibited' : 'required', 'integer', Rule::exists('contatos', 'id')->whereNull('deleted_at')],
+            'polo_cliente' => [$editando ? 'prohibited' : 'nullable', Rule::in(['ativo', 'passivo'])],
             'descricao' => ['required', 'string', 'max:20000'],
             'situacao' => [$editando ? 'required' : 'prohibited', Rule::enum(SituacaoCaso::class)],
             'area_id' => ['nullable', Rule::exists('areas', 'id')->whereNull('deleted_at')],
@@ -82,7 +83,7 @@ class CasoRequest extends FormRequest
      */
     public function dadosDoCaso(): array
     {
-        $dados = $this->safe()->except(['cliente_id', 'responsaveis']);
+        $dados = $this->safe()->except(['cliente_id', 'polo_cliente', 'responsaveis']);
 
         if (($dados['nivel_acesso'] ?? null) !== NivelAcesso::Equipe->value) {
             $dados['equipe_id'] = null;

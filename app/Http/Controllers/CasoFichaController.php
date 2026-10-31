@@ -65,6 +65,21 @@ class CasoFichaController extends Controller
         return $this->voltar($caso, 'envolvidos', 'Envolvido retirado.');
     }
 
+    public function alterarPolo(Request $request, Caso $caso, int $vinculo): RedirectResponse
+    {
+        $this->exigirEdicao($caso);
+
+        $dados = $request->validate(['polo' => ['nullable', Rule::enum(Polo::class)]]);
+
+        try {
+            $this->casos->alterarPolo($caso, $vinculo, Polo::tryFrom((string) ($dados['polo'] ?? '')));
+        } catch (LogicException $erro) {
+            return back()->withErrors(['envolvido' => $erro->getMessage()]);
+        }
+
+        return $this->voltar($caso, 'envolvidos', 'Polo atualizado.');
+    }
+
     /**
      * Caso vira processo: contatos, responsáveis, acesso e regra passam ao
      * processo; a descrição vira o objeto (D39).

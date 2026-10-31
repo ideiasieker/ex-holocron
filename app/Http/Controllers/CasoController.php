@@ -85,6 +85,7 @@ class CasoController extends Controller
             Contato::query()->findOrFail($request->validated('cliente_id')),
             $request->dadosDoCaso(),
             $request->responsaveis(),
+            Polo::tryFrom((string) $request->validated('polo_cliente')),
         );
 
         return redirect()->route('casos.show', $caso)->with('status', 'Caso aberto.');

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\EventoCaso;
 use App\Enums\GatilhoWorkflow;
+use App\Enums\Polo;
 use App\Enums\SituacaoCaso;
 use App\Models\Atendimento;
 use App\Models\AtendimentoProposta;
@@ -98,9 +99,9 @@ class FluxoJuridico
      * @param  array<string, mixed>  $dados
      * @param  list<int>  $responsaveis
      */
-    public function abrirCaso(Contato $cliente, string $descricao, array $dados = [], array $responsaveis = []): Caso
+    public function abrirCaso(Contato $cliente, string $descricao, array $dados = [], array $responsaveis = [], ?Polo $poloCliente = null): Caso
     {
-        return DB::transaction(function () use ($cliente, $descricao, $dados, $responsaveis): Caso {
+        return DB::transaction(function () use ($cliente, $descricao, $dados, $responsaveis, $poloCliente): Caso {
             $caso = Caso::create([
                 ...$dados,
                 'descricao' => $descricao,
@@ -108,7 +109,7 @@ class FluxoJuridico
             ]);
 
             $caso->responsaveis()->sync($responsaveis);
-            $caso->vincularContato($cliente, $this->qualificacaoCliente(), principal: true);
+            $caso->vincularContato($cliente, $this->qualificacaoCliente(), $poloCliente, principal: true);
             $caso->registrarNoHistorico(EventoCaso::Aberto, 'Caso aberto direto, sem atendimento.');
 
             return $caso;
@@ -176,13 +177,13 @@ class FluxoJuridico
      * @param  array<string, mixed>  $dadosProcesso
      * @param  array<int, array{papel?: ?string}>  $responsaveis  id do usuário => papel
      */
-    public function abrirProcesso(Contato $cliente, array $dadosProcesso, array $responsaveis = []): Processo
+    public function abrirProcesso(Contato $cliente, array $dadosProcesso, array $responsaveis = [], ?Polo $poloCliente = null): Processo
     {
-        return DB::transaction(function () use ($cliente, $dadosProcesso, $responsaveis): Processo {
+        return DB::transaction(function () use ($cliente, $dadosProcesso, $responsaveis, $poloCliente): Processo {
             $processo = Processo::create($dadosProcesso);
 
             $processo->responsaveis()->sync($responsaveis);
-            $processo->vincularContato($cliente, $this->qualificacaoCliente(), principal: true);
+            $processo->vincularContato($cliente, $this->qualificacaoCliente(), $poloCliente, principal: true);
 
             return $processo;
         });

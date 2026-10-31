@@ -48,6 +48,7 @@ class ProcessoRequest extends FormRequest
 
         return [
             'cliente_id' => [$editando ? 'prohibited' : 'required', 'integer', Rule::exists('contatos', 'id')->whereNull('deleted_at')],
+            'polo_cliente' => [$editando ? 'prohibited' : 'nullable', Rule::in(['ativo', 'passivo'])],
             'tipo' => ['required', Rule::enum(TipoProcesso::class)],
             'numero_cnj' => [
                 'nullable',
@@ -147,7 +148,7 @@ class ProcessoRequest extends FormRequest
      */
     public function dadosDoProcesso(): array
     {
-        $dados = $this->safe()->except(['cliente_id', 'responsaveis', 'papeis', 'vinculo_origem_id', 'vinculo_tipo']);
+        $dados = $this->safe()->except(['cliente_id', 'polo_cliente', 'responsaveis', 'papeis', 'vinculo_origem_id', 'vinculo_tipo']);
 
         $dados['valor_causa'] = filled($dados['valor_causa'] ?? null) ? Dinheiro::paraDecimal($dados['valor_causa']) : null;
 

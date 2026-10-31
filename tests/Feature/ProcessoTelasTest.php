@@ -7,6 +7,7 @@ use App\Enums\FontePublicacao;
 use App\Enums\MotivoAcesso;
 use App\Enums\NivelAcesso;
 use App\Enums\Perfil;
+use App\Enums\Polo;
 use App\Enums\TipoBeneficiario;
 use App\Enums\TipoProcesso;
 use App\Enums\TipoVinculoProcesso;
@@ -143,6 +144,78 @@ class ProcessoTelasTest extends TestCase
             ->assertOk()->assertSee('Possível conflito de interesse: Distribuidora Rival');
         $this->actingAs($this->advogado)->get(route('contatos.show', $contrario))
             ->assertOk()->assertSee('Possível conflito de interesse');
+    }
+
+    /**
+     * Maria é nossa cliente no processo A. No processo B, o cliente é João.
+     */
+    private function mariaEJoao(?Polo $poloJoao): array
+    {
+        $maria = Contato::factory()->create(['nome' => 'Maria Teixeira']);
+        $joao = Contato::factory()->create(['nome' => 'João Batista']);
+        $fluxo = app(FluxoJuridico::class);
+        $responsavel = [$this->advogado->id => ['papel' => null]];
+
+        $processoA = $fluxo->abrirProcesso($maria, ['tipo' => TipoProcesso::Extrajudicial, 'area_id' => $this->area->id, 'objeto' => 'Processo A'], $responsavel, Polo::Ativo);
+        $processoB = $fluxo->abrirProcesso($joao, ['tipo' => TipoProcesso::Extrajudicial, 'area_id' => $this->area->id, 'objeto' => 'Processo B'], $responsavel, $poloJoao);
+
+        return [$maria, $processoA, $processoB];
+    }
+
+    public function test_conflito_pelo_polo_oposto_ao_do_cliente(): void
+    {
+        [$maria, , $processoB] = $this->mariaEJoao(Polo::Ativo);
+
+        // Maria entra como Ré (polo passivo) contra João (polo ativo).
+        $this->actingAs($this->advogado)->post(route('processos.partes.store', $processoB), [
+            'contato_id' => $maria->id,
+            'qualificacao_id' => $this->qualificacao('Réu')->id,
+        ])->assertRedirect();
+
+        $this->assertTrue(app(ConflitosDeInteresse::class)->temConflito($maria));
+        $this->assertSame(1, $this->advogado->notifications()->where('data->tipo', ConflitosDeInteresse::AVISO)->count());
+    }
+
+    public function test_mesmo_polo_do_cliente_nao_e_conflito(): void
+    {
+        [$maria, , $processoB] = $this->mariaEJoao(Polo::Ativo);
+
+        // Maria é coautora, ao lado de João.
+        $this->actingAs($this->advogado)->post(route('processos.partes.store', $processoB), [
+            'contato_id' => $maria->id,
+            'qualificacao_id' => $this->qualificacao('Autor')->id,
+        ])->assertRedirect();
+
+        $this->assertFalse(app(ConflitosDeInteresse::class)->temConflito($maria));
+        $this->assertSame(0, $this->advogado->notifications()->where('data->tipo', ConflitosDeInteresse::AVISO)->count());
+    }
+
+    public function test_cliente_com_termo_proprio_e_polo_desconhecido(): void
+    {
+        // João sem polo no vínculo de cliente, mas também cadastrado como Requerido: o polo dele é passivo.
+        [$maria, , $processoB] = $this->mariaEJoao(null);
+        $joao = $processoB->contatos()->first();
+        app(Processos::class)->vincular($processoB, $joao, $this->qualificacao('Requerido'), null);
+
+        // Maria como Ré fica do mesmo lado de João: sem conflito.
+        app(Processos::class)->vincular($processoB, $maria, $this->qualificacao('Réu'), null);
+        $this->assertFalse(app(ConflitosDeInteresse::class)->temConflito($maria));
+
+        // Mudando o polo de Maria para ativo, ela fica contra João: conflito e aviso.
+        $vinculo = $processoB->contatos()->get()->first(fn ($contato) => $contato->id === $maria->id)->pivot->id;
+        $this->actingAs($this->advogado)->patch(route('processos.partes.update', [$processoB, $vinculo]), ['polo' => 'ativo'])->assertRedirect();
+
+        $this->assertTrue(app(ConflitosDeInteresse::class)->temConflito($maria));
+        $this->assertSame(1, $this->advogado->notifications()->where('data->tipo', ConflitosDeInteresse::AVISO)->count());
+    }
+
+    public function test_sem_polo_do_cliente_quem_esta_num_polo_conta_como_contrario(): void
+    {
+        [$maria, , $processoB] = $this->mariaEJoao(null);
+
+        app(Processos::class)->vincular($processoB, $maria, $this->qualificacao('Executado'), null);
+
+        $this->assertTrue(app(ConflitosDeInteresse::class)->temConflito($maria));
     }
 
     public function test_conflito_nao_revela_processo_privado(): void

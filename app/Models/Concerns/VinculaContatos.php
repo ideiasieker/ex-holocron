@@ -67,6 +67,6 @@ trait VinculaContatos
         );
 
         // Cliente aqui e parte contrária em outro lugar, ou o contrário: alerta, sem bloquear (D-17a).
-        app(ConflitosDeInteresse::class)->verificarVinculo($this, $contato, $qualificacao);
+        app(ConflitosDeInteresse::class)->verificarVinculo($this, $contato, $qualificacao, $polo);
     }
 }

@@ -63,6 +63,21 @@ class ProcessoFichaController extends Controller
         return $this->voltar($processo, 'partes', 'Parte retirada.');
     }
 
+    public function alterarPolo(Request $request, Processo $processo, int $vinculo): RedirectResponse
+    {
+        $this->exigirEdicao($processo);
+
+        $dados = $request->validate(['polo' => ['nullable', Rule::enum(Polo::class)]]);
+
+        try {
+            $this->processos->alterarPolo($processo, $vinculo, Polo::tryFrom((string) ($dados['polo'] ?? '')));
+        } catch (LogicException $erro) {
+            return back()->withErrors(['parte' => $erro->getMessage()]);
+        }
+
+        return $this->voltar($processo, 'partes', 'Polo atualizado.');
+    }
+
     public function adicionarAdvogado(Request $request, Processo $processo): RedirectResponse
     {
         $this->exigirEdicao($processo);

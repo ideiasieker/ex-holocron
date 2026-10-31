@@ -43,6 +43,7 @@
                     <h2 class="mb-1 font-semibold text-titulo">Cliente</h2>
                     <p class="mb-4 text-xs text-texto-secundario">Caso aberto direto, sem atendimento. Os outros envolvidos são incluídos na ficha, depois de salvar.</p>
                     <x-seletor-contato nome="cliente_id" rotulo="Cliente" :contato="$cliente" />
+                    <x-polo-do-cliente />
                     @can('contatos.criar')
                         <p class="text-xs text-texto-secundario">
                             Não achou? <a href="{{ route('contatos.create') }}" target="_blank" rel="noopener" class="text-acento-forte hover:underline">Cadastre o contato</a> em outra aba e busque de novo.

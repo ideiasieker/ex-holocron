@@ -210,9 +210,7 @@
                         <li class="flex flex-wrap items-center gap-3 text-sm">
                             <a href="{{ route('contatos.show', $contato) }}" class="min-w-48 flex-1 font-medium text-acento-forte hover:underline">{{ $contato->nome }}</a>
                             <span>{{ $nomesQualificacao[$contato->pivot->qualificacao_id] ?? '' }}</span>
-                            @if ($contato->pivot->polo)
-                                <span class="text-texto-secundario">Polo {{ \App\Enums\Polo::tryFrom($contato->pivot->polo)?->rotulo() }}</span>
-                            @endif
+                            <x-polo-do-vinculo :acao="route('casos.envolvidos.update', [$caso, $contato->pivot->id])" :polo="$contato->pivot->polo" :pode="$podeEditar" />
                             @if ($contato->pivot->principal)
                                 <span class="rounded-pill bg-acento-suave px-2 text-xs text-acento-forte">principal</span>
                             @endif

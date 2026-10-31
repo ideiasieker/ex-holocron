@@ -56,6 +56,7 @@
 
                 @unless ($editando)
                     <x-seletor-contato nome="cliente_id" rotulo="Cliente" :contato="$cliente" />
+                    <x-polo-do-cliente />
                     @can('contatos.criar')
                         <p class="-mt-2 mb-4 text-xs text-texto-secundario">
                             Não achou? <a href="{{ route('contatos.create') }}" target="_blank" rel="noopener" class="text-acento-forte hover:underline">Cadastre o contato</a> em outra aba. As outras partes entram na ficha, depois de salvar.

@@ -89,6 +89,7 @@ Route::middleware('auth')->group(function () {
         Route::prefix('/casos/{caso}')->name('casos.')->controller(CasoFichaController::class)->group(function () {
             Route::post('/envolvidos', 'vincular')->name('envolvidos.store');
             Route::delete('/envolvidos/{vinculo}', 'desvincular')->whereNumber('vinculo')->name('envolvidos.destroy');
+            Route::patch('/envolvidos/{vinculo}', 'alterarPolo')->whereNumber('vinculo')->name('envolvidos.update');
             Route::post('/converter', 'converter')->name('converter');
         });
     });
@@ -101,6 +102,7 @@ Route::middleware('auth')->group(function () {
         Route::prefix('/processos/{processo}')->name('processos.')->controller(ProcessoFichaController::class)->scopeBindings()->group(function () {
             Route::post('/partes', 'vincular')->name('partes.store');
             Route::delete('/partes/{vinculo}', 'desvincular')->whereNumber('vinculo')->name('partes.destroy');
+            Route::patch('/partes/{vinculo}', 'alterarPolo')->whereNumber('vinculo')->name('partes.update');
             Route::post('/advogados', 'adicionarAdvogado')->name('advogados.store');
             Route::delete('/advogados/{advogado}', 'removerAdvogado')->name('advogados.destroy');
             Route::post('/andamentos', 'registrarAndamento')->name('andamentos.store');

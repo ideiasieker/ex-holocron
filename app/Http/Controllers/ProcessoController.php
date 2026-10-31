@@ -143,6 +143,7 @@ class ProcessoController extends Controller
                 Contato::query()->findOrFail($request->validated('cliente_id')),
                 $request->dadosDoProcesso(),
                 $request->responsaveis(),
+                Polo::tryFrom((string) $request->validated('polo_cliente')),
             );
 
             if ($origem !== null) {

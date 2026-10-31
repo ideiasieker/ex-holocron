@@ -24,20 +24,52 @@ use LogicException;
  */
 class Casos
 {
-    public function __construct(private FluxoJuridico $fluxo, private Financeiro $financeiro) {}
+    public function __construct(
+        private FluxoJuridico $fluxo,
+        private Financeiro $financeiro,
+        private Auditoria $auditoria,
+        private ConflitosDeInteresse $conflitos,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $dados
      * @param  list<int>  $responsaveis
      */
-    public function abrir(Contato $cliente, array $dados, array $responsaveis): Caso
+    public function abrir(Contato $cliente, array $dados, array $responsaveis, ?Polo $poloCliente = null): Caso
     {
-        return DB::transaction(function () use ($cliente, $dados, $responsaveis): Caso {
+        return DB::transaction(function () use ($cliente, $dados, $responsaveis, $poloCliente): Caso {
             $descricao = $dados['descricao'];
             unset($dados['descricao']);
 
-            return $this->fluxo->abrirCaso($cliente, $descricao, $dados, $responsaveis);
+            return $this->fluxo->abrirCaso($cliente, $descricao, $dados, $responsaveis, $poloCliente);
         });
+    }
+
+    /**
+     * Muda o polo de um envolvido e confere de novo o conflito de interesse (D-17a).
+     */
+    public function alterarPolo(Caso $caso, int $vinculoId, ?Polo $polo): void
+    {
+        $vinculo = DB::table('caso_contato')->where('caso_id', $caso->id)->where('id', $vinculoId)->first()
+            ?? throw new LogicException('Este envolvido não está no caso.');
+
+        DB::table('caso_contato')->where('id', $vinculo->id)->update(['polo' => $polo?->value, 'updated_at' => now()]);
+
+        $this->auditoria->registrar(
+            acao: AcaoAuditoria::Editar,
+            entidade: $caso->getTable(),
+            entidadeId: $caso->id,
+            entidadeCodigoPublico: $caso->codigo_publico,
+            dadosAntes: ['contato_vinculado' => $vinculo->contato_id, 'polo' => $vinculo->polo],
+            dadosDepois: ['contato_vinculado' => $vinculo->contato_id, 'polo' => $polo?->value],
+        );
+
+        $this->conflitos->verificarVinculo(
+            $caso,
+            Contato::withTrashed()->findOrFail($vinculo->contato_id),
+            Qualificacao::withTrashed()->findOrFail($vinculo->qualificacao_id),
+            $polo,
+        );
     }
 
     /**
@@ -145,7 +177,7 @@ class Casos
                 DB::table('caso_contato')->where('id', $proximo)->update(['principal' => true]);
             }
 
-            app(Auditoria::class)->registrar(
+            $this->auditoria->registrar(
                 acao: AcaoAuditoria::Editar,
                 entidade: $caso->getTable(),
                 entidadeId: $caso->id,
