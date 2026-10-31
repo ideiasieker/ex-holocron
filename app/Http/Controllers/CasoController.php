@@ -16,6 +16,7 @@ use App\Models\Qualificacao;
 use App\Models\RegraRateio;
 use App\Models\User;
 use App\Services\Casos;
+use App\Services\RegistrosAcesso;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -89,9 +90,10 @@ class CasoController extends Controller
         return redirect()->route('casos.show', $caso)->with('status', 'Caso aberto.');
     }
 
-    public function show(Request $request, Caso $caso): View
+    public function show(Request $request, Caso $caso, RegistrosAcesso $acessos): View
     {
-        Gate::authorize('ver-registro', $caso);
+        // Caso restrito: confere a permissão e registra o acesso (núcleo D-66, D-67).
+        $acessos->abrir($caso, $request->user());
 
         $caso->load([
             'contatos',

@@ -96,16 +96,18 @@ class FluxoJuridico
      * Caminho 2: caso aberto direto, sem atendimento (D-69).
      *
      * @param  array<string, mixed>  $dados
+     * @param  list<int>  $responsaveis
      */
-    public function abrirCaso(Contato $cliente, string $descricao, array $dados = []): Caso
+    public function abrirCaso(Contato $cliente, string $descricao, array $dados = [], array $responsaveis = []): Caso
     {
-        return DB::transaction(function () use ($cliente, $descricao, $dados): Caso {
+        return DB::transaction(function () use ($cliente, $descricao, $dados, $responsaveis): Caso {
             $caso = Caso::create([
                 ...$dados,
                 'descricao' => $descricao,
                 'situacao' => SituacaoCaso::Aberto,
             ]);
 
+            $caso->responsaveis()->sync($responsaveis);
             $caso->vincularContato($cliente, $this->qualificacaoCliente(), principal: true);
             $caso->registrarNoHistorico(EventoCaso::Aberto, 'Caso aberto direto, sem atendimento.');
 
@@ -172,12 +174,14 @@ class FluxoJuridico
      * pendente até a seleção do administrador (D18).
      *
      * @param  array<string, mixed>  $dadosProcesso
+     * @param  array<int, array{papel?: ?string}>  $responsaveis  id do usuário => papel
      */
-    public function abrirProcesso(Contato $cliente, array $dadosProcesso): Processo
+    public function abrirProcesso(Contato $cliente, array $dadosProcesso, array $responsaveis = []): Processo
     {
-        return DB::transaction(function () use ($cliente, $dadosProcesso): Processo {
+        return DB::transaction(function () use ($cliente, $dadosProcesso, $responsaveis): Processo {
             $processo = Processo::create($dadosProcesso);
 
+            $processo->responsaveis()->sync($responsaveis);
             $processo->vincularContato($cliente, $this->qualificacaoCliente(), principal: true);
 
             return $processo;

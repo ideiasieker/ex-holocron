@@ -1,0 +1,360 @@
+@php
+    $dado = function (string $rotulo, ?string $valor): string {
+        return '<div><dt class="text-xs text-texto-secundario">'.e($rotulo).'</dt><dd class="text-sm">'.(filled($valor) ? e($valor) : '<span class="text-texto-suave">—</span>').'</dd></div>';
+    };
+    $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto';
+    $rotulo = 'mb-1 block text-sm font-medium';
+    $nomesQualificacao = $qualificacoes->pluck('nome', 'id');
+    $podeEditar = auth()->user()->can('processos.editar');
+    $titulo = $processo->numeroCnjFormatado() ?? 'Processo extrajudicial';
+
+    $abas = [
+        'informacoes' => 'Informações',
+        'partes' => 'Partes ('.$processo->contatos->count().')',
+        'equipe' => 'Equipe',
+        'andamentos' => 'Andamentos ('.$processo->andamentos->count().')',
+        'agenda' => 'Prazos e audiências ('.($processo->prazos->count() + $processo->audiencias->count()).')',
+        'tarefas' => 'Tarefas ('.$processo->tarefas->count().')',
+    ];
+
+    $abaComErro = match (true) {
+        $errors->parte->any(), $errors->has('parte') => 'partes',
+        $errors->advogado->any() => 'equipe',
+        $errors->andamento->any() => 'andamentos',
+        default => null,
+    };
+    $abaInicial = $abaComErro ?? (array_key_exists((string) request('aba'), $abas) ? request('aba') : 'informacoes');
+@endphp
+
+<x-layouts.app :titulo="$titulo">
+    <div class="mb-6 flex flex-wrap items-center gap-3">
+        <span class="rounded-pill bg-acento-suave px-3 py-1 text-xs font-medium text-acento-forte">{{ $processo->situacao->rotulo() }}</span>
+        <span class="rounded-pill bg-superficie px-3 py-1 text-xs">{{ $processo->tipo->rotulo() }}</span>
+        @if ($processo->segredo_justica)
+            <span class="rounded-pill bg-areia px-3 py-1 text-xs">Segredo de justiça</span>
+        @elseif ($processo->acessoRestrito())
+            <span class="rounded-pill bg-areia px-3 py-1 text-xs">Acesso: {{ $processo->nivel_acesso->rotulo() }}</span>
+        @endif
+        @if ($processo->regra_rateio_id === null)
+            <span class="rounded-pill bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800">Regra de rateio pendente</span>
+        @endif
+
+        <div class="ml-auto flex flex-wrap gap-2">
+            <form method="POST" action="{{ route('processos.importante', $processo) }}">
+                @csrf
+                <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-sm hover:bg-acento-suave" title="Marcação só sua">
+                    {{ $importante ? '★ Importante' : '☆ Marcar como importante' }}
+                </button>
+            </form>
+            @if ($podeEditar)
+                <a href="{{ route('processos.edit', $processo) }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Editar</a>
+            @endif
+            @can('processos.excluir')
+                <details class="relative">
+                    <summary class="cursor-pointer list-none rounded-pill px-4 py-2 text-sm text-red-700 hover:bg-red-50">Excluir</summary>
+                    <form method="POST" action="{{ route('processos.destroy', $processo) }}" class="absolute right-0 z-10 mt-2 w-80 rounded-card bg-superficie p-4 shadow-suave">
+                        @csrf
+                        @method('DELETE')
+                        <p class="mb-2 text-xs text-texto">O processo sai das listas. Só o administrador restaura.</p>
+                        <input name="motivo" required maxlength="500" placeholder="Motivo da exclusão" class="mb-2 {{ $campo }}">
+                        <button type="submit" class="w-full rounded-pill bg-red-700 px-4 py-2 text-sm font-semibold text-superficie hover:bg-red-800">Excluir processo</button>
+                    </form>
+                </details>
+            @endcan
+        </div>
+    </div>
+
+    @error('motivo')
+        <p class="mb-6 rounded-pill bg-red-50 px-4 py-3 text-sm text-red-700">{{ $message }}</p>
+    @enderror
+
+    {{-- Conflito de interesse: alerta para análise, não bloqueia (D-17, D-17a). --}}
+    @foreach ($alertas as $alerta)
+        <div class="mb-4 rounded-card bg-amber-100 p-4 text-sm text-amber-900" role="alert">
+            <p class="font-semibold">Possível conflito de interesse: {{ $alerta['contato']->nome }}</p>
+            <p>Cliente em: {{ $alerta['cliente'] }}.</p>
+            <p>Parte contrária em: {{ $alerta['contraria'] }}.</p>
+        </div>
+    @endforeach
+
+    <div x-data="{ aba: @js($abaInicial) }">
+        <nav class="mb-4 flex flex-wrap gap-2" aria-label="Abas da ficha">
+            @foreach ($abas as $chave => $tituloAba)
+                <button
+                    type="button"
+                    @click="aba = '{{ $chave }}'"
+                    :class="aba === '{{ $chave }}' ? 'bg-acento font-medium text-titulo' : 'bg-superficie text-texto hover:bg-acento-suave'"
+                    class="rounded-pill px-4 py-2 text-sm"
+                >{{ $tituloAba }}</button>
+            @endforeach
+        </nav>
+
+        {{-- Informações --}}
+        <div x-show="aba === 'informacoes'" class="grid gap-6 lg:grid-cols-2">
+            <section class="rounded-card bg-superficie p-6 shadow-suave">
+                <h2 class="mb-4 font-semibold text-titulo">Dados do processo</h2>
+                <dl class="grid gap-4 sm:grid-cols-2">
+                    {!! $dado('Número CNJ', $processo->numeroCnjFormatado()) !!}
+                    {!! $dado('Área', $processo->area?->nome) !!}
+                    {!! $dado('Tipo de ação', $processo->tipo_acao) !!}
+                    {!! $dado('Assunto', $processo->assunto) !!}
+                    {!! $dado('Fase', $processo->fase) !!}
+                    {!! $dado('Valor da causa', $processo->valor_causa !== null ? \App\Support\Avisos::dinheiro($processo->valor_causa) : null) !!}
+                    @if ($processo->tipo === \App\Enums\TipoProcesso::Judicial)
+                        {!! $dado('Tribunal', $processo->tribunal) !!}
+                        {!! $dado('Instância', $processo->instancia?->rotulo()) !!}
+                        {!! $dado('Órgão julgador', $processo->orgao_julgador) !!}
+                        {!! $dado('Classe', $processo->classe?->nome) !!}
+                        {!! $dado('Distribuição', $processo->data_distribuicao?->format('d/m/Y')) !!}
+                    @endif
+                </dl>
+            </section>
+
+            <section class="rounded-card bg-superficie p-6 shadow-suave">
+                <h2 class="mb-4 font-semibold text-titulo">Acesso e origem</h2>
+                <dl class="grid gap-4 sm:grid-cols-2">
+                    {!! $dado('Acesso', $processo->nivel_acesso->rotulo().($processo->equipe ? ' · '.$processo->equipe->nome : '')) !!}
+                    {!! $dado('Segredo de justiça', $processo->segredo_justica ? 'Sim' : 'Não') !!}
+                    {!! $dado('Regra de rateio', auth()->user()->can('gerir-regras-rateio') ? ($processo->regraRateio?->nome ?? 'Pendente') : ($processo->regra_rateio_id ? 'Escolhida' : 'Pendente')) !!}
+                    <div>
+                        <dt class="text-xs text-texto-secundario">Origem</dt>
+                        <dd class="text-sm">
+                            @if ($processo->caso)
+                                <a href="{{ route('casos.show', $processo->caso) }}" class="text-acento-forte hover:underline">Convertido de um caso</a>
+                            @else
+                                Cadastrado direto
+                            @endif
+                        </dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section class="rounded-card bg-superficie p-6 shadow-suave lg:col-span-2">
+                <h2 class="mb-2 font-semibold text-titulo">Objeto</h2>
+                <p class="whitespace-pre-line text-sm">{{ $processo->objeto ?: '—' }}</p>
+            </section>
+        </div>
+
+        {{-- Partes com a qualificação (D-56) --}}
+        <div x-show="aba === 'partes'" x-cloak class="space-y-4">
+            @error('parte')
+                <p class="rounded-pill bg-red-50 px-4 py-3 text-sm text-red-700">{{ $message }}</p>
+            @enderror
+
+            <section class="rounded-card bg-superficie p-6 shadow-suave">
+                <ul class="space-y-2">
+                    @foreach ($processo->contatos as $contato)
+                        <li class="flex flex-wrap items-center gap-3 text-sm">
+                            <a href="{{ route('contatos.show', $contato) }}" class="min-w-48 flex-1 font-medium text-acento-forte hover:underline">{{ $contato->nome }}</a>
+                            <span>{{ $nomesQualificacao[$contato->pivot->qualificacao_id] ?? '' }}</span>
+                            @if ($contato->pivot->polo)
+                                <span class="text-texto-secundario">Polo {{ \App\Enums\Polo::tryFrom($contato->pivot->polo)?->rotulo() }}</span>
+                            @endif
+                            @if ($contato->pivot->principal)
+                                <span class="rounded-pill bg-acento-suave px-2 text-xs text-acento-forte">principal</span>
+                            @endif
+                            @if ($podeEditar)
+                                <form method="POST" action="{{ route('processos.partes.destroy', [$processo, $contato->pivot->id]) }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-xs text-red-700 hover:underline">Retirar</button>
+                                </form>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+
+            @if ($podeEditar)
+                <section class="rounded-card bg-superficie p-6 shadow-suave">
+                    <h2 class="mb-4 font-semibold text-titulo">Incluir parte</h2>
+                    <form method="POST" action="{{ route('processos.partes.store', $processo) }}" class="grid gap-4 sm:grid-cols-3">
+                        @csrf
+                        <div class="sm:col-span-3">
+                            <x-seletor-contato nome="contato_id" rotulo="Contato" />
+                            @error('contato_id', 'parte') <p class="-mt-3 mb-2 text-sm text-red-700">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="qualificacao_id" class="{{ $rotulo }}">Qualificação</label>
+                            <select id="qualificacao_id" name="qualificacao_id" required class="{{ $campo }}">
+                                @foreach ($qualificacoes->where('ativo', true)->whereNull('deleted_at') as $qualificacao)
+                                    <option value="{{ $qualificacao->id }}" @selected((int) old('qualificacao_id') === $qualificacao->id)>{{ $qualificacao->nome }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="polo" class="{{ $rotulo }}">Polo</label>
+                            <select id="polo" name="polo" class="{{ $campo }}">
+                                <option value="">O da qualificação</option>
+                                @foreach ($polos as $polo)
+                                    <option value="{{ $polo->value }}" @selected(old('polo') === $polo->value)>{{ $polo->rotulo() }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="flex items-end">
+                            <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Incluir</button>
+                        </div>
+                    </form>
+                </section>
+            @endif
+        </div>
+
+        {{-- Equipe: responsáveis com papel e advogados (D-63, D-65) --}}
+        <div x-show="aba === 'equipe'" x-cloak class="grid gap-6 lg:grid-cols-2">
+            <section class="rounded-card bg-superficie p-6 shadow-suave">
+                <h2 class="mb-4 font-semibold text-titulo">Responsáveis</h2>
+                <ul class="space-y-1 text-sm">
+                    @forelse ($processo->responsaveis as $responsavel)
+                        <li>{{ $responsavel->name }} @if ($responsavel->pivot->papel) <span class="text-texto-secundario">· {{ $responsavel->pivot->papel }}</span> @endif</li>
+                    @empty
+                        <li class="text-texto-suave">Nenhum responsável.</li>
+                    @endforelse
+                </ul>
+                @if ($podeEditar)
+                    <p class="mt-4 text-xs text-texto-secundario">Responsáveis e papéis mudam em Editar.</p>
+                @endif
+            </section>
+
+            <section class="rounded-card bg-superficie p-6 shadow-suave">
+                <h2 class="mb-4 font-semibold text-titulo">Advogados</h2>
+                <ul class="mb-4 space-y-2 text-sm">
+                    @forelse ($processo->advogados as $advogado)
+                        <li class="flex flex-wrap items-center gap-3">
+                            <span class="flex-1">
+                                {{ $advogado->usuario?->name ?? $advogado->nome_externo }}
+                                @if ($advogado->oab_numero) <span class="text-texto-secundario">· OAB {{ $advogado->oab_numero }}/{{ $advogado->oab_uf }}</span> @endif
+                            </span>
+                            <span class="text-texto-secundario">{{ $advogado->lado->rotulo() }}</span>
+                            @if ($podeEditar)
+                                <form method="POST" action="{{ route('processos.advogados.destroy', [$processo, $advogado]) }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-xs text-red-700 hover:underline">Retirar</button>
+                                </form>
+                            @endif
+                        </li>
+                    @empty
+                        <li class="text-texto-suave">Nenhum advogado cadastrado.</li>
+                    @endforelse
+                </ul>
+
+                @if ($podeEditar)
+                    <form method="POST" action="{{ route('processos.advogados.store', $processo) }}" class="grid gap-3 sm:grid-cols-2" x-data="{ escritorio: @js(old('lado', 'nosso') === 'nosso') }">
+                        @csrf
+                        @if ($errors->advogado->any())
+                            <p class="text-sm text-red-700 sm:col-span-2">{{ $errors->advogado->first() }}</p>
+                        @endif
+                        <div class="sm:col-span-2 flex gap-4 text-sm">
+                            @foreach ($lados as $lado)
+                                <label class="flex items-center gap-2"><input type="radio" name="lado" value="{{ $lado->value }}" @checked(old('lado', 'nosso') === $lado->value) @change="escritorio = $event.target.value === 'nosso'" class="accent-acento-forte"> {{ $lado->rotulo() }}</label>
+                            @endforeach
+                        </div>
+                        <div x-show="escritorio" class="sm:col-span-2">
+                            <label for="advogado-usuario" class="{{ $rotulo }}">Usuário do escritório</label>
+                            <select id="advogado-usuario" name="usuario_id" :disabled="! escritorio" class="{{ $campo }}">
+                                <option value="">— externo —</option>
+                                @foreach ($usuarios as $usuario)
+                                    <option value="{{ $usuario->id }}">{{ $usuario->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="advogado-nome" class="{{ $rotulo }}">Nome (advogado externo)</label>
+                            <input id="advogado-nome" name="nome_externo" maxlength="255" value="{{ old('nome_externo') }}" class="{{ $campo }}">
+                        </div>
+                        <div>
+                            <label for="advogado-oab" class="{{ $rotulo }}">OAB</label>
+                            <input id="advogado-oab" name="oab_numero" maxlength="20" value="{{ old('oab_numero') }}" class="{{ $campo }}">
+                        </div>
+                        <div>
+                            <label for="advogado-uf" class="{{ $rotulo }}">UF</label>
+                            <input id="advogado-uf" name="oab_uf" maxlength="2" value="{{ old('oab_uf') }}" class="{{ $campo }} uppercase">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Incluir advogado</button>
+                        </div>
+                    </form>
+                @endif
+            </section>
+        </div>
+
+        {{-- Andamentos --}}
+        <div x-show="aba === 'andamentos'" x-cloak class="space-y-4">
+            @if ($podeEditar)
+                <form method="POST" action="{{ route('processos.andamentos.store', $processo) }}" class="grid gap-3 rounded-card bg-superficie p-6 shadow-suave sm:grid-cols-4">
+                    @csrf
+                    <div>
+                        <label for="andamento-data" class="{{ $rotulo }}">Data</label>
+                        <input id="andamento-data" name="data" type="datetime-local" required value="{{ old('data', now()->format('Y-m-d\TH:i')) }}" class="{{ $campo }}">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label for="andamento-descricao" class="{{ $rotulo }}">Andamento</label>
+                        <textarea id="andamento-descricao" name="descricao" rows="2" required maxlength="10000" class="block w-full rounded-card bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto">{{ old('descricao') }}</textarea>
+                    </div>
+                    @if ($errors->andamento->any())
+                        <p class="text-sm text-red-700 sm:col-span-4">{{ $errors->andamento->first() }}</p>
+                    @endif
+                    <div class="sm:col-span-4">
+                        <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Registrar andamento</button>
+                        <span class="ml-2 text-xs text-texto-secundario">Os andamentos automáticos do DataJud entram na Fase 4.</span>
+                    </div>
+                </form>
+            @endif
+
+            @forelse ($processo->andamentos as $andamento)
+                <article class="rounded-card bg-superficie p-4 shadow-suave">
+                    <p class="whitespace-pre-line text-sm">{{ $andamento->descricao }}</p>
+                    <p class="mt-1 text-xs text-texto-secundario">{{ $andamento->data->format('d/m/Y H:i') }} · {{ $andamento->fonte === \App\Enums\FontePublicacao::Manual ? 'manual' : $andamento->fonte->value }}</p>
+                </article>
+            @empty
+                <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhum andamento.</p>
+            @endforelse
+        </div>
+
+        {{-- Prazos e audiências (as telas próprias vêm no bloco C) --}}
+        <div x-show="aba === 'agenda'" x-cloak class="grid gap-6 lg:grid-cols-2">
+            <section class="rounded-card bg-superficie p-6 shadow-suave">
+                <h2 class="mb-4 font-semibold text-titulo">Prazos</h2>
+                <ul class="space-y-2 text-sm">
+                    @forelse ($processo->prazos->sortBy('data_fim') as $prazo)
+                        <li>
+                            <span class="font-medium">{{ $prazo->data_fim?->format('d/m/Y') }}</span> · {{ $prazo->descricao }}
+                            <span class="text-texto-secundario">· {{ $prazo->estado?->nome }} · {{ $prazo->responsavel?->name }}</span>
+                        </li>
+                    @empty
+                        <li class="text-texto-suave">Nenhum prazo.</li>
+                    @endforelse
+                </ul>
+            </section>
+            <section class="rounded-card bg-superficie p-6 shadow-suave">
+                <h2 class="mb-4 font-semibold text-titulo">Audiências</h2>
+                <ul class="space-y-2 text-sm">
+                    @forelse ($processo->audiencias->sortBy('data_hora') as $audiencia)
+                        <li>
+                            <span class="font-medium">{{ $audiencia->data_hora?->format('d/m/Y H:i') }}</span> · {{ $audiencia->tipo?->rotulo() }}
+                            <span class="text-texto-secundario">· {{ $audiencia->situacao?->rotulo() }}</span>
+                        </li>
+                    @empty
+                        <li class="text-texto-suave">Nenhuma audiência.</li>
+                    @endforelse
+                </ul>
+            </section>
+        </div>
+
+        {{-- Tarefas --}}
+        <div x-show="aba === 'tarefas'" x-cloak class="space-y-2">
+            @forelse ($processo->tarefas as $tarefa)
+                <article class="flex flex-wrap items-center gap-4 rounded-card bg-superficie p-4 shadow-suave">
+                    <div class="min-w-64 flex-1">
+                        <p class="font-medium">{{ $tarefa->descricao }}</p>
+                        <p class="text-sm text-texto-secundario">{{ $tarefa->responsaveis->pluck('name')->implode(', ') }}</p>
+                    </div>
+                    <span class="text-sm">{{ $tarefa->data->format('d/m/Y') }}</span>
+                    <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $tarefa->situacao->rotulo() }}</span>
+                </article>
+            @empty
+                <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhuma tarefa ligada a este processo.</p>
+            @endforelse
+        </div>
+    </div>
+</x-layouts.app>

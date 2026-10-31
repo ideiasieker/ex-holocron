@@ -16,6 +16,8 @@ use App\Http\Controllers\ContatoController;
 use App\Http\Controllers\CronometroController;
 use App\Http\Controllers\EmConstrucaoController;
 use App\Http\Controllers\NotificacaoController;
+use App\Http\Controllers\ProcessoController;
+use App\Http\Controllers\ProcessoFichaController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\UsuarioDoisFatoresController;
 use App\Support\ListasAuxiliares;
@@ -88,6 +90,20 @@ Route::middleware('auth')->group(function () {
             Route::post('/envolvidos', 'vincular')->name('envolvidos.store');
             Route::delete('/envolvidos/{vinculo}', 'desvincular')->whereNumber('vinculo')->name('envolvidos.destroy');
             Route::post('/converter', 'converter')->name('converter');
+        });
+    });
+
+    // Processos (Fase 3, bloco B3).
+    Route::middleware('can:processos.acessar')->group(function () {
+        Route::resource('processos', ProcessoController::class);
+
+        Route::prefix('/processos/{processo}')->name('processos.')->controller(ProcessoFichaController::class)->scopeBindings()->group(function () {
+            Route::post('/partes', 'vincular')->name('partes.store');
+            Route::delete('/partes/{vinculo}', 'desvincular')->whereNumber('vinculo')->name('partes.destroy');
+            Route::post('/advogados', 'adicionarAdvogado')->name('advogados.store');
+            Route::delete('/advogados/{advogado}', 'removerAdvogado')->name('advogados.destroy');
+            Route::post('/andamentos', 'registrarAndamento')->name('andamentos.store');
+            Route::post('/importante', 'alternarImportante')->name('importante');
         });
     });
 

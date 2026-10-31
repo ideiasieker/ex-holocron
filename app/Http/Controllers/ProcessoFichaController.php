@@ -1,0 +1,136 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\LadoAdvogado;
+use App\Enums\Polo;
+use App\Models\AdvogadoVinculado;
+use App\Models\Contato;
+use App\Models\Processo;
+use App\Models\Qualificacao;
+use App\Services\Processos;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use LogicException;
+
+/**
+ * Ações da ficha do processo: partes, advogados, andamento manual e
+ * marcação de importante (núcleo D-56, D-63, D-17a; especificação 8.1).
+ */
+class ProcessoFichaController extends Controller
+{
+    public function __construct(private Processos $processos) {}
+
+    public function vincular(Request $request, Processo $processo): RedirectResponse
+    {
+        $this->exigirEdicao($processo);
+
+        $dados = $request->validateWithBag('parte', [
+            'contato_id' => ['required', 'integer', Rule::exists('contatos', 'id')->whereNull('deleted_at')],
+            'qualificacao_id' => ['required', 'integer', Rule::exists('qualificacoes', 'id')->where('ativo', true)->whereNull('deleted_at')],
+            'polo' => ['nullable', Rule::enum(Polo::class)],
+        ], ['contato_id.required' => 'Escolha o contato.']);
+
+        try {
+            $this->processos->vincular(
+                $processo,
+                Contato::query()->findOrFail($dados['contato_id']),
+                Qualificacao::query()->findOrFail($dados['qualificacao_id']),
+                Polo::tryFrom((string) ($dados['polo'] ?? '')),
+            );
+        } catch (LogicException $erro) {
+            return back()->withErrors(['contato_id' => $erro->getMessage()], 'parte');
+        }
+
+        return $this->voltar($processo, 'partes', 'Parte incluída.');
+    }
+
+    public function desvincular(Processo $processo, int $vinculo): RedirectResponse
+    {
+        $this->exigirEdicao($processo);
+
+        try {
+            $this->processos->desvincular($processo, $vinculo);
+        } catch (LogicException $erro) {
+            return back()->withErrors(['parte' => $erro->getMessage()]);
+        }
+
+        return $this->voltar($processo, 'partes', 'Parte retirada.');
+    }
+
+    public function adicionarAdvogado(Request $request, Processo $processo): RedirectResponse
+    {
+        $this->exigirEdicao($processo);
+
+        $dados = $request->validateWithBag('advogado', [
+            'lado' => ['required', Rule::enum(LadoAdvogado::class)],
+            'usuario_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where('ativo', true)],
+            'nome_externo' => ['nullable', 'required_without:usuario_id', 'string', 'max:255'],
+            'oab_numero' => ['nullable', 'string', 'max:20'],
+            'oab_uf' => ['nullable', 'string', 'size:2'],
+        ], ['nome_externo.required_without' => 'Escolha um usuário do escritório ou informe o nome do advogado.']);
+
+        $processo->advogados()->create([
+            'lado' => $dados['lado'],
+            'usuario_id' => $dados['usuario_id'] ?? null,
+            'nome_externo' => filled($dados['usuario_id'] ?? null) ? null : $dados['nome_externo'],
+            'oab_numero' => $dados['oab_numero'] ?? null,
+            'oab_uf' => filled($dados['oab_uf'] ?? null) ? mb_strtoupper($dados['oab_uf']) : null,
+        ]);
+
+        return $this->voltar($processo, 'equipe', 'Advogado incluído.');
+    }
+
+    public function removerAdvogado(Processo $processo, AdvogadoVinculado $advogado): RedirectResponse
+    {
+        $this->exigirEdicao($processo);
+
+        $advogado->excluir('Retirado da ficha do processo.');
+
+        return $this->voltar($processo, 'equipe', 'Advogado retirado.');
+    }
+
+    public function registrarAndamento(Request $request, Processo $processo): RedirectResponse
+    {
+        $this->exigirEdicao($processo);
+
+        $dados = $request->validateWithBag('andamento', [
+            'data' => ['required', 'date', 'before_or_equal:now'],
+            'descricao' => ['required', 'string', 'max:10000'],
+        ], ['data.before_or_equal' => 'O andamento não pode ter data futura.']);
+
+        try {
+            $this->processos->registrarAndamento($processo, Carbon::parse($dados['data']), $dados['descricao']);
+        } catch (LogicException $erro) {
+            return back()->withErrors(['descricao' => $erro->getMessage()], 'andamento')->withInput();
+        }
+
+        return $this->voltar($processo, 'andamentos', 'Andamento registrado.');
+    }
+
+    /**
+     * Marcação pessoal: qualquer um que vê o processo pode marcar (núcleo D-31).
+     */
+    public function alternarImportante(Request $request, Processo $processo): RedirectResponse
+    {
+        Gate::authorize('ver-registro', $processo);
+
+        $marcado = $this->processos->alternarImportante($processo, $request->user());
+
+        return back()->with('status', $marcado ? 'Processo marcado como importante.' : 'Marcação de importante retirada.');
+    }
+
+    private function exigirEdicao(Processo $processo): void
+    {
+        Gate::authorize('processos.editar');
+        Gate::authorize('ver-registro', $processo);
+    }
+
+    private function voltar(Processo $processo, string $aba, string $mensagem): RedirectResponse
+    {
+        return redirect()->to(route('processos.show', $processo).'?aba='.$aba)->with('status', $mensagem);
+    }
+}

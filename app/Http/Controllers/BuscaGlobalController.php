@@ -48,6 +48,7 @@ class BuscaGlobalController extends Controller
 
         if (Gate::forUser($usuario)->allows(Modulo::Processos->value.'.acessar')) {
             $grupos[] = $this->grupo('Processos', Processo::query()
+                ->visiveisPara($usuario)
                 ->where(function (Builder $consulta) use ($termo, $digitos): void {
                     $consulta->pesquisar($termo)
                         ->orWhereHas('contatos', fn (Builder $contatos) => $contatos->pesquisar($termo));
@@ -56,13 +57,11 @@ class BuscaGlobalController extends Controller
                         $consulta->orWhere('numero_cnj', 'like', "%{$digitos}%");
                     }
                 })
-                ->latest('id')->limit(self::POR_GRUPO * 3)->get()
-                ->filter(fn (Processo $processo): bool => Gate::forUser($usuario)->allows('ver-registro', $processo))
-                ->take(self::POR_GRUPO)
+                ->latest('id')->limit(self::POR_GRUPO)->get()
                 ->map(fn (Processo $processo): array => [
                     'titulo' => $processo->numeroCnjFormatado() ?? 'Extrajudicial · '.Str::limit((string) $processo->objeto, 40),
                     'detalhe' => $processo->tipo_acao ?? $processo->tipo->rotulo(),
-                    'url' => route('em-construcao', 'juridico-processos'),
+                    'url' => route('processos.show', $processo),
                 ]));
         }
 

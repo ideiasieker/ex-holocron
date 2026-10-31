@@ -96,6 +96,7 @@ class ListaAuxiliarController extends Controller
         if ($lista === 'qualificacoes') {
             $regras['polo'] = ['nullable', Rule::enum(Polo::class)];
             $regras['representa_cliente'] = ['boolean'];
+            $regras['parte_contraria'] = ['boolean'];
         }
 
         $dados = $request->validate($regras, ['nome.required' => 'Informe o nome.']);
@@ -103,6 +104,11 @@ class ListaAuxiliarController extends Controller
         if ($lista === 'qualificacoes') {
             $dados['polo'] = $dados['polo'] ?? null;
             $dados['representa_cliente'] = $request->boolean('representa_cliente');
+            $dados['parte_contraria'] = $request->boolean('parte_contraria');
+
+            if ($dados['representa_cliente'] && $dados['parte_contraria']) {
+                throw ValidationException::withMessages(['parte_contraria' => 'Uma qualificação não pode ser cliente e parte contrária ao mesmo tempo.']);
+            }
         }
 
         return $dados;

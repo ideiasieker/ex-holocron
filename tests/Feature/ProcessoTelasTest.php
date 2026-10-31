@@ -1,0 +1,272 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\EscopoRegraRateio;
+use App\Enums\FontePublicacao;
+use App\Enums\MotivoAcesso;
+use App\Enums\NivelAcesso;
+use App\Enums\Perfil;
+use App\Enums\TipoBeneficiario;
+use App\Enums\TipoProcesso;
+use App\Models\Area;
+use App\Models\Contato;
+use App\Models\Processo;
+use App\Models\Qualificacao;
+use App\Models\RegistroAcesso;
+use App\Models\User;
+use App\Services\ConflitosDeInteresse;
+use App\Services\FluxoJuridico;
+use App\Services\RegrasRateio;
+use Database\Seeders\QualificacoesSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\DatabaseNotification;
+use Tests\TestCase;
+
+/**
+ * Fase 3, bloco B3: lista, cadastro direto, ficha, partes, andamentos,
+ * importante e alerta de conflito (núcleo D-55 a D-67, D-17a).
+ */
+class ProcessoTelasTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const CNJ = '0001234-04.2026.8.19.0001';
+
+    private User $administrador;
+
+    private User $advogado;
+
+    private Contato $cliente;
+
+    private Area $area;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(QualificacoesSeeder::class);
+        $this->administrador = User::factory()->administrador()->semDoisFatores()->create();
+        $this->advogado = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
+        $this->cliente = Contato::factory()->create(['nome' => 'Mercado São Jorge Ltda']);
+        $this->area = Area::factory()->create();
+    }
+
+    private function processo(array $dados = []): Processo
+    {
+        return app(FluxoJuridico::class)->abrirProcesso($this->cliente, [
+            'tipo' => TipoProcesso::Extrajudicial,
+            'area_id' => $this->area->id,
+            'objeto' => 'Notificação extrajudicial de cobrança.',
+            ...$dados,
+        ], [$this->advogado->id => ['papel' => 'Responsável']]);
+    }
+
+    private function qualificacao(string $nome): Qualificacao
+    {
+        return Qualificacao::query()->where('nome', $nome)->sole();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function dadosValidos(array $extra = []): array
+    {
+        return [
+            'cliente_id' => $this->cliente->id,
+            'tipo' => 'judicial',
+            'numero_cnj' => self::CNJ,
+            'area_id' => $this->area->id,
+            'tribunal' => 'tjrj',
+            'tipo_acao' => 'Ação de cobrança',
+            'valor_causa' => '25.000,00',
+            'nivel_acesso' => 'publico',
+            'responsaveis' => [$this->advogado->id],
+            'papeis' => [$this->advogado->id => 'Advogado'],
+            ...$extra,
+        ];
+    }
+
+    public function test_cadastra_processo_direto_com_cliente_e_papel(): void
+    {
+        $this->actingAs($this->advogado)->post(route('processos.store'), $this->dadosValidos())->assertRedirect();
+
+        $processo = Processo::query()->sole();
+        $this->assertSame('00012340420268190001', $processo->numero_cnj);
+        $this->assertSame('TJRJ', $processo->tribunal);
+        $this->assertSame('25000.00', $processo->valor_causa);
+        $this->assertTrue($processo->contatos->first()->is($this->cliente));
+        $this->assertSame('Advogado', $processo->responsaveis->first()->pivot->papel);
+
+        // Sem regra de rateio, o administrador é avisado (D18).
+        $this->assertSame('regra_rateio_pendente', $this->administrador->notifications()->sole()->data['tipo']);
+    }
+
+    public function test_cnj_invalido_ou_repetido_e_recusado(): void
+    {
+        $this->actingAs($this->advogado)->post(route('processos.store'), $this->dadosValidos(['numero_cnj' => '0001234-99.2026.8.19.0001']))
+            ->assertSessionHasErrors('numero_cnj');
+
+        $this->processo(['tipo' => TipoProcesso::Judicial, 'numero_cnj' => self::CNJ]);
+
+        $this->actingAs($this->advogado)->post(route('processos.store'), $this->dadosValidos())
+            ->assertSessionHasErrors('numero_cnj');
+
+        $this->actingAs($this->advogado)->post(route('processos.store'), $this->dadosValidos(['tipo' => 'extrajudicial', 'numero_cnj' => self::CNJ]))
+            ->assertSessionHasErrors('numero_cnj');
+
+        $this->assertSame(1, Processo::query()->count());
+    }
+
+    public function test_conflito_de_interesse_alerta_sem_bloquear(): void
+    {
+        $outroProcesso = $this->processo();
+        $contrario = Contato::factory()->create(['nome' => 'Distribuidora Rival']);
+        $contrario->update(['perfil' => 'cliente']);
+        app(FluxoJuridico::class)->abrirProcesso($contrario, ['tipo' => TipoProcesso::Extrajudicial, 'area_id' => $this->area->id]);
+
+        // O cliente de um processo entra como parte contrária no outro.
+        $this->actingAs($this->advogado)->post(route('processos.partes.store', $outroProcesso), [
+            'contato_id' => $contrario->id,
+            'qualificacao_id' => $this->qualificacao('Parte contrária')->id,
+        ])->assertRedirect();
+
+        $this->assertCount(2, $outroProcesso->contatos()->get());
+        $this->assertTrue(app(ConflitosDeInteresse::class)->temConflito($contrario));
+
+        $aviso = $this->advogado->notifications()->where('data->tipo', ConflitosDeInteresse::AVISO)->sole();
+        $this->assertSame($contrario->id, $aviso->data['contato_id']);
+
+        $this->actingAs($this->advogado)->get(route('processos.show', $outroProcesso))
+            ->assertOk()->assertSee('Possível conflito de interesse: Distribuidora Rival');
+        $this->actingAs($this->advogado)->get(route('contatos.show', $contrario))
+            ->assertOk()->assertSee('Possível conflito de interesse');
+    }
+
+    public function test_conflito_nao_revela_processo_privado(): void
+    {
+        $privado = $this->processo(['nivel_acesso' => NivelAcesso::Privado, 'objeto' => 'Assunto sigiloso']);
+        $privado->responsaveis()->sync([$this->administrador->id]);
+        $publico = app(FluxoJuridico::class)->abrirProcesso(
+            Contato::factory()->create(),
+            ['tipo' => TipoProcesso::Extrajudicial, 'area_id' => $this->area->id],
+            [$this->advogado->id => ['papel' => null]],
+        );
+
+        $this->actingAs($this->advogado)->post(route('processos.partes.store', $publico), [
+            'contato_id' => $this->cliente->id,
+            'qualificacao_id' => $this->qualificacao('Parte contrária')->id,
+        ]);
+
+        $aviso = $this->advogado->notifications()->where('data->tipo', ConflitosDeInteresse::AVISO)->sole();
+        $this->assertStringContainsString('registro de acesso restrito', $aviso->data['mensagem']);
+        $this->assertStringNotContainsString('sigiloso', $aviso->data['mensagem']);
+    }
+
+    public function test_partes_entram_e_saem_mas_o_cliente_fica(): void
+    {
+        $processo = $this->processo();
+        $testemunha = Contato::factory()->create();
+
+        $this->actingAs($this->advogado)->post(route('processos.partes.store', $processo), [
+            'contato_id' => $testemunha->id,
+            'qualificacao_id' => $this->qualificacao('Testemunha')->id,
+        ])->assertRedirect();
+
+        $vinculos = $processo->contatos()->get();
+        $vinculoCliente = $vinculos->firstWhere('id', $this->cliente->id)->pivot->id;
+        $vinculoTestemunha = $vinculos->firstWhere('id', $testemunha->id)->pivot->id;
+
+        $this->actingAs($this->advogado)->delete(route('processos.partes.destroy', [$processo, $vinculoCliente]))->assertSessionHasErrors('parte');
+        $this->actingAs($this->advogado)->delete(route('processos.partes.destroy', [$processo, $vinculoTestemunha]))->assertRedirect();
+
+        $this->assertCount(1, $processo->contatos()->get());
+    }
+
+    public function test_andamento_manual_advogado_e_importante(): void
+    {
+        $processo = $this->processo();
+
+        $this->actingAs($this->advogado)->post(route('processos.andamentos.store', $processo), [
+            'data' => now()->subDay()->format('Y-m-d\TH:i'),
+            'descricao' => 'Juntada de petição.',
+        ])->assertRedirect();
+        $this->assertSame(FontePublicacao::Manual, $processo->andamentos()->sole()->fonte);
+
+        $this->actingAs($this->advogado)->post(route('processos.advogados.store', $processo), [
+            'lado' => 'contrario', 'nome_externo' => 'Dr. Fulano', 'oab_numero' => '12345', 'oab_uf' => 'rj',
+        ])->assertRedirect();
+        $this->assertSame('RJ', $processo->advogados()->sole()->oab_uf);
+
+        $this->actingAs($this->advogado)->post(route('processos.importante', $processo));
+        $this->assertTrue($processo->marcadoComoImportantePor()->whereKey($this->advogado->id)->exists());
+        $this->actingAs($this->advogado)->get(route('processos.index', ['importantes' => 1]))->assertSee(route('processos.show', $processo));
+
+        $this->actingAs($this->advogado)->post(route('processos.importante', $processo));
+        $this->assertFalse($processo->marcadoComoImportantePor()->whereKey($this->advogado->id)->exists());
+    }
+
+    public function test_processo_privado_some_da_lista_e_o_acesso_fica_registrado(): void
+    {
+        $privado = $this->processo(['nivel_acesso' => NivelAcesso::Privado]);
+        $privado->responsaveis()->sync([$this->administrador->id]);
+        $publico = $this->processo();
+
+        $this->actingAs($this->advogado)->get(route('processos.index'))
+            ->assertSee(route('processos.show', $publico))
+            ->assertDontSee(route('processos.show', $privado));
+        $this->actingAs($this->advogado)->get(route('processos.show', $privado))->assertForbidden();
+
+        $this->actingAs($this->administrador)->get(route('processos.show', $privado))->assertOk();
+        $acesso = RegistroAcesso::query()->sole();
+        $this->assertSame(MotivoAcesso::ProcessoPrivado, $acesso->motivo);
+        $this->assertSame($this->administrador->id, $acesso->usuario_id);
+    }
+
+    public function test_busca_por_numero_parte_ou_tipo_de_acao(): void
+    {
+        $processo = $this->processo(['tipo' => TipoProcesso::Judicial, 'numero_cnj' => self::CNJ, 'tipo_acao' => 'Execução de título']);
+
+        $this->actingAs($this->advogado)->get(route('processos.index', ['q' => '0001234']))->assertSee(route('processos.show', $processo));
+        $this->actingAs($this->advogado)->get(route('processos.index', ['q' => 'sao jorge']))->assertSee(route('processos.show', $processo));
+        $this->actingAs($this->advogado)->get(route('processos.index', ['q' => 'execucao']))->assertSee(route('processos.show', $processo));
+        $this->actingAs($this->advogado)->get(route('processos.index', ['q' => 'divorcio']))->assertDontSee(route('processos.show', $processo));
+    }
+
+    public function test_regra_escolhida_na_edicao_encerra_o_aviso(): void
+    {
+        $processo = $this->processo();
+        $regra = app(RegrasRateio::class)->criar(
+            ['nome' => 'Padrão', 'escopo' => EscopoRegraRateio::Global, 'vigencia_inicio' => '2026-01-01'],
+            [['beneficiario_tipo' => TipoBeneficiario::Usuario, 'beneficiario_id' => $this->advogado->id, 'percentual' => 100]],
+            $this->administrador,
+        );
+
+        $this->actingAs($this->administrador)->put(route('processos.update', $processo), [
+            'tipo' => 'extrajudicial',
+            'area_id' => $this->area->id,
+            'situacao' => 'suspenso',
+            'nivel_acesso' => 'publico',
+            'responsaveis' => [$this->advogado->id],
+            'regra_rateio_id' => $regra->id,
+        ])->assertRedirect(route('processos.show', $processo));
+
+        $this->assertSame($regra->id, $processo->fresh()->regra_rateio_id);
+        $this->assertSame(0, DatabaseNotification::query()->whereNull('read_at')->where('data->tipo', 'regra_rateio_pendente')->count());
+    }
+
+    public function test_exclusao_e_telas(): void
+    {
+        $processo = $this->processo();
+
+        $this->actingAs($this->advogado)->get(route('processos.index'))->assertOk();
+        $this->actingAs($this->advogado)->get(route('processos.create', ['contato' => $this->cliente->codigo_publico]))->assertOk()->assertSee('Mercado São Jorge Ltda');
+        $this->actingAs($this->advogado)->get(route('processos.edit', $processo))->assertOk();
+        $this->actingAs($this->advogado)->get(route('processos.show', $processo))->assertOk();
+        $this->actingAs($this->advogado)->get(route('contatos.show', $this->cliente))->assertOk()->assertSee(route('processos.show', $processo));
+
+        $this->actingAs($this->advogado)->delete(route('processos.destroy', $processo), ['motivo' => 'Duplicado'])->assertForbidden();
+        $this->actingAs($this->administrador)->delete(route('processos.destroy', $processo), ['motivo' => 'Duplicado'])->assertRedirect(route('processos.index'));
+        $this->assertSoftDeleted($processo);
+    }
+}

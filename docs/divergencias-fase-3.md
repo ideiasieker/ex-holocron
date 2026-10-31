@@ -12,7 +12,7 @@ Diferenças entre o que foi implementado nas páginas do menu e os documentos de
 | 4 | Especificação 8.7: CEP com busca de endereço | Consulta ao ViaCEP feita pelo navegador. Só o CEP sai do sistema. Se falhar, o endereço é digitado à mão | Serviço público e gratuito; não exige chave | Aceita pelo administrador, 30/10/2026 |
 | 5 | Núcleo D-100: responsável pelo espólio cadastrado na ficha do falecido | Escolhe um contato existente ou digita o nome, e o sistema cria o contato só com o nome | Cadastro completo do responsável fica para a ficha dele | Aceita pelo administrador, 30/10/2026 |
 | 6 | Especificação 8.1: abas Documentos e Notificações na ficha | Documentos mostra aviso até a ligação com o OneDrive (Fase 4). Notificações mostra os avisos do próprio usuário sobre o contato | Notificações são pessoais | Aceita pelo administrador, 30/10/2026 |
-| 7 | Núcleo D-17a: alerta de conflito de interesse | Fica para a tela de Processos (B3), onde os vínculos são criados | — | Pendente para B3 |
+| 7 | Núcleo D-17a: alerta de conflito de interesse | Fica para a tela de Processos (B3), onde os vínculos são criados | — | Feito no B3, ver item 25 |
 | 8 | Núcleo D-92: aviso de contato sem CPF ou CNPJ "permanece até o preenchimento" | O aviso vai aos administradores; ao preencher o documento, ele é marcado como lido | — | Aceita pelo administrador, 30/10/2026 |
 | 9 | Especificação 8.7: pessoa jurídica em maiúsculas | Pessoa física em Title Case com partículas em minúsculas. Pessoa jurídica (razão social e nome fantasia) fica exatamente como digitada | Decisão do administrador | D53, administrador, 30/10/2026 |
 
@@ -40,3 +40,16 @@ Diferenças entre o que foi implementado nas páginas do menu e os documentos de
 | 22 | D17: a regra de rateio é escolhida em campo próprio | Escolhida na edição do caso por Administrador, Advogado Principal ou Financeiro (D51). Ao escolher, vale para os honorários do caso ainda sem regra e o aviso de regra pendente sai dos não lidos. Escolhida, não volta a ficar pendente. Os demais veem só "Escolhida" ou "Pendente" | Regras visíveis só a quem as gere | Aceita pelo administrador, 30/10/2026 |
 | 23 | D39: conversão em processo | A conversão pede tipo, número CNJ (judicial), área (obrigatória no processo), tribunal, instância, órgão julgador, distribuição, tipo de ação e valor da causa. Exige permissão de criar processos. O link para a ficha do processo entra no B3 | — | Aceita pelo administrador, 30/10/2026 |
 | 24 | Núcleo D-75: situações do caso | O caso nasce Aberto; a situação muda na edição | — | Aceita pelo administrador, 30/10/2026 |
+
+## Processos (bloco B3)
+
+| # | Documento | Implementado | Motivo | Decisão |
+|---|---|---|---|---|
+| 25 | Núcleo D-17 e D-17a: contato cliente e parte contrária gera alerta que lista os processos, sem bloquear | A qualificação ganhou a marca "parte contrária" (editável em Configurações, como a marca de cliente; "Parte contrária" já vem marcada). Ao incluir um contato como cliente ou parte contrária, se ele aparece dos dois lados em processos ou casos, os responsáveis do registro recebem o aviso (sem responsáveis, os administradores). O alerta também aparece na ficha do processo e na do contato. Processo ou caso que a pessoa não pode ver aparece como "registro de acesso restrito" | A lista de qualificações é editável (D-61): a marca não pode depender do nome | Implementação |
+| 26 | Núcleo D-62: número CNJ consultado na API pública ao salvar | Por enquanto só a conferência dos dígitos verificadores. A consulta ao DataJud vem na Fase 4 | Integração é da Fase 4 | Pendente para a Fase 4 |
+| 27 | Núcleo D-58: processo nasce com pasta no OneDrive | Fica para a ligação com o OneDrive (Fase 4) | Integração é da Fase 4 | Pendente para a Fase 4 |
+| 28 | Especificação 8.1: vínculos de recurso, desdobramento e apenso | Não implementado: não há tabela no modelo de dados (revisão 1.1) | Precisa de decisão antes de criar a tabela | Aguarda decisão |
+| 29 | Especificação 8.1: andamentos sincronizados do DataJud, monitoramento | Andamento manual, com data e descrição (fonte "manual"); repetido é recusado. A sincronização e o monitoramento vêm na Fase 4 | Integração é da Fase 4 | Implementação |
+| 30 | Especificação 8.1: fases configuráveis (produção, protocolado, acompanhamento) e equipe com papéis responsável, advogado e estagiário | Fase e papel são texto livre com essas sugestões (D-65: papel não é lista fixa). A configuração das fases fica para Configurações (bloco E) | — | Implementação |
+| 31 | Especificação 8.1: financeiro do processo | A aba entra com o Financeiro (bloco D). Prazos, audiências e tarefas aparecem só para consulta até as telas do bloco C | — | Pendente para C e D |
+| 32 | Núcleo D-67: acesso a processo privado gera registro | Cada abertura da ficha de processo ou caso restrito vai para registros de acesso e auditoria. Lista e busca geral não mostram o que a pessoa não pode ver | — | Implementação |

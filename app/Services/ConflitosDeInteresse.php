@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Caso;
+use App\Models\Contato;
+use App\Models\Processo;
+use App\Models\Qualificacao;
+use App\Models\User;
+use App\Notifications\Aviso;
+use App\Support\NumeroCnj;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+
+/**
+ * Conflito de interesse (núcleo D-17, D-17a): o mesmo contato aparece como
+ * cliente e como parte contrária. Só alerta, não bloqueia. O alerta lista os
+ * processos e casos envolvidos, para análise do responsável.
+ *
+ * Cada pessoa avisada vê só os processos e casos que pode ver (D-66).
+ */
+class ConflitosDeInteresse
+{
+    public const AVISO = 'conflito_interesse';
+
+    /**
+     * Onde o contato é cliente e onde é parte contrária.
+     *
+     * @return array{cliente: Collection<int, Caso|Processo>, contraria: Collection<int, Caso|Processo>}
+     */
+    public function envolvimentos(Contato $contato): array
+    {
+        $clientes = Qualificacao::withTrashed()->where('representa_cliente', true)->pluck('id')->all();
+        $contrarias = Qualificacao::withTrashed()->where('parte_contraria', true)->pluck('id')->all();
+
+        $buscar = fn (array $qualificacoes): Collection => $contato->processos()->wherePivotIn('qualificacao_id', $qualificacoes)->get()
+            ->concat($contato->casos()->wherePivotIn('qualificacao_id', $qualificacoes)->get())
+            ->unique(fn (Model $registro): string => $registro::class.$registro->getKey())
+            ->values();
+
+        return [
+            'cliente' => $buscar($clientes),
+            'contraria' => $buscar($contrarias),
+        ];
+    }
+
+    public function temConflito(Contato $contato): bool
+    {
+        $envolvimentos = $this->envolvimentos($contato);
+
+        return $envolvimentos['cliente']->isNotEmpty() && $envolvimentos['contraria']->isNotEmpty();
+    }
+
+    /**
+     * Chamado ao vincular o contato a um processo ou caso. Avisa os
+     * responsáveis do registro, ou os administradores quando não há.
+     */
+    public function verificarVinculo(Caso|Processo $registro, Contato $contato, Qualificacao $qualificacao): void
+    {
+        if (! $qualificacao->representa_cliente && ! $qualificacao->parte_contraria) {
+            return;
+        }
+
+        $envolvimentos = $this->envolvimentos($contato);
+
+        if ($envolvimentos['cliente']->isEmpty() || $envolvimentos['contraria']->isEmpty()) {
+            return;
+        }
+
+        $destinatarios = $registro->responsaveis()->where('ativo', true)->get();
+
+        if ($destinatarios->isEmpty()) {
+            $destinatarios = User::query()->where('ativo', true)->where('perfil', 'administrador')->get();
+        }
+
+        foreach ($destinatarios as $usuario) {
+            $lista = fn (Collection $registros): string => $registros
+                ->map(fn (Model $item): string => $item->visivelPara($usuario) ? $this->nome($item) : 'registro de acesso restrito')
+                ->implode('; ');
+
+            $usuario->notify(new Aviso(
+                self::AVISO,
+                'Possível conflito de interesse',
+                "{$contato->nome} aparece como cliente ({$lista($envolvimentos['cliente'])}) e como parte contrária ({$lista($envolvimentos['contraria'])}). Analise. O vínculo foi mantido.",
+                [
+                    'contato_id' => $contato->id,
+                    $registro instanceof Processo ? 'processo_id' : 'caso_id' => $registro->id,
+                ],
+            ));
+        }
+    }
+
+    public function nome(Caso|Processo $registro): string
+    {
+        if ($registro instanceof Processo) {
+            return 'processo '.(NumeroCnj::formatar($registro->numero_cnj) ?? 'extrajudicial '.Str::limit((string) $registro->objeto, 40));
+        }
+
+        return 'caso '.Str::limit($registro->descricao, 40);
+    }
+}

@@ -36,10 +36,7 @@ class Casos
             $descricao = $dados['descricao'];
             unset($dados['descricao']);
 
-            $caso = $this->fluxo->abrirCaso($cliente, $descricao, $dados);
-            $caso->responsaveis()->sync($responsaveis);
-
-            return $caso;
+            return $this->fluxo->abrirCaso($cliente, $descricao, $dados, $responsaveis);
         });
     }
 

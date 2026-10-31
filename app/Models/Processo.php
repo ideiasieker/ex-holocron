@@ -156,7 +156,7 @@ class Processo extends Model
     public function contatos(): BelongsToMany
     {
         return $this->belongsToMany(Contato::class, $this->tabelaDeContatos())
-            ->withPivot(['qualificacao_id', 'polo', 'principal', 'veio_da_consulta_publica'])
+            ->withPivot(['id', 'qualificacao_id', 'polo', 'principal', 'veio_da_consulta_publica'])
             ->withTimestamps();
     }
 
@@ -220,6 +220,46 @@ class Processo extends Model
     public function marcadoComoImportantePor(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'processo_importante', 'processo_id', 'usuario_id')->withTimestamps();
+    }
+
+    /**
+     * @return HasMany<Andamento, $this>
+     */
+    public function andamentos(): HasMany
+    {
+        return $this->hasMany(Andamento::class)->orderByDesc('data')->orderByDesc('id');
+    }
+
+    /**
+     * @return HasMany<Tarefa, $this>
+     */
+    public function tarefas(): HasMany
+    {
+        return $this->hasMany(Tarefa::class);
+    }
+
+    /**
+     * @return HasMany<Prazo, $this>
+     */
+    public function prazos(): HasMany
+    {
+        return $this->hasMany(Prazo::class);
+    }
+
+    /**
+     * @return HasMany<Audiencia, $this>
+     */
+    public function audiencias(): HasMany
+    {
+        return $this->hasMany(Audiencia::class);
+    }
+
+    /**
+     * @return BelongsTo<RegraRateio, $this>
+     */
+    public function regraRateio(): BelongsTo
+    {
+        return $this->belongsTo(RegraRateio::class);
     }
 
     /**

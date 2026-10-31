@@ -187,7 +187,7 @@
                         <dt class="text-xs text-texto-secundario">Processo gerado</dt>
                         <dd class="text-sm">
                             @if ($caso->processo)
-                                {{ $caso->processo->numeroCnjFormatado() ?? 'Extrajudicial' }}
+                                <a href="{{ route('processos.show', $caso->processo) }}" class="text-acento-forte hover:underline">{{ $caso->processo->numeroCnjFormatado() ?? 'Extrajudicial' }}</a>
                                 <span class="text-texto-secundario">· em {{ $caso->convertido_em?->format('d/m/Y H:i') }}{{ $caso->convertidoPor ? ' por '.$caso->convertidoPor->name : '' }}</span>
                             @else
                                 <span class="text-texto-suave">Ainda não virou processo</span>

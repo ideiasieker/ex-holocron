@@ -8,6 +8,7 @@ use App\Enums\Polo;
 use App\Models\Contato;
 use App\Models\Qualificacao;
 use App\Services\Auditoria;
+use App\Services\ConflitosDeInteresse;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
@@ -64,5 +65,8 @@ trait VinculaContatos
                 'qualificacao' => $qualificacao->nome,
             ],
         );
+
+        // Cliente aqui e parte contrária em outro lugar, ou o contrário: alerta, sem bloquear (D-17a).
+        app(ConflitosDeInteresse::class)->verificarVinculo($this, $contato, $qualificacao);
     }
 }

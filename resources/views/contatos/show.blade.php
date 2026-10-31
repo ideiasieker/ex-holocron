@@ -54,6 +54,15 @@
         <p class="mb-6 rounded-pill bg-red-50 px-4 py-3 text-sm text-red-700">{{ $message }}</p>
     @enderror
 
+    {{-- Conflito de interesse: alerta para análise, não bloqueia (D-17, D-17a). --}}
+    @if ($conflito)
+        <div class="mb-6 rounded-card bg-amber-100 p-4 text-sm text-amber-900" role="alert">
+            <p class="font-semibold">Possível conflito de interesse</p>
+            <p>Cliente em: {{ $conflito['cliente'] }}.</p>
+            <p>Parte contrária em: {{ $conflito['contraria'] }}.</p>
+        </div>
+    @endif
+
     <div x-data="{ aba: 'informacoes' }">
         <nav class="mb-4 flex flex-wrap gap-2" aria-label="Abas da ficha">
             @foreach ($abas as $chave => $titulo)
@@ -230,15 +239,20 @@
 
         {{-- Processos --}}
         <section x-show="aba === 'processos'" x-cloak class="space-y-2">
+            @can('processos.criar')
+                <div class="flex justify-end">
+                    <a href="{{ route('processos.create', ['contato' => $contato->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Novo processo</a>
+                </div>
+            @endcan
             @forelse ($processos as $processo)
-                <article class="flex flex-wrap items-center gap-4 rounded-card bg-superficie p-4 shadow-suave">
+                <a href="{{ route('processos.show', $processo) }}" class="flex flex-wrap items-center gap-4 rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
                     <div class="min-w-64 flex-1">
                         <p class="font-medium">{{ $processo->numeroCnjFormatado() ?? 'Extrajudicial' }}</p>
                         <p class="text-sm text-texto-secundario">{{ $processo->tipo_acao }}</p>
                     </div>
                     <span class="text-sm text-texto-secundario">{{ $qualificacoes[$processo->pivot->qualificacao_id] ?? '' }}</span>
                     <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $processo->situacao->rotulo() }}</span>
-                </article>
+                </a>
             @empty
                 <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhum processo.</p>
             @endforelse

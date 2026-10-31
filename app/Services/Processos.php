@@ -1,0 +1,168 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\AcaoAuditoria;
+use App\Enums\FontePublicacao;
+use App\Enums\Polo;
+use App\Models\Andamento;
+use App\Models\Contato;
+use App\Models\Processo;
+use App\Models\Qualificacao;
+use App\Models\RegraRateio;
+use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use LogicException;
+
+/**
+ * Tela de Processos (núcleo D-55 a D-67, D-17a; D39).
+ *
+ * - Processo direto nasce do cliente; a regra de rateio fica pendente até a
+ *   escolha (D18).
+ * - O processo nunca fica sem cliente (D-08).
+ * - Andamento manual entra com a fonte "manual"; os automáticos vêm do
+ *   DataJud (Fase 4).
+ */
+class Processos
+{
+    public function __construct(
+        private FluxoJuridico $fluxo,
+        private Financeiro $financeiro,
+        private Auditoria $auditoria,
+    ) {}
+
+    /**
+     * @param  array<string, mixed>  $dados
+     * @param  array<int, array{papel: ?string}>  $responsaveis
+     */
+    public function abrir(Contato $cliente, array $dados, array $responsaveis): Processo
+    {
+        return $this->fluxo->abrirProcesso($cliente, $dados, $responsaveis);
+    }
+
+    /**
+     * @param  array<string, mixed>  $dados
+     * @param  array<int, array{papel: ?string}>  $responsaveis
+     */
+    public function atualizar(Processo $processo, array $dados, array $responsaveis, User $autor): Processo
+    {
+        return DB::transaction(function () use ($processo, $dados, $responsaveis, $autor): Processo {
+            $regraAnterior = $processo->regra_rateio_id;
+
+            // A regra passa pelo Financeiro, que a aplica aos honorários ainda sem regra (D17).
+            $novaRegra = $dados['regra_rateio_id'] ?? null;
+            unset($dados['regra_rateio_id']);
+
+            $processo->update($dados);
+            $processo->responsaveis()->sync($responsaveis);
+
+            if ($novaRegra !== null && (int) $novaRegra !== $regraAnterior) {
+                $this->financeiro->selecionarRegra($processo, RegraRateio::query()->findOrFail($novaRegra), $autor);
+
+                DatabaseNotification::query()
+                    ->whereNull('read_at')
+                    ->where('data->tipo', 'regra_rateio_pendente')
+                    ->where('data->processo_id', $processo->id)
+                    ->update(['read_at' => now()]);
+            }
+
+            return $processo;
+        });
+    }
+
+    public function vincular(Processo $processo, Contato $contato, Qualificacao $qualificacao, ?Polo $polo): void
+    {
+        $existe = DB::table('processo_contato')
+            ->where('processo_id', $processo->id)
+            ->where('contato_id', $contato->id)
+            ->where('qualificacao_id', $qualificacao->id)
+            ->exists();
+
+        if ($existe) {
+            throw new LogicException("{$contato->nome} já está no processo como {$qualificacao->nome}.");
+        }
+
+        try {
+            $processo->vincularContato($contato, $qualificacao, $polo);
+        } catch (UniqueConstraintViolationException) {
+            throw new LogicException("{$contato->nome} já está no processo como {$qualificacao->nome}.");
+        }
+    }
+
+    /**
+     * Retira a parte. O processo nunca fica sem cliente (D-08).
+     */
+    public function desvincular(Processo $processo, int $vinculoId): void
+    {
+        $vinculo = DB::table('processo_contato')->where('processo_id', $processo->id)->where('id', $vinculoId)->first();
+
+        if ($vinculo === null) {
+            throw new LogicException('Esta parte não está no processo.');
+        }
+
+        $clientes = Qualificacao::withTrashed()->where('representa_cliente', true)->pluck('id')->all();
+        $outrosClientes = DB::table('processo_contato')
+            ->where('processo_id', $processo->id)
+            ->where('id', '!=', $vinculo->id)
+            ->whereIn('qualificacao_id', $clientes)
+            ->exists();
+
+        if (in_array($vinculo->qualificacao_id, $clientes, false) && ! $outrosClientes) {
+            throw new LogicException('O processo precisa de pelo menos um cliente. Inclua outro cliente antes de retirar este.');
+        }
+
+        DB::transaction(function () use ($processo, $vinculo, $clientes): void {
+            DB::table('processo_contato')->where('id', $vinculo->id)->delete();
+
+            // O principal recebe as comunicações: se saiu, o próximo cliente assume.
+            if ($vinculo->principal) {
+                $proximo = DB::table('processo_contato')
+                    ->where('processo_id', $processo->id)
+                    ->whereIn('qualificacao_id', $clientes)
+                    ->orderBy('id')
+                    ->value('id');
+
+                DB::table('processo_contato')->where('id', $proximo)->update(['principal' => true]);
+            }
+
+            $this->auditoria->registrar(
+                acao: AcaoAuditoria::Editar,
+                entidade: $processo->getTable(),
+                entidadeId: $processo->id,
+                entidadeCodigoPublico: $processo->codigo_publico,
+                dadosAntes: ['contato_vinculado' => $vinculo->contato_id, 'qualificacao_id' => $vinculo->qualificacao_id],
+            );
+        });
+    }
+
+    public function registrarAndamento(Processo $processo, Carbon $data, string $descricao): Andamento
+    {
+        $andamento = new Andamento([
+            'processo_id' => $processo->id,
+            'data' => $data,
+            'descricao' => trim($descricao),
+            'fonte' => FontePublicacao::Manual,
+        ]);
+
+        try {
+            $andamento->save();
+        } catch (UniqueConstraintViolationException) {
+            throw new LogicException('Este andamento já está registrado, com a mesma data e descrição.');
+        }
+
+        return $andamento;
+    }
+
+    /**
+     * Marca ou desmarca o processo como importante para o usuário (núcleo D-31).
+     */
+    public function alternarImportante(Processo $processo, User $usuario): bool
+    {
+        $resultado = $processo->marcadoComoImportantePor()->toggle($usuario->id);
+
+        return $resultado['attached'] !== [];
+    }
+}

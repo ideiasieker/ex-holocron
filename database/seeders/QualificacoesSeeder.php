@@ -14,11 +14,11 @@ use Illuminate\Database\Seeder;
 class QualificacoesSeeder extends Seeder
 {
     /**
-     * @var list<array{nome: string, polo: ?Polo, representa_cliente: bool}>
+     * @var list<array{nome: string, polo: ?Polo, representa_cliente: bool, parte_contraria?: bool}>
      */
     private const INICIAIS = [
-        ['nome' => 'Cliente', 'polo' => null, 'representa_cliente' => true],
-        ['nome' => 'Parte contrária', 'polo' => null, 'representa_cliente' => false],
+        ['nome' => 'Cliente', 'polo' => null, 'representa_cliente' => true, 'parte_contraria' => false],
+        ['nome' => 'Parte contrária', 'polo' => null, 'representa_cliente' => false, 'parte_contraria' => true],
         ['nome' => 'Terceiro interessado', 'polo' => Polo::Terceiro, 'representa_cliente' => false],
         ['nome' => 'Representante legal', 'polo' => null, 'representa_cliente' => false],
         ['nome' => 'Testemunha', 'polo' => null, 'representa_cliente' => false],

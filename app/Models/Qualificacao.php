@@ -24,7 +24,7 @@ class Qualificacao extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['nome', 'polo', 'representa_cliente', 'ativo'];
+    protected $fillable = ['nome', 'polo', 'representa_cliente', 'parte_contraria', 'ativo'];
 
     /**
      * @return array<string, mixed>
@@ -34,6 +34,7 @@ class Qualificacao extends Model
         return [
             'polo' => Polo::class,
             'representa_cliente' => 'boolean',
+            'parte_contraria' => 'boolean',
             'ativo' => 'boolean',
         ];
     }
