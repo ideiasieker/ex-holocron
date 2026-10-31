@@ -81,8 +81,17 @@
                     @if (($atual['id'] ?? null) !== $base)
                         <a href="{{ route('arquivos.index', [...$contexto, 'pasta' => $atual['parentReference']['id'] ?? $base]) }}" class="rounded-pill bg-superficie px-4 py-2 text-sm ring-1 ring-acento hover:bg-acento-suave">‹ Voltar uma pasta</a>
                     @endif
-                    @if (! empty($atual['webUrl']))
-                        <a href="{{ $atual['webUrl'] }}" target="_blank" rel="noopener" class="rounded-pill bg-superficie px-4 py-2 text-sm ring-1 ring-acento hover:bg-acento-suave">Abrir no OneDrive</a>
+                    @if ($podeEnviar && ! $erro)
+                        {{-- Nova pasta aqui. --}}
+                        <details class="relative">
+                            <summary class="cursor-pointer list-none rounded-pill bg-superficie px-4 py-2 text-sm ring-1 ring-acento hover:bg-acento-suave">+ Nova pasta</summary>
+                            <form method="POST" action="{{ route('arquivos.nova-pasta', $contexto) }}" class="absolute right-0 z-10 mt-2 flex w-80 gap-2 rounded-card bg-superficie p-3 shadow-suave">
+                                @csrf
+                                <input type="hidden" name="pasta" value="{{ $atual['id'] }}">
+                                <input name="nome" required maxlength="200" placeholder="Nome da pasta" aria-label="Nome da pasta" class="flex-1 rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none">
+                                <button type="submit" class="rounded-pill bg-acento px-3 py-2 text-sm font-semibold text-titulo">Criar</button>
+                            </form>
+                        </details>
                     @endif
                 </div>
 
@@ -110,11 +119,25 @@
                                 <a href="{{ route('arquivos.index', [...$contexto, 'pasta' => $item['id']]) }}" class="min-w-64 flex-1 font-medium text-acento-forte hover:underline">📁 {{ $item['name'] }}</a>
                                 <span class="text-xs text-texto-secundario">{{ $item['folder']['childCount'] ?? '' }}</span>
                             @else
-                                <a href="{{ $item['webUrl'] ?? '#' }}" target="_blank" rel="noopener" class="min-w-64 flex-1 hover:underline">📄 {{ $item['name'] }}</a>
+                                <a href="{{ route('arquivos.abrir', [...$contexto, 'item' => $item['id'], 'pasta' => $atual['id']]) }}" class="min-w-64 flex-1 hover:underline">📄 {{ $item['name'] }}</a>
                                 <span class="w-20 text-xs text-texto-secundario">{{ $tamanho($item['size'] ?? null) }}</span>
                                 <span class="w-40 text-xs text-texto-secundario">{{ isset($item['lastModifiedDateTime']) ? \Illuminate\Support\Carbon::parse($item['lastModifiedDateTime'])->timezone('America/Sao_Paulo')->format('d/m/Y H:i') : '' }} · {{ $item['lastModifiedBy']['user']['displayName'] ?? '' }}</span>
                                 <a href="{{ route('arquivos.baixar', [...$contexto, 'item' => $item['id']]) }}" class="text-xs text-acento-forte hover:underline">Baixar</a>
                                 <a href="{{ route('arquivos.versoes', [...$contexto, 'item' => $item['id'], 'pasta' => $atual['id']]) }}" class="text-xs text-acento-forte hover:underline">Versões</a>
+                            @endif
+                            {{-- Mover e renomear (a estrutura do escritório é protegida). Não existe excluir. --}}
+                            @if ($podeEnviar && auth()->user()->can('documentos.editar'))
+                                <a href="{{ route('arquivos.destino', [...$contexto, 'item' => $item['id'], 'pasta' => $atual['id'], 'destino' => $atual['id']]) }}" class="text-xs text-acento-forte hover:underline">Mover</a>
+                                <details class="relative">
+                                    <summary class="cursor-pointer list-none text-xs text-acento-forte hover:underline">Renomear</summary>
+                                    <form method="POST" action="{{ route('arquivos.renomear', $contexto) }}" class="absolute right-0 z-10 mt-2 flex w-80 gap-2 rounded-card bg-superficie p-3 shadow-suave">
+                                        @csrf
+                                        <input type="hidden" name="item" value="{{ $item['id'] }}">
+                                        <input type="hidden" name="pasta" value="{{ $atual['id'] }}">
+                                        <input name="nome" required maxlength="200" value="{{ $item['name'] }}" aria-label="Novo nome" class="flex-1 rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none">
+                                        <button type="submit" class="rounded-pill bg-acento px-3 py-2 text-sm font-semibold text-titulo">Salvar</button>
+                                    </form>
+                                </details>
                             @endif
                         </li>
                     @empty

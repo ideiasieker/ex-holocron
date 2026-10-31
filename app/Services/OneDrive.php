@@ -155,6 +155,45 @@ class OneDrive
     }
 
     /**
+     * Endereço de pré-visualização para mostrar o arquivo dentro do Holocron
+     * (PDF, Office, imagens), sem abrir o site do OneDrive.
+     */
+    public function preVisualizacao(string $itemId): string
+    {
+        $resposta = $this->verificar($this->graph()->post($this->item($itemId, '/preview'), new \stdClass));
+
+        return $resposta['getUrl'] ?? throw new OneDriveException('Este arquivo não tem pré-visualização. Baixe para abrir.');
+    }
+
+    /**
+     * Move para outra pasta. Com o mesmo nome lá, recusa: nada é sobrescrito nem apagado ao mover.
+     *
+     * @return array<string, mixed>
+     */
+    public function mover(string $itemId, string $novaPastaId): array
+    {
+        $this->exigirGravacao();
+
+        return $this->verificar($this->graph()->patch($this->item($itemId), [
+            'parentReference' => ['id' => $novaPastaId],
+            '@microsoft.graph.conflictBehavior' => 'fail',
+        ]));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function renomear(string $itemId, string $nome): array
+    {
+        $this->exigirGravacao();
+
+        return $this->verificar($this->graph()->patch($this->item($itemId), [
+            'name' => $nome,
+            '@microsoft.graph.conflictBehavior' => 'fail',
+        ]));
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
     public function versoes(string $itemId): array
@@ -316,6 +355,7 @@ class OneDrive
                 401 => 'O acesso ao OneDrive expirou. O administrador precisa conectar de novo.',
                 403 => 'A conta conectada não tem permissão nesta pasta do OneDrive.',
                 404 => 'Pasta ou arquivo não encontrado no OneDrive. Pode ter sido movido ou apagado lá.',
+                409 => 'Já existe um item com esse nome na pasta de destino.',
                 default => "O OneDrive respondeu com erro: {$mensagem}",
             });
         }

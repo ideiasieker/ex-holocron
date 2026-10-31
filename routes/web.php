@@ -90,6 +90,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/baixar', 'baixar')->name('baixar');
         Route::get('/versoes', 'versoes')->name('versoes');
+        Route::get('/abrir', 'abrir')->name('abrir');
+        Route::get('/mover', 'destino')->name('destino');
+        Route::post('/mover', 'mover')->name('mover');
+        Route::post('/renomear', 'renomear')->name('renomear');
+        Route::post('/nova-pasta', 'novaPasta')->name('nova-pasta');
         Route::post('/envio', 'sessao')->middleware('throttle:60,1')->name('sessao');
         Route::post('/envio/concluido', 'concluido')->name('concluido');
         Route::post('/pasta', 'criarPasta')->name('pasta');

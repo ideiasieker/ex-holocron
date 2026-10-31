@@ -268,4 +268,25 @@ class OneDriveTest extends TestCase
         $this->actingAs($this->administrador)->get(route('configuracoes.onedrive.vincular'))
             ->assertOk()->assertSee('Cliente Antigo')->assertDontSee('Cliente Novo')->assertSee('Vincular (em breve)');
     }
+
+    public function test_mover_renomear_e_estrutura_protegida(): void
+    {
+        $this->conectado();
+        $criadas = [];
+        $this->graphFalso($criadas);
+        $area = Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS']);
+        $contato = Contato::factory()->create(['nome' => 'Ana Lima']);
+        $pasta = app(PastasOneDrive::class)->pastaDoCliente($contato, $area);
+        $documentos = app(PastasOneDrive::class)->pastaDe($contato, PastaOneDrive::DOCUMENTOS);
+        $avulsa = app(OneDrive::class)->garantirPasta($pasta->item_id, 'Escaneados');
+
+        // Pasta da estrutura (Documentos do cliente): não move.
+        $this->actingAs($this->administrador)->post(route('arquivos.mover', ['contato' => $contato->codigo_publico]), ['item' => $documentos->item_id, 'destino' => $avulsa['id']])
+            ->assertSessionHasErrors('onedrive');
+
+        // Pasta comum dentro do cliente: move e renomeia.
+        Http::fake(fn () => Http::response(['id' => $avulsa['id'], 'name' => 'Escaneados 2026', 'parentReference' => ['id' => $documentos->item_id]]));
+        $this->actingAs($this->administrador)->post(route('arquivos.renomear', ['contato' => $contato->codigo_publico]), ['item' => $avulsa['id'], 'nome' => 'Escaneados 2026'])
+            ->assertSessionHasNoErrors();
+    }
 }

@@ -8,6 +8,7 @@ use App\Exceptions\OneDriveException;
 use App\Models\Area;
 use App\Models\ConexaoOneDrive;
 use App\Models\Contato;
+use App\Models\PastaOneDrive;
 use App\Models\Processo;
 use App\Models\User;
 use App\Services\Auditoria;
@@ -151,6 +152,130 @@ class ArquivoController extends Controller
 
         return redirect()->route('arquivos.index', [...$this->contextoDaRequisicao($request), 'pasta' => $dados['pasta']])
             ->with('status', $request->boolean('sobrescreveu') ? "\"{$dados['nome']}\" sobrescrito. A versão anterior ficou no OneDrive." : "\"{$dados['nome']}\" enviado.");
+    }
+
+    /**
+     * Abre o arquivo dentro do Holocron, pela pré-visualização do OneDrive.
+     */
+    public function abrir(Request $request): View
+    {
+        $item = $this->itemPermitido($request);
+
+        try {
+            $url = $this->onedrive->preVisualizacao($item);
+            $erro = null;
+        } catch (OneDriveException $falha) {
+            $url = null;
+            $erro = $falha->getMessage();
+        }
+
+        return view('arquivos.abrir', [
+            'arquivo' => $this->onedrive->dados($item),
+            'url' => $url,
+            'erro' => $erro,
+            'contexto' => $this->contextoDaRequisicao($request),
+            'voltar' => route('arquivos.index', [...$this->contextoDaRequisicao($request), 'pasta' => $request->query('pasta')]),
+        ]);
+    }
+
+    /**
+     * Escolher o destino: navega só pelas pastas da área permitida.
+     */
+    public function destino(Request $request): View
+    {
+        $item = $this->itemPermitido($request);
+        [$entidade] = $this->entidade($request);
+        $base = (string) $this->base($entidade, $request->user());
+        $pasta = (string) $request->query('destino', $base);
+        $this->exigirDentro($pasta, $base);
+
+        return view('arquivos.mover', [
+            'arquivo' => $this->onedrive->dados($item),
+            'atual' => $pasta === $base && $entidade === null ? ['id' => $base, 'name' => ConexaoOneDrive::atual()?->raiz_caminho, 'parentReference' => []] : $this->onedrive->dados($pasta),
+            'pastas' => array_values(array_filter($this->onedrive->filhos($pasta), fn (array $filho): bool => isset($filho['folder']) && $filho['id'] !== $item)),
+            'base' => $base,
+            'contexto' => $this->contextoDaRequisicao($request),
+            'origem' => $request->query('pasta'),
+        ]);
+    }
+
+    public function mover(Request $request, Auditoria $auditoria): RedirectResponse
+    {
+        Gate::authorize('documentos.editar');
+        $dados = $request->validate(['item' => ['required', 'string', 'max:200'], 'destino' => ['required', 'string', 'max:200'], 'pasta' => ['nullable', 'string', 'max:200']]);
+        $this->exigirPastaPermitida($request, $dados['item']);
+        $this->exigirPastaPermitida($request, $dados['destino']);
+
+        try {
+            $this->exigirNaoEstrutural($dados['item']);
+
+            if ($this->onedrive->dentroDe($dados['destino'], $dados['item'])) {
+                throw new OneDriveException('Uma pasta não pode ir para dentro dela mesma.');
+            }
+
+            $movido = $this->onedrive->mover($dados['item'], $dados['destino']);
+        } catch (OneDriveException $erro) {
+            return redirect()->route('arquivos.index', [...$this->contextoDaRequisicao($request), 'pasta' => $dados['pasta'] ?? null])->withErrors(['onedrive' => $erro->getMessage()]);
+        }
+
+        $auditoria->registrar(acao: AcaoAuditoria::Editar, entidade: 'onedrive', dadosAntes: ['item' => $dados['item'], 'pasta' => $dados['pasta'] ?? null], dadosDepois: ['item' => $dados['item'], 'pasta' => $dados['destino'], 'nome' => $movido['name'] ?? null]);
+
+        return redirect()->route('arquivos.index', [...$this->contextoDaRequisicao($request), 'pasta' => $dados['destino']])->with('status', '"'.($movido['name'] ?? 'Item').'" movido.');
+    }
+
+    public function renomear(Request $request, Auditoria $auditoria): RedirectResponse
+    {
+        Gate::authorize('documentos.editar');
+        $dados = $request->validate(['item' => ['required', 'string', 'max:200'], 'nome' => ['required', 'string', 'max:200'], 'pasta' => ['nullable', 'string', 'max:200']]);
+        $this->exigirPastaPermitida($request, $dados['item']);
+        $voltar = route('arquivos.index', [...$this->contextoDaRequisicao($request), 'pasta' => $dados['pasta'] ?? null]);
+
+        try {
+            $this->exigirNaoEstrutural($dados['item']);
+            $antes = $this->onedrive->dados($dados['item'])['name'] ?? null;
+            $novo = $this->onedrive->renomear($dados['item'], PastasOneDrive::nomeDePasta($dados['nome']));
+        } catch (OneDriveException $erro) {
+            return redirect()->to($voltar)->withErrors(['onedrive' => $erro->getMessage()]);
+        }
+
+        $auditoria->registrar(acao: AcaoAuditoria::Editar, entidade: 'onedrive', dadosAntes: ['item' => $dados['item'], 'nome' => $antes], dadosDepois: ['item' => $dados['item'], 'nome' => $novo['name'] ?? null]);
+
+        return redirect()->to($voltar)->with('status', "Renomeado para \"{$novo['name']}\".");
+    }
+
+    public function novaPasta(Request $request, Auditoria $auditoria): RedirectResponse
+    {
+        Gate::authorize('documentos.criar');
+        $dados = $request->validate(['pasta' => ['required', 'string', 'max:200'], 'nome' => ['required', 'string', 'max:200']]);
+        $this->exigirPastaPermitida($request, $dados['pasta']);
+        $voltar = route('arquivos.index', [...$this->contextoDaRequisicao($request), 'pasta' => $dados['pasta']]);
+
+        try {
+            $nova = $this->onedrive->garantirPasta($dados['pasta'], PastasOneDrive::nomeDePasta($dados['nome']));
+        } catch (OneDriveException $erro) {
+            return redirect()->to($voltar)->withErrors(['onedrive' => $erro->getMessage()]);
+        }
+
+        $auditoria->registrar(acao: AcaoAuditoria::Criar, entidade: 'onedrive', dadosDepois: ['pasta_criada' => $nova['name'], 'em' => $dados['pasta']]);
+
+        return redirect()->to($voltar)->with('status', "Pasta \"{$nova['name']}\" pronta.");
+    }
+
+    /**
+     * A estrutura não muda por aqui: raiz, PROCESSOS, pastas das áreas e as
+     * pastas ligadas a clientes e processos (os vínculos dependem delas).
+     */
+    private function exigirNaoEstrutural(string $itemId): void
+    {
+        $conexao = ConexaoOneDrive::atual();
+        $nome = $this->onedrive->dados($itemId)['name'] ?? '';
+        $protegidos = Area::query()->whereNotNull('pasta_nome')->pluck('pasta_nome')->push(PastasOneDrive::PASTA_PROCESSOS)->map(fn (string $n): string => mb_strtolower($n));
+
+        if ($itemId === $conexao?->raiz_item_id
+            || PastaOneDrive::query()->where('item_id', $itemId)->exists()
+            || $protegidos->contains(mb_strtolower($nome))) {
+            throw new OneDriveException("\"{$nome}\" faz parte da estrutura do escritório (raiz, PROCESSOS, área, cliente ou processo) e não é movida nem renomeada pelo Holocron.");
+        }
     }
 
     /**

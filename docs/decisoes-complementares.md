@@ -220,6 +220,9 @@ Decidida pelo administrador em 31/10/2026. Antecipa da Fase 4 a ligação com o 
 - O dev usa as mesmas pastas da produção (exceção à regra "dados de produção não vão para o dev", decidida pelo administrador). Enquanto a produção não estiver no ar, o dev grava (`ONEDRIVE_SOMENTE_LEITURA=false`), para validar. Quando a produção entrar no ar, o dev passa a só ler (`ONEDRIVE_SOMENTE_LEITURA=true`).
 - Regra fixa, nos dois ambientes: nenhum arquivo ou pasta é apagado pelo Holocron ou por seus usuários. Enviar com o mesmo nome sobrescreve, e o OneDrive guarda a versão anterior; cada envio e sobrescrita vai para a auditoria.
 - Pastas: raiz escolhida pelo administrador; dentro de PROCESSOS, a pasta de cada área. Várias áreas podem dividir a mesma pasta e o mesmo prefixo (hoje: Criminal em "CR - CRIMINAL"; as demais em "N - NOVOS"). O próximo número parte do maior que já existe na pasta (N153 → N154; CR001.3 → CR001.4). Clientes antigos são vinculados às pastas existentes, sem duplicar.
+- Arquivos funciona como um explorador dentro do Holocron: abrir (pré-visualização na própria tela, sem ir ao site do OneDrive), baixar, versões, enviar, criar pasta, mover e renomear. Não há opção de abrir no OneDrive nem de excluir. A estrutura (raiz, PROCESSOS, pastas das áreas e as pastas ligadas a clientes e processos) não é movida nem renomeada pelo Holocron. Cada envio, sobrescrita, movimento, renomeação e pasta criada vai para a auditoria.
+- Próximo número por prefixo definido pelo administrador (hoje N313 e CR036); vale o maior entre ele e o que já existe na pasta.
+- O vínculo dos clientes antigos fica só em conferência até a importação do sistema antigo.
 
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.
