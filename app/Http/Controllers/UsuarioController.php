@@ -9,12 +9,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password as RegraSenha;
 use Illuminate\View\View;
 
 /**
  * Configurações › Usuários (E1). O administrador cria, edita, ativa e
- * desativa. O novo usuário recebe o link para criar a senha e, na primeira
- * entrada, cadastra o 2FA (D33, D34). As pastas que ele vê em Arquivos ficam
+ * desativa. Na criação, o administrador define a senha (regra D29) ou deixa
+ * em branco para o usuário receber o link por e-mail. Na primeira entrada, o
+ * usuário cadastra o 2FA (D33, D34) e depois troca a senha em Segurança da conta. As pastas que ele vê em Arquivos ficam
  * em "Pastas em Arquivos" (D60).
  */
 class UsuarioController extends Controller
@@ -34,8 +36,17 @@ class UsuarioController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $dados = $this->validar($request);
+        $senha = $request->validate(
+            ['password' => ['nullable', 'confirmed', RegraSenha::defaults()]],
+            ['password.confirmed' => 'A confirmação não confere com a senha.'],
+        )['password'] ?? null;
 
-        $usuario = User::create([...$dados, 'password' => Str::password(40), 'ativo' => true]);
+        $usuario = User::create([...$dados, 'password' => $senha ?? Str::password(40), 'ativo' => true]);
+
+        if ($senha !== null) {
+            return redirect()->route('usuarios.index')->with('status', "{$usuario->name} cadastrado com a senha definida. Na primeira entrada, cadastra o autenticador (2FA).");
+        }
+
         Password::broker()->sendResetLink(['email' => $usuario->email]);
 
         return redirect()->route('usuarios.index')->with('status', "{$usuario->name} cadastrado. O link para criar a senha foi enviado para {$usuario->email}.");

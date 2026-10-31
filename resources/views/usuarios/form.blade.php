@@ -25,7 +25,11 @@
         @if ($usuario)
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="ativo" value="1" @checked(old('ativo', $usuario->ativo)) class="accent-acento-forte"> Ativo (desativado não entra no sistema)</label>
         @else
-            <p class="text-xs text-texto-secundario">O usuário recebe por e-mail o link para criar a senha. Na primeira entrada, cadastra o autenticador (2FA).</p>
+            <div class="grid gap-3 sm:grid-cols-2">
+                <div><label for="password" class="mb-1 block text-sm font-medium">Senha</label><input id="password" name="password" type="password" autocomplete="new-password" class="{{ $campo }}"></div>
+                <div><label for="password_confirmation" class="mb-1 block text-sm font-medium">Confirmar a senha</label><input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" class="{{ $campo }}"></div>
+            </div>
+            <p class="text-xs text-texto-secundario">Mínimo de 8 caracteres, com uma letra maiúscula e um caractere especial. Em branco, o usuário recebe por e-mail o link para criar a senha. Na primeira entrada, ele cadastra o autenticador (2FA) e depois pode trocar a senha em Segurança da conta.</p>
         @endif
         <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Salvar</button>
         @if ($usuario)

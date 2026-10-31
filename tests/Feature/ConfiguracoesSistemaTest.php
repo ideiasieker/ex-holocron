@@ -26,6 +26,28 @@ class ConfiguracoesSistemaTest extends TestCase
         $this->admin = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Administrador]);
     }
 
+    public function test_cadastra_usuario_com_senha_e_ele_cadastra_o_2fa_na_primeira_entrada(): void
+    {
+        Notification::fake();
+        $dados = ['name' => 'Ana Souza', 'email' => 'ana@exemplo.test', 'perfil' => 'advogado'];
+
+        $this->actingAs($this->admin)->post(route('usuarios.store'), [...$dados, 'password' => 'fraca', 'password_confirmation' => 'fraca'])
+            ->assertSessionHasErrors('password');
+        $this->actingAs($this->admin)->post(route('usuarios.store'), [...$dados, 'password' => 'Segura@2026', 'password_confirmation' => 'Outra@2026'])
+            ->assertSessionHasErrors('password');
+        $this->assertFalse(User::query()->where('email', 'ana@exemplo.test')->exists());
+
+        $this->actingAs($this->admin)->post(route('usuarios.store'), [...$dados, 'password' => 'Segura@2026', 'password_confirmation' => 'Segura@2026'])
+            ->assertSessionHasNoErrors();
+        $ana = User::query()->where('email', 'ana@exemplo.test')->firstOrFail();
+        Notification::assertNothingSentTo($ana);
+
+        auth()->logout();
+        $this->post(route('login.store'), ['email' => 'ana@exemplo.test', 'password' => 'Segura@2026']);
+        $this->assertAuthenticatedAs($ana);
+        $this->get('/')->assertRedirect(route('dois-fatores.configurar'));
+    }
+
     public function test_cadastra_e_edita_usuario_com_link_de_senha(): void
     {
         Notification::fake();
