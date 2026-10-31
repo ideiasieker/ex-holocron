@@ -21,11 +21,12 @@ class CriarUsuariosAstreaTest extends TestCase
         $this->pasta = sys_get_temp_dir().'/astrea-usuarios-'.uniqid();
         File::ensureDirectoryExists($this->pasta);
         file_put_contents($this->pasta.'/Usuário.csv', "\xEF\xBB\xBF".implode("\n", [
-            'Código,Login,Apelido,Contato,Status,Administrador,Perfil',
-            'U1,Chefe@Exemplo.test,Chefe,C1,Ativo,Sim,Coordenador',
-            'U2,coord@exemplo.test,Coord,C2,Ativo,Não,Coordenador',
-            'U3,saiu@exemplo.test,Saiu,C3,Inativo,Não,"Advogado restrito"',
-            'U4,existe@exemplo.test,Existe,,Ativo,Não,"Advogado com autonomia"',
+            'Código,Login,Apelido,Contato,Status,Administrador,Perfil,Tipo',
+            'U1,Chefe@Exemplo.test,Chefe,C1,Ativo,Sim,Coordenador,Usuário',
+            'U2,coord@exemplo.test,Coord,C2,Ativo,Não,Coordenador,Usuário',
+            'U3,saiu@exemplo.test,Saiu,C3,Inativo,Não,"Advogado restrito",Usuário',
+            'U4,existe@exemplo.test,Existe,,Ativo,Não,"Advogado com autonomia",Usuário',
+            'U5,cliente@exemplo.test,Cliente,C4,Ativo,Não,"Advogado restrito",Cliente',
         ])."\n");
         file_put_contents($this->pasta.'/Contatos.csv', "\xEF\xBB\xBF".implode("\n", [
             'Código,Nome',
@@ -60,6 +61,7 @@ class CriarUsuariosAstreaTest extends TestCase
         $this->assertSame(Perfil::AdvogadoPrincipal, User::query()->where('email', 'coord@exemplo.test')->value('perfil'));
         $this->assertFalse(User::query()->where('email', 'saiu@exemplo.test')->firstOrFail()->ativo);
         $this->assertSame(Perfil::Estagiario, $existente->fresh()->perfil);
+        $this->assertFalse(User::query()->where('email', 'cliente@exemplo.test')->exists());
         $this->assertSame(4, User::query()->count());
     }
 

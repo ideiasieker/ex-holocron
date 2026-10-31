@@ -21,6 +21,9 @@ use RuntimeException;
 #[Description('Cria os usuários do Astrea com uma senha padrão; o 2FA é cadastrado no primeiro acesso')]
 class CriarUsuariosAstrea extends Command
 {
+    /** Perfis do Astrea que são advogados ou coordenadores do escritório. */
+    private const PERFIS_DO_ESCRITORIO = ['Coordenador', 'Advogado com autonomia', 'Advogado restrito'];
+
     public function handle(): int
     {
         $pasta = rtrim($this->argument('pasta'), '/\\');
@@ -45,6 +48,14 @@ class CriarUsuariosAstrea extends Command
         foreach ($usuarios as $linha) {
             $email = mb_strtolower(trim($linha['Login'] ?? ''));
             $nome = ($nomes[$linha['Contato'] ?? ''] ?? '') ?: trim($linha['Apelido'] ?? '') ?: $email;
+
+            // Cliente com acesso ao portal também aparece em Usuário.csv: não é usuário do escritório.
+            if (! $this->eUsuarioDoEscritorio($linha)) {
+                $linhas[] = [$nome, $email, '—', '—', 'não é usuário do escritório (cliente ou outro tipo), pulado'];
+
+                continue;
+            }
+
             $perfil = $this->perfil($linha);
             $ativo = ($linha['Status'] ?? 'Ativo') !== 'Inativo';
             $existe = $email !== '' && User::query()->whereRaw('lower(email) = ?', [$email])->exists();
@@ -106,6 +117,19 @@ class CriarUsuariosAstrea extends Command
         }
 
         return ($linha['Perfil'] ?? '') === 'Coordenador' ? Perfil::AdvogadoPrincipal : Perfil::Advogado;
+    }
+
+    /**
+     * Só entra quem é do tipo Usuário e tem um dos perfis do escritório.
+     * Clientes com login no portal (tipo Cliente ou perfil desconhecido) ficam de fora.
+     *
+     * @param  array<string, string>  $linha
+     */
+    private function eUsuarioDoEscritorio(array $linha): bool
+    {
+        $tipo = $linha['Tipo'] ?? 'Usuário';
+
+        return $tipo === 'Usuário' && in_array($linha['Perfil'] ?? '', self::PERFIS_DO_ESCRITORIO, true);
     }
 
     /**

@@ -154,7 +154,7 @@ class AnonimizarAstrea extends Command
                 foreach (['RG', 'CNH', 'CTPS', 'Título de eleitor', 'PIS', 'Certidão reservista'] as $coluna) {
                     $l[$coluna] = $l[$coluna] !== '' ? $f->numerify(str_repeat('#', min(11, max(5, strlen(preg_replace('/\D/', '', $l[$coluna])))))) : '';
                 }
-                foreach (['Nome da mãe' => fn () => $f->name('female'), 'Nome do pai' => fn () => $f->name('male'), 'Comentário' => fn () => $f->sentence(), 'Sites' => fn () => $f->url(), 'Empresa ou Contato na Empresa' => fn () => $f->company()] as $coluna => $gerar) {
+                foreach (['Nome da mãe' => fn () => $f->name('female'), 'Nome do pai' => fn () => $f->name('male'), 'Comentário' => fn () => $this->frase(8), 'Sites' => fn () => $f->url(), 'Empresa ou Contato na Empresa' => fn () => $f->company()] as $coluna => $gerar) {
                     $l[$coluna] = $l[$coluna] !== '' ? $gerar() : '';
                 }
                 if ($l['Ano de nascimento'] !== '') {
@@ -165,7 +165,7 @@ class AnonimizarAstrea extends Command
             case 'Processos.csv':
                 $l['Número do processo'] = $this->cnj($l['Número do processo']);
                 foreach (['Titulo', 'Descrição', 'Observação', 'Decisão da Ficha do Processo'] as $coluna) {
-                    $l[$coluna] = $l[$coluna] !== '' ? $f->sentence(6) : '';
+                    $l[$coluna] = $l[$coluna] !== '' ? $this->frase(6) : '';
                 }
                 $l['Url do Processo'] = '';
                 break;
@@ -184,8 +184,8 @@ class AnonimizarAstrea extends Command
                 break;
 
             case 'Eventos.csv':
-                $l['Descrição'] = $f->sentence(5);
-                $l['Detalhes'] = $l['Detalhes'] !== '' ? $f->sentence(10) : '';
+                $l['Descrição'] = $this->frase(5);
+                $l['Detalhes'] = $l['Detalhes'] !== '' ? $this->frase(10) : '';
                 break;
 
             case 'Audiências.csv':
@@ -193,16 +193,16 @@ class AnonimizarAstrea extends Command
                 $l['Fórum'] = $l['Fórum'] !== '' ? 'Fórum '.$f->city() : '';
                 $l['Endereço'] = $l['Endereço'] !== '' ? $f->streetAddress() : '';
                 $l['Sala do Fórum'] = $l['Sala do Fórum'] !== '' ? 'Sala '.$f->numberBetween(1, 30) : '';
-                $l['Comentários'] = $l['Comentários'] !== '' ? $f->sentence(8) : '';
+                $l['Comentários'] = $l['Comentários'] !== '' ? $this->frase(8) : '';
                 break;
 
             case 'Publicações.csv':
                 preg_match('/\d{7}-?\d{2}\.?\d{4}\.?\d\.?\d{2}\.?\d{4}/', $l['Matéria'], $numero);
-                $l['Matéria'] = $f->paragraph(4).(isset($numero[0]) ? ' Processo '.NumeroCnj::formatar($this->cnj($numero[0])).'.' : '');
+                $l['Matéria'] = $this->paragrafo(4).(isset($numero[0]) ? ' Processo '.NumeroCnj::formatar($this->cnj($numero[0])).'.' : '');
                 break;
 
             case 'Históricos.csv':
-                $l['Descrição'] = $l['Tipo'] === 'Andamento' ? $f->randomElement(['Conclusos para despacho', 'Juntada de petição', 'Publicado despacho', 'Expedição de intimação', 'Decorrido prazo', 'Remetidos os autos']).' '.$f->numerify('###') : $f->sentence(6);
+                $l['Descrição'] = $l['Tipo'] === 'Andamento' ? $f->randomElement(['Conclusos para despacho', 'Juntada de petição', 'Publicado despacho', 'Expedição de intimação', 'Decorrido prazo', 'Remetidos os autos']).' '.$f->numerify('###') : $this->frase(6);
                 break;
         }
 
@@ -227,6 +227,14 @@ class AnonimizarAstrea extends Command
     ];
 
     /** Detalhes fictícios de tarefas. */
+    private const PALAVRAS = [
+        'cliente', 'processo', 'petição', 'audiência', 'prazo', 'documento', 'contrato', 'parte', 'juntada',
+        'despacho', 'intimação', 'recurso', 'pagamento', 'proposta', 'reunião', 'retorno', 'análise', 'minuta',
+        'relatório', 'acordo', 'certidão', 'procuração', 'sentença', 'cobrança', 'honorários', 'providência',
+        'conferir', 'revisar', 'enviar', 'protocolar', 'aguardar', 'confirmar', 'atualizar', 'verificar', 'de', 'a',
+        'o', 'para', 'com', 'em', 'do', 'da', 'no', 'na', 'pendente', 'concluído', 'urgente', 'retornar', 'ligar',
+    ];
+
     private const DETALHES = [
         'Conferir os documentos enviados por', 'Combinar os próximos passos com', 'Pedir a cópia assinada para', 'Avisar sobre o prazo a', 'Retornar a ligação de',
     ];
@@ -273,5 +281,27 @@ class AnonimizarAstrea extends Command
         }
 
         return $this->documentos[$digitos] ??= strlen($digitos) === 14 ? $this->faker->unique()->cnpj() : $this->faker->unique()->cpf();
+    }
+
+    /**
+     * Frase fictícia em português. O Faker pt_BR gera latim (lorem ipsum), que não pode aparecer no Holocron.
+     */
+    private function frase(int $palavras): string
+    {
+        $texto = collect(range(1, $palavras))
+            ->map(fn (int $indice): string => $this->faker->randomElement(self::PALAVRAS))
+            ->implode(' ');
+
+        return mb_strtoupper(mb_substr($texto, 0, 1)).mb_substr($texto, 1).'.';
+    }
+
+    /**
+     * Parágrafo fictício em português, com frases de 5 a 10 palavras.
+     */
+    private function paragrafo(int $frases): string
+    {
+        return collect(range(1, $frases))
+            ->map(fn (int $indice): string => $this->frase($this->faker->numberBetween(5, 10)))
+            ->implode(' ');
     }
 }
