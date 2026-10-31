@@ -206,7 +206,7 @@ Decidida pelo administrador em 30/10/2026 (Fase 3, bloco C2). Ajusta a núcleo D
 ## D56 — O que a Agenda mostra e a tabela de eventos
 Decidida pelo administrador em 31/10/2026 (Fase 3, bloco C3). Ajusta a núcleo D-23a.
 - A Agenda mostra eventos, audiências, prazos e tarefas, cada um com uma cor, e um filtro de tipo. O atendimento continua fora (D-23a).
-- Nova tabela  (com ): título, início e fim ou dia inteiro, local, link do Meet, descrição, vínculo opcional com processo, caso ou atendimento, responsáveis e situação (agendado, realizado, cancelado). O agendamento do atendimento é um evento ligado a ele (D-77).
+- Nova tabela `eventos` (com `evento_usuario`): título, início e fim ou dia inteiro, local, link do Meet, descrição, vínculo opcional com processo, caso ou atendimento, responsáveis e situação (agendado, realizado, cancelado). O agendamento do atendimento é um evento ligado a ele (D-77).
 
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.
