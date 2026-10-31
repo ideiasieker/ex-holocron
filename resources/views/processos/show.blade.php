@@ -41,6 +41,9 @@
         @endif
 
         <div class="ml-auto flex flex-wrap gap-2">
+            @can('documentos.acessar')
+                <a href="{{ route('arquivos.index', ['processo' => $processo->codigo_publico]) }}" class="rounded-pill bg-superficie px-4 py-2 text-sm hover:bg-acento-suave">Arquivos</a>
+            @endcan
             <form method="POST" action="{{ route('processos.importante', $processo) }}">
                 @csrf
                 <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-sm hover:bg-acento-suave" title="Marcação só sua">

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AgendaAssinaturaController;
 use App\Http\Controllers\AgendaController;
+use App\Http\Controllers\ArquivoController;
 use App\Http\Controllers\AtendimentoController;
 use App\Http\Controllers\AtendimentoFichaController;
 use App\Http\Controllers\AudienciaController;
@@ -83,6 +84,16 @@ Route::middleware('auth')->group(function () {
         Route::resource('contatos', ContatoController::class);
     });
     Route::get('/clientes', [ContatoController::class, 'clientes'])->name('clientes.index');
+
+    // Documentos › Arquivos no OneDrive (D02; D58). Sem exclusão: só envio e sobrescrita.
+    Route::middleware('can:documentos.acessar')->prefix('/arquivos')->name('arquivos.')->controller(ArquivoController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/baixar', 'baixar')->name('baixar');
+        Route::get('/versoes', 'versoes')->name('versoes');
+        Route::post('/envio', 'sessao')->middleware('throttle:60,1')->name('sessao');
+        Route::post('/envio/concluido', 'concluido')->name('concluido');
+        Route::post('/pasta', 'criarPasta')->name('pasta');
+    });
 
     // Agenda (Fase 3, bloco C3).
     Route::middleware('can:agenda.acessar')->group(function () {

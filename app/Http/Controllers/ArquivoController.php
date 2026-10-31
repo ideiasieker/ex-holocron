@@ -1,0 +1,255 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\AcaoAuditoria;
+use App\Enums\Perfil;
+use App\Exceptions\OneDriveException;
+use App\Models\Area;
+use App\Models\ConexaoOneDrive;
+use App\Models\Contato;
+use App\Models\Processo;
+use App\Models\User;
+use App\Services\Auditoria;
+use App\Services\OneDrive;
+use App\Services\PastasOneDrive;
+use App\Services\RegistrosAcesso;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
+
+/**
+ * Documentos › Arquivos (D02; especificação 8.1, 8.3 e 8.6; D58): navegar
+ * na pasta do cliente ou do processo, abrir no Office Online, baixar, ver
+ * versões e enviar direto ao OneDrive. Ninguém exclui pelo sistema; enviar
+ * com o mesmo nome sobrescreve, e o OneDrive guarda a versão anterior.
+ *
+ * Toda pasta pedida precisa estar dentro da pasta do cliente ou do processo
+ * escolhido (ou da raiz, para Administrador e Advogado Principal).
+ */
+class ArquivoController extends Controller
+{
+    public function __construct(private OneDrive $onedrive, private PastasOneDrive $pastas) {}
+
+    public function index(Request $request, RegistrosAcesso $acessos): View
+    {
+        $usuario = $request->user();
+        [$entidade, $tipo] = $this->entidade($request);
+
+        $dados = [
+            'pronto' => $this->pastas->pronto(),
+            'somenteLeitura' => $this->onedrive->somenteLeitura(),
+            'veRaiz' => $this->veRaiz($usuario),
+            'entidade' => $entidade,
+            'tipo' => $tipo,
+            'base' => null,
+            'atual' => null,
+            'itens' => [],
+            'erro' => null,
+            'areas' => Area::query()->whereNotNull('pasta_prefixo')->orderBy('nome')->get(['id', 'nome']),
+            'contexto' => array_filter(['contato' => $tipo === 'contato' ? $entidade?->codigo_publico : null, 'processo' => $tipo === 'processo' ? $entidade?->codigo_publico : null]),
+        ];
+
+        if (! $dados['pronto']) {
+            return view('arquivos.index', $dados);
+        }
+
+        if ($entidade instanceof Processo) {
+            // Processo restrito: confere e registra o acesso (núcleo D-66, D-67).
+            $acessos->abrir($entidade, $usuario);
+        }
+
+        try {
+            $base = $this->base($entidade, $usuario);
+
+            if ($base === null) {
+                return view('arquivos.index', $dados);
+            }
+
+            $pasta = (string) $request->query('pasta', $base);
+            $this->exigirDentro($pasta, $base);
+
+            $dados['base'] = $base;
+            $dados['atual'] = $pasta === $base && $entidade === null ? ['id' => $base, 'name' => ConexaoOneDrive::atual()?->raiz_caminho, 'parentReference' => []] : $this->onedrive->dados($pasta);
+            $itens = $this->onedrive->filhos($pasta);
+            usort($itens, fn (array $a, array $b): int => [isset($b['folder']), mb_strtolower($a['name'])] <=> [isset($a['folder']), mb_strtolower($b['name'])]);
+            $dados['itens'] = $itens;
+        } catch (OneDriveException $erro) {
+            $dados['erro'] = $erro->getMessage();
+        }
+
+        return view('arquivos.index', $dados);
+    }
+
+    /**
+     * Download pelo endereço do próprio OneDrive: o arquivo não passa pelo servidor.
+     */
+    public function baixar(Request $request): RedirectResponse
+    {
+        $item = $this->itemPermitido($request);
+
+        return redirect()->away($this->onedrive->urlDeDownload($item));
+    }
+
+    public function versoes(Request $request): View
+    {
+        $item = $this->itemPermitido($request);
+
+        return view('arquivos.versoes', [
+            'arquivo' => $this->onedrive->dados($item),
+            'versoes' => $this->onedrive->versoes($item),
+            'voltar' => route('arquivos.index', [...$this->contextoDaRequisicao($request), 'pasta' => $request->query('pasta')]),
+        ]);
+    }
+
+    /**
+     * Abre a sessão de envio. O navegador manda o arquivo direto ao OneDrive.
+     */
+    public function sessao(Request $request): JsonResponse
+    {
+        Gate::authorize('documentos.criar');
+
+        $dados = $request->validate(['pasta' => ['required', 'string', 'max:200'], 'nome' => ['required', 'string', 'max:200']]);
+        $this->exigirPastaPermitida($request, $dados['pasta']);
+        $nome = PastasOneDrive::nomeDePasta($dados['nome']);
+
+        try {
+            $existente = $this->onedrive->filhoPorNome($dados['pasta'], $nome);
+
+            if ($existente !== null && isset($existente['folder'])) {
+                return response()->json(['erro' => 'Já existe uma pasta com esse nome aqui.'], 422);
+            }
+
+            return response()->json([
+                'url' => $this->onedrive->sessaoDeUpload($dados['pasta'], $nome),
+                'nome' => $nome,
+                'sobrescreve' => $existente !== null,
+            ]);
+        } catch (OneDriveException $erro) {
+            return response()->json(['erro' => $erro->getMessage()], 422);
+        }
+    }
+
+    /**
+     * Depois do envio: registra na auditoria, inclusive a sobrescrita (especificação 8.6).
+     */
+    public function concluido(Request $request, Auditoria $auditoria): RedirectResponse
+    {
+        Gate::authorize('documentos.criar');
+
+        $dados = $request->validate(['pasta' => ['required', 'string', 'max:200'], 'nome' => ['required', 'string', 'max:200'], 'sobrescreveu' => ['boolean']]);
+        $this->exigirPastaPermitida($request, $dados['pasta']);
+
+        $auditoria->registrar(
+            acao: $request->boolean('sobrescreveu') ? AcaoAuditoria::Editar : AcaoAuditoria::Criar,
+            entidade: 'onedrive',
+            dadosDepois: ['arquivo' => $dados['nome'], 'pasta' => $dados['pasta'], 'sobrescreveu' => $request->boolean('sobrescreveu')],
+        );
+
+        return redirect()->route('arquivos.index', [...$this->contextoDaRequisicao($request), 'pasta' => $dados['pasta']])
+            ->with('status', $request->boolean('sobrescreveu') ? "\"{$dados['nome']}\" sobrescrito. A versão anterior ficou no OneDrive." : "\"{$dados['nome']}\" enviado.");
+    }
+
+    /**
+     * Cria a pasta do cliente (na área escolhida) ou do processo, quando ainda não existe.
+     */
+    public function criarPasta(Request $request): RedirectResponse
+    {
+        Gate::authorize('documentos.criar');
+        [$entidade] = $this->entidade($request);
+        abort_if($entidade === null, 404);
+
+        try {
+            if ($entidade instanceof Processo) {
+                Gate::authorize('ver-registro', $entidade);
+                $this->pastas->pastaDoProcesso($entidade, $request->user()->id);
+            } else {
+                $area = Area::query()->whereNotNull('pasta_prefixo')->findOrFail((int) $request->input('area_id'));
+                $this->pastas->pastaDoCliente($entidade, $area, $request->user()->id);
+            }
+        } catch (OneDriveException $erro) {
+            return back()->withErrors(['onedrive' => $erro->getMessage()]);
+        }
+
+        return redirect()->route('arquivos.index', $this->contextoDaRequisicao($request))->with('status', 'Pasta criada no OneDrive.');
+    }
+
+    /**
+     * @return array{0: Contato|Processo|null, 1: ?string}
+     */
+    private function entidade(Request $request): array
+    {
+        // Vindo do seletor da tela (id), troca pelo código público.
+        if (filled($request->query('processo_id'))) {
+            $request->merge(['processo' => Processo::query()->findOrFail((int) $request->query('processo_id'))->codigo_publico]);
+        } elseif (filled($request->query('contato_id'))) {
+            $request->merge(['contato' => Contato::query()->findOrFail((int) $request->query('contato_id'))->codigo_publico]);
+        }
+
+        if (filled($request->input('processo'))) {
+            return [Processo::query()->where('codigo_publico', $request->input('processo'))->firstOrFail(), 'processo'];
+        }
+
+        if (filled($request->input('contato'))) {
+            return [Contato::query()->where('codigo_publico', $request->input('contato'))->firstOrFail(), 'contato'];
+        }
+
+        return [null, null];
+    }
+
+    /**
+     * Pasta de partida: a do cliente ou do processo; sem escolha, a raiz (só quem vê a raiz).
+     */
+    private function base(Contato|Processo|null $entidade, User $usuario): ?string
+    {
+        if ($entidade !== null) {
+            return $this->pastas->pastaDe($entidade)?->item_id;
+        }
+
+        return $this->veRaiz($usuario) ? ConexaoOneDrive::atual()?->raiz_item_id : null;
+    }
+
+    private function veRaiz(User $usuario): bool
+    {
+        return in_array($usuario->perfil, [Perfil::Administrador, Perfil::AdvogadoPrincipal], true);
+    }
+
+    private function exigirDentro(string $item, string $base): void
+    {
+        if ($item !== $base && ! $this->onedrive->dentroDe($item, $base)) {
+            throw new AuthorizationException('Este item não está na pasta escolhida.');
+        }
+    }
+
+    private function exigirPastaPermitida(Request $request, string $pasta): void
+    {
+        [$entidade] = $this->entidade($request);
+
+        if ($entidade instanceof Processo && ! $entidade->visivelPara($request->user())) {
+            throw new AuthorizationException('Este processo é restrito.');
+        }
+
+        $base = $this->base($entidade, $request->user()) ?? throw new AuthorizationException('Escolha um cliente ou processo.');
+        $this->exigirDentro($pasta, $base);
+    }
+
+    private function itemPermitido(Request $request): string
+    {
+        $item = (string) $request->query('item');
+        abort_if($item === '', 404);
+        $this->exigirPastaPermitida($request, $item);
+
+        return $item;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function contextoDaRequisicao(Request $request): array
+    {
+        return array_filter(['contato' => $request->input('contato'), 'processo' => $request->input('processo')]);
+    }
+}

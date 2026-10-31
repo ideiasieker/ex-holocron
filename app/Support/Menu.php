@@ -119,7 +119,7 @@ class Menu
                 'icone' => 'documentos',
                 'estado' => 'fechado',
                 'itens' => [
-                    ['rotulo' => 'Arquivos', 'modulo' => Modulo::Documentos],
+                    ['rotulo' => 'Arquivos', 'modulo' => Modulo::Documentos, 'rota' => 'arquivos.index'],
                     ['rotulo' => 'Contratos', 'modulo' => Modulo::Contratos],
                     ['rotulo' => 'Procurações', 'modulo' => Modulo::Procuracoes],
                     ['rotulo' => 'Modelos', 'modulo' => Modulo::Modelos],

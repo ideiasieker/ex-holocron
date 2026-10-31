@@ -214,6 +214,13 @@ Decidida pelo administrador em 31/10/2026 (Fase 3, bloco C3).
 - Etiquetas: marcadores livres em eventos, tarefas e processos, criados no próprio formulário ou em Configurações › Sistema. Prazos e audiências usam as do processo. Filtro por etiqueta na Agenda e nas listas de Tarefas e Processos.
 - Google Agenda: botão "Adicionar ao Google Agenda" em cada evento, audiência e prazo, e assinatura automática por usuário (endereço secreto no formato iCalendar, que o Google lê sozinho). A assinatura fica ligada só em produção (`AGENDA_ASSINATURA=true`); só o hash da chave é gravado, gerar de novo invalida o anterior.
 
+## D58 — OneDrive antecipado, pastas reais e nunca apagar
+Decidida pelo administrador em 31/10/2026. Antecipa da Fase 4 a ligação com o OneDrive e a tela Arquivos; depois a Fase 3 continua do C4 (Timesheet).
+- Conta Microsoft 365 empresarial do escritório, app "Holocron" no Entra ID com permissões delegadas `Files.ReadWrite`, `offline_access` e `User.Read`. Credenciais só no `.env` de cada ambiente (`ONEDRIVE_CLIENT_ID`, `ONEDRIVE_TENANT_ID`, `ONEDRIVE_CLIENT_SECRET`), um segredo por ambiente.
+- O dev usa as mesmas pastas da produção (exceção à regra "dados de produção não vão para o dev", decidida pelo administrador). Enquanto a produção não estiver no ar, o dev grava (`ONEDRIVE_SOMENTE_LEITURA=false`), para validar. Quando a produção entrar no ar, o dev passa a só ler (`ONEDRIVE_SOMENTE_LEITURA=true`).
+- Regra fixa, nos dois ambientes: nenhum arquivo ou pasta é apagado pelo Holocron ou por seus usuários. Enviar com o mesmo nome sobrescreve, e o OneDrive guarda a versão anterior; cada envio e sobrescrita vai para a auditoria.
+- Pastas: raiz escolhida pelo administrador; dentro de PROCESSOS, a pasta de cada área. Várias áreas podem dividir a mesma pasta e o mesmo prefixo (hoje: Criminal em "CR - CRIMINAL"; as demais em "N - NOVOS"). O próximo número parte do maior que já existe na pasta (N153 → N154; CR001.3 → CR001.4). Clientes antigos são vinculados às pastas existentes, sem duplicar.
+
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.
 - `emails_sincronizados`: incluir `direcao` (recebido ou enviado), `alias_id`, `usuario_id`, `thread_id`, `processo_id` (nullable) e `lixeira` (soft delete).

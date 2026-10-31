@@ -260,9 +260,12 @@
 
         {{-- Documentos --}}
         <section x-show="aba === 'documentos'" x-cloak>
-            <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">
-                Os documentos ficam na pasta do cliente no OneDrive. A ligação com o OneDrive entra na Fase 4 (integrações).
-            </p>
+            <div class="rounded-card bg-superficie p-6 shadow-suave">
+                <p class="mb-4 text-sm text-texto-secundario">Os documentos ficam na pasta do cliente no OneDrive{{ $contato->codigo_pasta ? ' ('.$contato->codigo_pasta.')' : '' }}.</p>
+                @can('documentos.acessar')
+                    <a href="{{ route('arquivos.index', ['contato' => $contato->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Abrir a pasta do cliente</a>
+                @endcan
+            </div>
         </section>
 
         {{-- Notificações --}}

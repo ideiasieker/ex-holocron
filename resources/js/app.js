@@ -2,6 +2,7 @@ import Alpine from 'alpinejs';
 
 import './echo';
 import buscaGlobal from './busca-global';
+import envioOneDrive from './envio-onedrive';
 import fichaContato from './ficha-contato';
 import mascara from './mascaras';
 import menuLateral from './menu-lateral';
@@ -20,4 +21,5 @@ Alpine.data('fichaContato', fichaContato);
 Alpine.data('seletorContato', seletorContato);
 Alpine.data('participantesAtendimento', participantesAtendimento);
 Alpine.data('quadroTarefas', quadroTarefas);
+Alpine.data('envioOneDrive', envioOneDrive);
 Alpine.start();

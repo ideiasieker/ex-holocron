@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Perfil;
 use App\Enums\TipoProcesso;
 use App\Exceptions\OneDriveException;
 use App\Models\Area;
@@ -62,13 +63,27 @@ class OneDriveTest extends TestCase
                 return isset($pastas[$chave]) ? Http::response($pastas[$chave]) : Http::response(['error' => ['message' => 'not found']], 404);
             }
 
+            if (str_contains($url, 'createUploadSession')) {
+                return Http::response(['uploadUrl' => 'https://upload.onedrive.test/sessao']);
+            }
+
             if (preg_match('#/items/([^/]+)/children$#', $url, $partes) === 1 && $requisicao->method() === 'POST') {
                 $nome = $requisicao['name'];
-                $item = ['id' => 'ID-'.count($criadas), 'name' => $nome, 'folder' => [], 'webUrl' => 'https://onedrive.test/'.$nome];
+                $item = ['id' => 'ID-'.count($criadas), 'name' => $nome, 'folder' => [], 'webUrl' => 'https://onedrive.test/'.$nome, 'parentReference' => ['id' => $partes[1]]];
                 $pastas[$partes[1].'/'.$nome] = $item;
                 $criadas[] = $nome;
 
                 return Http::response($item, 201);
+            }
+
+            if (preg_match('#/items/([^/?:]+)\?#', $url, $partes) === 1) {
+                foreach ($pastas as $item) {
+                    if ($item['id'] === $partes[1]) {
+                        return Http::response($item);
+                    }
+                }
+
+                return Http::response(['error' => ['message' => 'not found']], 404);
             }
 
             if (preg_match('#/items/([^/]+)/children#', $url, $partes) === 1) {
@@ -197,5 +212,42 @@ class OneDriveTest extends TestCase
         $outro = Contato::factory()->create(['nome' => 'Bruno Reis']);
         $pastas->pastaDoCliente($outro, $civel->fresh());
         $this->assertSame('N155', $outro->fresh()->codigo_pasta);
+    }
+
+    public function test_tela_de_arquivos_na_pasta_do_cliente(): void
+    {
+        $this->conectado();
+        $criadas = [];
+        $this->graphFalso($criadas);
+        $area = Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS']);
+        $contato = Contato::factory()->create(['nome' => 'Ana Lima']);
+        $advogado = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
+
+        // Sem pasta: oferece criar.
+        $this->actingAs($advogado)->get(route('arquivos.index', ['contato' => $contato->codigo_publico]))->assertOk()->assertSee('Ainda não tem pasta');
+        $this->actingAs($advogado)->post(route('arquivos.pasta', ['contato' => $contato->codigo_publico]), ['area_id' => $area->id])->assertSessionHasNoErrors();
+        $pasta = app(PastasOneDrive::class)->pastaDe($contato->fresh());
+        $this->assertNotNull($pasta);
+
+        $this->actingAs($advogado)->get(route('arquivos.index', ['contato' => $contato->codigo_publico]))->assertOk()->assertSee('Documentos')->assertSee('Enviar arquivos');
+
+        // Advogado sem cliente escolhido não vê a raiz.
+        $this->actingAs($advogado)->get(route('arquivos.index'))->assertOk()->assertSee('Escolha um cliente ou processo');
+    }
+
+    public function test_envio_abre_a_sessao_e_fora_da_pasta_e_proibido(): void
+    {
+        $this->conectado();
+        $criadas = [];
+        $this->graphFalso($criadas);
+        $area = Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS']);
+        $contato = Contato::factory()->create(['nome' => 'Ana Lima']);
+        $pasta = app(PastasOneDrive::class)->pastaDoCliente($contato, $area);
+
+        $this->actingAs($this->administrador)->postJson(route('arquivos.sessao'), ['pasta' => $pasta->item_id, 'nome' => 'contrato.pdf', 'contato' => $contato->codigo_publico])
+            ->assertOk()->assertJson(['url' => 'https://upload.onedrive.test/sessao', 'sobrescreve' => false]);
+
+        // Outra pasta, que não está dentro da do cliente: proibido.
+        $this->actingAs($this->administrador)->postJson(route('arquivos.sessao'), ['pasta' => 'OUTRA', 'nome' => 'x.pdf', 'contato' => $contato->codigo_publico])->assertForbidden();
     }
 }

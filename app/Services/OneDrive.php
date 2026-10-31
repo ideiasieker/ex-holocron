@@ -189,7 +189,12 @@ class OneDrive
                 return true;
             }
 
-            $pai = $this->dados($atual)['parentReference']['id'] ?? null;
+            try {
+                $pai = $this->dados($atual)['parentReference']['id'] ?? null;
+            } catch (OneDriveException) {
+                // Item que não existe ou não se alcança conta como fora da pasta.
+                return false;
+            }
 
             if ($pai === null) {
                 return false;
