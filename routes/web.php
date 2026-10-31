@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AtendimentoController;
+use App\Http\Controllers\AtendimentoFichaController;
 use App\Http\Controllers\Auth\AlterarSenhaController;
 use App\Http\Controllers\Auth\DoisFatoresController;
 use App\Http\Controllers\Auth\LoginController;
@@ -59,6 +61,22 @@ Route::middleware('auth')->group(function () {
         Route::resource('contatos', ContatoController::class);
     });
     Route::get('/clientes', [ContatoController::class, 'clientes'])->name('clientes.index');
+
+    // Atendimento (Fase 3, bloco B1).
+    Route::middleware('can:atendimento.acessar')->group(function () {
+        Route::resource('atendimentos', AtendimentoController::class);
+
+        Route::prefix('/atendimentos/{atendimento}')->name('atendimentos.')->controller(AtendimentoFichaController::class)->scopeBindings()->group(function () {
+            Route::post('/propostas', 'novaProposta')->name('propostas.store');
+            Route::post('/propostas/{proposta}/enviar', 'enviarProposta')->name('propostas.enviar');
+            Route::post('/propostas/{proposta}/aceitar', 'aceitarProposta')->name('propostas.aceitar');
+            Route::post('/documentos', 'adicionarDocumento')->name('documentos.store');
+            Route::patch('/documentos/{documento}', 'atualizarDocumento')->name('documentos.update');
+            Route::delete('/documentos/{documento}', 'removerDocumento')->name('documentos.destroy');
+            Route::post('/registros', 'adicionarRegistro')->name('registros.store');
+            Route::post('/tarefas', 'criarTarefa')->name('tarefas.store');
+        });
+    });
 
     Route::get('/conta/senha', [AlterarSenhaController::class, 'edit'])->name('senha.edit');
     Route::put('/conta/senha', [AlterarSenhaController::class, 'update'])->name('senha.update');

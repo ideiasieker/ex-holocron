@@ -38,6 +38,26 @@ class DiasUteis
     }
 
     /**
+     * Avança a quantidade de dias úteis a partir da data (a própria data não
+     * conta), mantendo a hora.
+     */
+    public static function somar(CarbonInterface $data, int $dias, ?string $tribunal = null): Carbon
+    {
+        $dia = Carbon::parse($data);
+        $restantes = $dias;
+
+        while ($restantes > 0) {
+            $dia = $dia->addDay();
+
+            if (self::eUtil($dia, $tribunal)) {
+                $restantes--;
+            }
+        }
+
+        return $dia;
+    }
+
+    /**
      * Volta a quantidade de dias úteis a partir da data (a própria data não conta).
      */
     public static function subtrair(CarbonInterface $data, int $dias, ?string $tribunal = null): Carbon

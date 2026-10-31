@@ -45,6 +45,14 @@ class AtendimentoProposta extends Model
     }
 
     /**
+     * @return BelongsTo<User, $this>
+     */
+    public function autor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'autor_id');
+    }
+
+    /**
      * @return BelongsTo<Atendimento, $this>
      */
     public function atendimento(): BelongsTo

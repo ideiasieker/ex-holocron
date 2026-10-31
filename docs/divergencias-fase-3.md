@@ -15,3 +15,17 @@ Diferenças entre o que foi implementado nas páginas do menu e os documentos de
 | 7 | Núcleo D-17a: alerta de conflito de interesse | Fica para a tela de Processos (B3), onde os vínculos são criados | — | Pendente para B3 |
 | 8 | Núcleo D-92: aviso de contato sem CPF ou CNPJ "permanece até o preenchimento" | O aviso vai aos administradores; ao preencher o documento, ele é marcado como lido | — | Aceita pelo administrador, 30/10/2026 |
 | 9 | Especificação 8.7: pessoa jurídica em maiúsculas | Pessoa física em Title Case com partículas em minúsculas. Pessoa jurídica (razão social e nome fantasia) fica exatamente como digitada | Decisão do administrador | D53, administrador, 30/10/2026 |
+
+## Atendimento (bloco B1)
+
+| # | Documento | Implementado | Motivo | Decisão |
+|---|---|---|---|---|
+| 10 | Núcleo D-77: o agendamento é um Evento na Agenda, vinculado ao atendimento | Fica para a Agenda (C3), onde os eventos são criados | — | Pendente para C3 |
+| 11 | Núcleo D-79 e especificação 8.1: link do Meet carregado automaticamente e vídeo anexado | Campo do link do Meet, botão "Criar reunião no Meet" (abre meet.google.com/new) e botão "Entrar no Meet" na ficha. O link da gravação é colado à mão. O automático vem com a integração Google (Fase 4) | Integração Google é da Fase 4 | Implementação |
+| 12 | Núcleo D-80: aviso "48 horas depois, só em dias úteis" | Aviso ao administrador 2 dias úteis depois da hora do atendimento, uma vez só, conferido de hora em hora e só em dia útil. Vale para atendimento virtual sem link da gravação. Sai dos não lidos quando o link é preenchido. Feriados estaduais e municipais ainda não contam | Leitura de "48 horas em dias úteis" como 2 dias úteis | Implementação |
+| 13 | Núcleo D-81: tarefa sugerida ao salvar | Ao registrar, a ficha abre com a sugestão: "Retorno do atendimento de (contato)", data em 2 dias úteis, responsáveis do atendimento, lista "Atendimentos". Na edição, a sugestão volta só se o atendimento ainda não tem tarefa. "Agora não" dispensa | Sugestão sem obrigar | Implementação |
+| 14 | Núcleo D-83: envio por WhatsApp ou e-mail, completo ou por campo, com registro | O usuário escolhe as partes (honorários, forma de pagamento, condições, documentos ainda não recebidos) e o canal. O sistema registra o envio e abre o WhatsApp Web (wa.me) ou o programa de e-mail com o texto pronto. O envio direto pelo sistema (WhatsApp Business, e-mail) vem na Fase 4 | Integrações são da Fase 4; wa.me é o envio manual previsto na especificação 8.2 | Implementação |
+| 15 | Núcleo D-86: proposta versionada | Cada mudança é uma versão nova. Versões não são editadas nem excluídas. Depois do aceite não há novas versões | Guarda a enviada e a aceita sem sobrescrever | Implementação |
+| 16 | Núcleo D-87: aceite cria o caso | Qualquer versão pode ser aceita, uma vez só. O aceite exige permissão de criar casos, preenche o resultado "Caso aberto" quando vazio e grava um registro | — | Implementação |
+| 17 | Especificação 8.1: o campo financeiro alimenta a geração do contrato | Os dados ficam prontos na proposta aceita. A geração do contrato fica para Documentos (bloco G) | — | Pendente para G |
+| 18 | Convenção: toda coluna de busca tem índice | A descrição do atendimento é texto longo; no MySQL o índice é de prefixo (191 caracteres) | Limite do MySQL para texto | Implementação |

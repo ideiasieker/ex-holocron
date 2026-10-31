@@ -195,11 +195,16 @@
 
         {{-- Atendimentos --}}
         <section x-show="aba === 'atendimentos'" x-cloak class="space-y-2">
+            @can('atendimento.criar')
+                <div class="flex justify-end">
+                    <a href="{{ route('atendimentos.create', ['contato' => $contato->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Novo atendimento</a>
+                </div>
+            @endcan
             @forelse ($atendimentos as $atendimento)
-                <article class="rounded-card bg-superficie p-4 shadow-suave">
-                    <p class="font-medium">{{ $atendimento->realizado_em?->format('d/m/Y H:i') ?? 'Sem data' }}</p>
+                <a href="{{ route('atendimentos.show', $atendimento) }}" class="block rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
+                    <p class="font-medium">{{ $atendimento->realizado_em?->format('d/m/Y H:i') ?? 'Sem data' }} · {{ $atendimento->modalidade->rotulo() }}</p>
                     <p class="text-sm text-texto-secundario">{{ \Illuminate\Support\Str::limit($atendimento->descricao, 160) }}</p>
-                </article>
+                </a>
             @empty
                 <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhum atendimento.</p>
             @endforelse

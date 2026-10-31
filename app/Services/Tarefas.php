@@ -8,6 +8,7 @@ use App\Enums\OrigemTarefa;
 use App\Enums\Perfil;
 use App\Enums\PrioridadeTarefa;
 use App\Enums\SituacaoTarefa;
+use App\Models\Atendimento;
 use App\Models\Caso;
 use App\Models\ListaTarefa;
 use App\Models\Tarefa;
@@ -15,6 +16,7 @@ use App\Models\User;
 use App\Notifications\TarefaAguardandoConferencia;
 use App\Support\Gatilhos;
 use App\Support\NormalizadorBusca;
+use Carbon\CarbonInterface;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -221,6 +223,24 @@ class Tarefas
         ]);
 
         return $tarefa;
+    }
+
+    /**
+     * Tarefa sugerida ao salvar o atendimento, criada só se o usuário
+     * confirmar (núcleo D-81). Fica na lista "Atendimentos".
+     *
+     * @param  list<int>  $responsaveis
+     */
+    public function criarTarefaDoAtendimento(Atendimento $atendimento, string $descricao, CarbonInterface $data, array $responsaveis, User $autor, ?string $detalhes = null): Tarefa
+    {
+        return $this->criar([
+            'descricao' => $descricao,
+            'detalhes' => $detalhes,
+            'data' => $data->toDateString(),
+            'lista_id' => $this->listaPadrao('Atendimentos')->id,
+            'prioridade' => PrioridadeTarefa::Media,
+            'atendimento_id' => $atendimento->id,
+        ], $responsaveis, $autor);
     }
 
     private function listaPadrao(string $nome): ListaTarefa

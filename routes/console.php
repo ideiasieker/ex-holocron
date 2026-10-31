@@ -8,3 +8,10 @@ Schedule::command('honorarios:verificar-atrasos')
     ->timezone('America/Sao_Paulo')
     ->withoutOverlapping()
     ->onOneServer();
+
+// Atendimento virtual sem gravação: aviso ao administrador depois de 2 dias úteis (D-80, D-85).
+Schedule::command('atendimentos:avisar-gravacoes')
+    ->hourly()
+    ->timezone('America/Sao_Paulo')
+    ->withoutOverlapping()
+    ->onOneServer();

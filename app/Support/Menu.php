@@ -134,7 +134,7 @@ class Menu
                 'icone' => 'juridico',
                 'estado' => 'aberto',
                 'itens' => [
-                    ['rotulo' => 'Atendimento', 'modulo' => Modulo::Atendimento],
+                    ['rotulo' => 'Atendimento', 'modulo' => Modulo::Atendimento, 'rota' => 'atendimentos.index'],
                     ['rotulo' => 'Casos', 'modulo' => Modulo::Casos],
                     ['rotulo' => 'Clientes', 'modulo' => Modulo::Clientes, 'rota' => 'clientes.index'],
                     ['rotulo' => 'Processos', 'modulo' => Modulo::Processos],

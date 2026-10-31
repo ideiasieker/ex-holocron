@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ModalidadeAtendimento;
 use App\Enums\ResultadoAtendimento;
 use App\Models\Concerns\Auditavel;
+use App\Models\Concerns\NormalizaBusca;
 use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
 use Database\Factories\AtendimentoFactory;
@@ -21,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Atendimento extends Model
 {
     /** @use HasFactory<AtendimentoFactory> */
-    use Auditavel, HasFactory, RegistraExclusao, TemCodigoPublico;
+    use Auditavel, HasFactory, NormalizaBusca, RegistraExclusao, TemCodigoPublico;
 
     /**
      * @var list<string>
@@ -32,6 +33,7 @@ class Atendimento extends Model
         'modalidade',
         'link_meet',
         'link_gravacao',
+        'aviso_gravacao_em',
         'area_id',
         'resultado',
         'resultado_detalhe',
@@ -46,6 +48,7 @@ class Atendimento extends Model
     {
         return [
             'realizado_em' => 'datetime',
+            'aviso_gravacao_em' => 'datetime',
             'modalidade' => ModalidadeAtendimento::class,
             'resultado' => ResultadoAtendimento::class,
         ];
@@ -86,11 +89,32 @@ class Atendimento extends Model
     }
 
     /**
+     * Proposta aceita, se houver. Só uma por atendimento (D-86, D-87).
+     */
+    public function propostaAceita(): ?AtendimentoProposta
+    {
+        return $this->propostas->first(fn (AtendimentoProposta $proposta): bool => $proposta->aceita_em !== null);
+    }
+
+    public function ultimaProposta(): ?AtendimentoProposta
+    {
+        return $this->propostas->sortByDesc('versao')->first();
+    }
+
+    /**
+     * Virtual e sem o link da gravação (D-79, D-80).
+     */
+    public function gravacaoPendente(): bool
+    {
+        return $this->modalidade === ModalidadeAtendimento::Virtual && blank($this->link_gravacao);
+    }
+
+    /**
      * @return HasMany<AtendimentoDocumento, $this>
      */
     public function documentos(): HasMany
     {
-        return $this->hasMany(AtendimentoDocumento::class);
+        return $this->hasMany(AtendimentoDocumento::class)->orderBy('id');
     }
 
     /**
@@ -98,7 +122,23 @@ class Atendimento extends Model
      */
     public function registros(): HasMany
     {
-        return $this->hasMany(AtendimentoRegistro::class);
+        return $this->hasMany(AtendimentoRegistro::class)->latest('id');
+    }
+
+    /**
+     * @return HasMany<Tarefa, $this>
+     */
+    public function tarefas(): HasMany
+    {
+        return $this->hasMany(Tarefa::class);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function camposPesquisaveis(): array
+    {
+        return ['descricao'];
     }
 
     /**

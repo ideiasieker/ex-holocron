@@ -1,0 +1,204 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\ModalidadeAtendimento;
+use App\Enums\ResultadoAtendimento;
+use App\Enums\SituacaoDocumentoSolicitado;
+use App\Enums\TipoHonorario;
+use App\Http\Requests\AtendimentoRequest;
+use App\Models\Area;
+use App\Models\Atendimento;
+use App\Models\Contato;
+use App\Models\User;
+use App\Services\Atendimentos;
+use App\Support\DiasUteis;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
+
+/**
+ * Atendimento: lista, registro e ficha (núcleo D-77 a D-89; especificação 8.1).
+ */
+class AtendimentoController extends Controller
+{
+    public function __construct(private Atendimentos $atendimentos) {}
+
+    public function index(Request $request): View
+    {
+        $filtros = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'responsavel' => ['nullable', 'integer'],
+            'modalidade' => ['nullable', 'in:presencial,virtual'],
+            'resultado' => ['nullable', 'in:sem_resultado,'.collect(ResultadoAtendimento::cases())->pluck('value')->implode(',')],
+            'gravacao' => ['nullable', 'in:pendente'],
+        ]);
+
+        $termo = trim((string) ($filtros['q'] ?? ''));
+
+        $atendimentos = Atendimento::query()
+            ->with(['contatos', 'responsaveis', 'area', 'propostas'])
+            ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->where(fn (Builder $busca) => $busca
+                ->pesquisar($termo)
+                ->orWhereHas('contatos', fn (Builder $contatos) => $contatos->pesquisar($termo))))
+            ->when($filtros['responsavel'] ?? null, fn (Builder $consulta, int $usuario) => $consulta->whereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereKey($usuario)))
+            ->when($filtros['modalidade'] ?? null, fn (Builder $consulta, string $modalidade) => $consulta->where('modalidade', $modalidade))
+            ->when($filtros['resultado'] ?? null, fn (Builder $consulta, string $resultado) => $resultado === 'sem_resultado'
+                ? $consulta->whereNull('resultado')
+                : $consulta->where('resultado', $resultado))
+            ->when(($filtros['gravacao'] ?? null) === 'pendente', fn (Builder $consulta) => $consulta
+                ->where('modalidade', ModalidadeAtendimento::Virtual)
+                ->where(fn (Builder $semLink) => $semLink->whereNull('link_gravacao')->orWhere('link_gravacao', '')))
+            ->orderByDesc('realizado_em')
+            ->orderByDesc('id')
+            ->paginate(25)
+            ->withQueryString();
+
+        return view('atendimentos.index', [
+            'atendimentos' => $atendimentos,
+            'filtros' => $filtros,
+            'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
+            'resultados' => ResultadoAtendimento::cases(),
+        ]);
+    }
+
+    public function create(Request $request): View
+    {
+        Gate::authorize('atendimento.criar');
+
+        $atendimento = new Atendimento([
+            'realizado_em' => now()->startOfMinute(),
+            'modalidade' => ModalidadeAtendimento::Presencial,
+        ]);
+
+        // Atalho da ficha do contato: o atendimento já começa com ele.
+        $contato = filled($request->query('contato'))
+            ? Contato::query()->where('codigo_publico', $request->query('contato'))->first()
+            : null;
+
+        return view('atendimentos.form', $this->dadosDoFormulario(
+            $atendimento,
+            $contato ? collect([$contato]) : collect(),
+            $contato?->id,
+            [$request->user()->id],
+        ));
+    }
+
+    public function store(AtendimentoRequest $request): RedirectResponse
+    {
+        $atendimento = $this->atendimentos->criar(
+            $request->dadosDoAtendimento(),
+            $request->contatos(),
+            $request->contatoPrincipal(),
+            $request->responsaveis(),
+        );
+
+        // Tarefa é sugerida ao salvar, não obrigatória (D-81).
+        return redirect()->route('atendimentos.show', $atendimento)
+            ->with('status', 'Atendimento registrado.')
+            ->with('sugerir_tarefa', true);
+    }
+
+    public function show(Request $request, Atendimento $atendimento): View
+    {
+        $atendimento->load([
+            'contatos.telefones',
+            'contatos.emails',
+            'responsaveis',
+            'area',
+            'propostas.autor',
+            'documentos',
+            'registros.autor',
+            'tarefas.responsaveis',
+            'casos',
+        ]);
+
+        return view('atendimentos.show', [
+            'atendimento' => $atendimento,
+            'principal' => $atendimento->contatos->firstWhere('pivot.principal', true) ?? $atendimento->contatos->first(),
+            'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
+            'tiposHonorario' => TipoHonorario::cases(),
+            'situacoesDocumento' => SituacaoDocumentoSolicitado::cases(),
+            'camposEnvio' => Atendimentos::CAMPOS_ENVIO,
+            'sugerirTarefa' => (bool) $request->session()->get('sugerir_tarefa'),
+            'dataSugerida' => DiasUteis::somar(today(), 2),
+        ]);
+    }
+
+    public function edit(Atendimento $atendimento): View
+    {
+        Gate::authorize('atendimento.editar');
+
+        $atendimento->load(['contatos', 'responsaveis']);
+
+        return view('atendimentos.form', $this->dadosDoFormulario(
+            $atendimento,
+            $atendimento->contatos,
+            $atendimento->contatos->firstWhere('pivot.principal', true)?->id,
+            $atendimento->responsaveis->pluck('id')->all(),
+        ));
+    }
+
+    public function update(AtendimentoRequest $request, Atendimento $atendimento): RedirectResponse
+    {
+        $this->atendimentos->atualizar(
+            $atendimento,
+            $request->dadosDoAtendimento(),
+            $request->contatos(),
+            $request->contatoPrincipal(),
+            $request->responsaveis(),
+        );
+
+        // Sugere a tarefa de novo só enquanto o atendimento não tem nenhuma (D-81).
+        return redirect()->route('atendimentos.show', $atendimento)
+            ->with('status', 'Atendimento atualizado.')
+            ->with('sugerir_tarefa', ! $atendimento->tarefas()->exists());
+    }
+
+    public function destroy(Request $request, Atendimento $atendimento): RedirectResponse
+    {
+        Gate::authorize('atendimento.excluir');
+
+        $motivo = $request->validate(
+            ['motivo' => ['required', 'string', 'max:500']],
+            ['motivo.required' => 'Informe o motivo da exclusão.'],
+        )['motivo'];
+
+        $atendimento->excluir($motivo);
+
+        return redirect()->route('atendimentos.index')->with('status', 'Atendimento excluído.');
+    }
+
+    /**
+     * @param  Collection<int, Contato>  $contatos
+     * @param  list<int>  $responsaveis
+     * @return array<string, mixed>
+     */
+    private function dadosDoFormulario(Atendimento $atendimento, Collection $contatos, ?int $principal, array $responsaveis): array
+    {
+        // Depois de um erro de validação, a tela volta com o que foi escolhido.
+        $idsAntigos = old('contatos');
+
+        if (is_array($idsAntigos)) {
+            $contatos = Contato::query()->whereIn('id', array_filter($idsAntigos))->get();
+            $principal = (int) old('contato_principal') ?: null;
+        }
+
+        return [
+            'atendimento' => $atendimento,
+            'contatosIniciais' => $contatos->map(fn (Contato $contato): array => ['id' => $contato->id, 'nome' => $contato->nome])->values()->all(),
+            'principal' => $principal ?? $contatos->first()?->id,
+            'responsaveis' => array_map('intval', (array) old('responsaveis', $responsaveis)),
+            'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
+            'areas' => Area::query()
+                ->where(fn (Builder $consulta) => $consulta->where('ativo', true)->orWhere('id', $atendimento->area_id))
+                ->orderBy('nome')
+                ->get(['id', 'nome']),
+            'modalidades' => ModalidadeAtendimento::cases(),
+            'resultados' => ResultadoAtendimento::cases(),
+        ];
+    }
+}
