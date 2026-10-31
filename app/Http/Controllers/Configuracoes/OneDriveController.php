@@ -2,13 +2,19 @@
 
 namespace App\Http\Controllers\Configuracoes;
 
+use App\Enums\PerfilContato;
 use App\Exceptions\OneDriveException;
 use App\Http\Controllers\Controller;
 use App\Models\Area;
 use App\Models\ConexaoOneDrive;
+use App\Models\Contato;
+use App\Models\PastaOneDrive;
 use App\Services\OneDrive;
+use App\Services\PastasOneDrive;
+use App\Support\NormalizadorBusca;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -48,6 +54,7 @@ class OneDriveController extends Controller
             'pastas' => $pastas,
             'erro' => $erro,
             'areas' => Area::query()->orderBy('nome')->get(),
+            'sequencias' => DB::table('sequencias_pasta')->pluck('ultimo', 'prefixo'),
         ]);
     }
 
@@ -151,6 +158,77 @@ class OneDriveController extends Controller
         }
 
         return redirect()->route('configuracoes.onedrive.index')->with('status', 'Pastas das áreas atualizadas.');
+    }
+
+    /**
+     * Próximo número de cada prefixo (ex.: N313, CR036). O sistema usa sempre
+     * o maior entre este número e o que já existe na pasta, sem repetir.
+     */
+    public function sequencias(Request $request): RedirectResponse
+    {
+        $dados = $request->validate([
+            'proximos' => ['array'],
+            'proximos.*' => ['nullable', 'integer', 'min:1', 'max:99999'],
+        ], ['proximos.*.integer' => 'O próximo número precisa ser um número inteiro.']);
+
+        foreach ($dados['proximos'] ?? [] as $prefixo => $proximo) {
+            if ($proximo === null || preg_match('/^[A-Z]+$/', (string) $prefixo) !== 1) {
+                continue;
+            }
+
+            DB::table('sequencias_pasta')->updateOrInsert(['prefixo' => $prefixo], ['ultimo' => (int) $proximo - 1, 'updated_at' => now(), 'created_at' => now()]);
+        }
+
+        return redirect()->route('configuracoes.onedrive.index')->with('status', 'Próximos números atualizados.');
+    }
+
+    /**
+     * Vínculo dos clientes antigos às pastas existentes: por enquanto, só a
+     * conferência. Vincular de fato vem depois da importação do sistema antigo
+     * (decisão do administrador, 31/10/2026).
+     */
+    public function vincular(Request $request, PastasOneDrive $pastas): View
+    {
+        $termo = trim((string) $request->query('q'));
+        $clientes = Contato::query()
+            ->where('perfil', PerfilContato::Cliente)
+            ->whereNotIn('id', PastaOneDrive::query()->where('referencia_type', 'contato')->where('tipo', PastaOneDrive::PRINCIPAL)->select('referencia_id'))
+            ->when(mb_strlen($termo) >= 2, fn ($consulta) => $consulta->pesquisar($termo))
+            ->orderBy('nome')
+            ->paginate(25)
+            ->withQueryString();
+
+        $existentes = [];
+        $erro = null;
+
+        if ($pastas->pronto()) {
+            try {
+                $existentes = $pastas->pastasDeClientesExistentes();
+            } catch (OneDriveException $falha) {
+                $erro = $falha->getMessage();
+            }
+        }
+
+        $vinculadas = PastaOneDrive::query()->pluck('item_id')->flip();
+        $livres = array_values(array_filter($existentes, fn (array $pasta): bool => ! $vinculadas->has($pasta['id'])));
+
+        // Sugestão: mesmo código de pasta ou o nome do cliente dentro do nome da pasta.
+        $sugestoes = $clientes->getCollection()->mapWithKeys(function (Contato $cliente) use ($livres): array {
+            $nome = NormalizadorBusca::normalizar($cliente->nome);
+
+            return [$cliente->id => array_values(array_filter($livres, fn (array $pasta): bool => ($cliente->codigo_pasta && str_starts_with(mb_strtoupper($pasta['nome']), mb_strtoupper($cliente->codigo_pasta).' '))
+                || str_contains((string) NormalizadorBusca::normalizar($pasta['nome']), (string) $nome)))];
+        });
+
+        return view('configuracoes.onedrive-vincular', [
+            'clientes' => $clientes,
+            'sugestoes' => $sugestoes,
+            'totalPastas' => count($existentes),
+            'pastasLivres' => count($livres),
+            'pronto' => $pastas->pronto(),
+            'erro' => $erro,
+            'termo' => $termo,
+        ]);
     }
 
     public function desconectar(): RedirectResponse

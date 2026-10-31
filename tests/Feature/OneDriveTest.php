@@ -250,4 +250,22 @@ class OneDriveTest extends TestCase
         // Outra pasta, que não está dentro da do cliente: proibido.
         $this->actingAs($this->administrador)->postJson(route('arquivos.sessao'), ['pasta' => 'OUTRA', 'nome' => 'x.pdf', 'contato' => $contato->codigo_publico])->assertForbidden();
     }
+
+    public function test_proximo_numero_definido_e_tela_de_conferencia(): void
+    {
+        $this->conectado();
+        $criadas = [];
+        $this->graphFalso($criadas);
+        $area = Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS']);
+
+        $this->actingAs($this->administrador)->put(route('configuracoes.onedrive.sequencias'), ['proximos' => ['N' => 313]])->assertSessionHasNoErrors();
+
+        $contato = Contato::factory()->create(['nome' => 'Cliente Novo']);
+        app(PastasOneDrive::class)->pastaDoCliente($contato, $area);
+        $this->assertSame('N313', $contato->fresh()->codigo_pasta);
+
+        $antigo = Contato::factory()->create(['nome' => 'Cliente Antigo', 'perfil' => 'cliente']);
+        $this->actingAs($this->administrador)->get(route('configuracoes.onedrive.vincular'))
+            ->assertOk()->assertSee('Cliente Antigo')->assertDontSee('Cliente Novo')->assertSee('Vincular (em breve)');
+    }
 }

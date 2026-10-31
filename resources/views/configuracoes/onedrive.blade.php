@@ -89,4 +89,30 @@
             <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Salvar as pastas das áreas</button>
         </form>
     </section>
+
+    {{-- Próximo número de cada prefixo (ex.: N313, CR036). --}}
+    @php $prefixos = $areas->pluck('pasta_prefixo')->filter()->unique()->sort()->values(); @endphp
+    @if ($prefixos->isNotEmpty())
+        <section class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
+            <h2 class="mb-1 font-semibold text-titulo">Próximo número das pastas</h2>
+            <p class="mb-4 text-xs text-texto-secundario">O sistema usa sempre o maior entre este número e o que já existe na pasta, então nunca repete. Útil enquanto o OneDrive ainda sincroniza as pastas antigas.</p>
+            <form method="POST" action="{{ route('configuracoes.onedrive.sequencias') }}" class="flex flex-wrap items-end gap-4">
+                @csrf
+                @method('PUT')
+                @foreach ($prefixos as $prefixo)
+                    <div>
+                        <label for="proximo-{{ $prefixo }}" class="mb-1 block text-sm font-medium">Próximo {{ $prefixo }}</label>
+                        <input id="proximo-{{ $prefixo }}" name="proximos[{{ $prefixo }}]" type="number" min="1" max="99999" value="{{ isset($sequencias[$prefixo]) ? $sequencias[$prefixo] + 1 : '' }}" placeholder="ex.: 313" class="{{ $campo }} w-32">
+                    </div>
+                @endforeach
+                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Salvar</button>
+            </form>
+        </section>
+    @endif
+
+    <section class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
+        <h2 class="mb-1 font-semibold text-titulo">Clientes antigos</h2>
+        <p class="mb-4 text-xs text-texto-secundario">Conferência dos clientes sem pasta e das pastas que já existem no OneDrive. O vínculo é feito depois da importação do sistema antigo.</p>
+        <a href="{{ route('configuracoes.onedrive.vincular') }}" class="rounded-pill bg-superficie px-4 py-2 text-sm ring-1 ring-acento hover:bg-acento-suave">Conferir clientes e pastas</a>
+    </section>
 </x-layouts.app>

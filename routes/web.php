@@ -220,6 +220,8 @@ Route::middleware('auth')->group(function () {
             Route::get('/retorno', 'retorno')->name('retorno');
             Route::post('/raiz', 'raiz')->name('raiz');
             Route::put('/areas', 'areas')->name('areas');
+            Route::put('/sequencias', 'sequencias')->name('sequencias');
+            Route::get('/vincular', 'vincular')->name('vincular');
             Route::delete('/', 'desconectar')->name('desconectar');
         });
 

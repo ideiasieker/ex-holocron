@@ -24,8 +24,13 @@
             O OneDrive ainda não está conectado. O administrador conecta em Configurações › Integrações › OneDrive.
         </p>
     @else
-        {{-- Escolher cliente ou processo --}}
-        <form method="GET" action="{{ route('arquivos.index') }}" class="mb-6 grid gap-4 rounded-card bg-superficie p-4 shadow-suave lg:grid-cols-2">
+        {{-- Escolher cliente ou processo. Quem vê a raiz navega direto nela; o atalho fica recolhido. --}}
+        <details class="mb-6 rounded-card bg-superficie p-4 shadow-suave" @if (! $veRaiz || $entidade) open @endif>
+        <summary class="cursor-pointer text-sm font-medium text-titulo">Ir para a pasta de um cliente ou processo</summary>
+        @if ($entidade && $veRaiz)
+            <a href="{{ route('arquivos.index') }}" class="mt-2 inline-block text-sm text-acento-forte hover:underline">‹ Voltar à pasta raiz</a>
+        @endif
+        <form method="GET" action="{{ route('arquivos.index') }}" class="mt-4 grid gap-4 lg:grid-cols-2">
             <div>
                 <x-seletor-contato nome="contato_id" rotulo="Cliente" :contato="$entidade instanceof \App\Models\Contato ? $entidade : null" />
                 <button type="submit" class="-mt-2 rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Abrir a pasta do cliente</button>
@@ -35,6 +40,7 @@
                 <button type="submit" class="-mt-2 rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Abrir a pasta do processo</button>
             </div>
         </form>
+        </details>
 
         @if ($somenteLeitura)
             <p class="mb-4 rounded-pill bg-amber-100 px-4 py-2 text-sm text-amber-900">Este ambiente só lê o OneDrive: enviar e criar pastas é feito em produção.</p>
@@ -70,7 +76,7 @@
                 <div class="mb-4 flex flex-wrap items-center gap-3">
                     <div class="flex-1">
                         <h2 class="font-semibold text-titulo">{{ $nomeDaEntidade ?? 'Pasta raiz' }}</h2>
-                        <p class="text-sm text-texto-secundario">📁 {{ $atual['name'] ?? '' }}</p>
+                        <p class="text-sm text-texto-secundario">📁 {{ trim(\Illuminate\Support\Str::after((string) ($atual['parentReference']['path'] ?? ''), 'root:').'/'.($atual['name'] ?? ''), '/') }}</p>
                     </div>
                     @if (($atual['id'] ?? null) !== $base)
                         <a href="{{ route('arquivos.index', [...$contexto, 'pasta' => $atual['parentReference']['id'] ?? $base]) }}" class="rounded-pill bg-superficie px-4 py-2 text-sm ring-1 ring-acento hover:bg-acento-suave">‹ Voltar uma pasta</a>
