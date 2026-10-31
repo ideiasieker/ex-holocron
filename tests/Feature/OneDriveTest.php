@@ -63,6 +63,10 @@ class OneDriveTest extends TestCase
                 return isset($pastas[$chave]) ? Http::response($pastas[$chave]) : Http::response(['error' => ['message' => 'not found']], 404);
             }
 
+            if (str_contains($url, '/createLink')) {
+                return Http::response(['link' => ['webUrl' => 'https://1drv.ms/f/link-teste']]);
+            }
+
             if (str_contains($url, 'createUploadSession')) {
                 return Http::response(['uploadUrl' => 'https://upload.onedrive.test/sessao']);
             }
@@ -166,7 +170,12 @@ class OneDriveTest extends TestCase
             app(OneDrive::class)->sessaoDeUpload('RAIZ', 'arquivo.pdf');
         } finally {
             // Regra fixa: o serviço não tem nenhuma chamada de exclusão.
-            $this->assertStringNotContainsString('->delete(', file_get_contents(app_path('Services/OneDrive.php')));
+            // O único delete do serviço desativa um compartilhamento (permissão), nunca um arquivo.
+            preg_match_all('/->delete((.*))/', file_get_contents(app_path('Services/OneDrive.php')), $deletes);
+            $this->assertNotEmpty($deletes[1]);
+            foreach ($deletes[1] as $chamada) {
+                $this->assertStringContainsString('/permissions/', $chamada);
+            }
             Http::assertNothingSent();
         }
     }
@@ -288,5 +297,24 @@ class OneDriveTest extends TestCase
         Http::fake(fn () => Http::response(['id' => $avulsa['id'], 'name' => 'Escaneados 2026', 'parentReference' => ['id' => $documentos->item_id]]));
         $this->actingAs($this->administrador)->post(route('arquivos.renomear', ['contato' => $contato->codigo_publico]), ['item' => $avulsa['id'], 'nome' => 'Escaneados 2026'])
             ->assertSessionHasNoErrors();
+    }
+
+    public function test_compartilhar_gera_link_so_leitura_e_advogado_nao_compartilha(): void
+    {
+        $this->conectado();
+        $criadas = [];
+        $this->graphFalso($criadas);
+        $area = Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS']);
+        $contato = Contato::factory()->create(['nome' => 'Ana Lima']);
+        $pasta = app(PastasOneDrive::class)->pastaDoCliente($contato, $area);
+        $contexto = ['contato' => $contato->codigo_publico];
+
+        $advogado = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
+        $this->actingAs($advogado)->post(route('arquivos.compartilhar.criar', $contexto), ['item' => $pasta->item_id, 'forma' => 'link', 'permissao' => 'leitura', 'escopo' => 'anonymous'])->assertForbidden();
+
+        $this->actingAs($this->administrador)->post(route('arquivos.compartilhar.criar', $contexto), ['item' => $pasta->item_id, 'forma' => 'link', 'permissao' => 'leitura', 'escopo' => 'anonymous'])
+            ->assertSessionHasNoErrors()->assertSessionHas('link_novo', 'https://1drv.ms/f/link-teste');
+
+        Http::assertSent(fn ($p) => str_contains($p->url(), '/createLink') && $p->data() === ['type' => 'view', 'scope' => 'anonymous']);
     }
 }

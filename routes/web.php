@@ -95,6 +95,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/mover', 'mover')->name('mover');
         Route::post('/renomear', 'renomear')->name('renomear');
         Route::post('/nova-pasta', 'novaPasta')->name('nova-pasta');
+        Route::get('/compartilhar', 'compartilhar')->name('compartilhar');
+        Route::post('/compartilhar', 'criarCompartilhamento')->middleware('throttle:30,1')->name('compartilhar.criar');
+        Route::post('/compartilhar/desativar', 'desativarCompartilhamento')->name('compartilhar.desativar');
         Route::post('/envio', 'sessao')->middleware('throttle:60,1')->name('sessao');
         Route::post('/envio/concluido', 'concluido')->name('concluido');
         Route::post('/pasta', 'criarPasta')->name('pasta');

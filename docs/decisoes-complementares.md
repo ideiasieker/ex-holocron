@@ -224,6 +224,13 @@ Decidida pelo administrador em 31/10/2026. Antecipa da Fase 4 a ligação com o 
 - Próximo número por prefixo definido pelo administrador (hoje N313 e CR036); vale o maior entre ele e o que já existe na pasta.
 - O vínculo dos clientes antigos fica só em conferência até a importação do sistema antigo.
 
+## D59 — Compartilhar pastas e arquivos pelo Holocron
+Decidida pelo administrador em 31/10/2026.
+- Em Arquivos, qualquer pasta ou arquivo pode ser compartilhado: por link (copiado no próprio Holocron) ou por convite a e-mails específicos, que o OneDrive envia.
+- Permissão escolhida a cada vez: só leitura (visualizar e baixar) ou leitura e escrita. O link pode ser para qualquer pessoa com o link ou só para quem é do escritório; a política do Microsoft 365 do escritório pode bloquear o link para qualquer pessoa.
+- Só o Administrador e o Advogado Principal compartilham, por serem arquivos de clientes. A tela mostra quem já tem acesso e permite desativar um link ou convite: isso só corta o acesso e não apaga arquivo (D58 continua valendo).
+- Cada link, convite e desativação vai para a auditoria.
+
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.
 - `emails_sincronizados`: incluir `direcao` (recebido ou enviado), `alias_id`, `usuario_id`, `thread_id`, `processo_id` (nullable) e `lixeira` (soft delete).

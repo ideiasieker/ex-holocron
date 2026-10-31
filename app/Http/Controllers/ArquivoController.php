@@ -20,6 +20,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -275,6 +276,103 @@ class ArquivoController extends Controller
             || PastaOneDrive::query()->where('item_id', $itemId)->exists()
             || $protegidos->contains(mb_strtolower($nome))) {
             throw new OneDriveException("\"{$nome}\" faz parte da estrutura do escritório (raiz, PROCESSOS, área, cliente ou processo) e não é movida nem renomeada pelo Holocron.");
+        }
+    }
+
+    /**
+     * Compartilhar pasta ou arquivo: links e pessoas com acesso (D59). Só
+     * Administrador e Advogado Principal, porque são arquivos de clientes.
+     */
+    public function compartilhar(Request $request): View
+    {
+        $this->exigirQuemCompartilha($request->user());
+        $item = $this->itemPermitido($request);
+
+        try {
+            $acessos = $this->onedrive->compartilhamentos($item);
+            $erro = null;
+        } catch (OneDriveException $falha) {
+            $acessos = [];
+            $erro = $falha->getMessage();
+        }
+
+        return view('arquivos.compartilhar', [
+            'arquivo' => $this->onedrive->dados($item),
+            'acessos' => $acessos,
+            'erro' => $erro,
+            'contexto' => $this->contextoDaRequisicao($request),
+            'pasta' => $request->query('pasta'),
+            'somenteLeitura' => $this->onedrive->somenteLeitura(),
+        ]);
+    }
+
+    public function criarCompartilhamento(Request $request, Auditoria $auditoria): RedirectResponse
+    {
+        $this->exigirQuemCompartilha($request->user());
+
+        $dados = $request->validate([
+            'item' => ['required', 'string', 'max:200'],
+            'pasta' => ['nullable', 'string', 'max:200'],
+            'forma' => ['required', 'in:link,pessoas'],
+            'permissao' => ['required', 'in:leitura,escrita'],
+            'escopo' => ['nullable', 'required_if:forma,link', 'in:anonymous,organization'],
+            'emails' => ['nullable', 'required_if:forma,pessoas', 'string', 'max:2000'],
+            'mensagem' => ['nullable', 'string', 'max:1000'],
+        ], ['emails.required_if' => 'Informe ao menos um e-mail.']);
+
+        $this->exigirPastaPermitida($request, $dados['item']);
+        $voltar = route('arquivos.compartilhar', [...$this->contextoDaRequisicao($request), 'item' => $dados['item'], 'pasta' => $dados['pasta'] ?? null]);
+
+        try {
+            if ($dados['forma'] === 'link') {
+                $link = $this->onedrive->criarLink($dados['item'], $dados['permissao'] === 'escrita' ? 'edit' : 'view', $dados['escopo']);
+                $registro = ['link' => $link, 'permissao' => $dados['permissao'], 'escopo' => $dados['escopo']];
+            } else {
+                $emails = collect(preg_split('/[\s,;]+/', (string) $dados['emails']))->filter()->map(fn (string $email): string => mb_strtolower(trim($email)))->unique()->values();
+
+                if ($emails->contains(fn (string $email): bool => filter_var($email, FILTER_VALIDATE_EMAIL) === false)) {
+                    throw ValidationException::withMessages(['emails' => 'Confira os e-mails: um deles não é válido.']);
+                }
+
+                $this->onedrive->convidar($dados['item'], $emails->all(), $dados['permissao'] === 'escrita' ? 'write' : 'read', $dados['mensagem'] ?? null);
+                $registro = ['pessoas' => $emails->all(), 'permissao' => $dados['permissao']];
+            }
+        } catch (OneDriveException $erro) {
+            return redirect()->to($voltar)->withErrors(['onedrive' => $erro->getMessage()])->withInput();
+        }
+
+        $auditoria->registrar(acao: AcaoAuditoria::Editar, entidade: 'onedrive', dadosDepois: ['compartilhado' => $dados['item'], ...$registro]);
+
+        return redirect()->to($voltar)
+            ->with('status', $dados['forma'] === 'link' ? 'Link criado. Copie abaixo.' : 'Convite enviado pelo OneDrive.')
+            ->with('link_novo', $registro['link'] ?? null);
+    }
+
+    /**
+     * Desativa o link ou o convite: só corta o acesso, não apaga nada.
+     */
+    public function desativarCompartilhamento(Request $request, Auditoria $auditoria): RedirectResponse
+    {
+        $this->exigirQuemCompartilha($request->user());
+        $dados = $request->validate(['item' => ['required', 'string', 'max:200'], 'permissao' => ['required', 'string', 'max:200'], 'pasta' => ['nullable', 'string', 'max:200']]);
+        $this->exigirPastaPermitida($request, $dados['item']);
+        $voltar = route('arquivos.compartilhar', [...$this->contextoDaRequisicao($request), 'item' => $dados['item'], 'pasta' => $dados['pasta'] ?? null]);
+
+        try {
+            $this->onedrive->desativarCompartilhamento($dados['item'], $dados['permissao']);
+        } catch (OneDriveException $erro) {
+            return redirect()->to($voltar)->withErrors(['onedrive' => $erro->getMessage()]);
+        }
+
+        $auditoria->registrar(acao: AcaoAuditoria::Editar, entidade: 'onedrive', dadosAntes: ['compartilhado' => $dados['item'], 'permissao' => $dados['permissao']], dadosDepois: ['compartilhamento' => 'desativado']);
+
+        return redirect()->to($voltar)->with('status', 'Acesso desativado.');
+    }
+
+    private function exigirQuemCompartilha(User $usuario): void
+    {
+        if (! $this->veRaiz($usuario)) {
+            throw new AuthorizationException('Só o administrador e o advogado principal compartilham pastas e arquivos.');
         }
     }
 

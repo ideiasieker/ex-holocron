@@ -81,6 +81,9 @@
                     @if (($atual['id'] ?? null) !== $base)
                         <a href="{{ route('arquivos.index', [...$contexto, 'pasta' => $atual['parentReference']['id'] ?? $base]) }}" class="rounded-pill bg-superficie px-4 py-2 text-sm ring-1 ring-acento hover:bg-acento-suave">‹ Voltar uma pasta</a>
                     @endif
+                    @if ($veRaiz && ! $erro)
+                        <a href="{{ route('arquivos.compartilhar', [...$contexto, 'item' => $atual['id'], 'pasta' => $atual['id']]) }}" class="rounded-pill bg-superficie px-4 py-2 text-sm ring-1 ring-acento hover:bg-acento-suave">Compartilhar esta pasta</a>
+                    @endif
                     @if ($podeEnviar && ! $erro)
                         {{-- Nova pasta aqui. --}}
                         <details class="relative">
@@ -128,6 +131,11 @@
                             {{-- Mover e renomear (a estrutura do escritório é protegida). Não existe excluir. --}}
                             @if ($podeEnviar && auth()->user()->can('documentos.editar'))
                                 <a href="{{ route('arquivos.destino', [...$contexto, 'item' => $item['id'], 'pasta' => $atual['id'], 'destino' => $atual['id']]) }}" class="text-xs text-acento-forte hover:underline">Mover</a>
+                            @endif
+                            @if ($veRaiz)
+                                <a href="{{ route('arquivos.compartilhar', [...$contexto, 'item' => $item['id'], 'pasta' => $atual['id']]) }}" class="text-xs text-acento-forte hover:underline">Compartilhar</a>
+                            @endif
+                            @if ($podeEnviar && auth()->user()->can('documentos.editar'))
                                 <details class="relative">
                                     <summary class="cursor-pointer list-none text-xs text-acento-forte hover:underline">Renomear</summary>
                                     <form method="POST" action="{{ route('arquivos.renomear', $contexto) }}" class="absolute right-0 z-10 mt-2 flex w-80 gap-2 rounded-card bg-superficie p-3 shadow-suave">

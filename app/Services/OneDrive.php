@@ -194,6 +194,60 @@ class OneDrive
     }
 
     /**
+     * Link de compartilhamento: "view" (só visualizar) ou "edit" (visualizar e
+     * editar), para qualquer pessoa com o link ("anonymous") ou só para quem é
+     * do escritório ("organization").
+     */
+    public function criarLink(string $itemId, string $tipo, string $escopo): string
+    {
+        $this->exigirGravacao();
+
+        $resposta = $this->verificar($this->graph()->post($this->item($itemId, '/createLink'), ['type' => $tipo, 'scope' => $escopo]));
+
+        return $resposta['link']['webUrl'] ?? throw new OneDriveException('O OneDrive não devolveu o link.');
+    }
+
+    /**
+     * Compartilha com pessoas específicas pelo e-mail; o OneDrive envia o convite.
+     *
+     * @param  list<string>  $emails
+     */
+    public function convidar(string $itemId, array $emails, string $papel, ?string $mensagem = null): void
+    {
+        $this->exigirGravacao();
+
+        $this->verificar($this->graph()->post($this->item($itemId, '/invite'), array_filter([
+            'recipients' => array_map(fn (string $email): array => ['email' => $email], $emails),
+            'roles' => [$papel],
+            'requireSignIn' => true,
+            'sendInvitation' => true,
+            'message' => $mensagem,
+        ], fn ($valor): bool => $valor !== null)));
+    }
+
+    /**
+     * Quem tem acesso ao item (links e pessoas), menos o dono.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function compartilhamentos(string $itemId): array
+    {
+        $permissoes = $this->verificar($this->graph()->get($this->item($itemId, '/permissions')))['value'] ?? [];
+
+        return array_values(array_filter($permissoes, fn (array $permissao): bool => ! in_array('owner', $permissao['roles'] ?? [], true) && ! isset($permissao['inheritedFrom'])));
+    }
+
+    /**
+     * Desativa um link ou um convite: só corta o acesso, não apaga o arquivo.
+     */
+    public function desativarCompartilhamento(string $itemId, string $permissaoId): void
+    {
+        $this->exigirGravacao();
+
+        $this->verificar($this->graph()->delete($this->item($itemId, '/permissions/'.rawurlencode($permissaoId))));
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
     public function versoes(string $itemId): array
