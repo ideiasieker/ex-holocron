@@ -71,6 +71,12 @@ class OneDriveTest extends TestCase
                 return Http::response($item, 201);
             }
 
+            if (preg_match('#/items/([^/]+)/children#', $url, $partes) === 1) {
+                $filhos = array_values(array_filter($pastas, fn (string $chave): bool => str_starts_with($chave, $partes[1].'/'), ARRAY_FILTER_USE_KEY));
+
+                return Http::response(['value' => $filhos]);
+            }
+
             return Http::response(['value' => []]);
         });
     }
@@ -158,5 +164,38 @@ class OneDriveTest extends TestCase
         $area = Area::factory()->create();
         $this->actingAs($this->administrador)->put(route('configuracoes.onedrive.areas'), ['areas' => [$area->id => ['pasta_prefixo' => 'cr', 'pasta_nome' => 'CR - CRIMINAL']]])->assertSessionHasNoErrors();
         $this->assertSame('CR', $area->fresh()->pasta_prefixo);
+    }
+
+    public function test_areas_dividem_n_novos_e_numero_parte_do_maior_existente(): void
+    {
+        $this->conectado();
+        $criadas = [];
+        $this->graphFalso($criadas);
+        $familia = Area::factory()->create(['nome' => 'Família']);
+        $civel = Area::factory()->create(['nome' => 'Cível']);
+
+        // Duas áreas na mesma pasta, com o mesmo prefixo: aceito. Prefixo igual em pastas diferentes: recusado.
+        $this->actingAs($this->administrador)->put(route('configuracoes.onedrive.areas'), ['areas' => [
+            $familia->id => ['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS'],
+            $civel->id => ['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS'],
+        ]])->assertSessionHasNoErrors();
+        $this->actingAs($this->administrador)->put(route('configuracoes.onedrive.areas'), ['areas' => [
+            $familia->id => ['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS'],
+            $civel->id => ['pasta_prefixo' => 'N', 'pasta_nome' => 'OUTRA'],
+        ]])->assertSessionHasErrors('areas');
+
+        // Já existe "N153 - ANTIGO" na pasta: o próximo é N154.
+        $onedrive = app(OneDrive::class);
+        $pastas = app(PastasOneDrive::class);
+        $novos = $onedrive->garantirPasta($pastas->pastaProcessos()['id'], 'N - NOVOS');
+        $onedrive->garantirPasta($novos['id'], 'N153 - ANTIGO');
+
+        $contato = Contato::factory()->create(['nome' => 'Ana Lima']);
+        $pastas->pastaDoCliente($contato, $familia->fresh());
+        $this->assertSame('N154', $contato->fresh()->codigo_pasta);
+
+        $outro = Contato::factory()->create(['nome' => 'Bruno Reis']);
+        $pastas->pastaDoCliente($outro, $civel->fresh());
+        $this->assertSame('N155', $outro->fresh()->codigo_pasta);
     }
 }

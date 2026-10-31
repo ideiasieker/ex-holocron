@@ -127,10 +127,20 @@ class OneDriveController extends Controller
             'areas.*.pasta_nome.required_with' => 'Informe o nome da pasta da área (ex.: CR - CRIMINAL).',
         ]);
 
-        $prefixos = collect($dados['areas'] ?? [])->pluck('pasta_prefixo')->filter()->map(fn (string $p): string => mb_strtoupper($p));
+        // Várias áreas podem dividir a mesma pasta (ex.: todas em "N - NOVOS", com prefixo N),
+        // mas cada prefixo fica numa pasta só, e cada pasta tem um prefixo só.
+        $pares = collect($dados['areas'] ?? [])
+            ->filter(fn (array $area): bool => filled($area['pasta_prefixo'] ?? null))
+            ->map(fn (array $area): array => [mb_strtoupper($area['pasta_prefixo']), mb_strtolower(trim((string) $area['pasta_nome']))]);
 
-        if ($prefixos->count() !== $prefixos->unique()->count()) {
-            throw ValidationException::withMessages(['areas' => 'Duas áreas não podem ter o mesmo prefixo.']);
+        foreach (['prefixo' => 0, 'pasta' => 1] as $nome => $lado) {
+            $outro = 1 - $lado;
+
+            if ($pares->groupBy(fn (array $par): string => $par[$lado])->contains(fn ($grupo): bool => $grupo->pluck($outro)->unique()->count() > 1)) {
+                throw ValidationException::withMessages(['areas' => $nome === 'prefixo'
+                    ? 'O mesmo prefixo precisa ir para a mesma pasta.'
+                    : 'A mesma pasta precisa ter o mesmo prefixo nas áreas que a dividem.']);
+            }
         }
 
         foreach ($dados['areas'] ?? [] as $id => $area) {

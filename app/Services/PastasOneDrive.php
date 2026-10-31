@@ -58,7 +58,10 @@ class PastasOneDrive
         }
 
         $pastaDaArea = $this->pastaDaArea($area);
-        $codigo = filled($contato->codigo_pasta) ? $contato->codigo_pasta : $this->proximoNumero($area->pasta_prefixo);
+        // Parte do maior número que já existe na pasta da área (pastas antigas, ex.: N153 → N154).
+        $codigo = filled($contato->codigo_pasta)
+            ? $contato->codigo_pasta
+            : $this->proximoNumero($area->pasta_prefixo, $this->maiorNumero($pastaDaArea['id'], '/^'.preg_quote($area->pasta_prefixo, '/').'(\d+)/iu'));
         $principal = $this->onedrive->garantirPasta($pastaDaArea['id'], self::nomeDePasta($codigo.' - '.mb_strtoupper($contato->nome)));
 
         return DB::transaction(function () use ($contato, $principal, $codigo, $autorId): PastaOneDrive {
@@ -86,7 +89,9 @@ class PastasOneDrive
         $pastaDoCliente = $this->pastaDoCliente($cliente, $area, $autorId);
         $codigoCliente = (string) $cliente->fresh()->codigo_pasta;
 
-        $codigo = filled($processo->codigo_pasta) ? $processo->codigo_pasta : $codigoCliente.'.'.$this->proximoNumero($codigoCliente);
+        $codigo = filled($processo->codigo_pasta)
+            ? $processo->codigo_pasta
+            : $codigoCliente.'.'.$this->proximoNumero($codigoCliente, $this->maiorNumero($pastaDoCliente->item_id, '/^'.preg_quote($codigoCliente, '/').'\.(\d+)/iu'));
         $rotulo = $processo->numeroCnjFormatado() ?? Str::limit((string) $processo->objeto, 60, '');
         $principal = $this->onedrive->garantirPasta($pastaDoCliente->item_id, self::nomeDePasta(trim($codigo.' - '.$rotulo, ' -')));
 
@@ -186,17 +191,33 @@ class PastasOneDrive
     /**
      * Próximo número do prefixo: "CR" → "CR001"; do cliente "CR001" → "1", "2"...
      */
-    private function proximoNumero(string $prefixo): string
+    private function proximoNumero(string $prefixo, int $maiorExistente = 0): string
     {
-        return DB::transaction(function () use ($prefixo): string {
+        return DB::transaction(function () use ($prefixo, $maiorExistente): string {
             DB::table('sequencias_pasta')->insertOrIgnore(['prefixo' => $prefixo, 'ultimo' => 0, 'created_at' => now(), 'updated_at' => now()]);
             $linha = DB::table('sequencias_pasta')->where('prefixo', $prefixo)->lockForUpdate()->first();
-            $numero = (int) $linha->ultimo + 1;
+            $numero = max((int) $linha->ultimo, $maiorExistente) + 1;
             DB::table('sequencias_pasta')->where('id', $linha->id)->update(['ultimo' => $numero, 'updated_at' => now()]);
 
             // Prefixo de área leva o número com 3 dígitos (CR001); o do cliente, só o número (CR001.1).
             return preg_match('/\d$/', $prefixo) === 1 ? (string) $numero : $prefixo.str_pad((string) $numero, 3, '0', STR_PAD_LEFT);
         });
+    }
+
+    /**
+     * Maior número já usado nos nomes das pastas filhas (ex.: "N153 - FULANO" → 153).
+     */
+    private function maiorNumero(string $pastaId, string $padrao): int
+    {
+        $maior = 0;
+
+        foreach ($this->onedrive->filhos($pastaId) as $item) {
+            if (isset($item['folder']) && preg_match($padrao, (string) $item['name'], $partes) === 1) {
+                $maior = max($maior, (int) $partes[1]);
+            }
+        }
+
+        return $maior;
     }
 
     private function clienteDoProcesso(Processo $processo): ?Contato
