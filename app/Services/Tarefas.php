@@ -13,6 +13,7 @@ use App\Models\Caso;
 use App\Models\ListaTarefa;
 use App\Models\Publicacao;
 use App\Models\Tarefa;
+use App\Models\TarefaComentario;
 use App\Models\User;
 use App\Notifications\TarefaAguardandoConferencia;
 use App\Support\Gatilhos;
@@ -260,6 +261,66 @@ class Tarefas
             'prioridade' => PrioridadeTarefa::Media,
             'processo_id' => $publicacao->processo_id,
         ], $responsaveis, $autor);
+    }
+
+    /**
+     * Edição: concluída ou cancelada não muda (reabra antes, D44).
+     *
+     * @param  array<string, mixed>  $dados
+     * @param  list<int>  $responsaveis
+     */
+    public function atualizar(Tarefa $tarefa, array $dados, array $responsaveis): Tarefa
+    {
+        if ($tarefa->encerrada()) {
+            throw new LogicException('Tarefa concluída ou cancelada não é editada.');
+        }
+
+        if ($responsaveis === []) {
+            throw new LogicException('A tarefa precisa de pelo menos um responsável (núcleo D-42).');
+        }
+
+        return DB::transaction(function () use ($tarefa, $dados, $responsaveis): Tarefa {
+            $tarefa->update($dados);
+            $tarefa->responsaveis()->sync($responsaveis);
+
+            return $tarefa;
+        });
+    }
+
+    /**
+     * Lista de tarefas é agrupador livre criado pelo usuário (núcleo D-49).
+     */
+    public function listaChamada(string $nome, User $autor): ListaTarefa
+    {
+        $nome = trim($nome);
+
+        $lista = ListaTarefa::withTrashed()->firstOrCreate(
+            ['nome_busca' => NormalizadorBusca::normalizar($nome)],
+            ['nome' => $nome, 'criado_por' => $autor->id],
+        );
+
+        // Restaurar é só do administrador: lista excluída não volta por aqui.
+        if ($lista->trashed()) {
+            throw new LogicException("A lista \"{$lista->nome}\" foi excluída. Peça ao administrador para restaurá-la, ou use outro nome.");
+        }
+
+        return $lista;
+    }
+
+    /**
+     * Comentário em thread: responde a um comentário da mesma tarefa (especificação 8.1).
+     */
+    public function comentar(Tarefa $tarefa, User $autor, string $texto, ?int $respostaA = null): TarefaComentario
+    {
+        if ($respostaA !== null && ! $tarefa->comentarios()->whereKey($respostaA)->exists()) {
+            throw new LogicException('Esse comentário não é desta tarefa.');
+        }
+
+        return $tarefa->comentarios()->create([
+            'autor_id' => $autor->id,
+            'texto' => trim($texto),
+            'resposta_a_id' => $respostaA,
+        ]);
     }
 
     private function listaPadrao(string $nome): ListaTarefa

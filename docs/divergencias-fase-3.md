@@ -67,3 +67,16 @@ Diferenças entre o que foi implementado nas páginas do menu e os documentos de
 | 39 | Núcleo D-10: o cálculo final do prazo é do advogado | Sem a data final, o sistema calcula: dias corridos, ou dias úteis pulando fins de semana e feriados nacionais e do tribunal cadastrados. A data final pode ser digitada | Feriados estaduais e municipais ainda não entram | Aceita pelo administrador, 30/10/2026 |
 | 40 | Núcleo D-66: processo privado não aparece para quem não pode ver | Publicação de processo restrito aparece na lista e na ficha para todos; o processo continua restrito (sem link e sem dados dele). Trata quem vê o processo ou recebe a OAB da publicação | Decisão do administrador | D54, administrador, 30/10/2026 |
 | 41 | Especificação 8.1: cadastro de advogados monitorados por OAB e seccional | Configurações › Integrações › OABs monitoradas: advogado do escritório (OAB no cadastro do usuário; se faltar, a informada vai para o cadastro), advogado de fora ou sociedade de advogados (OAB e seccional gravadas na lista), com quem recebe as publicações e a opção de pausar a pesquisa. Na lista de Publicações, filtro "Minhas OABs" ou por OAB. A OAB no cadastro do usuário passa a ser editada também na tela de Usuários (bloco E). A pesquisa nos canais é da Fase 4 | Pedido do administrador | D54, administrador, 30/10/2026 |
+
+## Tarefas (bloco C1)
+
+| # | Documento | Implementado | Motivo | Decisão |
+|---|---|---|---|---|
+| 42 | Especificação 8.1: kanban | Quadro com uma coluna por situação (pendente, em andamento, feita, concluída), até 200 tarefas, com os mesmos filtros da lista. A tarefa muda de coluna pelos botões da ficha, sem arrastar | Regra "toda ação recarrega a página" | Implementação |
+| 43 | Núcleo D-46: ao concluir, perguntar se cria outra tarefa | Depois de concluir, a ficha pergunta "Criar a próxima tarefa?". A nova vem com o vínculo, a lista, a prioridade e os responsáveis da anterior, e fica ligada a ela (histórico nas duas fichas) | — | Implementação |
+| 44 | Núcleo D-42: data obrigatória | Tarefa nova não aceita data no passado; na edição, a data já gravada pode ficar | Tarefa nascida atrasada bloquearia honorários na hora (D20) | Implementação |
+| 45 | Núcleo D-66 | Tarefa ligada a processo ou caso restrito aparece só para quem vê o registro ou é responsável por ela (lista, quadro, ficha e busca geral). Só se vincula tarefa a processo ou caso que a pessoa pode ver | — | Implementação |
+| 46 | Núcleo D-49: lista é agrupador livre criado pelo usuário | No formulário: escolher a lista ou "Criar lista nova" pelo nome. Lista excluída não volta por aqui; restaurar é do administrador | Regra de restauração | Implementação |
+| 47 | D06: cancelada é evento de negócio, não exclusão | "Cancelar" (quem criou, Administrador ou Advogado Principal, com motivo visível) e "Excluir" (só Administrador e Advogado Principal, com motivo, para tarefa criada por engano) ficam separados | — | Implementação |
+| 48 | Especificação 8.1, Agenda: "Tarefas sem data" no painel lateral | Toda tarefa tem data (núcleo D-42), então não há tarefa sem data. O painel será revisto na Agenda (C3) | Conflito entre especificação e núcleo; vale o núcleo | Pendente para C3 |
+| 49 | Núcleo D-54: painel de atrasos conta só tarefas a concluir | Fica para a Área de Trabalho (C5). A lista já tem o filtro "Só atrasadas" | — | Pendente para C5 |

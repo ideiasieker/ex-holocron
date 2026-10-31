@@ -81,12 +81,12 @@ class BuscaGlobalController extends Controller
         }
 
         if (Gate::forUser($usuario)->allows(Modulo::Tarefas->value.'.acessar')) {
-            $grupos[] = $this->grupo('Tarefas', Tarefa::query()->pesquisar($termo)
+            $grupos[] = $this->grupo('Tarefas', Tarefa::query()->visiveisPara($usuario)->pesquisar($termo)
                 ->orderBy('data')->limit(self::POR_GRUPO)->get()
                 ->map(fn (Tarefa $tarefa): array => [
                     'titulo' => $tarefa->descricao,
                     'detalhe' => $tarefa->situacao->rotulo().' · '.$tarefa->data->format('d/m/Y'),
-                    'url' => route('em-construcao', 'area-de-trabalho-tarefas'),
+                    'url' => route('tarefas.show', $tarefa),
                 ]));
         }
 

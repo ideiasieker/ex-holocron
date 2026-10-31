@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\OrigemTarefa;
+use App\Enums\Perfil;
 use App\Enums\PrioridadeTarefa;
 use App\Enums\SituacaoTarefa;
 use App\Models\Concerns\Auditavel;
@@ -10,6 +11,7 @@ use App\Models\Concerns\NormalizaBusca;
 use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
 use Database\Factories\TarefaFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -88,6 +90,45 @@ class Tarefa extends Model
     public function camposPesquisaveis(): array
     {
         return ['descricao'];
+    }
+
+    /**
+     * Tarefa de processo ou caso restrito aparece só para quem vê o registro
+     * ou é responsável pela tarefa (núcleo D-66).
+     *
+     * @param  Builder<static>  $query
+     */
+    public function scopeVisiveisPara(Builder $query, User $usuario): void
+    {
+        if (in_array($usuario->perfil, [Perfil::Administrador, Perfil::AdvogadoPrincipal], true)) {
+            return;
+        }
+
+        $query->where(fn (Builder $visiveis) => $visiveis
+            ->where(fn (Builder $semRestricao) => $semRestricao
+                ->where(fn (Builder $processo) => $processo->whereNull('processo_id')->orWhereHas('processo', fn (Builder $p) => $p->visiveisPara($usuario)))
+                ->where(fn (Builder $caso) => $caso->whereNull('caso_id')->orWhereHas('caso', fn (Builder $c) => $c->visiveisPara($usuario))))
+            ->orWhereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereKey($usuario->id)));
+    }
+
+    public function visivelPara(User $usuario): bool
+    {
+        return static::query()->whereKey($this->id)->visiveisPara($usuario)->exists();
+    }
+
+    /**
+     * A concluir: pendente, em andamento ou feita (núcleo D-51).
+     *
+     * @return list<SituacaoTarefa>
+     */
+    public static function aConcluir(): array
+    {
+        return [SituacaoTarefa::Pendente, SituacaoTarefa::EmAndamento, SituacaoTarefa::Feita];
+    }
+
+    public function encerrada(): bool
+    {
+        return in_array($this->situacao, [SituacaoTarefa::Concluida, SituacaoTarefa::Cancelada], true);
     }
 
     public function estaAtrasada(): bool

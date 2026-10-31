@@ -20,6 +20,8 @@ use App\Http\Controllers\NotificacaoController;
 use App\Http\Controllers\ProcessoController;
 use App\Http\Controllers\ProcessoFichaController;
 use App\Http\Controllers\PublicacaoController;
+use App\Http\Controllers\TarefaAcaoController;
+use App\Http\Controllers\TarefaController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\UsuarioDoisFatoresController;
 use App\Support\ListasAuxiliares;
@@ -68,8 +70,24 @@ Route::middleware('auth')->group(function () {
     });
     Route::get('/clientes', [ContatoController::class, 'clientes'])->name('clientes.index');
 
+    // Tarefas (Fase 3, bloco C1).
+    Route::middleware('can:tarefas.acessar')->group(function () {
+        Route::resource('tarefas', TarefaController::class);
+
+        Route::prefix('/tarefas/{tarefa}')->name('tarefas.')->controller(TarefaAcaoController::class)->group(function () {
+            Route::post('/iniciar', 'iniciar')->name('iniciar');
+            Route::post('/feita', 'feita')->name('feita');
+            Route::post('/pendente', 'pendente')->name('pendente');
+            Route::post('/concluir', 'concluir')->name('concluir');
+            Route::post('/reabrir', 'reabrir')->name('reabrir');
+            Route::post('/cancelar', 'cancelar')->name('cancelar');
+            Route::post('/comentarios', 'comentar')->name('comentarios.store');
+        });
+    });
+
     // Atendimento (Fase 3, bloco B1).
     Route::middleware('can:atendimento.acessar')->group(function () {
+        Route::get('/atendimentos/buscar', [AtendimentoController::class, 'buscar'])->middleware('throttle:120,1')->name('atendimentos.buscar');
         Route::resource('atendimentos', AtendimentoController::class);
 
         Route::prefix('/atendimentos/{atendimento}')->name('atendimentos.')->controller(AtendimentoFichaController::class)->scopeBindings()->group(function () {
@@ -86,6 +104,7 @@ Route::middleware('auth')->group(function () {
 
     // Casos (Fase 3, bloco B2).
     Route::middleware('can:casos.acessar')->group(function () {
+        Route::get('/casos/buscar', [CasoController::class, 'buscar'])->middleware('throttle:120,1')->name('casos.buscar');
         Route::resource('casos', CasoController::class);
 
         Route::prefix('/casos/{caso}')->name('casos.')->controller(CasoFichaController::class)->group(function () {

@@ -18,9 +18,11 @@ use App\Models\User;
 use App\Services\Casos;
 use App\Services\RegistrosAcesso;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
@@ -65,6 +67,34 @@ class CasoController extends Controller
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'areas' => Area::query()->orderBy('nome')->get(['id', 'nome']),
             'situacoes' => SituacaoCaso::cases(),
+        ]);
+    }
+
+    /**
+     * Seletor de caso: até 10 que o usuário pode ver, a partir do 2º caractere.
+     */
+    public function buscar(Request $request): JsonResponse
+    {
+        $termo = trim((string) $request->query('q'));
+
+        if (mb_strlen($termo) < 2) {
+            return response()->json(['resultados' => []]);
+        }
+
+        $casos = Caso::query()
+            ->visiveisPara($request->user())
+            ->with('contatos')
+            ->where(fn (Builder $busca) => $busca->pesquisar($termo)->orWhereHas('contatos', fn (Builder $contatos) => $contatos->pesquisar($termo)))
+            ->latest('id')
+            ->limit(10)
+            ->get();
+
+        return response()->json([
+            'resultados' => $casos->map(fn (Caso $caso): array => [
+                'id' => $caso->id,
+                'nome' => 'Caso · '.Str::limit($caso->descricao, 60),
+                'detalhe' => collect([($caso->contatos->firstWhere('pivot.principal', true) ?? $caso->contatos->first())?->nome, $caso->situacao->rotulo()])->filter()->implode(' · '),
+            ]),
         ]);
     }
 

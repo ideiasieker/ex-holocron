@@ -275,15 +275,18 @@
 
         {{-- Tarefas do caso --}}
         <div x-show="aba === 'tarefas'" x-cloak class="space-y-2">
+            @can('tarefas.criar')
+                <div class="flex justify-end"><a href="{{ route('tarefas.create', ['caso' => $caso->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Nova tarefa</a></div>
+            @endcan
             @forelse ($caso->tarefas as $tarefa)
-                <article class="flex flex-wrap items-center gap-4 rounded-card bg-superficie p-4 shadow-suave">
+                <a href="{{ route('tarefas.show', $tarefa) }}" class="flex flex-wrap items-center gap-4 rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
                     <div class="min-w-64 flex-1">
                         <p class="font-medium">{{ $tarefa->descricao }}</p>
                         <p class="text-sm text-texto-secundario">{{ $tarefa->responsaveis->pluck('name')->implode(', ') }}</p>
                     </div>
                     <span class="text-sm">{{ $tarefa->data->format('d/m/Y') }}</span>
                     <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $tarefa->situacao->rotulo() }}</span>
-                </article>
+                </a>
             @empty
                 <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhuma tarefa ligada a este caso. A tela de Tarefas vem no bloco C.</p>
             @endforelse

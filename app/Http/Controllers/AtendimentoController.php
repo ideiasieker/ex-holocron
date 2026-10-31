@@ -14,10 +14,12 @@ use App\Models\User;
 use App\Services\Atendimentos;
 use App\Support\DiasUteis;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
@@ -62,6 +64,33 @@ class AtendimentoController extends Controller
             'filtros' => $filtros,
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'resultados' => ResultadoAtendimento::cases(),
+        ]);
+    }
+
+    /**
+     * Seletor de atendimento: busca pelo contato ou pelo assunto, até 10.
+     */
+    public function buscar(Request $request): JsonResponse
+    {
+        $termo = trim((string) $request->query('q'));
+
+        if (mb_strlen($termo) < 2) {
+            return response()->json(['resultados' => []]);
+        }
+
+        $atendimentos = Atendimento::query()
+            ->with('contatos')
+            ->where(fn (Builder $busca) => $busca->pesquisar($termo)->orWhereHas('contatos', fn (Builder $contatos) => $contatos->pesquisar($termo)))
+            ->orderByDesc('realizado_em')
+            ->limit(10)
+            ->get();
+
+        return response()->json([
+            'resultados' => $atendimentos->map(fn (Atendimento $atendimento): array => [
+                'id' => $atendimento->id,
+                'nome' => 'Atendimento de '.($atendimento->realizado_em?->format('d/m/Y') ?? '—').' · '.(($atendimento->contatos->firstWhere('pivot.principal', true) ?? $atendimento->contatos->first())?->nome ?? ''),
+                'detalhe' => Str::limit($atendimento->descricao, 80),
+            ]),
         ]);
     }
 

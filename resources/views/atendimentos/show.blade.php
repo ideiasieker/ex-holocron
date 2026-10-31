@@ -351,14 +351,14 @@
         {{-- Tarefas do atendimento --}}
         <div x-show="aba === 'tarefas'" x-cloak class="space-y-4">
             @forelse ($atendimento->tarefas as $tarefa)
-                <article class="flex flex-wrap items-center gap-4 rounded-card bg-superficie p-4 shadow-suave">
+                <a href="{{ route('tarefas.show', $tarefa) }}" class="flex flex-wrap items-center gap-4 rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
                     <div class="min-w-64 flex-1">
                         <p class="font-medium">{{ $tarefa->descricao }}</p>
                         <p class="text-sm text-texto-secundario">{{ $tarefa->responsaveis->pluck('name')->implode(', ') }}</p>
                     </div>
                     <span class="text-sm">{{ $tarefa->data->format('d/m/Y') }}</span>
                     <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $tarefa->situacao->rotulo() }}</span>
-                </article>
+                </a>
             @empty
                 <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhuma tarefa ligada a este atendimento.</p>
             @endforelse

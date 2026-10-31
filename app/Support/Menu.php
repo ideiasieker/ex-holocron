@@ -109,7 +109,7 @@ class Menu
                     ['rotulo' => 'Agenda', 'modulo' => Modulo::Agenda],
                     ['rotulo' => 'Contatos', 'modulo' => Modulo::Contatos, 'rota' => 'contatos.index'],
                     ['rotulo' => 'Mensagens'],
-                    ['rotulo' => 'Tarefas', 'modulo' => Modulo::Tarefas],
+                    ['rotulo' => 'Tarefas', 'modulo' => Modulo::Tarefas, 'rota' => 'tarefas.index'],
                     ['rotulo' => 'Notificações', 'rota' => 'notificacoes.index'],
                 ],
             ],
