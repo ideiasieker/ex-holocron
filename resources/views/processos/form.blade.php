@@ -30,6 +30,14 @@
             @method('PUT')
         @endif
 
+        @if (! $editando && ($origem ?? null))
+            <input type="hidden" name="vinculo_origem_id" value="{{ $origem->id }}">
+            <input type="hidden" name="vinculo_tipo" value="{{ $tipoVinculo->value }}">
+            <p class="rounded-card bg-acento-suave p-4 text-sm text-acento-forte">
+                Novo {{ mb_strtolower($tipoVinculo->rotulo()) }} do processo {{ $origem->numeroCnjFormatado() ?? 'extrajudicial' }}. Cliente, área, acesso e responsáveis vêm da origem; mude o que precisar.
+            </p>
+        @endif
+
         <div class="grid gap-6 lg:grid-cols-2">
             <section class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Identificação</h2>

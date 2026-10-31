@@ -5,9 +5,11 @@ namespace App\Services;
 use App\Enums\AcaoAuditoria;
 use App\Enums\FontePublicacao;
 use App\Enums\Polo;
+use App\Enums\TipoVinculoProcesso;
 use App\Models\Andamento;
 use App\Models\Contato;
 use App\Models\Processo;
+use App\Models\ProcessoVinculo;
 use App\Models\Qualificacao;
 use App\Models\RegraRateio;
 use App\Models\User;
@@ -154,6 +156,46 @@ class Processos
         }
 
         return $andamento;
+    }
+
+    /**
+     * Liga um recurso, desdobramento ou apenso ao processo de origem.
+     * Cada processo tem uma origem só, e a cadeia não pode voltar a ele.
+     */
+    public function vincularProcessos(Processo $principal, Processo $vinculado, TipoVinculoProcesso $tipo, ?string $observacao, User $autor): ProcessoVinculo
+    {
+        if ($principal->is($vinculado)) {
+            throw new LogicException('Um processo não pode ser vinculado a ele mesmo.');
+        }
+
+        if ($vinculado->vinculoDeOrigem()->exists()) {
+            throw new LogicException('Este processo já está vinculado a outro processo de origem. Desfaça o vínculo antes.');
+        }
+
+        // Sobe pela origem do principal: se chegar ao vinculado, formaria um ciclo.
+        $atual = $principal;
+        $passos = 0;
+
+        while (($origem = $atual->vinculoDeOrigem()->first()) !== null && $passos++ < 50) {
+            if ((int) $origem->processo_principal_id === $vinculado->id) {
+                throw new LogicException('Este vínculo formaria um ciclo: o processo escolhido já é origem do processo atual.');
+            }
+
+            $atual = $origem->principal()->firstOrFail();
+        }
+
+        return ProcessoVinculo::create([
+            'processo_principal_id' => $principal->id,
+            'processo_id' => $vinculado->id,
+            'tipo' => $tipo,
+            'observacao' => filled($observacao) ? trim($observacao) : null,
+            'criado_por' => $autor->id,
+        ]);
+    }
+
+    public function desfazerVinculo(ProcessoVinculo $vinculo): void
+    {
+        $vinculo->excluir('Vínculo desfeito na ficha do processo.');
     }
 
     /**

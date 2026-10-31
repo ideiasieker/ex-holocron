@@ -18,7 +18,8 @@ use Illuminate\Support\Str;
  * cliente e como parte contrária. Só alerta, não bloqueia. O alerta lista os
  * processos e casos envolvidos, para análise do responsável.
  *
- * Cada pessoa avisada vê só os processos e casos que pode ver (D-66).
+ * Cada pessoa avisada vê só os processos e casos que pode ver; os demais
+ * não aparecem, sem nenhuma informação (D-66).
  */
 class ConflitosDeInteresse
 {
@@ -53,6 +54,31 @@ class ConflitosDeInteresse
     }
 
     /**
+     * O conflito como o usuário pode vê-lo: processo ou caso que ele não pode
+     * ver não aparece, sem nenhuma informação (D-66). Sem os dois lados
+     * visíveis, não há alerta para ele.
+     *
+     * @return array{cliente: string, contraria: string}|null
+     */
+    public function alertaPara(Contato $contato, User $usuario): ?array
+    {
+        $envolvimentos = $this->envolvimentos($contato);
+        $visiveis = fn (Collection $registros): Collection => $registros->filter(fn (Model $registro): bool => $registro->visivelPara($usuario))->values();
+
+        $cliente = $visiveis($envolvimentos['cliente']);
+        $contraria = $visiveis($envolvimentos['contraria']);
+
+        if ($cliente->isEmpty() || $contraria->isEmpty()) {
+            return null;
+        }
+
+        return [
+            'cliente' => $cliente->map(fn (Model $registro): string => $this->nome($registro))->implode('; '),
+            'contraria' => $contraria->map(fn (Model $registro): string => $this->nome($registro))->implode('; '),
+        ];
+    }
+
+    /**
      * Chamado ao vincular o contato a um processo ou caso. Avisa os
      * responsáveis do registro, ou os administradores quando não há.
      */
@@ -62,9 +88,7 @@ class ConflitosDeInteresse
             return;
         }
 
-        $envolvimentos = $this->envolvimentos($contato);
-
-        if ($envolvimentos['cliente']->isEmpty() || $envolvimentos['contraria']->isEmpty()) {
+        if (! $this->temConflito($contato)) {
             return;
         }
 
@@ -75,14 +99,16 @@ class ConflitosDeInteresse
         }
 
         foreach ($destinatarios as $usuario) {
-            $lista = fn (Collection $registros): string => $registros
-                ->map(fn (Model $item): string => $item->visivelPara($usuario) ? $this->nome($item) : 'registro de acesso restrito')
-                ->implode('; ');
+            $alerta = $this->alertaPara($contato, $usuario);
+
+            if ($alerta === null) {
+                continue;
+            }
 
             $usuario->notify(new Aviso(
                 self::AVISO,
                 'Possível conflito de interesse',
-                "{$contato->nome} aparece como cliente ({$lista($envolvimentos['cliente'])}) e como parte contrária ({$lista($envolvimentos['contraria'])}). Analise. O vínculo foi mantido.",
+                "{$contato->nome} aparece como cliente ({$alerta['cliente']}) e como parte contrária ({$alerta['contraria']}). Analise. O vínculo foi mantido.",
                 [
                     'contato_id' => $contato->id,
                     $registro instanceof Processo ? 'processo_id' : 'caso_id' => $registro->id,

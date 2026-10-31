@@ -1,15 +1,16 @@
-@props(['nome', 'rotulo', 'contato' => null, 'tipo' => null, 'ajuda' => null])
+{{-- Seletor com busca. Por padrão busca contatos; com "url", busca outra lista (ex.: processos). --}}
+@props(['nome', 'rotulo', 'contato' => null, 'tipo' => null, 'ajuda' => null, 'url' => null, 'vazio' => 'Nenhum contato encontrado.'])
 
 @php
     $antigo = old($nome);
     $selecionado = $contato ? ['id' => $contato->id, 'nome' => $contato->nome] : null;
 
-    if ($antigo !== null && (int) $antigo !== $contato?->id) {
+    if ($url === null && $antigo !== null && (int) $antigo !== $contato?->id) {
         $escolhido = \App\Models\Contato::query()->find($antigo);
         $selecionado = $escolhido ? ['id' => $escolhido->id, 'nome' => $escolhido->nome] : null;
     }
 
-    $url = route('contatos.buscar', array_filter(['tipo' => $tipo]));
+    $url ??= route('contatos.buscar', array_filter(['tipo' => $tipo]));
 @endphp
 
 <div class="mb-4" x-data="seletorContato(@js($url), @js($selecionado))" @click.outside="aberto = false">
@@ -42,7 +43,7 @@
                     </button>
                 </li>
             </template>
-            <li x-show="resultados.length === 0" class="px-3 py-2 text-sm text-texto-secundario">Nenhum contato encontrado.</li>
+            <li x-show="resultados.length === 0" class="px-3 py-2 text-sm text-texto-secundario">{{ $vazio }}</li>
         </ul>
     </div>
 

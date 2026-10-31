@@ -255,6 +255,27 @@ class Processo extends Model
     }
 
     /**
+     * Recursos, desdobramentos e apensos deste processo.
+     *
+     * @return HasMany<ProcessoVinculo, $this>
+     */
+    public function vinculados(): HasMany
+    {
+        return $this->hasMany(ProcessoVinculo::class, 'processo_principal_id');
+    }
+
+    /**
+     * Ligação com o processo de origem, quando este é recurso,
+     * desdobramento ou apenso. No máximo uma.
+     *
+     * @return HasOne<ProcessoVinculo, $this>
+     */
+    public function vinculoDeOrigem(): HasOne
+    {
+        return $this->hasOne(ProcessoVinculo::class, 'processo_id');
+    }
+
+    /**
      * @return BelongsTo<RegraRateio, $this>
      */
     public function regraRateio(): BelongsTo

@@ -6,6 +6,7 @@ use App\Enums\InstanciaProcesso;
 use App\Enums\NivelAcesso;
 use App\Enums\SituacaoProcesso;
 use App\Enums\TipoProcesso;
+use App\Enums\TipoVinculoProcesso;
 use App\Models\Processo;
 use App\Support\Dinheiro;
 use App\Support\NumeroCnj;
@@ -78,6 +79,9 @@ class ProcessoRequest extends FormRequest
             'responsaveis.*' => ['integer', Rule::exists('users', 'id')->where('ativo', true)],
             'papeis' => ['nullable', 'array'],
             'papeis.*' => ['nullable', 'string', 'max:40'],
+            // Processo novo criado como recurso, desdobramento ou apenso de outro.
+            'vinculo_origem_id' => [$editando ? 'prohibited' : 'nullable', 'integer', Rule::exists('processos', 'id')->whereNull('deleted_at')],
+            'vinculo_tipo' => ['nullable', 'required_with:vinculo_origem_id', Rule::enum(TipoVinculoProcesso::class)],
             // A regra de rateio é escolhida por quem gere as regras (D17, D18, D51).
             'regra_rateio_id' => [
                 $this->user()->can('gerir-regras-rateio') ? 'nullable' : 'prohibited',
@@ -143,7 +147,7 @@ class ProcessoRequest extends FormRequest
      */
     public function dadosDoProcesso(): array
     {
-        $dados = $this->safe()->except(['cliente_id', 'responsaveis', 'papeis']);
+        $dados = $this->safe()->except(['cliente_id', 'responsaveis', 'papeis', 'vinculo_origem_id', 'vinculo_tipo']);
 
         $dados['valor_causa'] = filled($dados['valor_causa'] ?? null) ? Dinheiro::paraDecimal($dados['valor_causa']) : null;
 
@@ -164,6 +168,13 @@ class ProcessoRequest extends FormRequest
         }
 
         return $dados;
+    }
+
+    public function origemDoVinculo(): ?Processo
+    {
+        $id = $this->validated('vinculo_origem_id');
+
+        return $id ? Processo::query()->findOrFail($id) : null;
     }
 
     /**

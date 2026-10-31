@@ -133,6 +133,87 @@
                 <h2 class="mb-2 font-semibold text-titulo">Objeto</h2>
                 <p class="whitespace-pre-line text-sm">{{ $processo->objeto ?: '—' }}</p>
             </section>
+
+            {{-- Recursos, desdobramentos e apensos. Processo que a pessoa não pode ver não aparece (D-66). --}}
+            @php
+                $origem = $processo->vinculoDeOrigem;
+                $vinculadosVisiveis = $processo->vinculados->filter(fn ($vinculo) => $vinculo->processo && $vinculo->processo->visivelPara(auth()->user()));
+                $nomeProcesso = fn ($item) => $item->numeroCnjFormatado() ?? 'Extrajudicial · '.\Illuminate\Support\Str::limit((string) $item->objeto, 50);
+            @endphp
+            <section class="rounded-card bg-superficie p-6 shadow-suave lg:col-span-2">
+                <h2 class="mb-4 font-semibold text-titulo">Recursos, desdobramentos e apensos</h2>
+
+                @if ($origem && $origem->principal && $origem->principal->visivelPara(auth()->user()))
+                    <p class="mb-4 text-sm">
+                        Este processo é {{ mb_strtolower($origem->tipo->rotulo()) }} de
+                        <a href="{{ route('processos.show', $origem->principal) }}" class="font-medium text-acento-forte hover:underline">{{ $nomeProcesso($origem->principal) }}</a>.
+                        @if ($podeEditar)
+                            <form method="POST" action="{{ route('processos.vinculos.destroy', [$processo, $origem->id]) }}" class="inline">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="ml-2 text-xs text-red-700 hover:underline">Desfazer vínculo</button>
+                            </form>
+                        @endif
+                    </p>
+                @endif
+
+                <div class="grid gap-4 md:grid-cols-3">
+                    @foreach ($tiposVinculo as $tipoVinculo)
+                        <div>
+                            <h3 class="mb-2 text-xs text-texto-secundario">{{ $tipoVinculo === \App\Enums\TipoVinculoProcesso::Apenso ? 'Apensos' : $tipoVinculo->rotulo().'s' }}</h3>
+                            <ul class="space-y-1 text-sm">
+                                @forelse ($vinculadosVisiveis->where('tipo', $tipoVinculo) as $vinculo)
+                                    <li>
+                                        <a href="{{ route('processos.show', $vinculo->processo) }}" class="text-acento-forte hover:underline">{{ $nomeProcesso($vinculo->processo) }}</a>
+                                        @if ($vinculo->observacao) <span class="text-texto-secundario">· {{ $vinculo->observacao }}</span> @endif
+                                        @if ($podeEditar)
+                                            <form method="POST" action="{{ route('processos.vinculos.destroy', [$processo, $vinculo->id]) }}" class="inline">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="ml-1 text-xs text-red-700 hover:underline">Desfazer</button>
+                                            </form>
+                                        @endif
+                                    </li>
+                                @empty
+                                    <li class="text-texto-suave">Nenhum.</li>
+                                @endforelse
+                            </ul>
+                            @if ($podeEditar && auth()->user()->can('processos.criar'))
+                                <a href="{{ route('processos.create', ['origem' => $processo->codigo_publico, 'vinculo' => $tipoVinculo->value]) }}" class="mt-2 inline-block text-xs text-acento-forte hover:underline" title="{{ $tipoVinculo->ajuda() }}">+ Cadastrar {{ mb_strtolower($tipoVinculo->rotulo()) }} novo</a>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+
+                @if ($podeEditar)
+                    <details class="mt-4" @if ($errors->vinculo->any()) open @endif>
+                        <summary class="cursor-pointer text-sm text-acento-forte">Vincular um processo já cadastrado</summary>
+                        <form method="POST" action="{{ route('processos.vinculos.store', $processo) }}" class="mt-3 grid gap-4 sm:grid-cols-3">
+                            @csrf
+                            <div class="sm:col-span-3">
+                                <x-seletor-contato nome="processo_vinculado_id" rotulo="Processo" :url="route('processos.buscar')" vazio="Nenhum processo encontrado." />
+                                @error('processo_vinculado_id', 'vinculo') <p class="-mt-3 mb-2 text-sm text-red-700">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="vinculo-tipo" class="{{ $rotulo }}">É deste processo um</label>
+                                <select id="vinculo-tipo" name="tipo" class="{{ $campo }}">
+                                    @foreach ($tiposVinculo as $tipoVinculo)
+                                        <option value="{{ $tipoVinculo->value }}" title="{{ $tipoVinculo->ajuda() }}">{{ $tipoVinculo->rotulo() }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label for="vinculo-observacao" class="{{ $rotulo }}">Observação</label>
+                                <input id="vinculo-observacao" name="observacao" maxlength="255" placeholder="Ex.: agravo contra a liminar" class="{{ $campo }}">
+                            </div>
+                            <div class="flex items-end">
+                                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Vincular</button>
+                            </div>
+                        </form>
+                        <p class="mt-2 text-xs text-texto-secundario">O recurso nos próprios autos mantém o número do processo e entra como andamento.</p>
+                    </details>
+                @endif
+            </section>
         </div>
 
         {{-- Partes com a qualificação (D-56) --}}

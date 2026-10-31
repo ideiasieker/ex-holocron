@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Enums\LadoAdvogado;
 use App\Enums\Polo;
+use App\Enums\TipoVinculoProcesso;
 use App\Models\AdvogadoVinculado;
 use App\Models\Contato;
 use App\Models\Processo;
+use App\Models\ProcessoVinculo;
 use App\Models\Qualificacao;
 use App\Services\Processos;
 use Illuminate\Http\RedirectResponse;
@@ -109,6 +111,45 @@ class ProcessoFichaController extends Controller
         }
 
         return $this->voltar($processo, 'andamentos', 'Andamento registrado.');
+    }
+
+    /**
+     * Liga um processo existente como recurso, desdobramento ou apenso deste.
+     */
+    public function vincularProcesso(Request $request, Processo $processo): RedirectResponse
+    {
+        $this->exigirEdicao($processo);
+
+        $dados = $request->validateWithBag('vinculo', [
+            'processo_vinculado_id' => ['required', 'integer', Rule::exists('processos', 'id')->whereNull('deleted_at')],
+            'tipo' => ['required', Rule::enum(TipoVinculoProcesso::class)],
+            'observacao' => ['nullable', 'string', 'max:255'],
+        ], ['processo_vinculado_id.required' => 'Escolha o processo.']);
+
+        $vinculado = Processo::query()->findOrFail($dados['processo_vinculado_id']);
+        Gate::authorize('ver-registro', $vinculado);
+
+        try {
+            $this->processos->vincularProcessos($processo, $vinculado, TipoVinculoProcesso::from($dados['tipo']), $dados['observacao'] ?? null, $request->user());
+        } catch (LogicException $erro) {
+            return back()->withErrors(['processo_vinculado_id' => $erro->getMessage()], 'vinculo');
+        }
+
+        return $this->voltar($processo, 'informacoes', 'Processo vinculado.');
+    }
+
+    public function desfazerVinculo(Processo $processo, int $vinculo): RedirectResponse
+    {
+        $this->exigirEdicao($processo);
+
+        $registro = ProcessoVinculo::query()
+            ->whereKey($vinculo)
+            ->where(fn ($consulta) => $consulta->where('processo_principal_id', $processo->id)->orWhere('processo_id', $processo->id))
+            ->firstOrFail();
+
+        $this->processos->desfazerVinculo($registro);
+
+        return $this->voltar($processo, 'informacoes', 'Vínculo desfeito.');
     }
 
     /**

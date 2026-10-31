@@ -9,6 +9,7 @@ use App\Enums\NivelAcesso;
 use App\Enums\Perfil;
 use App\Enums\TipoBeneficiario;
 use App\Enums\TipoProcesso;
+use App\Enums\TipoVinculoProcesso;
 use App\Models\Area;
 use App\Models\Contato;
 use App\Models\Processo;
@@ -17,6 +18,7 @@ use App\Models\RegistroAcesso;
 use App\Models\User;
 use App\Services\ConflitosDeInteresse;
 use App\Services\FluxoJuridico;
+use App\Services\Processos;
 use App\Services\RegrasRateio;
 use Database\Seeders\QualificacoesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -158,9 +160,14 @@ class ProcessoTelasTest extends TestCase
             'qualificacao_id' => $this->qualificacao('Parte contrária')->id,
         ]);
 
-        $aviso = $this->advogado->notifications()->where('data->tipo', ConflitosDeInteresse::AVISO)->sole();
-        $this->assertStringContainsString('registro de acesso restrito', $aviso->data['mensagem']);
-        $this->assertStringNotContainsString('sigiloso', $aviso->data['mensagem']);
+        // O cliente só é cliente no processo privado: para quem não o vê, não há alerta nem aviso.
+        $this->assertSame(0, $this->advogado->notifications()->where('data->tipo', ConflitosDeInteresse::AVISO)->count());
+        $this->actingAs($this->advogado)->get(route('processos.show', $publico))
+            ->assertOk()->assertDontSee('Possível conflito de interesse')->assertDontSee('sigiloso');
+
+        // Quem vê os dois lados recebe o alerta completo.
+        $this->actingAs($this->administrador)->get(route('processos.show', $publico))
+            ->assertOk()->assertSee('Possível conflito de interesse')->assertSee('Assunto sigiloso');
     }
 
     public function test_partes_entram_e_saem_mas_o_cliente_fica(): void
@@ -253,6 +260,69 @@ class ProcessoTelasTest extends TestCase
 
         $this->assertSame($regra->id, $processo->fresh()->regra_rateio_id);
         $this->assertSame(0, DatabaseNotification::query()->whereNull('read_at')->where('data->tipo', 'regra_rateio_pendente')->count());
+    }
+
+    public function test_recurso_novo_nasce_vinculado_a_origem(): void
+    {
+        $origem = $this->processo(['tipo' => TipoProcesso::Judicial, 'numero_cnj' => self::CNJ, 'tribunal' => 'TJRJ']);
+
+        $this->actingAs($this->advogado)
+            ->get(route('processos.create', ['origem' => $origem->codigo_publico, 'vinculo' => 'recurso']))
+            ->assertOk()->assertSee('Novo recurso do processo')->assertSee('Mercado São Jorge Ltda');
+
+        $this->actingAs($this->advogado)->post(route('processos.store'), $this->dadosValidos([
+            'numero_cnj' => '0005678-83.2026.8.19.0000',
+            'vinculo_origem_id' => $origem->id,
+            'vinculo_tipo' => 'recurso',
+        ]))->assertSessionHasNoErrors();
+
+        $recurso = Processo::query()->whereKeyNot($origem->id)->sole();
+        $this->assertSame(TipoVinculoProcesso::Recurso, $recurso->vinculoDeOrigem->tipo);
+        $this->assertTrue($recurso->vinculoDeOrigem->principal->is($origem));
+
+        $this->actingAs($this->advogado)->get(route('processos.show', $origem))
+            ->assertOk()->assertSee(route('processos.show', $recurso));
+    }
+
+    public function test_vinculo_de_processo_existente_sem_ciclo_e_apenso_fora_da_lista(): void
+    {
+        $principal = $this->processo(['objeto' => 'Ação principal']);
+        $apenso = $this->processo(['objeto' => 'Embargos apensados']);
+
+        $this->actingAs($this->advogado)->post(route('processos.vinculos.store', $principal), [
+            'processo_vinculado_id' => $apenso->id, 'tipo' => 'apenso',
+        ])->assertSessionHasNoErrors();
+
+        // Ciclo: o principal não pode virar apenso do próprio apenso.
+        $this->actingAs($this->advogado)->post(route('processos.vinculos.store', $apenso), [
+            'processo_vinculado_id' => $principal->id, 'tipo' => 'desdobramento',
+        ])->assertSessionHasErrors('processo_vinculado_id', null, 'vinculo');
+
+        // Uma origem só.
+        $outro = $this->processo();
+        $this->actingAs($this->advogado)->post(route('processos.vinculos.store', $outro), [
+            'processo_vinculado_id' => $apenso->id, 'tipo' => 'recurso',
+        ])->assertSessionHasErrors('processo_vinculado_id', null, 'vinculo');
+
+        $this->actingAs($this->advogado)->get(route('processos.index'))->assertDontSee(route('processos.show', $apenso));
+        $this->actingAs($this->advogado)->get(route('processos.index', ['apensos' => 1]))->assertSee(route('processos.show', $apenso));
+
+        $vinculo = $apenso->vinculoDeOrigem;
+        $this->actingAs($this->advogado)->delete(route('processos.vinculos.destroy', [$principal, $vinculo->id]))->assertRedirect();
+        $this->assertSoftDeleted($vinculo);
+        $this->assertNull($apenso->fresh()->vinculoDeOrigem);
+    }
+
+    public function test_vinculo_com_processo_privado_nao_aparece_para_quem_nao_ve(): void
+    {
+        $principal = $this->processo();
+        $privado = $this->processo(['nivel_acesso' => NivelAcesso::Privado, 'objeto' => 'Desdobramento sigiloso']);
+        $privado->responsaveis()->sync([$this->administrador->id]);
+        app(Processos::class)->vincularProcessos($principal, $privado, TipoVinculoProcesso::Desdobramento, null, $this->administrador);
+
+        $this->actingAs($this->advogado)->get(route('processos.show', $principal))
+            ->assertOk()->assertDontSee('Desdobramento sigiloso')->assertDontSee(route('processos.show', $privado));
+        $this->actingAs($this->advogado)->getJson(route('processos.buscar', ['q' => 'sigiloso']))->assertJsonCount(0, 'resultados');
     }
 
     public function test_exclusao_e_telas(): void

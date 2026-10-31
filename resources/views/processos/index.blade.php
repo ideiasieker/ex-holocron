@@ -79,6 +79,11 @@
             Só meus importantes
         </label>
 
+        <label class="flex items-center gap-2 pb-2 text-sm">
+            <input type="checkbox" name="apensos" value="1" @checked($filtros['apensos'] ?? false) @change="$root.submit()" class="accent-acento-forte">
+            Mostrar apensos
+        </label>
+
         <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold">Buscar</button></noscript>
     </form>
 
@@ -110,6 +115,9 @@
                     <p class="w-48 truncate text-sm">{{ $processo->responsaveis->pluck('name')->implode(', ') }}</p>
 
                     <div class="flex flex-wrap gap-2">
+                        @if ($processo->vinculoDeOrigem)
+                            <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $processo->vinculoDeOrigem->tipo->rotulo() }}</span>
+                        @endif
                         @if ($processo->segredo_justica)
                             <span class="rounded-pill bg-areia px-3 py-1 text-xs">Segredo de justiça</span>
                         @elseif ($processo->acessoRestrito())

@@ -73,17 +73,9 @@ class ContatoController extends Controller
         $casos = $contato->casos()->with('responsaveis')->orderByDesc('casos.id')->get()
             ->filter(fn ($caso): bool => $caso->visivelPara($usuario))->values();
 
-        // Conflito de interesse: só alerta (núcleo D-17, D-17a). Registro restrito aparece sem o nome.
-        $conflitos = app(ConflitosDeInteresse::class);
-        $envolvimentos = $conflitos->envolvimentos($contato);
-        $nomes = fn ($registros): string => $registros
-            ->map(fn ($registro): string => $registro->visivelPara($usuario) ? $conflitos->nome($registro) : 'registro de acesso restrito')
-            ->implode('; ');
-
         return view('contatos.show', [
-            'conflito' => $envolvimentos['cliente']->isNotEmpty() && $envolvimentos['contraria']->isNotEmpty()
-                ? ['cliente' => $nomes($envolvimentos['cliente']), 'contraria' => $nomes($envolvimentos['contraria'])]
-                : null,
+            // Conflito de interesse: só alerta, e só com o que o usuário pode ver (núcleo D-17a, D-66).
+            'conflito' => app(ConflitosDeInteresse::class)->alertaPara($contato, $usuario),
             'contato' => $contato,
             'atendimentos' => $contato->atendimentos()->orderByDesc('atendimentos.id')->get(),
             'casos' => $casos,

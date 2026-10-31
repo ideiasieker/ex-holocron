@@ -95,6 +95,7 @@ Route::middleware('auth')->group(function () {
 
     // Processos (Fase 3, bloco B3).
     Route::middleware('can:processos.acessar')->group(function () {
+        Route::get('/processos/buscar', [ProcessoController::class, 'buscar'])->middleware('throttle:120,1')->name('processos.buscar');
         Route::resource('processos', ProcessoController::class);
 
         Route::prefix('/processos/{processo}')->name('processos.')->controller(ProcessoFichaController::class)->scopeBindings()->group(function () {
@@ -104,6 +105,8 @@ Route::middleware('auth')->group(function () {
             Route::delete('/advogados/{advogado}', 'removerAdvogado')->name('advogados.destroy');
             Route::post('/andamentos', 'registrarAndamento')->name('andamentos.store');
             Route::post('/importante', 'alternarImportante')->name('importante');
+            Route::post('/vinculos', 'vincularProcesso')->name('vinculos.store');
+            Route::delete('/vinculos/{vinculo}', 'desfazerVinculo')->whereNumber('vinculo')->name('vinculos.destroy');
         });
     });
 

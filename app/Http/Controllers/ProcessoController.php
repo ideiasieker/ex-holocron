@@ -8,6 +8,7 @@ use App\Enums\NivelAcesso;
 use App\Enums\Polo;
 use App\Enums\SituacaoProcesso;
 use App\Enums\TipoProcesso;
+use App\Enums\TipoVinculoProcesso;
 use App\Http\Requests\ProcessoRequest;
 use App\Models\Area;
 use App\Models\ClasseProcessual;
@@ -22,9 +23,12 @@ use App\Services\Processos;
 use App\Services\RegistrosAcesso;
 use App\Support\CpfCnpj;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
@@ -54,6 +58,7 @@ class ProcessoController extends Controller
             'responsavel' => ['nullable', 'integer'],
             'area' => ['nullable', 'integer'],
             'importantes' => ['nullable', 'in:1'],
+            'apensos' => ['nullable', 'in:1'],
         ]);
 
         $usuario = $request->user();
@@ -62,7 +67,7 @@ class ProcessoController extends Controller
 
         $processos = Processo::query()
             ->visiveisPara($usuario)
-            ->with(['contatos', 'responsaveis', 'area'])
+            ->with(['contatos', 'responsaveis', 'area', 'vinculoDeOrigem'])
             ->withExists(['marcadoComoImportantePor as importante' => fn (Builder $marcacoes) => $marcacoes->whereKey($usuario->id)])
             ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->where(function (Builder $busca) use ($termo, $digitos): void {
                 $busca->pesquisar($termo)
@@ -77,6 +82,8 @@ class ProcessoController extends Controller
             ->when($filtros['responsavel'] ?? null, fn (Builder $consulta, $id) => $consulta->whereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereKey((int) $id)))
             ->when($filtros['area'] ?? null, fn (Builder $consulta, $area) => $consulta->where('area_id', (int) $area))
             ->when($filtros['importantes'] ?? null, fn (Builder $consulta) => $consulta->whereHas('marcadoComoImportantePor', fn (Builder $marcacoes) => $marcacoes->whereKey($usuario->id)))
+            // Apensos ficam dentro do principal; aparecem na lista só quando pedidos.
+            ->when(! ($filtros['apensos'] ?? null) && mb_strlen($termo) < 2, fn (Builder $consulta) => $consulta->whereDoesntHave('vinculoDeOrigem', fn (Builder $vinculo) => $vinculo->where('tipo', TipoVinculoProcesso::Apenso)))
             ->latest('id')
             ->paginate(25)
             ->withQueryString();
@@ -98,22 +105,93 @@ class ProcessoController extends Controller
             ? Contato::query()->where('codigo_publico', $request->query('contato'))->first()
             : null;
 
-        return view('processos.form', $this->dadosDoFormulario(
-            new Processo(['tipo' => TipoProcesso::Judicial, 'situacao' => SituacaoProcesso::Ativo, 'nivel_acesso' => NivelAcesso::Publico]),
-            [$request->user()->id => null],
-            $cliente,
-        ));
+        $processo = new Processo(['tipo' => TipoProcesso::Judicial, 'situacao' => SituacaoProcesso::Ativo, 'nivel_acesso' => NivelAcesso::Publico]);
+        $responsaveis = [$request->user()->id => null];
+
+        // Recurso, desdobramento ou apenso novo: começa com cliente, área, acesso e equipe da origem.
+        $origem = filled($request->query('origem'))
+            ? Processo::query()->where('codigo_publico', $request->query('origem'))->first()
+            : null;
+        $tipoVinculo = TipoVinculoProcesso::tryFrom((string) $request->query('vinculo'));
+
+        if ($origem !== null && $tipoVinculo !== null && Gate::allows('ver-registro', $origem)) {
+            $processo->fill($origem->only(['area_id', 'nivel_acesso', 'equipe_id', 'tribunal', 'tipo_acao', 'segredo_justica']));
+            $cliente ??= $origem->contatos()->wherePivot('principal', true)->first() ?? $origem->contatos()->first();
+            $responsaveis = $origem->responsaveis()->get()->mapWithKeys(fn (User $usuario): array => [$usuario->id => $usuario->pivot->papel])->all();
+        } else {
+            $origem = null;
+            $tipoVinculo = null;
+        }
+
+        return view('processos.form', [
+            ...$this->dadosDoFormulario($processo, $responsaveis, $cliente),
+            'origem' => $origem,
+            'tipoVinculo' => $tipoVinculo,
+        ]);
     }
 
     public function store(ProcessoRequest $request): RedirectResponse
     {
-        $processo = $this->processos->abrir(
-            Contato::query()->findOrFail($request->validated('cliente_id')),
-            $request->dadosDoProcesso(),
-            $request->responsaveis(),
-        );
+        $origem = $request->origemDoVinculo();
+
+        if ($origem !== null) {
+            Gate::authorize('ver-registro', $origem);
+        }
+
+        $processo = DB::transaction(function () use ($request, $origem): Processo {
+            $processo = $this->processos->abrir(
+                Contato::query()->findOrFail($request->validated('cliente_id')),
+                $request->dadosDoProcesso(),
+                $request->responsaveis(),
+            );
+
+            if ($origem !== null) {
+                $this->processos->vincularProcessos($origem, $processo, TipoVinculoProcesso::from($request->validated('vinculo_tipo')), null, $request->user());
+            }
+
+            return $processo;
+        });
 
         return redirect()->route('processos.show', $processo)->with('status', 'Processo cadastrado.');
+    }
+
+    /**
+     * Seletor de processo: até 10 que o usuário pode ver, a partir do 2º caractere.
+     */
+    public function buscar(Request $request): JsonResponse
+    {
+        $termo = trim((string) $request->query('q'));
+
+        if (mb_strlen($termo) < 2) {
+            return response()->json(['resultados' => []]);
+        }
+
+        $digitos = CpfCnpj::digitos($termo);
+
+        $processos = Processo::query()
+            ->visiveisPara($request->user())
+            ->with('contatos')
+            ->where(function (Builder $busca) use ($termo, $digitos): void {
+                $busca->pesquisar($termo)->orWhereHas('contatos', fn (Builder $contatos) => $contatos->pesquisar($termo));
+
+                if (strlen($digitos) >= 4) {
+                    $busca->orWhere('numero_cnj', 'like', "%{$digitos}%");
+                }
+            })
+            ->latest('id')
+            ->limit(10)
+            ->get();
+
+        return response()->json([
+            'resultados' => $processos->map(fn (Processo $processo): array => [
+                'id' => $processo->id,
+                'nome' => $processo->numeroCnjFormatado() ?? 'Extrajudicial · '.Str::limit((string) $processo->objeto, 40),
+                'detalhe' => collect([
+                    ($processo->contatos->firstWhere('pivot.principal', true) ?? $processo->contatos->first())?->nome,
+                    $processo->tipo_acao,
+                ])->filter()->implode(' · '),
+            ]),
+        ]);
     }
 
     public function show(Request $request, Processo $processo, RegistrosAcesso $acessos, ConflitosDeInteresse $conflitos): View
@@ -137,22 +215,16 @@ class ProcessoController extends Controller
             'prazos.estado',
             'prazos.responsavel',
             'audiencias',
+            'vinculados.processo.contatos',
+            'vinculoDeOrigem.principal',
         ]);
 
-        // Conflito de interesse: só alerta (núcleo D-17, D-17a).
+        // Conflito de interesse: só alerta, e só com o que o usuário pode ver (núcleo D-17a, D-66).
         $alertas = $processo->contatos->unique('id')
             ->map(function (Contato $contato) use ($conflitos, $usuario): ?array {
-                $envolvimentos = $conflitos->envolvimentos($contato);
+                $alerta = $conflitos->alertaPara($contato, $usuario);
 
-                if ($envolvimentos['cliente']->isEmpty() || $envolvimentos['contraria']->isEmpty()) {
-                    return null;
-                }
-
-                $nomes = fn ($registros): string => $registros
-                    ->map(fn ($registro): string => $registro->visivelPara($usuario) ? $conflitos->nome($registro) : 'registro de acesso restrito')
-                    ->implode('; ');
-
-                return ['contato' => $contato, 'cliente' => $nomes($envolvimentos['cliente']), 'contraria' => $nomes($envolvimentos['contraria'])];
+                return $alerta === null ? null : ['contato' => $contato, ...$alerta];
             })
             ->filter()
             ->values();
@@ -164,6 +236,7 @@ class ProcessoController extends Controller
             'qualificacoes' => Qualificacao::withTrashed()->orderBy('nome')->get(),
             'polos' => Polo::cases(),
             'lados' => LadoAdvogado::cases(),
+            'tiposVinculo' => TipoVinculoProcesso::cases(),
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
         ]);
     }
