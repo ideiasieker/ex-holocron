@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\AtendimentoController;
 use App\Http\Controllers\AtendimentoFichaController;
 use App\Http\Controllers\AudienciaController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Configuracoes\OabMonitoradaController;
 use App\Http\Controllers\ContatoController;
 use App\Http\Controllers\CronometroController;
 use App\Http\Controllers\EmConstrucaoController;
+use App\Http\Controllers\EventoController;
 use App\Http\Controllers\NotificacaoController;
 use App\Http\Controllers\PrazoAudienciaController;
 use App\Http\Controllers\PrazoController;
@@ -73,6 +75,13 @@ Route::middleware('auth')->group(function () {
         Route::resource('contatos', ContatoController::class);
     });
     Route::get('/clientes', [ContatoController::class, 'clientes'])->name('clientes.index');
+
+    // Agenda (Fase 3, bloco C3).
+    Route::middleware('can:agenda.acessar')->group(function () {
+        Route::get('/agenda', AgendaController::class)->name('agenda.index');
+        Route::resource('eventos', EventoController::class)->except(['index']);
+        Route::patch('/eventos/{evento}/situacao', [EventoController::class, 'situacao'])->name('eventos.situacao');
+    });
 
     // Prazos e Audiências (Fase 3, bloco C2).
     Route::middleware('can:prazos_audiencias.acessar')->group(function () {

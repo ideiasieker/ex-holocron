@@ -106,7 +106,7 @@ class Menu
                 'icone' => 'trabalho',
                 'estado' => 'aberto',
                 'itens' => [
-                    ['rotulo' => 'Agenda', 'modulo' => Modulo::Agenda],
+                    ['rotulo' => 'Agenda', 'modulo' => Modulo::Agenda, 'rota' => 'agenda.index'],
                     ['rotulo' => 'Contatos', 'modulo' => Modulo::Contatos, 'rota' => 'contatos.index'],
                     ['rotulo' => 'Mensagens'],
                     ['rotulo' => 'Tarefas', 'modulo' => Modulo::Tarefas, 'rota' => 'tarefas.index'],

@@ -1,0 +1,209 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\SituacaoEvento;
+use App\Models\Atendimento;
+use App\Models\Caso;
+use App\Models\Evento;
+use App\Models\Processo;
+use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+/**
+ * Evento da Agenda: reunião ou compromisso, com ou sem vínculo (núcleo D-33,
+ * D-77; D-23d: botão do Meet para qualquer usuário).
+ */
+class EventoController extends Controller
+{
+    private const VINCULOS = ['processo' => Processo::class, 'caso' => Caso::class, 'atendimento' => Atendimento::class];
+
+    public function create(Request $request): View
+    {
+        Gate::authorize('agenda.criar');
+
+        $data = filled($request->query('data')) ? Carbon::parse($request->query('data')) : now()->addHour()->startOfHour();
+        $evento = new Evento(['inicio' => $data->copy()->setTime($data->hour ?: 9, 0), 'fim' => $data->copy()->setTime(($data->hour ?: 9) + 1, 0)]);
+
+        // Atalho: agendar a partir do atendimento (D-77), do processo ou do caso.
+        foreach (self::VINCULOS as $tipo => $classe) {
+            if (filled($request->query($tipo))) {
+                $registro = $classe::query()->where('codigo_publico', $request->query($tipo))->first();
+
+                if ($registro !== null && (! method_exists($registro, 'visivelPara') || $registro->visivelPara($request->user()))) {
+                    $evento->{$tipo.'_id'} = $registro->id;
+                }
+            }
+        }
+
+        return view('agenda.evento-form', $this->dadosDoFormulario($evento, [$request->user()->id]));
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        Gate::authorize('agenda.criar');
+
+        [$dados, $responsaveis] = $this->validar($request);
+
+        $evento = DB::transaction(function () use ($dados, $responsaveis, $request): Evento {
+            $evento = Evento::create([...$dados, 'criado_por' => $request->user()->id]);
+            $evento->responsaveis()->sync($responsaveis);
+
+            return $evento;
+        });
+
+        return redirect()->route('eventos.show', $evento)->with('status', 'Evento agendado.');
+    }
+
+    public function show(Request $request, Evento $evento): View
+    {
+        $this->exigirVisivel($request->user(), $evento);
+
+        $evento->load(['responsaveis', 'processo', 'caso', 'atendimento.contatos', 'criador']);
+
+        return view('agenda.evento', ['evento' => $evento]);
+    }
+
+    public function edit(Request $request, Evento $evento): View
+    {
+        Gate::authorize('agenda.editar');
+        $this->exigirVisivel($request->user(), $evento);
+
+        return view('agenda.evento-form', $this->dadosDoFormulario($evento, $evento->responsaveis()->pluck('users.id')->all()));
+    }
+
+    public function update(Request $request, Evento $evento): RedirectResponse
+    {
+        Gate::authorize('agenda.editar');
+        $this->exigirVisivel($request->user(), $evento);
+
+        [$dados, $responsaveis] = $this->validar($request);
+
+        DB::transaction(function () use ($evento, $dados, $responsaveis): void {
+            $evento->update($dados);
+            $evento->responsaveis()->sync($responsaveis);
+        });
+
+        return redirect()->route('eventos.show', $evento)->with('status', 'Evento atualizado.');
+    }
+
+    public function situacao(Request $request, Evento $evento): RedirectResponse
+    {
+        Gate::authorize('agenda.editar');
+        $this->exigirVisivel($request->user(), $evento);
+
+        $dados = $request->validate(['situacao' => ['required', Rule::enum(SituacaoEvento::class)]]);
+        $evento->update(['situacao' => $dados['situacao']]);
+
+        return redirect()->route('eventos.show', $evento)->with('status', 'Evento: '.$evento->situacao->rotulo().'.');
+    }
+
+    public function destroy(Request $request, Evento $evento): RedirectResponse
+    {
+        Gate::authorize('agenda.excluir');
+        $this->exigirVisivel($request->user(), $evento);
+
+        $motivo = $request->validate(
+            ['motivo' => ['required', 'string', 'max:500']],
+            ['motivo.required' => 'Informe o motivo da exclusão.'],
+        )['motivo'];
+
+        $evento->excluir($motivo);
+
+        return redirect()->route('agenda.index')->with('status', 'Evento excluído.');
+    }
+
+    /**
+     * @return array{0: array<string, mixed>, 1: list<int>}
+     */
+    private function validar(Request $request): array
+    {
+        $tipo = in_array($request->input('vinculo_tipo'), array_keys(self::VINCULOS), true) ? $request->input('vinculo_tipo') : 'nenhum';
+        $request->merge(['vinculo_tipo' => $tipo, 'vinculo_id' => $tipo === 'nenhum' ? null : $request->input('vinculo_'.$tipo)]);
+        $diaInteiro = $request->boolean('dia_inteiro');
+
+        $dados = $request->validate([
+            'titulo' => ['required', 'string', 'max:255'],
+            'descricao' => ['nullable', 'string', 'max:10000'],
+            'dia_inteiro' => ['boolean'],
+            'inicio' => ['required', 'date'],
+            'fim' => ['nullable', 'date', 'after_or_equal:inicio'],
+            'local' => ['nullable', 'string', 'max:255'],
+            'link_meet' => ['nullable', 'url:https', 'max:255'],
+            'vinculo_tipo' => ['required', 'in:nenhum,processo,caso,atendimento'],
+            'vinculo_id' => [
+                'nullable',
+                'required_unless:vinculo_tipo,nenhum',
+                'integer',
+                $tipo === 'nenhum' ? null : Rule::exists((new (self::VINCULOS[$tipo]))->getTable(), 'id')->whereNull('deleted_at'),
+            ],
+            'responsaveis' => ['required', 'array', 'min:1'],
+            'responsaveis.*' => ['integer', Rule::exists('users', 'id')->where('ativo', true)],
+        ], [
+            'vinculo_id.required_unless' => 'Escolha o registro do vínculo, ou marque "Sem vínculo".',
+            'fim.after_or_equal' => 'O fim não pode ser antes do início.',
+            'responsaveis.required' => 'Escolha ao menos um responsável.',
+            'link_meet.url' => 'O link precisa começar com https://.',
+        ], ['titulo' => 'título', 'descricao' => 'descrição', 'inicio' => 'início']);
+
+        if ($tipo !== 'nenhum') {
+            $registro = (self::VINCULOS[$tipo])::query()->findOrFail($dados['vinculo_id']);
+
+            if (method_exists($registro, 'visivelPara') && ! $registro->visivelPara($request->user())) {
+                throw new AuthorizationException('Você não tem acesso a esse registro.');
+            }
+        }
+
+        $inicio = Carbon::parse($dados['inicio']);
+
+        return [[
+            'titulo' => trim($dados['titulo']),
+            'descricao' => $dados['descricao'] ?? null,
+            'dia_inteiro' => $diaInteiro,
+            'inicio' => $diaInteiro ? $inicio->copy()->startOfDay() : $inicio,
+            'fim' => filled($dados['fim'] ?? null) ? Carbon::parse($dados['fim']) : null,
+            'local' => $dados['local'] ?? null,
+            'link_meet' => $dados['link_meet'] ?? null,
+            'processo_id' => $tipo === 'processo' ? (int) $dados['vinculo_id'] : null,
+            'caso_id' => $tipo === 'caso' ? (int) $dados['vinculo_id'] : null,
+            'atendimento_id' => $tipo === 'atendimento' ? (int) $dados['vinculo_id'] : null,
+        ], array_values(array_unique(array_map('intval', $dados['responsaveis'])))];
+    }
+
+    private function exigirVisivel(User $usuario, Evento $evento): void
+    {
+        if (! $evento->visivelPara($usuario)) {
+            throw new AuthorizationException('Este evento é de um processo ou caso restrito.');
+        }
+    }
+
+    /**
+     * @param  list<int>  $responsaveis
+     * @return array<string, mixed>
+     */
+    private function dadosDoFormulario(Evento $evento, array $responsaveis): array
+    {
+        $tipo = match (true) {
+            $evento->processo_id !== null => 'processo',
+            $evento->caso_id !== null => 'caso',
+            $evento->atendimento_id !== null => 'atendimento',
+            default => 'nenhum',
+        };
+        $registro = $tipo === 'nenhum' ? null : (self::VINCULOS[$tipo])::query()->find($evento->{$tipo.'_id'});
+
+        return [
+            'evento' => $evento,
+            'vinculoTipo' => old('vinculo_tipo', $tipo),
+            'vinculo' => $registro ? ['id' => $registro->id, 'nome' => TarefaController::nomeDoVinculo($registro)] : null,
+            'responsaveis' => array_map('intval', (array) old('responsaveis', $responsaveis)),
+            'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
+        ];
+    }
+}

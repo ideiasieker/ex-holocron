@@ -1,0 +1,226 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\SituacaoAudiencia;
+use App\Enums\SituacaoEvento;
+use App\Enums\SituacaoPrazo;
+use App\Models\Audiencia;
+use App\Models\EstadoPrazo;
+use App\Models\Evento;
+use App\Models\Prazo;
+use App\Models\Tarefa;
+use App\Models\User;
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+
+/**
+ * Agenda: eventos, audiências, prazos e tarefas num formato só (especificação
+ * 8.1 e 5; decisão do administrador em 30/10/2026, que mantém o atendimento
+ * fora, D-23a). Cada um aparece só para quem pode ver (D-66).
+ *
+ * Alertas escalonados do prazo: faltam 15, 7, 3 ou 1 dia; "Vence hoje" e
+ * "Atrasado" (especificação 8.1).
+ */
+class Agenda
+{
+    public const TIPOS = [
+        'evento' => 'Eventos',
+        'audiencia' => 'Audiências',
+        'prazo' => 'Prazos',
+        'tarefa' => 'Tarefas',
+    ];
+
+    private const ALERTAS_DE_PRAZO = [15, 7, 3, 1];
+
+    /**
+     * @param  list<string>  $tipos
+     * @param  list<int>|null  $pessoas  só os destas pessoas (null: todos)
+     * @return Collection<int, array{tipo: string, titulo: string, inicio: Carbon, dia_inteiro: bool, url: string, detalhe: string, alerta: ?string, situacao: string}>
+     */
+    public function itens(User $usuario, CarbonInterface $de, CarbonInterface $ate, array $tipos, ?array $pessoas = null, string $termo = ''): Collection
+    {
+        $de = Carbon::parse($de)->startOfDay();
+        $ate = Carbon::parse($ate)->endOfDay();
+        $termo = trim($termo);
+        $itens = collect();
+
+        if (in_array('evento', $tipos, true)) {
+            $itens = $itens->concat($this->eventos($usuario, $de, $ate, $pessoas, $termo));
+        }
+
+        if (in_array('audiencia', $tipos, true)) {
+            $itens = $itens->concat($this->audiencias($usuario, $de, $ate, $pessoas, $termo));
+        }
+
+        if (in_array('prazo', $tipos, true)) {
+            $itens = $itens->concat($this->prazos($usuario, $de, $ate, $pessoas, $termo));
+        }
+
+        if (in_array('tarefa', $tipos, true)) {
+            $itens = $itens->concat($this->tarefas($usuario, $de, $ate, $pessoas, $termo));
+        }
+
+        // Dia inteiro (prazo, tarefa) antes dos horários do mesmo dia.
+        return $itens->sortBy(fn (array $item): string => $item['inicio']->format('Y-m-d').($item['dia_inteiro'] ? '0' : '1').$item['inicio']->format('H:i'))->values();
+    }
+
+    /**
+     * Prazos e tarefas atrasados, para o topo da lista (especificação 8.1).
+     *
+     * @param  list<string>  $tipos
+     * @param  list<int>|null  $pessoas
+     * @return Collection<int, array<string, mixed>>
+     */
+    public function atrasados(User $usuario, array $tipos, ?array $pessoas = null): Collection
+    {
+        $ontem = today()->subDay()->endOfDay();
+        $inicio = Carbon::parse('2000-01-01');
+        $itens = collect();
+
+        if (in_array('prazo', $tipos, true)) {
+            $itens = $itens->concat($this->prazos($usuario, $inicio, $ontem, $pessoas, ''));
+        }
+
+        if (in_array('tarefa', $tipos, true)) {
+            $itens = $itens->concat($this->tarefas($usuario, $inicio, $ontem, $pessoas, ''));
+        }
+
+        return $itens->sortBy(fn (array $item): string => $item['inicio']->format('Y-m-d'))->values();
+    }
+
+    /**
+     * @param  list<int>|null  $pessoas
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function eventos(User $usuario, Carbon $de, Carbon $ate, ?array $pessoas, string $termo): Collection
+    {
+        return Evento::query()
+            ->visiveisPara($usuario)
+            ->with(['processo', 'caso', 'atendimento.contatos', 'responsaveis'])
+            ->whereBetween('inicio', [$de, $ate])
+            ->when($pessoas !== null, fn (Builder $consulta) => $consulta->whereHas('responsaveis', fn (Builder $r) => $r->whereIn('users.id', $pessoas)))
+            ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->pesquisar($termo))
+            ->get()
+            ->map(fn (Evento $evento): array => [
+                'tipo' => 'evento',
+                'titulo' => $evento->titulo,
+                'inicio' => $evento->inicio,
+                'dia_inteiro' => $evento->dia_inteiro,
+                'url' => route('eventos.show', $evento),
+                'detalhe' => collect([$evento->local, $evento->responsaveis->pluck('name')->implode(', ')])->filter()->implode(' · '),
+                'alerta' => null,
+                'situacao' => $evento->situacao->rotulo(),
+                'cancelado' => $evento->situacao === SituacaoEvento::Cancelado,
+            ]);
+    }
+
+    /**
+     * @param  list<int>|null  $pessoas
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function audiencias(User $usuario, Carbon $de, Carbon $ate, ?array $pessoas, string $termo): Collection
+    {
+        return Audiencia::query()
+            ->visiveisPara($usuario)
+            ->with(['processo', 'caso', 'responsaveis'])
+            ->whereBetween('data_hora', [$de, $ate])
+            // A redesignada deu lugar a outra; só a nova aparece.
+            ->where('situacao', '!=', SituacaoAudiencia::Redesignada)
+            ->when($pessoas !== null, fn (Builder $consulta) => $consulta->whereHas('responsaveis', fn (Builder $r) => $r->whereIn('users.id', $pessoas)))
+            ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->where(fn (Builder $busca) => $busca
+                ->where('local', 'like', "%{$termo}%")
+                ->orWhereHas('processo.contatos', fn (Builder $contatos) => $contatos->pesquisar($termo))))
+            ->get()
+            ->map(fn (Audiencia $audiencia): array => [
+                'tipo' => 'audiencia',
+                'titulo' => 'Audiência de '.mb_strtolower($audiencia->tipo->rotulo()),
+                'inicio' => $audiencia->data_hora,
+                'dia_inteiro' => false,
+                'url' => route('audiencias.show', $audiencia),
+                'detalhe' => collect([
+                    $audiencia->processo?->numeroCnjFormatado() ?? ($audiencia->caso ? 'Caso · '.Str::limit($audiencia->caso->descricao, 30) : null),
+                    $audiencia->local,
+                ])->filter()->implode(' · '),
+                'alerta' => null,
+                'situacao' => $audiencia->situacao->rotulo(),
+                'cancelado' => $audiencia->situacao === SituacaoAudiencia::Cancelada,
+            ]);
+    }
+
+    /**
+     * Só os prazos abertos.
+     *
+     * @param  list<int>|null  $pessoas
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function prazos(User $usuario, Carbon $de, Carbon $ate, ?array $pessoas, string $termo): Collection
+    {
+        return Prazo::query()
+            ->visiveisPara($usuario)
+            ->with(['processo', 'responsavel'])
+            ->where('estado_id', EstadoPrazo::doSistema(SituacaoPrazo::Aberto)->id)
+            ->whereBetween('data_fim', [$de->toDateString(), $ate->toDateString()])
+            ->when($pessoas !== null, fn (Builder $consulta) => $consulta->whereIn('responsavel_id', $pessoas))
+            ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->where('descricao', 'like', "%{$termo}%"))
+            ->get()
+            ->map(fn (Prazo $prazo): array => [
+                'tipo' => 'prazo',
+                'titulo' => 'Prazo: '.$prazo->descricao,
+                'inicio' => $prazo->data_fim->copy()->startOfDay(),
+                'dia_inteiro' => true,
+                'url' => route('prazos.show', $prazo),
+                'detalhe' => collect([$prazo->processo?->numeroCnjFormatado() ?? 'Extrajudicial', $prazo->responsavel?->name])->filter()->implode(' · '),
+                'alerta' => self::alerta($prazo->data_fim),
+                'situacao' => 'Aberto',
+                'cancelado' => false,
+            ]);
+    }
+
+    /**
+     * Só as tarefas a concluir.
+     *
+     * @param  list<int>|null  $pessoas
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function tarefas(User $usuario, Carbon $de, Carbon $ate, ?array $pessoas, string $termo): Collection
+    {
+        return Tarefa::query()
+            ->visiveisPara($usuario)
+            ->with(['responsaveis', 'processo'])
+            ->whereIn('situacao', Tarefa::aConcluir())
+            ->whereBetween('data', [$de->toDateString(), $ate->toDateString()])
+            ->when($pessoas !== null, fn (Builder $consulta) => $consulta->whereHas('responsaveis', fn (Builder $r) => $r->whereIn('users.id', $pessoas)))
+            ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->pesquisar($termo))
+            ->get()
+            ->map(fn (Tarefa $tarefa): array => [
+                'tipo' => 'tarefa',
+                'titulo' => 'Tarefa: '.$tarefa->descricao,
+                'inicio' => $tarefa->data->copy()->startOfDay(),
+                'dia_inteiro' => true,
+                'url' => route('tarefas.show', $tarefa),
+                'detalhe' => $tarefa->responsaveis->pluck('name')->implode(', '),
+                'alerta' => $tarefa->estaAtrasada() ? 'Atrasada' : ($tarefa->data->isToday() ? 'Vence hoje' : null),
+                'situacao' => $tarefa->situacao->rotulo(),
+                'cancelado' => false,
+            ]);
+    }
+
+    /**
+     * Alerta escalonado do prazo (especificação 8.1).
+     */
+    public static function alerta(CarbonInterface $fim): ?string
+    {
+        $dias = (int) today()->diffInDays(Carbon::parse($fim)->startOfDay(), false);
+
+        return match (true) {
+            $dias < 0 => 'Atrasado',
+            $dias === 0 => 'Vence hoje',
+            in_array($dias, self::ALERTAS_DE_PRAZO, true) => $dias === 1 ? 'Falta 1 dia' : "Faltam {$dias} dias",
+            default => null,
+        };
+    }
+}

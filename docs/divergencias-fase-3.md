@@ -20,7 +20,7 @@ Diferenças entre o que foi implementado nas páginas do menu e os documentos de
 
 | # | Documento | Implementado | Motivo | Decisão |
 |---|---|---|---|---|
-| 10 | Núcleo D-77: o agendamento é um Evento na Agenda, vinculado ao atendimento | Fica para a Agenda (C3), onde os eventos são criados | — | Pendente para C3 |
+| 10 | Núcleo D-77: o agendamento é um Evento na Agenda, vinculado ao atendimento | Botão "Agendar" na ficha do atendimento cria o evento ligado a ele | — | Feito no C3 (D56) |
 | 11 | Núcleo D-79 e especificação 8.1: link do Meet carregado automaticamente e vídeo anexado | Campo do link do Meet, botão "Criar reunião no Meet" (abre meet.google.com/new) e botão "Entrar no Meet" na ficha. O link da gravação é colado à mão. O automático vem com a integração Google (Fase 4) | Integração Google é da Fase 4 | Aceita pelo administrador, 30/10/2026 |
 | 12 | Núcleo D-80: aviso "48 horas depois, só em dias úteis" | Aviso ao administrador 2 dias úteis depois da hora do atendimento, uma vez só, conferido de hora em hora e só em dia útil. Vale para atendimento virtual sem link da gravação. Sai dos não lidos quando o link é preenchido. Feriados estaduais e municipais ainda não contam | Leitura de "48 horas em dias úteis" como 2 dias úteis | Aceita pelo administrador, 30/10/2026 |
 | 13 | Núcleo D-81: tarefa sugerida ao salvar | Ao registrar, a ficha abre com a sugestão: "Retorno do atendimento de (contato)", data em 2 dias úteis, responsáveis do atendimento, lista "Atendimentos". Na edição, a sugestão volta só se o atendimento ainda não tem tarefa. "Agora não" dispensa | Sugestão sem obrigar | Aceita pelo administrador, 30/10/2026 |
@@ -93,4 +93,16 @@ Diferenças entre o que foi implementado nas páginas do menu e os documentos de
 | 55 | Núcleo D-16: ao criar audiência, sugerir tarefa | Sugestões por tipo e polo do cliente (ex.: conciliação: confirmar presença, proposta de acordo, representante com poderes, contestação se o cliente é réu; instrução: rol e intimação de testemunhas, roteiro, memoriais; una: defesa, preposto, testemunhas, razões finais; julgamento: sustentação, recurso; oitiva), com os artigos do CPC e da CLT. O usuário marca, ajusta a data e cria; ficam na lista "Audiências" | Pedido do administrador | D55, administrador, 30/10/2026 (lista a revisar por advogado) |
 | 56 | Núcleo D-85a | Data, local, link e modalidade da audiência só mudam pela remarcação; responsáveis, órgão e observações são editados na ficha. Audiência nova precisa ser no futuro | — | Aceita pelo administrador, 30/10/2026 |
 | 57 | Núcleo D-34, D-37, D-39, D-40, D-41: lembrete automático ao cliente, status de envio e erro sem canal | Dependem do envio por WhatsApp e e-mail (Fase 4) | Integração é da Fase 4 | Pendente para a Fase 4 |
-| 58 | Núcleo D-11: audiência listada em Audiências e na Agenda | Lista em Prazos e Audiências; a Agenda vem no C3 | — | Pendente para C3 |
+| 58 | Núcleo D-11: audiência listada em Audiências e na Agenda | Lista em Prazos e Audiências e na Agenda | — | Feito no C3 |
+
+## Agenda (bloco C3)
+
+| # | Documento | Implementado | Motivo | Decisão |
+|---|---|---|---|---|
+| 59 | Núcleo D-23a ("a Agenda mostra apenas Eventos e Audiências") e especificação 5 ("todas as tarefas, eventos, audiências e prazos") | Eventos, audiências, prazos abertos e tarefas a concluir, cada um com uma cor, com filtro de tipo. Atendimento fora. A audiência redesignada não aparece (só a nova) | Decisão do administrador | D56, administrador, 31/10/2026 |
+| 60 | Modelo de dados: não tem a tabela de eventos | Tabelas `eventos` e `evento_usuario` | Decisão do administrador | D56, administrador, 31/10/2026 |
+| 61 | Especificação 8.1: filtros por datas, responsáveis (atribuição, equipes, pessoas), tipo e status, etiquetas e busca | Navegação por período, filtro "De quem" (os meus, uma equipe ou uma pessoa), tipo e busca. Situação do item aparece no cartão. Etiquetas não há no modelo de dados | Sem etiquetas no modelo | Implementação; etiquetas aguardam decisão |
+| 62 | Especificação 8.1: painel lateral com Atividades do escritório e Tarefas sem data | Tarefas sem data não existem (D-42, decisão do administrador). As atividades (timesheet) vêm com o C4 e a Área de Trabalho (C5) | — | Pendente para C4 e C5 |
+| 63 | Especificação 8.1: alertas escalonados D-15, D-7, D-3, D-1, "Vence hoje" e "Atrasado" | No prazo: "Faltam 15, 7 ou 3 dias", "Falta 1 dia", "Vence hoje" e "Atrasado". Na tarefa: "Vence hoje" e "Atrasada". Na lista de hoje, prazos e tarefas atrasados ficam no topo | — | Implementação |
+| 64 | Especificação 8.1 e D-25: sincronização com o Google Calendar e Meet automático | Botão "Criar reunião no Meet" e campo do link no evento. A sincronização e o link automático vêm com a integração Google (Fase 4) | Integração é da Fase 4 | Pendente para a Fase 4 |
+| 65 | Evento: situação | Agendado, realizado e cancelado; o cancelado aparece riscado na Agenda. Excluir é só para evento lançado por engano | — | Implementação |
