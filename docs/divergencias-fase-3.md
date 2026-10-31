@@ -156,3 +156,17 @@ Diferenças entre o que foi implementado nas páginas do menu e os documentos de
 | 89 | Criador de Peças, Jurisprudência, IA | Telas de "fase posterior" | Fora da 0.1 (seção 9) | Aprovado em 31/10/2026 |
 | 90 | Mensagens internas | Conversas (recebidas, enviadas; administrador vê todas, com auditoria), resposta a todos, aviso ao destinatário, vínculo a processo e sugestão por CNJ com confirmação. Webmail na Fase 4 | D26 a D28 | Aprovado em 31/10/2026 |
 | 91 | Agenda no Google | Assinatura ligada também no dev | Pedido do administrador | D57 revista, aprovado |
+
+## Várias pastas e importação do Astrea
+| # | Documento | Feito | Motivo | Situação |
+|---|---|---|---|---|
+| 92 | Especificação 8.3: uma pasta por cliente | Pasta atual + anteriores por contato ou processo; associar, tornar atual e desassociar | Clientes migraram de pasta (D61) | Para aprovar |
+| 93 | Pasta de modelos fixa (item 88) | Escolhida em Configurações › OneDrive | Pedido do administrador (D61) | Para aprovar |
+| 94 | Área do processo (obrigatória) | O Astrea não tem área: deduzida pela pasta (CR = Criminal; E, ER, EC = Eleitoral), pela justiça do CNJ (5 = Trabalhista, 6 = Eleitoral) e pelas etiquetas; sem pista, Cível | Ajuste depois na ficha | Para aprovar |
+| 95 | CNJ único (D09) | 52 registros do Astrea repetem o número de outro: viram um processo só (partes, tarefas e históricos juntos) | O Holocron não aceita número repetido | Para aprovar |
+| 96 | Processo judicial exige CNJ válido | Número fora do padrão (23) entra como extrajudicial, com o número original no objeto | Evitar perder o registro | Para aprovar |
+| 97 | Históricos | 105 mil andamentos ligados aos processos. 110 mil vêm do Astrea sem o processo (110.109 andamentos e 369 eventos) e não têm como ser ligados | Limite do export; o DataJud (Fase 4) traz os andamentos pelo número | Para aprovar |
+| 98 | Publicações | Recebidas há mais de 30 dias antes do backup entram como tratadas; as recentes, a tratar | Evitar 4 mil pendências antigas | Para aprovar |
+| 99 | Auditoria | Cada registro importado é auditado, menos os andamentos (em lote, com um registro de resumo) | Volume | Para aprovar |
+| 100 | Não importados | Financeiro (decisão), anexos de documentos (41, ficam no Astrea), comentários avulsos (25) e a marcação "Importante" | Sem equivalente direto | Para aprovar |
+| 101 | Usuários do Astrea | Ligados pelo e-mail de login ou pelo apelido; quem não existir fica sem responsável (ou com o usuário padrão do comando) | Os usuários são cadastrados antes, em produção | Para aprovar |

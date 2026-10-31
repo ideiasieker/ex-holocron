@@ -19,6 +19,7 @@ use App\Models\Concerns\VinculaContatos;
 use App\Services\Publicacoes;
 use App\Support\Avisos;
 use App\Support\Gatilhos;
+use App\Support\Importacao;
 use App\Support\NumeroCnj;
 use Database\Factories\ProcessoFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -113,7 +114,11 @@ class Processo extends Model
 
         // Sem regra de rateio, o administrador é avisado para escolher (D17, D18).
         // Pasta no OneDrive, pelo worker, depois de gravar (D-58, D-71; D58).
-        static::created(fn (Processo $processo) => CriarPastaNoOneDrive::dispatch('processo', $processo->id)->afterCommit());
+        static::created(function (Processo $processo): void {
+            if (! Importacao::emCurso()) {
+                CriarPastaNoOneDrive::dispatch('processo', $processo->id)->afterCommit();
+            }
+        });
 
         static::created(fn (Processo $processo) => Gatilhos::disparar(GatilhoWorkflow::ProcessoCriado, [
             'processo_id' => $processo->id,

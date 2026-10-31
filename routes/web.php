@@ -150,6 +150,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/envio', 'sessao')->middleware('throttle:60,1')->name('sessao');
         Route::post('/envio/concluido', 'concluido')->name('concluido');
         Route::post('/pasta', 'criarPasta')->name('pasta');
+        Route::post('/associar', 'associar')->name('associar');
+        Route::post('/associadas/{pasta}/atual', 'tornarAtual')->name('associadas.atual');
+        Route::delete('/associadas/{pasta}', 'desassociar')->name('associadas.desassociar');
     });
 
     // Agenda (Fase 3, bloco C3).
@@ -302,6 +305,7 @@ Route::middleware('auth')->group(function () {
             Route::put('/areas', 'areas')->name('areas');
             Route::put('/sequencias', 'sequencias')->name('sequencias');
             Route::get('/vincular', 'vincular')->name('vincular');
+            Route::post('/vincular', 'associarLote')->name('vincular.associar');
             Route::delete('/', 'desconectar')->name('desconectar');
         });
 

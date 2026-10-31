@@ -16,6 +16,10 @@ class Gatilhos
      */
     public static function disparar(GatilhoWorkflow $gatilho, array $contexto): void
     {
+        if (Importacao::emCurso()) {
+            return;
+        }
+
         app(MotorWorkflow::class)->disparar($gatilho, array_filter($contexto, fn (mixed $valor): bool => $valor !== null));
     }
 }

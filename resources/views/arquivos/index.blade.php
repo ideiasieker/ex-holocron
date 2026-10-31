@@ -96,7 +96,11 @@
                         @endif
                         <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Criar a pasta</button>
                     </form>
-                    <p class="mt-2 text-xs text-texto-secundario">Cliente antigo, que já tem pasta? O administrador vincula a pasta existente, sem duplicar.</p>
+                @endif
+                @if ($veRaiz)
+                    <p class="mt-4 text-sm">Já tem pasta no OneDrive (cliente antigo)?
+                        <a href="{{ route('arquivos.index', [...$contexto, 'associar' => 1]) }}" class="font-medium text-acento-forte hover:underline">Associar uma pasta que já existe</a>
+                    </p>
                 @endif
             </section>
         @elseif (! $base)
@@ -104,6 +108,45 @@
         @elseif ($erro && ! $atual)
             <p class="rounded-card bg-superficie p-6 text-sm text-red-700 shadow-suave">{{ $erro }}</p>
         @else
+            @if ($associando)
+                {{-- Modo de associar: navegue até a pasta e associe. --}}
+                <section class="mb-4 flex flex-wrap items-center gap-3 rounded-card bg-acento-suave p-4">
+                    <p class="flex-1 text-sm">Associar a <strong>{{ $nomeDaEntidade }}</strong>: entre na pasta e escolha. Pasta aberta: <strong>{{ $atual['name'] }}</strong>.</p>
+                    @if ($atual['id'] !== $base)
+                        @foreach (['1' => 'Associar como atual', '0' => 'Associar como anterior'] as $comoAtual => $rotulo)
+                            <form method="POST" action="{{ route('arquivos.associar', array_diff_key($contexto, ['associar' => 1])) }}">
+                                @csrf
+                                <input type="hidden" name="item" value="{{ $atual['id'] }}">
+                                <input type="hidden" name="atual" value="{{ $comoAtual }}">
+                                <button type="submit" class="rounded-pill {{ $comoAtual ? 'bg-acento font-semibold text-titulo hover:bg-acento-texto' : 'bg-superficie ring-1 ring-acento hover:bg-areia-clara' }} px-4 py-2 text-sm">{{ $rotulo }}</button>
+                            </form>
+                        @endforeach
+                    @endif
+                    <a href="{{ route('arquivos.index', array_diff_key($contexto, ['associar' => 1])) }}" class="text-sm text-acento-forte hover:underline">Cancelar</a>
+                </section>
+            @elseif ($entidade && ($pastasDaEntidade->count() > 1 || $veRaiz))
+                {{-- Pastas do cliente ou processo: a atual e as anteriores (R019, D185, DFF049 → N137). --}}
+                <section class="mb-4 flex flex-wrap items-center gap-2 rounded-card bg-superficie p-3 shadow-suave">
+                    <span class="text-sm text-texto-secundario">Pastas:</span>
+                    @foreach ($pastasDaEntidade as $associada)
+                        <span class="inline-flex items-center gap-1 rounded-pill {{ in_array($associada->item_id, array_column($caminho, 'id'), true) ? 'bg-acento-suave' : 'bg-areia-clara' }} px-3 py-1 text-sm">
+                            <a href="{{ route('arquivos.index', [...$contexto, 'pasta' => $associada->item_id]) }}" class="hover:underline">📁 {{ $associada->nome }}</a>
+                            @if ($associada->tipo === \App\Models\PastaOneDrive::PRINCIPAL)
+                                <span class="text-xs font-semibold text-acento-forte">atual</span>
+                            @elseif ($veRaiz)
+                                <form method="POST" action="{{ route('arquivos.associadas.atual', [...$contexto, 'pasta' => $associada->id]) }}">@csrf<button type="submit" class="text-xs text-acento-forte hover:underline">tornar atual</button></form>
+                            @endif
+                            @if ($veRaiz)
+                                <form method="POST" action="{{ route('arquivos.associadas.desassociar', [...$contexto, 'pasta' => $associada->id]) }}" onsubmit="return confirm(@js('Desassociar '.$associada->nome.'? A pasta continua no OneDrive.'))">@csrf @method('DELETE')<button type="submit" class="text-xs text-texto-secundario hover:text-red-700" aria-label="Desassociar {{ $associada->nome }}">✕</button></form>
+                            @endif
+                        </span>
+                    @endforeach
+                    @if ($veRaiz)
+                        <a href="{{ route('arquivos.index', [...$contexto, 'associar' => 1]) }}" class="ml-auto text-sm text-acento-forte hover:underline">+ Associar pasta</a>
+                    @endif
+                </section>
+            @endif
+
             <div x-data="envioOneDrive(@js($configuracao))" class="grid gap-4 lg:grid-cols-[18rem_1fr]">
 
                 {{-- Formulário usado ao soltar um item sobre uma pasta. --}}

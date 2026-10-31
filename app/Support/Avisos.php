@@ -17,6 +17,10 @@ class Avisos
      */
     public static function paraAdministradores(string $tipo, string $titulo, string $mensagem, array $dados = []): void
     {
+        if (Importacao::emCurso()) {
+            return;
+        }
+
         Notification::send(
             User::query()->where('ativo', true)->where('perfil', Perfil::Administrador)->get(),
             new Aviso($tipo, $titulo, $mensagem, $dados),

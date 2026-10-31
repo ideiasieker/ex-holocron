@@ -239,6 +239,21 @@ Decidida pelo administrador em 31/10/2026 (aplica a especificação 8.6).
 - A lista mostra a data de criação ou atualização; quem alterou fica nas versões.
 - Arquivos do Office têm "Editar online" (Office Online) e "Editar no computador" (programa instalado); os dois salvam no mesmo arquivo do OneDrive, que guarda as versões.
 
+## D61 — Várias pastas por cliente ou processo e pasta de modelos
+Decidida pelo administrador em 31/10/2026.
+- Com o tempo, clientes mudaram de pasta no OneDrive (ex.: R019 → D185 → DFF049 → N137). Cada contato ou processo tem uma pasta atual e quantas pastas anteriores precisar.
+- A atual recebe o que é novo (envios e pastas de processos). As anteriores ficam como estão; nada é movido.
+- Em Arquivos, a pasta do cliente mostra todas as pastas associadas; o administrador associa (navegando no OneDrive), torna atual ou desassocia. Desassociar só desfaz a ligação; a pasta continua no OneDrive.
+- Quem está associado a um processo vê todas as pastas do cliente e do processo (complementa D60).
+- A pasta de modelos de documentos é escolhida em Configurações › Integrações › OneDrive (sem escolha, DOCUMENTOS › MODELOS).
+
+## D62 — Importação do Astrea
+Decidida pelo administrador em 31/10/2026.
+- Entram contatos, processos (com casos e atendimentos), partes, tarefas com comentários, eventos, audiências, publicações e todos os históricos. O financeiro não entra.
+- Comando `astrea:importar` com as pastas do backup em ordem (total, depois diferenciais). Pode rodar de novo: o de-para (`importacoes_externas`) atualiza sem duplicar.
+- Durante a importação não são criadas pastas no OneDrive, nem disparados workflows e avisos em massa; a auditoria registra cada registro e um resumo, e os andamentos entram em lote.
+- Teste no dev só com a cópia fictícia (`astrea:anonimizar`, gerada no computador do administrador). Os dados reais só em produção, depois de backup.
+- As pastas antigas são associadas na conferência (Configurações › Integrações › OneDrive › Clientes antigos), pelas pastas com os códigos dos processos do cliente, confirmadas em lote.
 ## Impacto no modelo e nas tarefas (D26 a D28)
 - Mensagens internas: incluir `processo_id` (nullable), com o mesmo comportamento de e-mail.
 - `emails_sincronizados`: incluir `direcao` (recebido ou enviado), `alias_id`, `usuario_id`, `thread_id`, `processo_id` (nullable) e `lixeira` (soft delete).

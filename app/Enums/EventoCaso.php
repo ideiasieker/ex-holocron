@@ -12,10 +12,12 @@ enum EventoCaso: string
     case ContatoVinculado = 'contato_vinculado';
     case ContatoDesvinculado = 'contato_desvinculado';
     case ConvertidoEmProcesso = 'convertido_em_processo';
+    case Historico = 'historico';
 
     public function rotulo(): string
     {
         return match ($this) {
+            self::Historico => 'Histórico (Astrea)',
             self::Aberto => 'Caso aberto',
             self::SituacaoAlterada => 'Situação alterada',
             self::ContatoVinculado => 'Envolvido incluído',

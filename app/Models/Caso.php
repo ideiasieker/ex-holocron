@@ -15,6 +15,7 @@ use App\Models\Concerns\TemCodigoPublico;
 use App\Models\Concerns\VinculaContatos;
 use App\Support\Avisos;
 use App\Support\Gatilhos;
+use App\Support\Importacao;
 use Database\Factories\CasoFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -77,7 +78,11 @@ class Caso extends Model
     protected static function booted(): void
     {
         // Pasta no OneDrive, pelo worker, depois de gravar (D-58, D-71; D58).
-        static::created(fn (Caso $caso) => CriarPastaNoOneDrive::dispatch('caso', $caso->id)->afterCommit());
+        static::created(function (Caso $caso): void {
+            if (! Importacao::emCurso()) {
+                CriarPastaNoOneDrive::dispatch('caso', $caso->id)->afterCommit();
+            }
+        });
 
         static::created(fn (Caso $caso) => Gatilhos::disparar(GatilhoWorkflow::CasoAberto, [
             'caso_id' => $caso->id,

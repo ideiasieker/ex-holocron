@@ -11,7 +11,9 @@ use App\Models\Contato;
 use App\Models\PastaLiberada;
 use App\Models\PastaOneDrive;
 use App\Models\Processo;
+use App\Models\Qualificacao;
 use App\Models\User;
+use App\Services\AcessoArquivos;
 use App\Services\FluxoJuridico;
 use App\Services\OneDrive;
 use App\Services\PastasOneDrive;
@@ -193,6 +195,107 @@ class OneDriveTest extends TestCase
         $this->assertSame('CR', $area->fresh()->pasta_prefixo);
     }
 
+    public function test_cliente_com_varias_pastas_atual_e_anteriores(): void
+    {
+        $this->conectado();
+        $itens = [
+            'RAIZ' => ['id' => 'RAIZ', 'name' => 'DJURIC ADVOCACIA', 'folder' => [], 'parentReference' => ['id' => 'TOPO']],
+            'R019' => ['id' => 'R019', 'name' => 'R019 - FULANO', 'folder' => [], 'parentReference' => ['id' => 'RAIZ']],
+            'D185' => ['id' => 'D185', 'name' => 'D185 - FULANO', 'folder' => [], 'parentReference' => ['id' => 'RAIZ']],
+            'N137' => ['id' => 'N137', 'name' => 'N137 - FULANO', 'folder' => [], 'parentReference' => ['id' => 'RAIZ']],
+            'FORA' => ['id' => 'FORA', 'name' => 'Pessoal', 'folder' => [], 'parentReference' => ['id' => 'TOPO']],
+        ];
+        Http::fake(function (Request $requisicao) use ($itens) {
+            if (preg_match('#/items/([^/?:]+)/children#', urldecode($requisicao->url()), $partes) === 1) {
+                return Http::response(['value' => array_values(array_filter($itens, fn (array $item): bool => $item['parentReference']['id'] === $partes[1]))]);
+            }
+
+            preg_match('#/items/([^/?:]+)#', urldecode($requisicao->url()), $partes);
+
+            return isset($itens[$partes[1] ?? '']) ? Http::response($itens[$partes[1]]) : Http::response(['error' => ['message' => 'not found']], 404);
+        });
+        $cliente = Contato::factory()->create();
+        $contexto = ['contato' => $cliente->codigo_publico];
+
+        $this->actingAs($this->administrador)->get(route('arquivos.index', [...$contexto, 'associar' => 1, 'pasta' => 'R019']))
+            ->assertOk()->assertSee('Associar como atual')->assertSee('Associar como anterior');
+
+        $this->actingAs($this->administrador)->post(route('arquivos.associar', $contexto), ['item' => 'R019', 'atual' => 1])->assertSessionHasNoErrors();
+        $this->actingAs($this->administrador)->post(route('arquivos.associar', $contexto), ['item' => 'D185', 'atual' => 0])->assertSessionHasNoErrors();
+        $this->actingAs($this->administrador)->post(route('arquivos.associar', $contexto), ['item' => 'N137', 'atual' => 1])->assertSessionHasNoErrors();
+        $this->actingAs($this->administrador)->post(route('arquivos.associar', $contexto), ['item' => 'FORA', 'atual' => 0])->assertSessionHasErrors('arquivos');
+
+        $pastas = app(PastasOneDrive::class)->pastasDe($cliente);
+        $this->assertSame(['N137 - FULANO', 'R019 - FULANO', 'D185 - FULANO'], $pastas->pluck('nome')->all());
+        $this->assertSame([PastaOneDrive::PRINCIPAL, PastaOneDrive::ANTERIOR, PastaOneDrive::ANTERIOR], $pastas->pluck('tipo')->all());
+        $this->assertSame('N137', $cliente->fresh()->codigo_pasta);
+
+        // A tela abre na atual e lista as três.
+        $this->actingAs($this->administrador)->get(route('arquivos.index', $contexto))->assertOk()->assertSee('R019 - FULANO')->assertSee('D185 - FULANO')->assertSee('tornar atual');
+
+        // Outra pessoa não associa; desassociar não apaga nada no OneDrive.
+        $advogado = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
+        $d185 = $pastas->firstWhere('nome', 'D185 - FULANO');
+        $this->actingAs($advogado)->post(route('arquivos.associar', $contexto), ['item' => 'D185'])->assertForbidden();
+        $this->actingAs($this->administrador)->delete(route('arquivos.associadas.desassociar', [...$contexto, 'pasta' => $d185->id]))->assertRedirect();
+        $this->assertSoftDeleted($d185);
+        Http::assertNotSent(fn (Request $requisicao): bool => $requisicao->method() === 'DELETE');
+
+        // Processo do cliente: o associado vê todas as pastas do cliente.
+        $processo = Processo::factory()->create();
+        $processo->contatos()->attach($cliente->id, ['qualificacao_id' => Qualificacao::query()->where('representa_cliente', true)->value('id') ?? Qualificacao::factory()->create(['representa_cliente' => true])->id, 'principal' => true]);
+        $processo->responsaveis()->attach($advogado->id);
+        $entradas = app(AcessoArquivos::class)->pastasDoUsuario($advogado);
+        $this->assertArrayHasKey('N137', $entradas);
+        $this->assertArrayHasKey('R019', $entradas);
+    }
+
+    public function test_conferencia_sugere_as_pastas_pelos_codigos_e_associa_em_lote(): void
+    {
+        $this->conectado();
+        $itens = [
+            'PROC' => ['id' => 'PROC', 'name' => 'PROCESSOS', 'folder' => [], 'parentReference' => ['id' => 'RAIZ']],
+            'NOVOS' => ['id' => 'NOVOS', 'name' => 'N - NOVOS', 'folder' => [], 'parentReference' => ['id' => 'PROC']],
+            'DJ' => ['id' => 'DJ', 'name' => 'D - DJURIC & DJURIC', 'folder' => [], 'parentReference' => ['id' => 'RAIZ']],
+            'N137' => ['id' => 'N137', 'name' => 'N137 - FULANO', 'folder' => [], 'parentReference' => ['id' => 'NOVOS']],
+            'N1370' => ['id' => 'N1370', 'name' => 'N1370 - OUTRO', 'folder' => [], 'parentReference' => ['id' => 'NOVOS']],
+            'D185' => ['id' => 'D185', 'name' => 'D185 - FULANO', 'folder' => [], 'parentReference' => ['id' => 'DJ']],
+            'RAIZ' => ['id' => 'RAIZ', 'name' => 'DJURIC ADVOCACIA', 'folder' => [], 'parentReference' => ['id' => 'TOPO']],
+        ];
+        Http::fake(function (Request $requisicao) use ($itens) {
+            if (preg_match('#/items/([^/?:]+)/children#', urldecode($requisicao->url()), $partes) === 1) {
+                return Http::response(['value' => array_values(array_filter($itens, fn (array $item): bool => $item['parentReference']['id'] === $partes[1]))]);
+            }
+
+            preg_match('#/items/([^/?:]+)#', urldecode($requisicao->url()), $partes);
+
+            return isset($itens[$partes[1] ?? '']) ? Http::response($itens[$partes[1]]) : Http::response(['error' => ['message' => 'not found']], 404);
+        });
+        Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS']);
+        $this->seed(QualificacoesSeeder::class);
+        $cliente = Contato::factory()->create(['nome' => 'Fulano de Tal', 'perfil' => 'cliente']);
+        $cliente2 = Processo::factory()->create(['codigo_pasta' => 'D185.2', 'created_at' => now()->subYear()]);
+        $novo = Processo::factory()->create(['codigo_pasta' => 'N137.1']);
+        $qualificacao = Qualificacao::query()->where('representa_cliente', true)->value('id');
+        $cliente2->contatos()->attach($cliente->id, ['qualificacao_id' => $qualificacao, 'principal' => true]);
+        $novo->contatos()->attach($cliente->id, ['qualificacao_id' => $qualificacao, 'principal' => true]);
+
+        $this->actingAs($this->administrador)->get(route('configuracoes.onedrive.vincular'))
+            ->assertOk()->assertSee('Fulano de Tal')->assertSee('N137, D185')->assertSee('N137 - FULANO')->assertSee('D185 - FULANO')->assertDontSee('N1370 - OUTRO');
+
+        $this->actingAs($this->administrador)->post(route('configuracoes.onedrive.vincular.associar'), [
+            'pastas' => [$cliente->id => ['N137', 'D185']],
+            'atual' => [$cliente->id => 'N137'],
+        ])->assertSessionHasNoErrors()->assertRedirect();
+
+        $pastas = app(PastasOneDrive::class)->pastasDe($cliente);
+        $this->assertSame(['N137 - FULANO', 'D185 - FULANO'], $pastas->pluck('nome')->all());
+        $this->assertSame(PastaOneDrive::PRINCIPAL, $pastas->first()->tipo);
+
+        // Cliente com pasta sai da conferência.
+        $this->actingAs($this->administrador)->get(route('configuracoes.onedrive.vincular'))->assertDontSee('Fulano de Tal');
+    }
+
     public function test_escolher_a_pasta_de_modelos(): void
     {
         $this->conectado();
@@ -330,7 +433,7 @@ class OneDriveTest extends TestCase
 
         $antigo = Contato::factory()->create(['nome' => 'Cliente Antigo', 'perfil' => 'cliente']);
         $this->actingAs($this->administrador)->get(route('configuracoes.onedrive.vincular'))
-            ->assertOk()->assertSee('Cliente Antigo')->assertDontSee('Cliente Novo')->assertSee('Vincular (em breve)');
+            ->assertOk()->assertSee('Cliente Antigo')->assertDontSee('Cliente Novo');
     }
 
     public function test_mover_renomear_e_estrutura_protegida(): void

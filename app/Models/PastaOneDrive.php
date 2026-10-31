@@ -11,7 +11,8 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * Pasta do OneDrive ligada a um cliente (contato) ou processo
  * (especificação 8.3). O vínculo é pelo id do item, não pelo caminho.
  *
- * Tipos: principal (a pasta do cliente ou do processo), documentos e financeiro.
+ * Tipos: principal (a pasta atual do cliente ou do processo), anterior (pastas
+ * antigas, quando o cliente migrou de pasta), documentos e financeiro.
  */
 class PastaOneDrive extends Model
 {
@@ -22,6 +23,9 @@ class PastaOneDrive extends Model
     public const DOCUMENTOS = 'documentos';
 
     public const FINANCEIRO = 'financeiro';
+
+    /** Pasta antiga do cliente ou processo (ex.: R019, D185), depois da troca para a atual. */
+    public const ANTERIOR = 'anterior';
 
     protected $table = 'pastas_onedrive';
 

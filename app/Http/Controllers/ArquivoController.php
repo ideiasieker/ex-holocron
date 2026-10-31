@@ -56,7 +56,15 @@ class ArquivoController extends Controller
             'raizVirtual' => false,
             'areas' => Area::query()->whereNotNull('pasta_prefixo')->orderBy('nome')->get(['id', 'nome']),
             'contexto' => array_filter(['contato' => $tipo === 'contato' ? $entidade?->codigo_publico : null, 'processo' => $tipo === 'processo' ? $entidade?->codigo_publico : null]),
+            'pastasDaEntidade' => $entidade !== null ? $this->pastas->pastasDe($entidade) : collect(),
+            // Modo de associar: o administrador navega e escolhe a pasta deste cliente ou processo.
+            'associando' => $entidade !== null && $request->boolean('associar') && $this->veRaiz($usuario),
         ];
+
+        if ($dados['associando']) {
+            // Os links da navegação continuam no modo de associar.
+            $dados['contexto']['associar'] = 1;
+        }
 
         if (! $dados['pronto']) {
             return view('arquivos.index', $dados);
@@ -69,7 +77,7 @@ class ArquivoController extends Controller
 
         try {
             $raiz = $this->acesso->raiz();
-            $inicio = $entidade !== null ? $this->pastas->pastaDe($entidade)?->item_id : $raiz;
+            $inicio = $entidade !== null && ! $dados['associando'] ? $dados['pastasDaEntidade']->first()?->item_id : $raiz;
 
             if ($inicio === null) {
                 // Cliente ou processo ainda sem pasta: a tela oferece criar.
@@ -425,6 +433,61 @@ class ArquivoController extends Controller
     /**
      * @return array{0: Contato|Processo|null, 1: ?string}
      */
+    /**
+     * Associa uma pasta existente ao cliente ou processo, como atual ou anterior.
+     */
+    public function associar(Request $request): RedirectResponse
+    {
+        $dados = $request->validate(['item' => ['required', 'string', 'max:200'], 'atual' => ['nullable', 'boolean']]);
+        [$entidade] = $this->entidadeAdministrada($request);
+
+        try {
+            $pasta = $this->pastas->associar($entidade, $dados['item'], $request->boolean('atual'), $request->user()->id);
+        } catch (OneDriveException $erro) {
+            return back()->withErrors(['arquivos' => $erro->getMessage()]);
+        }
+
+        return redirect()->route('arquivos.index', $this->contextoDaRequisicao($request))
+            ->with('status', "Pasta {$pasta->nome} associada".($pasta->tipo === PastaOneDrive::PRINCIPAL ? ' como atual.' : '.'));
+    }
+
+    public function tornarAtual(Request $request, PastaOneDrive $pasta): RedirectResponse
+    {
+        [$entidade] = $this->entidadeAdministrada($request);
+        abort_unless($pasta->referencia_type === $entidade->getMorphClass() && $pasta->referencia_id === $entidade->getKey(), 404);
+
+        $this->pastas->tornarAtual($pasta);
+
+        return redirect()->route('arquivos.index', $this->contextoDaRequisicao($request))->with('status', "{$pasta->nome} agora é a pasta atual.");
+    }
+
+    public function desassociar(Request $request, PastaOneDrive $pasta): RedirectResponse
+    {
+        [$entidade] = $this->entidadeAdministrada($request);
+        abort_unless($pasta->referencia_type === $entidade->getMorphClass() && $pasta->referencia_id === $entidade->getKey(), 404);
+
+        $this->pastas->desassociar($pasta);
+
+        return redirect()->route('arquivos.index', $this->contextoDaRequisicao($request))->with('status', "Pasta {$pasta->nome} desassociada. Ela continua no OneDrive.");
+    }
+
+    /**
+     * Cliente ou processo da requisição, só para quem vê toda a raiz.
+     *
+     * @return array{0: Contato|Processo, 1: string}
+     */
+    private function entidadeAdministrada(Request $request): array
+    {
+        if (! $this->veRaiz($request->user())) {
+            throw new AuthorizationException('Só o administrador associa pastas.');
+        }
+
+        [$entidade, $tipo] = $this->entidade($request);
+        abort_if($entidade === null, 404);
+
+        return [$entidade, $tipo];
+    }
+
     private function entidade(Request $request): array
     {
         // Vindo do seletor da tela (id), troca pelo código público.

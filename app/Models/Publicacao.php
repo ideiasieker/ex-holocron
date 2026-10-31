@@ -12,6 +12,7 @@ use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
 use App\Notifications\PublicacaoSemProcesso;
 use App\Support\Gatilhos;
+use App\Support\Importacao;
 use Database\Factories\PublicacaoFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -99,7 +100,7 @@ class Publicacao extends Model
         ]));
 
         static::created(function (Publicacao $publicacao): void {
-            if ($publicacao->processo_id === null && ! $publicacao->processoJaCadastrado()) {
+            if (! Importacao::emCurso() && $publicacao->processo_id === null && ! $publicacao->processoJaCadastrado()) {
                 Notification::send(
                     User::query()
                         ->where('ativo', true)

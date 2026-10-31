@@ -42,10 +42,11 @@ class AcessoArquivos
         $processos = Processo::query()->whereHas('responsaveis', fn ($consulta) => $consulta->whereKey($usuario->id))->get();
 
         foreach ($processos as $processo) {
+            // Todas as pastas do cliente (a atual e as anteriores) e as do processo.
             $cliente = $this->pastas->clienteDoProcesso($processo);
-            $pasta = ($cliente ? $this->pastas->pastaDe($cliente) : null) ?? $this->pastas->pastaDe($processo);
+            $doCliente = $cliente ? $this->pastas->pastasDe($cliente) : collect();
 
-            if ($pasta !== null) {
+            foreach ([...$doCliente, ...$this->pastas->pastasDe($processo)] as $pasta) {
                 $pastas[$pasta->item_id] = $pasta->nome;
             }
         }

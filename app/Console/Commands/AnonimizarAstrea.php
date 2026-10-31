@@ -1,0 +1,250 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Support\NumeroCnj;
+use Faker\Factory;
+use Faker\Generator;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
+use Illuminate\Console\Command;
+
+/**
+ * Gera uma cópia fictícia do backup do Astrea, com a mesma estrutura e os
+ * mesmos códigos, para testar a importação no ambiente dev sem dados reais
+ * (CLAUDE.md: dados de produção nunca vão para o dev). Roda no computador
+ * de quem tem o backup; o resultado é que vai para o dev.
+ */
+#[Signature('astrea:anonimizar {origem : Pasta com os CSVs reais} {destino : Pasta para a cópia fictícia}')]
+#[Description('Cria uma cópia fictícia do backup do Astrea para testar a importação no dev')]
+class AnonimizarAstrea extends Command
+{
+    /** Arquivos que a importação usa; os demais (financeiro, documentos) não vão. */
+    private const ARQUIVOS = [
+        'Usuário.csv', 'Ações.csv', 'Varas.csv', 'Qualificações.csv', 'Etiquetas.csv', 'Listas de tarefa.csv',
+        'Contatos.csv', 'Processos.csv', 'Tarefas.csv', 'Eventos.csv', 'Audiências.csv', 'Publicações.csv', 'Históricos.csv',
+    ];
+
+    private const QUALIFICACOES_CONHECIDAS = [
+        'autor', 'autora', 'reu', 're', 'requerente', 'requerido', 'reclamante', 'reclamado', 'apelante', 'apelado', 'agravante', 'agravado',
+        'recorrente', 'recorrido', 'embargante', 'embargado', 'impetrante', 'impetrado', 'executado', 'executante', 'querelante', 'querelado',
+        'testemunha', 'perito', 'parte', 'cliente', 'interessado', 'representante', 'representado', 'acusado', 'envolvido', 'litisconsorte',
+    ];
+
+    /** Colunas que a troca lê. */
+    private const COLUNAS = [
+        'Código', 'Login', 'Apelido', 'Nome', 'Tipo do contato', 'Ruas', 'Números', 'Complementos', 'Bairros', 'CEP', 'Número dos telefones',
+        'Endereços de email', 'CPF', 'RG', 'CNH', 'CTPS', 'Título de eleitor', 'PIS', 'Certidão reservista', 'Nome da mãe', 'Nome do pai',
+        'Comentário', 'Sites', 'Empresa ou Contato na Empresa', 'Ano de nascimento', 'Número do processo', 'Titulo', 'Descrição', 'Observação',
+        'Decisão da Ficha do Processo', 'Url do Processo', 'Comentários', 'Detalhes', 'Fórum', 'Endereço', 'Sala do Fórum', 'Matéria', 'Tipo',
+    ];
+
+    private Generator $faker;
+
+    /** @var array<string, string> */
+    private array $cnjs = [];
+
+    /** @var array<string, string> */
+    private array $documentos = [];
+
+    public function handle(): int
+    {
+        if (app()->isProduction() || ! class_exists(Factory::class)) {
+            $this->error('Rode no computador local, não em produção.');
+
+            return self::FAILURE;
+        }
+
+        $origem = rtrim($this->argument('origem'), '/\\');
+        $destino = rtrim($this->argument('destino'), '/\\');
+
+        if (realpath($origem) === realpath($destino)) {
+            $this->error('O destino precisa ser outra pasta.');
+
+            return self::FAILURE;
+        }
+
+        if (! is_dir($destino)) {
+            mkdir($destino, 0777, true);
+        }
+
+        $this->faker = Factory::create('pt_BR');
+        $this->faker->seed(31102026);
+
+        foreach (self::ARQUIVOS as $arquivo) {
+            $entrada = $origem.DIRECTORY_SEPARATOR.$arquivo;
+
+            if (! is_file($entrada)) {
+                continue;
+            }
+
+            if (filesize($entrada) <= 1) {
+                copy($entrada, $destino.DIRECTORY_SEPARATOR.$arquivo);
+
+                continue;
+            }
+
+            $linhas = $this->copiar($entrada, $destino.DIRECTORY_SEPARATOR.$arquivo, fn (array $linha): array => $this->trocar($arquivo, $linha));
+            $this->line("{$arquivo}: {$linhas}");
+        }
+
+        $this->info("Cópia fictícia em {$destino}.");
+
+        return self::SUCCESS;
+    }
+
+    /**
+     * @param  callable(array<string, string>): array<string, string>  $trocar
+     */
+    private function copiar(string $entrada, string $saida, callable $trocar): int
+    {
+        $ler = fopen($entrada, 'r');
+        $gravar = fopen($saida, 'w');
+        $cabecalho = fgetcsv($ler, 0, ',', '"', '');
+        $cabecalho[0] = preg_replace('/^\xEF\xBB\xBF/', '', (string) $cabecalho[0]);
+        fwrite($gravar, "\xEF\xBB\xBF");
+        fputcsv($gravar, $cabecalho, ',', '"', '');
+        $total = 0;
+
+        while (($valores = fgetcsv($ler, 0, ',', '"', '')) !== false) {
+            if ($valores === [null]) {
+                continue;
+            }
+
+            $linha = array_combine($cabecalho, array_slice(array_pad(array_map(fn (?string $valor): string => (string) $valor, $valores), count($cabecalho), ''), 0, count($cabecalho)));
+            // O backup diferencial traz só algumas colunas: as que faltam entram vazias e não saem.
+            $trocada = $trocar($linha + array_fill_keys(self::COLUNAS, ''));
+            fputcsv($gravar, array_map(fn (string $coluna): string => (string) $trocada[$coluna], $cabecalho), ',', '"', '');
+            $total++;
+        }
+
+        fclose($ler);
+        fclose($gravar);
+
+        return $total;
+    }
+
+    /**
+     * @param  array<string, string>  $l
+     * @return array<string, string>
+     */
+    private function trocar(string $arquivo, array $l): array
+    {
+        $f = $this->faker;
+
+        switch ($arquivo) {
+            case 'Usuário.csv':
+                $l['Login'] = 'usuario'.substr($l['Código'], -4).'@exemplo.test';
+                $l['Apelido'] = $f->firstName();
+                break;
+
+            case 'Qualificações.csv':
+                $nome = mb_strtolower(trim(preg_replace('/\p{Mn}/u', '', (string) normalizer_normalize($l['Nome'], \Normalizer::FORM_D))));
+                $l['Nome'] = in_array($nome, self::QUALIFICACOES_CONHECIDAS, true) ? $l['Nome'] : 'Parte';
+                break;
+
+            case 'Contatos.csv':
+                $pj = $l['Tipo do contato'] === 'Pessoa Jurídica';
+                $l['Nome'] = $pj ? $f->company() : $f->name();
+                $l['Apelido'] = $l['Apelido'] !== '' ? $f->firstName() : '';
+                foreach (['Ruas' => fn () => $f->streetName(), 'Números' => fn () => (string) $f->buildingNumber(), 'Complementos' => fn () => $f->optional(0.3, '')->secondaryAddress(), 'Bairros' => fn () => $f->citySuffix().' '.$f->lastName(), 'CEP' => fn () => $f->postcode(), 'Número dos telefones' => fn () => '55'.$f->areaCode().'9'.$f->numerify('########'), 'Endereços de email' => fn () => $f->unique()->safeEmail()] as $coluna => $gerar) {
+                    $l[$coluna] = $this->cadaItem($l[$coluna], $gerar);
+                }
+                $l['CPF'] = $this->documento($l['CPF']);
+                foreach (['RG', 'CNH', 'CTPS', 'Título de eleitor', 'PIS', 'Certidão reservista'] as $coluna) {
+                    $l[$coluna] = $l[$coluna] !== '' ? $f->numerify(str_repeat('#', min(11, max(5, strlen(preg_replace('/\D/', '', $l[$coluna])))))) : '';
+                }
+                foreach (['Nome da mãe' => fn () => $f->name('female'), 'Nome do pai' => fn () => $f->name('male'), 'Comentário' => fn () => $f->sentence(), 'Sites' => fn () => $f->url(), 'Empresa ou Contato na Empresa' => fn () => $f->company()] as $coluna => $gerar) {
+                    $l[$coluna] = $l[$coluna] !== '' ? $gerar() : '';
+                }
+                if ($l['Ano de nascimento'] !== '') {
+                    $l['Ano de nascimento'] = (string) $f->numberBetween(1940, 2005);
+                }
+                break;
+
+            case 'Processos.csv':
+                $l['Número do processo'] = $this->cnj($l['Número do processo']);
+                foreach (['Titulo', 'Descrição', 'Observação', 'Decisão da Ficha do Processo'] as $coluna) {
+                    $l[$coluna] = $l[$coluna] !== '' ? $f->sentence(6) : '';
+                }
+                $l['Url do Processo'] = '';
+                break;
+
+            case 'Tarefas.csv':
+                $l['Descrição'] = $f->sentence(8);
+                $l['Comentários'] = $this->cadaItem($l['Comentários'], fn () => $f->sentence(10));
+                break;
+
+            case 'Eventos.csv':
+                $l['Descrição'] = $f->sentence(5);
+                $l['Detalhes'] = $l['Detalhes'] !== '' ? $f->sentence(10) : '';
+                break;
+
+            case 'Audiências.csv':
+                $l['Nome'] = $f->randomElement(['Audiência de conciliação', 'Audiência de instrução', 'Audiência una', 'Sessão de julgamento']);
+                $l['Fórum'] = $l['Fórum'] !== '' ? 'Fórum '.$f->city() : '';
+                $l['Endereço'] = $l['Endereço'] !== '' ? $f->streetAddress() : '';
+                $l['Sala do Fórum'] = $l['Sala do Fórum'] !== '' ? 'Sala '.$f->numberBetween(1, 30) : '';
+                $l['Comentários'] = $l['Comentários'] !== '' ? $f->sentence(8) : '';
+                break;
+
+            case 'Publicações.csv':
+                preg_match('/\d{7}-?\d{2}\.?\d{4}\.?\d\.?\d{2}\.?\d{4}/', $l['Matéria'], $numero);
+                $l['Matéria'] = $f->paragraph(4).(isset($numero[0]) ? ' Processo '.NumeroCnj::formatar($this->cnj($numero[0])).'.' : '');
+                break;
+
+            case 'Históricos.csv':
+                $l['Descrição'] = $l['Tipo'] === 'Andamento' ? $f->randomElement(['Conclusos para despacho', 'Juntada de petição', 'Publicado despacho', 'Expedição de intimação', 'Decorrido prazo', 'Remetidos os autos']).' '.$f->numerify('###') : $f->sentence(6);
+                break;
+        }
+
+        return $l;
+    }
+
+    /**
+     * Troca cada item de uma lista "a; b; c", mantendo a quantidade.
+     */
+    private function cadaItem(string $valor, callable $gerar): string
+    {
+        if (trim($valor) === '') {
+            return $valor;
+        }
+
+        return implode('; ', array_map(fn (string $item): string => trim($item) === '' ? '' : (string) $gerar(), explode('; ', $valor)));
+    }
+
+    /**
+     * Número CNJ fictício e válido, com a mesma justiça e tribunal. O mesmo
+     * número real vira sempre o mesmo fictício (os repetidos continuam repetidos).
+     */
+    private function cnj(string $valor): string
+    {
+        $digitos = preg_replace('/\D/', '', $valor);
+
+        if ($digitos === '') {
+            return '';
+        }
+
+        if (strlen($digitos) !== 20) {
+            return $this->faker->numerify(str_repeat('#', strlen($digitos)));
+        }
+
+        return $this->cnjs[$digitos] ??= (function () use ($digitos): string {
+            $sequencial = $this->faker->numerify('#######');
+            $base = $sequencial.'00'.substr($digitos, 9, 11);
+
+            return $sequencial.NumeroCnj::digitoVerificador($base).substr($digitos, 9, 11);
+        })();
+    }
+
+    private function documento(string $valor): string
+    {
+        $digitos = preg_replace('/\D/', '', $valor);
+
+        if ($digitos === '') {
+            return '';
+        }
+
+        return $this->documentos[$digitos] ??= strlen($digitos) === 14 ? $this->faker->unique()->cnpj() : $this->faker->unique()->cpf();
+    }
+}

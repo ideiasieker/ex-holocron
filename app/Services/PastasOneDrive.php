@@ -9,6 +9,7 @@ use App\Models\Contato;
 use App\Models\PastaOneDrive;
 use App\Models\Processo;
 use App\Models\Qualificacao;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -106,6 +107,83 @@ class PastasOneDrive
     }
 
     /**
+     * Todas as pastas de um cliente ou processo: a atual (principal) primeiro,
+     * depois as anteriores (o cliente que passou por R019, D185, DFF049 e N137).
+     *
+     * @return Collection<int, PastaOneDrive>
+     */
+    public function pastasDe(Model $registro): Collection
+    {
+        return PastaOneDrive::query()
+            ->where('referencia_type', $registro->getMorphClass())
+            ->where('referencia_id', $registro->getKey())
+            ->whereIn('tipo', [PastaOneDrive::PRINCIPAL, PastaOneDrive::ANTERIOR])
+            ->orderByRaw('case when tipo = ? then 0 else 1 end', [PastaOneDrive::PRINCIPAL])
+            ->orderByDesc('nome')
+            ->get();
+    }
+
+    /**
+     * Associa uma pasta que já existe no OneDrive (dentro da raiz). Como atual,
+     * a atual de antes vira anterior e o código da pasta passa a ser o dela.
+     * Nada é criado nem movido no OneDrive.
+     */
+    public function associar(Model $registro, string $itemId, bool $atual, ?int $autorId = null): PastaOneDrive
+    {
+        $existente = PastaOneDrive::query()->where('item_id', $itemId)->whereIn('tipo', [PastaOneDrive::PRINCIPAL, PastaOneDrive::ANTERIOR])->first();
+
+        if ($existente !== null && ! ($existente->referencia_type === $registro->getMorphClass() && $existente->referencia_id === $registro->getKey())) {
+            throw new OneDriveException('Esta pasta já está associada a outro cliente ou processo.');
+        }
+
+        $item = $this->onedrive->dados($itemId);
+
+        if (! isset($item['folder']) || ! $this->onedrive->dentroDaRaiz($itemId)) {
+            throw new OneDriveException('Escolha uma pasta dentro da pasta raiz do escritório.');
+        }
+
+        return DB::transaction(function () use ($registro, $item, $atual, $autorId, $existente): PastaOneDrive {
+            $pasta = $existente ?? $this->gravar($registro, $atual ? PastaOneDrive::PRINCIPAL : PastaOneDrive::ANTERIOR, $item, $autorId);
+
+            return $atual ? $this->tornarAtual($pasta) : $pasta;
+        });
+    }
+
+    /**
+     * A pasta passa a ser a atual: recebe os envios e as pastas novas.
+     */
+    public function tornarAtual(PastaOneDrive $pasta): PastaOneDrive
+    {
+        return DB::transaction(function () use ($pasta): PastaOneDrive {
+            PastaOneDrive::query()
+                ->where('referencia_type', $pasta->referencia_type)
+                ->where('referencia_id', $pasta->referencia_id)
+                ->where('tipo', PastaOneDrive::PRINCIPAL)
+                ->whereKeyNot($pasta->id)
+                ->get()
+                ->each(fn (PastaOneDrive $antiga) => $antiga->update(['tipo' => PastaOneDrive::ANTERIOR]));
+
+            $pasta->update(['tipo' => PastaOneDrive::PRINCIPAL]);
+            $registro = $pasta->referencia;
+
+            if ($registro !== null && preg_match('/^([A-Z]+\d+(?:\.\d+)*)/u', mb_strtoupper($pasta->nome), $codigo) === 1) {
+                $registro->forceFill(['codigo_pasta' => $codigo[1]])->saveQuietly();
+            }
+
+            return $pasta;
+        });
+    }
+
+    /**
+     * Desfaz a associação no Holocron. A pasta continua no OneDrive.
+     */
+    public function desassociar(PastaOneDrive $pasta): void
+    {
+        $pasta->motivo_exclusao = 'Pasta desassociada (continua no OneDrive).';
+        $pasta->delete();
+    }
+
+    /**
      * Cliente antigo (Astrea): liga a uma pasta que já existe, sem criar nada
      * além das subpastas que faltarem.
      */
@@ -143,6 +221,47 @@ class PastasOneDrive
      *
      * @return list<array{id: string, nome: string, area: string}>
      */
+    /**
+     * Pastas com código (N137, D185, DFF049, R019…) em qualquer lugar até três
+     * níveis abaixo da raiz (ex.: PROCESSOS › N - NOVOS › N137 - NOME, ou
+     * D - DJURIC & DJURIC › D185 - NOME). Só desce nas pastas sem código.
+     * Guardado por 10 minutos.
+     *
+     * @return array<string, list<array{id: string, nome: string, onde: string}>> código => pastas
+     */
+    public function pastasComCodigo(bool $renovar = false): array
+    {
+        $raiz = (string) ConexaoOneDrive::atual()?->raiz_item_id;
+        $chave = 'onedrive.pastas-com-codigo.'.$raiz;
+
+        if ($renovar) {
+            cache()->forget($chave);
+        }
+
+        return cache()->remember($chave, now()->addMinutes(10), function () use ($raiz): array {
+            $porCodigo = [];
+            $fila = [[$raiz, '', 0]];
+
+            while ($fila !== []) {
+                [$pastaId, $onde, $nivel] = array_shift($fila);
+
+                foreach ($this->onedrive->filhos($pastaId) as $item) {
+                    if (! isset($item['folder'])) {
+                        continue;
+                    }
+
+                    if (preg_match('/^([A-Z]+\d+(?:\.\d+)*)(?!\d)/u', mb_strtoupper(trim($item['name'])), $codigo) === 1) {
+                        $porCodigo[$codigo[1]][] = ['id' => $item['id'], 'nome' => $item['name'], 'onde' => $onde];
+                    } elseif ($nivel < 2) {
+                        $fila[] = [$item['id'], trim($onde.' › '.$item['name'], ' ›'), $nivel + 1];
+                    }
+                }
+            }
+
+            return $porCodigo;
+        });
+    }
+
     public function pastasDeClientesExistentes(): array
     {
         $pastas = [];

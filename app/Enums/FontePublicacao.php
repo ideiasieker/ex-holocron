@@ -12,6 +12,7 @@ enum FontePublicacao: string
     case MuralTse = 'mural_tse';
     case ConsultaPje = 'consulta_pje';
     case Manual = 'manual';
+    case Astrea = 'astrea';
 
     public function rotulo(): string
     {
@@ -21,6 +22,7 @@ enum FontePublicacao: string
             self::MuralTse => 'Mural do TSE',
             self::ConsultaPje => 'Consulta PJe',
             self::Manual => 'Manual',
+            self::Astrea => 'Astrea (importado)',
         };
     }
 }

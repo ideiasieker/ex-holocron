@@ -9,9 +9,9 @@ use App\Models\Area;
 use App\Models\ConexaoOneDrive;
 use App\Models\Contato;
 use App\Models\PastaOneDrive;
+use App\Models\Qualificacao;
 use App\Services\OneDrive;
 use App\Services\PastasOneDrive;
-use App\Support\NormalizadorBusca;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -231,43 +231,111 @@ class OneDriveController extends Controller
         $termo = trim((string) $request->query('q'));
         $clientes = Contato::query()
             ->where('perfil', PerfilContato::Cliente)
-            ->whereNotIn('id', PastaOneDrive::query()->where('referencia_type', 'contato')->where('tipo', PastaOneDrive::PRINCIPAL)->select('referencia_id'))
+            ->whereNotIn('id', PastaOneDrive::query()->where('referencia_type', 'contato')->whereIn('tipo', [PastaOneDrive::PRINCIPAL, PastaOneDrive::ANTERIOR])->select('referencia_id'))
             ->when(mb_strlen($termo) >= 2, fn ($consulta) => $consulta->pesquisar($termo))
             ->orderBy('nome')
             ->paginate(25)
             ->withQueryString();
 
-        $existentes = [];
+        $porCodigo = [];
         $erro = null;
 
         if ($pastas->pronto()) {
             try {
-                $existentes = $pastas->pastasDeClientesExistentes();
+                $porCodigo = $pastas->pastasComCodigo($request->boolean('renovar'));
             } catch (OneDriveException $falha) {
                 $erro = $falha->getMessage();
             }
         }
 
         $vinculadas = PastaOneDrive::query()->pluck('item_id')->flip();
-        $livres = array_values(array_filter($existentes, fn (array $pasta): bool => ! $vinculadas->has($pasta['id'])));
+        $codigos = $this->codigosDosClientes($clientes->getCollection()->pluck('id')->all());
 
-        // Sugestão: mesmo código de pasta ou o nome do cliente dentro do nome da pasta.
-        $sugestoes = $clientes->getCollection()->mapWithKeys(function (Contato $cliente) use ($livres): array {
-            $nome = NormalizadorBusca::normalizar($cliente->nome);
-
-            return [$cliente->id => array_values(array_filter($livres, fn (array $pasta): bool => ($cliente->codigo_pasta && str_starts_with(mb_strtoupper($pasta['nome']), mb_strtoupper($cliente->codigo_pasta).' '))
-                || str_contains((string) NormalizadorBusca::normalizar($pasta['nome']), (string) $nome)))];
-        });
+        // Sugestão: as pastas com os códigos dos processos do cliente (do mais recente ao mais antigo).
+        $sugestoes = $clientes->getCollection()->mapWithKeys(fn (Contato $cliente): array => [$cliente->id => collect($codigos[$cliente->id] ?? [])
+            ->flatMap(fn (string $codigo): array => $porCodigo[$codigo] ?? [])
+            ->reject(fn (array $pasta): bool => $vinculadas->has($pasta['id']))
+            ->unique('id')->values()->all()]);
 
         return view('configuracoes.onedrive-vincular', [
             'clientes' => $clientes,
+            'codigos' => $codigos,
             'sugestoes' => $sugestoes,
-            'totalPastas' => count($existentes),
-            'pastasLivres' => count($livres),
+            'totalPastas' => collect($porCodigo)->flatten(1)->count(),
             'pronto' => $pastas->pronto(),
             'erro' => $erro,
             'termo' => $termo,
         ]);
+    }
+
+    /**
+     * Associa as pastas escolhidas na conferência, de vários clientes de uma vez.
+     */
+    public function associarLote(Request $request, PastasOneDrive $pastas): RedirectResponse
+    {
+        $dados = $request->validate([
+            'pastas' => ['required', 'array'],
+            'pastas.*' => ['array'],
+            'pastas.*.*' => ['string', 'max:200'],
+            'atual' => ['array'],
+            'atual.*' => ['nullable', 'string', 'max:200'],
+        ]);
+        $associadas = 0;
+        $falhas = [];
+
+        foreach ($dados['pastas'] as $contatoId => $itens) {
+            $contato = Contato::query()->find((int) $contatoId);
+
+            if ($contato === null) {
+                continue;
+            }
+
+            $atual = in_array($dados['atual'][$contatoId] ?? null, $itens, true) ? $dados['atual'][$contatoId] : ($itens[0] ?? null);
+
+            // A atual por último, para ela ficar como atual.
+            foreach (collect($itens)->sortBy(fn (string $item): int => $item === $atual ? 1 : 0) as $item) {
+                try {
+                    $pastas->associar($contato, $item, $item === $atual, $request->user()->id);
+                    $associadas++;
+                } catch (OneDriveException $falha) {
+                    $falhas[] = "{$contato->nome}: {$falha->getMessage()}";
+                }
+            }
+        }
+
+        return redirect()->route('configuracoes.onedrive.vincular', $request->only('q', 'page'))
+            ->with('status', "{$associadas} pastas associadas.".($falhas !== [] ? ' Não associadas: '.implode(' · ', array_slice($falhas, 0, 5)) : ''));
+    }
+
+    /**
+     * Códigos das pastas dos clientes, tirados dos processos (N137.1 → N137) e
+     * do próprio cadastro, do processo mais recente ao mais antigo.
+     *
+     * @param  list<int>  $clientes
+     * @return array<int, list<string>>
+     */
+    private function codigosDosClientes(array $clientes): array
+    {
+        $qualificacoes = Qualificacao::withTrashed()->where('representa_cliente', true)->pluck('id');
+        $codigos = [];
+
+        foreach (Contato::query()->whereIn('id', $clientes)->whereNotNull('codigo_pasta')->get(['id', 'codigo_pasta']) as $contato) {
+            $codigos[$contato->id][] = mb_strtoupper($contato->codigo_pasta);
+        }
+
+        DB::table('processo_contato')
+            ->join('processos', 'processos.id', '=', 'processo_contato.processo_id')
+            ->whereIn('processo_contato.contato_id', $clientes)
+            ->whereIn('processo_contato.qualificacao_id', $qualificacoes)
+            ->whereNotNull('processos.codigo_pasta')
+            ->whereNull('processos.deleted_at')
+            ->orderByDesc('processos.created_at')
+            ->get(['processo_contato.contato_id', 'processos.codigo_pasta'])
+            ->each(function (object $linha) use (&$codigos): void {
+                $codigos[$linha->contato_id][] = mb_strtoupper(Str::before($linha->codigo_pasta, '.'));
+            });
+
+        return array_map(fn (array $lista): array => array_values(array_unique($lista)), $codigos);
     }
 
     public function desconectar(): RedirectResponse
