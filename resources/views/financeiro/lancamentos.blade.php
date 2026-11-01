@@ -2,7 +2,7 @@
 
 <x-layouts.app titulo="Lançamentos">
     <div class="mb-4 flex flex-wrap items-end gap-3">
-        <form method="GET" action="{{ route('financeiro.lancamentos') }}" class="flex flex-wrap items-end gap-3">
+        <form method="GET" action="{{ route('financeiro.lancamentos') }}" class="flex flex-wrap items-end gap-3" x-data>
             @foreach (['modo', 'data', 'de', 'ate'] as $campo)
                 @if (request($campo))<input type="hidden" name="{{ $campo }}" value="{{ request($campo) }}">@endif
             @endforeach
@@ -13,12 +13,7 @@
                     <option value="{{ $tipo->value }}" @selected(request('tipo') === $tipo->value)>{{ $tipo->rotulo() }}</option>
                 @endforeach
             </select>
-            <select name="situacao" aria-label="Situação" class="rounded-pill bg-superficie px-3 py-2 text-sm outline-none" onchange="this.form.submit()">
-                <option value="">Todas as situações</option>
-                @foreach (\App\Enums\SituacaoLancamento::cases() as $situacao)
-                    <option value="{{ $situacao->value }}" @selected(request('situacao') === $situacao->value)>{{ $situacao->rotulo() }}</option>
-                @endforeach
-            </select>
+            <x-filtro-multiplo rotulo="Situação" nome="situacao" :opcoes="['pago' => 'Pago', 'a_pagar' => 'A pagar', 'vencido' => 'Vencidos']" :selecionadas="(array) request('situacao', [])" />
         </form>
         @can('financeiro.criar')
             <a href="{{ route('financeiro.lancamentos.novo') }}" class="ml-auto rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">+ Novo lançamento</a>

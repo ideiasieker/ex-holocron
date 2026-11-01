@@ -377,8 +377,8 @@ class ProcessoTelasTest extends TestCase
             'processo_vinculado_id' => $apenso->id, 'tipo' => 'recurso',
         ])->assertSessionHasErrors('processo_vinculado_id', null, 'vinculo');
 
-        $this->actingAs($this->advogado)->get(route('processos.index'))->assertDontSee(route('processos.show', $apenso));
-        $this->actingAs($this->advogado)->get(route('processos.index', ['apensos' => 1]))->assertSee(route('processos.show', $apenso));
+        // Apensos aparecem sempre na lista (o filtro "Mostrar apensos" foi retirado).
+        $this->actingAs($this->advogado)->get(route('processos.index'))->assertSee(route('processos.show', $apenso));
 
         $vinculo = $apenso->vinculoDeOrigem;
         $this->actingAs($this->advogado)->delete(route('processos.vinculos.destroy', [$principal, $vinculo->id]))->assertRedirect();

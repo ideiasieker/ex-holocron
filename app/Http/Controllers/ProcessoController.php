@@ -60,10 +60,14 @@ class ProcessoController extends Controller
     {
         $filtros = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
-            'tipo' => ['nullable', 'in:judicial,extrajudicial'],
-            'situacao' => ['nullable', 'in:'.collect(SituacaoProcesso::cases())->pluck('value')->implode(',')],
-            'responsavel' => ['nullable', 'integer'],
-            'area' => ['nullable', 'integer'],
+            'tipo' => ['nullable', 'array'],
+            'tipo.*' => ['in:judicial,extrajudicial'],
+            'situacao' => ['nullable', 'array'],
+            'situacao.*' => ['in:'.collect(SituacaoProcesso::cases())->pluck('value')->implode(',')],
+            'responsavel' => ['nullable', 'array'],
+            'responsavel.*' => ['integer'],
+            'area' => ['nullable', 'array'],
+            'area.*' => ['integer'],
             'importantes' => ['nullable', 'in:1'],
             'apensos' => ['nullable', 'in:1'],
             'etiqueta' => ['nullable', 'integer'],
@@ -83,19 +87,18 @@ class ProcessoController extends Controller
             ->withExists(['marcadoComoImportantePor as importante' => fn (Builder $marcacoes) => $marcacoes->whereKey($usuario->id)])
             ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->where(function (Builder $busca) use ($termo, $digitos): void {
                 $busca->pesquisar($termo)
-                    ->orWhereHas('contatos', fn (Builder $contatos) => $contatos->pesquisar($termo));
+                    ->orWhereHas('contatos', fn (Builder $contatos) => $contatos->pesquisarNomeOuPasta($termo));
 
                 if (strlen($digitos) >= 4) {
                     $busca->orWhere('numero_cnj', 'like', "%{$digitos}%");
                 }
             }))
-            ->when($filtros['tipo'] ?? null, fn (Builder $consulta, string $tipo) => $consulta->where('tipo', $tipo))
-            ->when($filtros['situacao'] ?? null, fn (Builder $consulta, string $situacao) => $consulta->where('situacao', $situacao))
-            ->when($filtros['responsavel'] ?? null, fn (Builder $consulta, $id) => $consulta->whereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereKey((int) $id)))
-            ->when($filtros['area'] ?? null, fn (Builder $consulta, $area) => $consulta->where('area_id', (int) $area))
+            // Filtros de marcação múltipla: qualquer um dos valores marcados.
+            ->when(filled($filtros['tipo'] ?? null), fn (Builder $consulta) => $consulta->whereIn('tipo', $filtros['tipo']))
+            ->when(filled($filtros['situacao'] ?? null), fn (Builder $consulta) => $consulta->whereIn('situacao', $filtros['situacao']))
+            ->when(filled($filtros['responsavel'] ?? null), fn (Builder $consulta) => $consulta->whereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereIn('users.id', $filtros['responsavel'])))
+            ->when(filled($filtros['area'] ?? null), fn (Builder $consulta) => $consulta->whereIn('area_id', $filtros['area']))
             ->when($filtros['importantes'] ?? null, fn (Builder $consulta) => $consulta->whereHas('marcadoComoImportantePor', fn (Builder $marcacoes) => $marcacoes->whereKey($usuario->id)))
-            // Apensos ficam dentro do principal; aparecem na lista só quando pedidos.
-            ->when(! ($filtros['apensos'] ?? null) && mb_strlen($termo) < 2, fn (Builder $consulta) => $consulta->whereDoesntHave('vinculoDeOrigem', fn (Builder $vinculo) => $vinculo->where('tipo', TipoVinculoProcesso::Apenso)))
             ->tap(fn (Builder $ordenavel) => $this->ordenar($ordenavel, $filtros['ordem'] ?? null, $filtros['direcao'] ?? 'asc'));
 
         // Exportação com os mesmos filtros e ordem, sem paginação (D-109). Fica na auditoria.
@@ -195,7 +198,7 @@ class ProcessoController extends Controller
             ->visiveisPara($request->user())
             ->with('contatos')
             ->where(function (Builder $busca) use ($termo, $digitos): void {
-                $busca->pesquisar($termo)->orWhereHas('contatos', fn (Builder $contatos) => $contatos->pesquisar($termo));
+                $busca->pesquisar($termo)->orWhereHas('contatos', fn (Builder $contatos) => $contatos->pesquisarNomeOuPasta($termo));
 
                 if (strlen($digitos) >= 4) {
                     $busca->orWhere('numero_cnj', 'like', "%{$digitos}%");

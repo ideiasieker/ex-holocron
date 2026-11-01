@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\FontePublicacao;
 use App\Enums\GatilhoWorkflow;
 use App\Enums\InstanciaProcesso;
 use App\Enums\NivelAcesso;
@@ -109,6 +110,16 @@ class Processo extends Model
         static::saved(function (Processo $processo): void {
             if ($processo->numero_cnj !== null && ($processo->wasRecentlyCreated || $processo->wasChanged('numero_cnj'))) {
                 app(Publicacoes::class)->vincularPendentes($processo);
+            }
+        });
+
+        // Todo processo judicial com CNJ válido entra no monitoramento DataJud (andamentos e publicações).
+        static::saved(function (Processo $processo): void {
+            if ($processo->tipo === TipoProcesso::Judicial && $processo->numero_cnj !== null) {
+                ProcessoMonitorado::withTrashed()->firstOrCreate(
+                    ['processo_id' => $processo->id],
+                    ['fonte' => FontePublicacao::Datajud, 'ativo' => true],
+                );
             }
         });
 

@@ -63,7 +63,6 @@
                 <label for="responsavel" class="mb-1 block text-sm font-medium">Responsável</label>
                 <select id="responsavel" name="responsavel" @change="$root.submit()" class="{{ $seletor }}">
                     <option value="">Todos</option>
-                    <option value="meus" @selected(($filtros['responsavel'] ?? '') === 'meus')>Meus</option>
                     @foreach ($usuarios as $usuario)
                         <option value="{{ $usuario->id }}" @selected(($filtros['responsavel'] ?? '') === (string) $usuario->id)>{{ $usuario->name }}</option>
                     @endforeach

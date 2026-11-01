@@ -154,7 +154,7 @@ class AnonimizarAstrea extends Command
                 foreach (['RG', 'CNH', 'CTPS', 'Título de eleitor', 'PIS', 'Certidão reservista'] as $coluna) {
                     $l[$coluna] = $l[$coluna] !== '' ? $f->numerify(str_repeat('#', min(11, max(5, strlen(preg_replace('/\D/', '', $l[$coluna])))))) : '';
                 }
-                foreach (['Nome da mãe' => fn () => $f->name('female'), 'Nome do pai' => fn () => $f->name('male'), 'Comentário' => fn () => $this->frase(8), 'Sites' => fn () => $f->url(), 'Empresa ou Contato na Empresa' => fn () => $f->company()] as $coluna => $gerar) {
+                foreach (['Nome da mãe' => fn () => $f->name('female'), 'Nome do pai' => fn () => $f->name('male'), 'Comentário' => fn () => $this->frase(8), 'Sites' => fn () => 'www.exemplo'.$f->numberBetween(1, 999).'.test', 'Empresa ou Contato na Empresa' => fn () => $f->company()] as $coluna => $gerar) {
                     $l[$coluna] = $l[$coluna] !== '' ? $gerar() : '';
                 }
                 if ($l['Ano de nascimento'] !== '') {

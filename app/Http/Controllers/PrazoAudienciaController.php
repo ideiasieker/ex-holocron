@@ -59,7 +59,6 @@ class PrazoAudienciaController extends Controller
                 ->orWhere(fn (Builder $doProcesso) => $porProcesso($doProcesso))))
             ->when($filtros['de'] ?? null, fn (Builder $consulta, string $de) => $consulta->whereDate('data_fim', '>=', $de))
             ->when($filtros['ate'] ?? null, fn (Builder $consulta, string $ate) => $consulta->whereDate('data_fim', '<=', $ate))
-            ->when(($filtros['responsavel'] ?? null) === 'meus', fn (Builder $consulta) => $consulta->where('responsavel_id', $usuario->id))
             ->when(is_numeric($filtros['responsavel'] ?? null), fn (Builder $consulta) => $consulta->where('responsavel_id', (int) $filtros['responsavel']))
             // Abre nos prazos abertos; "todos" mostra qualquer estado.
             ->when(($filtros['estado'] ?? 'abertos') === 'abertos', fn (Builder $consulta) => $consulta->where('estado_id', $aberto->id))
@@ -75,7 +74,6 @@ class PrazoAudienciaController extends Controller
                 ->orWhereHas('caso.contatos', fn (Builder $contatos) => $contatos->pesquisar($termo))))
             ->when($filtros['de'] ?? null, fn (Builder $consulta, string $de) => $consulta->whereDate('data_hora', '>=', $de))
             ->when($filtros['ate'] ?? null, fn (Builder $consulta, string $ate) => $consulta->whereDate('data_hora', '<=', $ate))
-            ->when(($filtros['responsavel'] ?? null) === 'meus', fn (Builder $consulta) => $consulta->whereHas('responsaveis', fn (Builder $r) => $r->whereKey($usuario->id)))
             ->when(is_numeric($filtros['responsavel'] ?? null), fn (Builder $consulta) => $consulta->whereHas('responsaveis', fn (Builder $r) => $r->whereKey((int) $filtros['responsavel'])))
             ->when(($filtros['situacao'] ?? 'designada') !== 'todas', fn (Builder $consulta) => $consulta->where('situacao', $filtros['situacao'] ?? 'designada'))
             ->orderBy('data_hora');

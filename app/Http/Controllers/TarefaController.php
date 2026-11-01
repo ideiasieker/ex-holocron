@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AcaoAuditoria;
 use App\Enums\MostrarEtiquetaEm;
 use App\Enums\PrioridadeTarefa;
 use App\Enums\SituacaoTarefa;
@@ -13,6 +14,7 @@ use App\Models\ListaTarefa;
 use App\Models\Processo;
 use App\Models\Tarefa;
 use App\Models\User;
+use App\Services\Auditoria;
 use App\Services\Tarefas;
 use App\Support\CpfCnpj;
 use App\Support\Periodo;
@@ -26,6 +28,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use LogicException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Tarefas: lista e kanban, cadastro, ficha e edição (núcleo D-42 a D-54;
@@ -35,13 +38,17 @@ class TarefaController extends Controller
 {
     public function __construct(private Tarefas $tarefas) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|StreamedResponse
     {
         $filtros = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'grupo' => ['nullable', 'in:a_concluir,concluidas,canceladas,todas'],
             'responsavel' => ['nullable', 'string', 'max:20'],
             'lista' => ['nullable', 'integer'],
+            'formato' => ['nullable', 'in:csv'],
+            'por_pagina' => ['nullable', 'in:10,25,50,100'],
+            'status' => ['nullable', 'array'],
+            'status.*' => ['in:'.collect(SituacaoTarefa::cases())->pluck('value')->implode(',')],
             'prioridade' => ['nullable', 'in:'.collect(PrioridadeTarefa::cases())->pluck('value')->implode(',')],
             'atrasadas' => ['nullable', 'in:1'],
             'etiqueta' => ['nullable', 'integer'],
@@ -77,23 +84,47 @@ class TarefaController extends Controller
             ->when($grupo === 'a_concluir', fn (Builder $busca) => $busca->whereIn('situacao', Tarefa::aConcluir()))
             ->when($grupo === 'concluidas', fn (Builder $busca) => $busca->where('situacao', SituacaoTarefa::Concluida))
             ->when($grupo === 'canceladas', fn (Builder $busca) => $busca->where('situacao', SituacaoTarefa::Cancelada))
-            ->when(($filtros['responsavel'] ?? null) === 'minhas', fn (Builder $busca) => $busca->whereHas('responsaveis', fn (Builder $r) => $r->whereKey($usuario->id)))
             ->when(is_numeric($filtros['responsavel'] ?? null), fn (Builder $busca) => $busca->whereHas('responsaveis', fn (Builder $r) => $r->whereKey((int) $filtros['responsavel'])))
             ->when($filtros['lista'] ?? null, fn (Builder $busca, $lista) => $busca->where('lista_id', (int) $lista))
+            ->when(filled($filtros['status'] ?? null), fn (Builder $busca) => $busca->whereIn('situacao', $filtros['status']))
             ->when($filtros['prioridade'] ?? null, fn (Builder $busca, string $prioridade) => $busca->where('prioridade', $prioridade))
             ->when($filtros['atrasadas'] ?? null, fn (Builder $busca) => $busca->whereIn('situacao', [SituacaoTarefa::Pendente, SituacaoTarefa::EmAndamento])->whereDate('data', '<', today()))
             ->when($periodo, fn (Builder $busca) => $busca->whereBetween('data', [$periodo['de']->toDateString(), $periodo['ate']->toDateString()]))
             ->orderBy('data')
             ->orderByRaw("case prioridade when 'urgente' then 0 when 'alta' then 1 when 'media' then 2 else 3 end");
 
+        // Exportação da lista com os filtros atuais, sem paginação. Fica na auditoria.
+        if (($filtros['formato'] ?? null) === 'csv' && $exibir !== 'kanban') {
+            app(Auditoria::class)->registrar(acao: AcaoAuditoria::Exportar, entidade: 'tarefas', dadosDepois: ['filtros' => $filtros]);
+
+            return response()->streamDownload(function () use ($consulta): void {
+                $saida = fopen('php://output', 'w');
+                fwrite($saida, "\xEF\xBB\xBF");
+                fputcsv($saida, ['Tarefa', 'Status', 'Prioridade', 'Data', 'Responsáveis', 'Processo ou caso', 'Lista'], ';');
+
+                foreach ($consulta->get() as $tarefa) {
+                    fputcsv($saida, [
+                        $tarefa->descricao,
+                        $tarefa->situacao->rotulo(),
+                        $tarefa->prioridade?->rotulo(),
+                        $tarefa->data?->format('d/m/Y'),
+                        $tarefa->responsaveis->pluck('name')->implode(', '),
+                        $tarefa->processo?->numeroCnjFormatado() ?? $tarefa->caso?->descricao,
+                        $tarefa->lista?->nome,
+                    ], ';');
+                }
+            }, 'tarefas-'.now()->format('Y-m-d-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }
+
         return view('tarefas.index', [
             // O kanban mostra até 200 tarefas; a lista pagina.
-            'tarefas' => $exibir === 'kanban' ? $consulta->limit(200)->get() : $consulta->paginate(25)->withQueryString(),
+            'tarefas' => $exibir === 'kanban' ? $consulta->limit(200)->get() : $consulta->paginate((int) ($filtros['por_pagina'] ?? 25))->withQueryString(),
             'filtros' => $filtros,
             'grupo' => $grupo,
             'exibir' => $exibir,
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'listas' => ListaTarefa::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
+            'statusOpcoes' => collect(SituacaoTarefa::cases())->mapWithKeys(fn (SituacaoTarefa $situacao): array => [$situacao->value => $situacao->rotulo()])->all(),
             'prioridades' => PrioridadeTarefa::cases(),
             'etiquetas' => Etiqueta::ativas(MostrarEtiquetaEm::Tarefa),
             'modo' => $modo,

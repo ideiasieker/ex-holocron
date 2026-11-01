@@ -51,7 +51,7 @@ class CasoController extends Controller
             ->with(['contatos', 'responsaveis', 'area', 'processo'])
             ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->where(fn (Builder $busca) => $busca
                 ->pesquisar($termo)
-                ->orWhereHas('contatos', fn (Builder $contatos) => $contatos->pesquisar($termo))))
+                ->orWhereHas('contatos', fn (Builder $contatos) => $contatos->pesquisarNomeOuPasta($termo))))
             ->when($filtros['situacao'] ?? null, fn (Builder $consulta, string $situacao) => $consulta->where('situacao', $situacao))
             ->when(($filtros['convertidos'] ?? null) === 'sim', fn (Builder $consulta) => $consulta->whereNotNull('processo_id'))
             ->when(($filtros['convertidos'] ?? null) === 'nao', fn (Builder $consulta) => $consulta->whereNull('processo_id'))
@@ -84,7 +84,7 @@ class CasoController extends Controller
         $casos = Caso::query()
             ->visiveisPara($request->user())
             ->with('contatos')
-            ->where(fn (Builder $busca) => $busca->pesquisar($termo)->orWhereHas('contatos', fn (Builder $contatos) => $contatos->pesquisar($termo)))
+            ->where(fn (Builder $busca) => $busca->pesquisar($termo)->orWhereHas('contatos', fn (Builder $contatos) => $contatos->pesquisarNomeOuPasta($termo)))
             ->latest('id')
             ->limit(10)
             ->get();

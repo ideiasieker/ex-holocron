@@ -14,6 +14,7 @@ use App\Models\Concerns\TemCodigoPublico;
 use App\Support\CpfCnpj;
 use App\Support\NomeProprio;
 use Database\Factories\ContatoFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -253,5 +254,18 @@ class Contato extends Model
     public function responsavelEspolio(): BelongsTo
     {
         return $this->belongsTo(Contato::class, 'responsavel_espolio_id');
+    }
+
+    /**
+     * Busca de processo ou caso pelo cliente: pelo nome (como em todo o sistema) ou pela pasta do cliente.
+     *
+     * @param  Builder<Contato>  $consulta
+     */
+    public function scopePesquisarNomeOuPasta(Builder $consulta, string $termo): void
+    {
+        $consulta->where(function (Builder $busca) use ($termo): void {
+            $busca->pesquisar($termo)
+                ->orWhere('codigo_pasta', 'like', '%'.addcslashes(trim($termo), '%_\\').'%');
+        });
     }
 }

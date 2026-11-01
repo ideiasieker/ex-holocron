@@ -25,7 +25,7 @@ RUN npm run build
 FROM serversideup/php:8.3-fpm-nginx AS app
 
 USER root
-RUN install-php-extensions intl bcmath
+RUN install-php-extensions intl bcmath zip
 USER www-data
 
 ENV PHP_OPCACHE_ENABLE=1

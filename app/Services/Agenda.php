@@ -34,7 +34,28 @@ class Agenda
         'tarefa' => 'Tarefas',
     ];
 
+    /**
+     * Grupos de status, comuns a todos os tipos: o filtro "Status" usa estes.
+     */
+    public const STATUS = [
+        'aberto' => 'Em aberto',
+        'concluido' => 'Concluído',
+        'cancelado' => 'Cancelado',
+    ];
+
     private const ALERTAS_DE_PRAZO = [15, 7, 3, 1];
+
+    /**
+     * Grupo de status de uma situação de evento, audiência, prazo ou tarefa.
+     */
+    public static function grupoStatus(string $situacao): string
+    {
+        return match ($situacao) {
+            'realizado', 'realizada', 'feita', 'concluida', 'cumprido' => 'concluido',
+            'cancelado', 'cancelada', 'perdido', 'redesignada' => 'cancelado',
+            default => 'aberto',
+        };
+    }
 
     private ?int $etiqueta = null;
 
@@ -53,7 +74,7 @@ class Agenda
      * @param  list<int>|null  $pessoas  só os destas pessoas (null: todos)
      * @return Collection<int, array{tipo: string, titulo: string, inicio: Carbon, dia_inteiro: bool, url: string, detalhe: string, alerta: ?string, situacao: string}>
      */
-    public function itens(User $usuario, CarbonInterface $de, CarbonInterface $ate, array $tipos, ?array $pessoas = null, string $termo = ''): Collection
+    public function itens(User $usuario, CarbonInterface $de, CarbonInterface $ate, array $tipos, ?array $pessoas = null, string $termo = '', array $status = []): Collection
     {
         $de = Carbon::parse($de)->startOfDay();
         $ate = Carbon::parse($ate)->endOfDay();
@@ -74,6 +95,10 @@ class Agenda
 
         if (in_array('tarefa', $tipos, true)) {
             $itens = $itens->concat($this->tarefas($usuario, $de, $ate, $pessoas, $termo));
+        }
+
+        if ($status !== []) {
+            $itens = $itens->filter(fn (array $item): bool => in_array($item['status'], $status, true));
         }
 
         // Dia inteiro (prazo, tarefa) antes dos horários do mesmo dia.
@@ -126,7 +151,7 @@ class Agenda
                 'url' => route('eventos.show', $evento),
                 'detalhe' => collect([$evento->local, $evento->responsaveis->pluck('name')->implode(', ')])->filter()->implode(' · '),
                 'alerta' => null,
-                'situacao' => $evento->situacao->rotulo(),
+                'situacao' => $evento->situacao->rotulo(), 'status' => self::grupoStatus($evento->situacao->value),
                 'cancelado' => $evento->situacao === SituacaoEvento::Cancelado,
             ]);
     }
@@ -160,7 +185,7 @@ class Agenda
                     $audiencia->local,
                 ])->filter()->implode(' · '),
                 'alerta' => null,
-                'situacao' => $audiencia->situacao->rotulo(),
+                'situacao' => $audiencia->situacao->rotulo(), 'status' => self::grupoStatus($audiencia->situacao->value),
                 'cancelado' => $audiencia->situacao === SituacaoAudiencia::Cancelada,
             ]);
     }
@@ -190,7 +215,7 @@ class Agenda
                 'url' => route('prazos.show', $prazo),
                 'detalhe' => collect([$prazo->processo?->numeroCnjFormatado() ?? 'Extrajudicial', $prazo->responsavel?->name])->filter()->implode(' · '),
                 'alerta' => self::alerta($prazo->data_fim),
-                'situacao' => 'Aberto',
+                'situacao' => 'Aberto', 'status' => 'aberto',
                 'cancelado' => false,
             ]);
     }
@@ -220,7 +245,7 @@ class Agenda
                 'url' => route('tarefas.show', $tarefa),
                 'detalhe' => $tarefa->responsaveis->pluck('name')->implode(', '),
                 'alerta' => $tarefa->estaAtrasada() ? 'Atrasada' : ($tarefa->data->isToday() ? 'Vence hoje' : null),
-                'situacao' => $tarefa->situacao->rotulo(),
+                'situacao' => $tarefa->situacao->rotulo(), 'status' => self::grupoStatus($tarefa->situacao->value),
                 'cancelado' => false,
             ]);
     }

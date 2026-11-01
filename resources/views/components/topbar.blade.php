@@ -1,7 +1,7 @@
 @php
     $usuario = auth()->user();
-    $naoLidas = $usuario->unreadNotifications()->count();
-    $ultimasNotificacoes = $usuario->notifications()->limit(8)->get();
+    $naoLidas = $usuario->unreadNotifications()->whereNull('arquivada_em')->count();
+    $ultimasNotificacoes = $usuario->notifications()->whereNull('arquivada_em')->limit(8)->get();
     $cronometroAtivo = app(\App\Services\Cronometro::class)->ativo($usuario);
 @endphp
 
@@ -50,16 +50,27 @@
 
     <div class="flex-1"></div>
 
-    {{-- Botão "+": criar tarefa, evento ou audiência --}}
+    {{-- Botão "+": criar processo, caso, atendimento, tarefa, evento, audiência ou contato. Linhas separam os grupos. --}}
     <div class="relative" x-data="{ aberto: false }" @click.outside="aberto = false">
         <button type="button" @click="aberto = ! aberto" class="flex size-9 items-center justify-center rounded-full bg-acento text-titulo hover:bg-acento-texto" :aria-expanded="aberto" aria-label="Criar">
             <x-icone nome="mais" />
         </button>
 
-        <div x-cloak x-show="aberto" x-transition.opacity class="absolute right-0 mt-2 w-52 rounded-card bg-superficie p-2 text-sm shadow-suave">
-            @foreach (\App\Http\Controllers\EmConstrucaoController::ATALHOS_CRIAR as $slug => $rotulo)
-                <a href="{{ route('em-construcao', $slug) }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">{{ $rotulo }}</a>
-            @endforeach
+        <div x-cloak x-show="aberto" x-transition.opacity class="absolute right-0 mt-2 w-60 rounded-card bg-superficie p-2 text-sm shadow-suave">
+            <a href="{{ route('processos.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Processo manual</a>
+            <span class="block cursor-not-allowed rounded-pill px-3 py-2 text-texto-suave" aria-disabled="true">Processo por busca automática <span class="text-xs">(em breve)</span></span>
+            <a href="{{ route('casos.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Caso</a>
+            <a href="{{ route('atendimentos.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Atendimento</a>
+
+            <hr class="my-2 border-areia">
+
+            <a href="{{ route('tarefas.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Tarefa</a>
+            <a href="{{ route('eventos.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Evento</a>
+            <a href="{{ route('audiencias.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Audiência</a>
+
+            <hr class="my-2 border-areia">
+
+            <a href="{{ route('contatos.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Contato</a>
         </div>
     </div>
 

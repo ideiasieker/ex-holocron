@@ -11,7 +11,7 @@
         <ul class="space-y-1 text-sm">
             @forelse ($conversas as $conversa)
                 <li>
-                    <a href="{{ route('mensagens.show', $conversa) }}" @class(['flex flex-wrap items-center gap-3 rounded-pill px-3 py-2 hover:bg-areia-clara', 'font-semibold' => $naoLidas->has($conversa->id)])>
+                    <a href="{{ route('mensagens.show', $conversa) }}" @class(['flex flex-wrap items-center gap-3 rounded-pill px-3 py-2 hover:bg-areia-clara', 'bg-acento-suave font-semibold text-titulo' => $naoLidas->has($conversa->id)])>
                         <span class="w-40 truncate">{{ $conversa->remetente->name }}</span>
                         <span class="min-w-64 flex-1 truncate">{{ $conversa->assunto }} <span class="font-normal text-texto-secundario">— {{ \Illuminate\Support\Str::limit($conversa->corpo, 80) }}</span></span>
                         @if ($conversa->processo)<span class="rounded-pill bg-acento-suave px-2 text-xs font-normal">{{ $conversa->processo->numeroCnjFormatado() }}</span>@endif

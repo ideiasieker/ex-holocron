@@ -93,7 +93,7 @@ class AgendaTelasTest extends TestCase
         // Filtro de tipo e de pessoa.
         $this->actingAs($this->advogado)->get(route('agenda.index', ['modo' => 'semana', 'data' => '2026-11-04', 'tipos' => ['prazo']]))
             ->assertSee('Prazo: Contestação')->assertDontSee('Reunião de equipe');
-        $this->actingAs($this->estagiario)->get(route('agenda.index', ['modo' => 'semana', 'data' => '2026-11-04', 'pessoa' => 'meus']))
+        $this->actingAs($this->estagiario)->get(route('agenda.index', ['modo' => 'semana', 'data' => '2026-11-04', 'pessoa' => (string) $this->estagiario->id]))
             ->assertSee('Ligar para o perito')->assertDontSee('Reunião de equipe');
 
         // Equipe: quem é da equipe.

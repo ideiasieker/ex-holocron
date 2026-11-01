@@ -20,6 +20,7 @@ use App\Services\RegrasRateio;
 use App\Support\Dinheiro;
 use App\Support\Periodo;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -28,6 +29,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use LogicException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Financeiro (bloco D): Lançamentos, Honorários (painel e regras de rateio)
@@ -49,11 +51,14 @@ class FinanceiroController extends Controller
             'de' => ['nullable', 'date'],
             'ate' => ['nullable', 'date', 'after_or_equal:de'],
             'tipo' => ['nullable', Rule::enum(TipoLancamento::class)],
-            'situacao' => ['nullable', Rule::enum(SituacaoLancamento::class)],
+            'situacao' => ['nullable', 'array'],
+            'situacao.*' => ['in:pago,a_pagar,vencido'],
             'q' => ['nullable', 'string', 'max:100'],
         ]);
 
         $modo = $filtros['modo'] ?? 'mes';
+        // Sem período escolhido, a lista mostra todos os lançamentos.
+        $semPeriodo = ! isset($filtros['modo']) && ! filled($filtros['de'] ?? null);
         $periodo = Periodo::calcular($modo, Carbon::parse($filtros['data'] ?? today())->startOfDay(), $filtros['de'] ?? null, $filtros['ate'] ?? null);
 
         if ($modo === 'mes') {
@@ -65,9 +70,9 @@ class FinanceiroController extends Controller
 
         $lancamentos = Lancamento::query()
             ->with(['processo:id,codigo_publico,numero_cnj,objeto', 'contato:id,codigo_publico,nome'])
-            ->whereBetween('data_competencia', [$periodo['de']->copy()->startOfDay(), $periodo['ate']->copy()->endOfDay()])
+            ->when(! $semPeriodo, fn ($consulta) => $consulta->whereBetween('data_competencia', [$periodo['de']->copy()->startOfDay(), $periodo['ate']->copy()->endOfDay()]))
             ->when($filtros['tipo'] ?? null, fn ($consulta, $tipo) => $consulta->where('tipo', $tipo))
-            ->when($filtros['situacao'] ?? null, fn ($consulta, $situacao) => $consulta->where('situacao', $situacao))
+            ->when(filled($filtros['situacao'] ?? null), fn ($consulta) => $this->porSituacaoDePagamento($consulta, $filtros['situacao']))
             ->when(mb_strlen(trim($filtros['q'] ?? '')) >= 2, fn ($consulta) => $consulta->where('descricao', 'like', '%'.trim($filtros['q']).'%'))
             ->orderByDesc('data_competencia')
             ->orderByDesc('id')
@@ -297,33 +302,132 @@ class FinanceiroController extends Controller
 
     // ---------------------------------------------------------------- Livro Caixa
 
-    public function livroCaixa(Request $request): View
+    /**
+     * Livro caixa: todos os lançamentos, em ordem de data, com busca por qualquer campo relevante
+     * (texto, nome e CPF/CNPJ do contato, número CNJ, pasta, caso, valor e datas).
+     */
+    public function livroCaixa(Request $request): View|StreamedResponse
     {
-        $filtros = $request->validate(['data' => ['nullable', 'date']]);
-        $mes = Carbon::parse($filtros['data'] ?? today())->startOfMonth();
+        $filtros = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'de' => ['nullable', 'date'],
+            'ate' => ['nullable', 'date', 'after_or_equal:de'],
+            'tipo' => ['nullable', 'in:receita,despesa'],
+            'situacao' => ['nullable', 'in:'.collect(SituacaoLancamento::cases())->pluck('value')->implode(',')],
+            'por_pagina' => ['nullable', 'in:10,25,50,100'],
+            'formato' => ['nullable', 'in:csv'],
+        ]);
 
-        $anterior = Lancamento::query()
-            ->where('situacao', SituacaoLancamento::Pago)
-            ->where('data_pagamento', '<', $mes->toDateString())
-            ->selectRaw("sum(case when tipo = 'receita' then valor else -valor end) as saldo")
-            ->value('saldo');
+        $termo = trim((string) ($filtros['q'] ?? ''));
+        $digitos = preg_replace('/\D/', '', $termo) ?? '';
+        $like = '%'.addcslashes($termo, '%_\\').'%';
+        $data = $this->dataDoTermo($termo);
+        $valor = is_numeric(str_replace(',', '.', $termo)) ? (float) str_replace(',', '.', $termo) : null;
 
-        $movimentos = Lancamento::query()
-            ->with('contato:id,nome')
-            ->where('situacao', SituacaoLancamento::Pago)
-            ->whereBetween('data_pagamento', [$mes->copy()->startOfDay(), $mes->copy()->endOfMonth()->endOfDay()])
-            ->orderBy('data_pagamento')
-            ->orderBy('id')
-            ->get();
+        $dataDoLancamento = 'coalesce(data_pagamento, data_vencimento, data_competencia)';
+
+        $consulta = Lancamento::query()
+            ->with(['contato:id,nome,cpf_cnpj', 'processo:id,numero_cnj,codigo_pasta,objeto', 'caso:id,descricao'])
+            ->when(filled($filtros['tipo'] ?? null), fn (Builder $c) => $c->where('tipo', $filtros['tipo']))
+            ->when(filled($filtros['situacao'] ?? null), fn (Builder $c) => $c->where('situacao', $filtros['situacao']))
+            ->when(filled($filtros['de'] ?? null), fn (Builder $c) => $c->whereRaw("{$dataDoLancamento} >= ?", [$filtros['de']]))
+            ->when(filled($filtros['ate'] ?? null), fn (Builder $c) => $c->whereRaw("{$dataDoLancamento} <= ?", [$filtros['ate']]))
+            ->when(mb_strlen($termo) >= 2, fn (Builder $c) => $c->where(function (Builder $busca) use ($termo, $like, $digitos, $data, $valor): void {
+                $busca->where('descricao', 'like', $like)
+                    ->orWhere('categoria', 'like', $like)
+                    ->orWhereHas('contato', fn (Builder $contato) => $contato->where(fn (Builder $nome) => $nome->pesquisar($termo)
+                        ->when(strlen($digitos) >= 3, fn (Builder $documento) => $documento->orWhere('cpf_cnpj', 'like', '%'.$digitos.'%'))))
+                    ->orWhereHas('processo', fn (Builder $processo) => $processo->where('numero_cnj', 'like', '%'.($digitos ?: $termo).'%')
+                        ->orWhere('codigo_pasta', 'like', $like)
+                        ->orWhere('objeto', 'like', $like))
+                    ->orWhereHas('caso', fn (Builder $caso) => $caso->where('descricao', 'like', $like));
+
+                if ($data !== null) {
+                    $busca->orWhereDate('data_pagamento', $data)->orWhereDate('data_vencimento', $data)->orWhereDate('data_competencia', $data);
+                }
+
+                if ($valor !== null) {
+                    $busca->orWhere('valor', $valor);
+                }
+            }))
+            ->orderByRaw("{$dataDoLancamento} asc")
+            ->orderBy('id');
+
+        $pagos = (clone $consulta)->where('situacao', SituacaoLancamento::Pago);
+
+        // Exportação com os mesmos filtros e a mesma ordem, sem paginação.
+        if (($filtros['formato'] ?? null) === 'csv') {
+            return response()->streamDownload(function () use ($consulta): void {
+                $saida = fopen('php://output', 'w');
+                fwrite($saida, "\xEF\xBB\xBF");
+                fputcsv($saida, ['Data', 'Descrição', 'Tipo', 'Contato', 'CPF/CNPJ', 'Processo', 'Caso', 'Situação', 'Valor'], ';');
+
+                foreach ($consulta->get() as $lancamento) {
+                    fputcsv($saida, [
+                        ($lancamento->data_pagamento ?? $lancamento->data_vencimento ?? $lancamento->data_competencia)?->format('d/m/Y'),
+                        $lancamento->descricao,
+                        $lancamento->tipo->rotulo(),
+                        $lancamento->contato?->nome,
+                        $lancamento->contato?->cpfCnpjFormatado(),
+                        $lancamento->processo?->numeroCnjFormatado() ?? $lancamento->processo?->codigo_pasta,
+                        $lancamento->caso?->descricao,
+                        $lancamento->situacao->rotulo(),
+                        number_format((float) $lancamento->valor, 2, ',', ''),
+                    ], ';');
+                }
+            }, 'livro-caixa-'.now()->format('Y-m-d-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }
 
         return view('financeiro.livro-caixa', [
-            'mes' => $mes,
-            'saldoAnterior' => (float) $anterior,
-            'movimentos' => $movimentos,
+            'lancamentos' => $consulta->paginate((int) ($filtros['por_pagina'] ?? 25))->withQueryString(),
+            'filtros' => $filtros,
+            'totalReceitas' => (float) (clone $pagos)->where('tipo', TipoLancamento::Receita)->sum('valor'),
+            'totalDespesas' => (float) (clone $pagos)->where('tipo', TipoLancamento::Despesa)->sum('valor'),
             'bloqueios' => Gate::allows('administrar-financeiro')
                 ? BloqueioHonorario::query()->ativos()->with(['usuario:id,name', 'processo:id,codigo_publico,numero_cnj,objeto'])->latest()->get()
                 : collect(),
         ]);
+    }
+
+    /**
+     * Data digitada no formato dd/mm/aaaa, para buscar lançamentos naquele dia.
+     */
+    /**
+     * Pago, A pagar e Vencidos, em qualquer combinação. "A pagar" são os previstos ou com pagamento informado
+     * ainda no prazo; "Vencidos" são os não pagos com vencimento anterior a hoje, mais os marcados como atrasados.
+     *
+     * @param  list<string>  $chaves
+     */
+    private function porSituacaoDePagamento(Builder $consulta, array $chaves): Builder
+    {
+        $hoje = today()->toDateString();
+        $aguardando = [SituacaoLancamento::Previsto->value, SituacaoLancamento::PagamentoInformado->value];
+
+        return $consulta->where(function (Builder $combinado) use ($chaves, $hoje, $aguardando): void {
+            foreach ($chaves as $chave) {
+                match ($chave) {
+                    'pago' => $combinado->orWhere('situacao', SituacaoLancamento::Pago->value),
+                    'a_pagar' => $combinado->orWhere(fn (Builder $aPagar) => $aPagar
+                        ->whereIn('situacao', $aguardando)
+                        ->where(fn (Builder $noPrazo) => $noPrazo->whereNull('data_vencimento')->orWhere('data_vencimento', '>=', $hoje))),
+                    'vencido' => $combinado->orWhere(fn (Builder $vencido) => $vencido
+                        ->where(fn (Builder $naoPago) => $naoPago->whereIn('situacao', $aguardando)->where('data_vencimento', '<', $hoje))
+                        ->orWhere('situacao', SituacaoLancamento::Atrasado->value)),
+                    default => null,
+                };
+            }
+        });
+    }
+
+    private function dataDoTermo(string $termo): ?string
+    {
+        if (! preg_match('/^\d{2}\/\d{2}\/\d{4}$/', $termo)) {
+            return null;
+        }
+
+        $data = Carbon::createFromFormat('d/m/Y', $termo);
+
+        return $data !== false ? $data->format('Y-m-d') : null;
     }
 
     public function liberarBloqueio(Request $request, BloqueioHonorario $bloqueio, BloqueiosHonorario $bloqueios): RedirectResponse

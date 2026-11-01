@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AcaoAuditoria;
 use App\Enums\EstadoCivil;
 use App\Enums\OrigemContato;
 use App\Enums\PerfilContato;
@@ -12,6 +13,7 @@ use App\Models\Contato;
 use App\Models\Qualificacao;
 use App\Models\Tratamento;
 use App\Models\User;
+use App\Services\Auditoria;
 use App\Services\CadastroContatos;
 use App\Services\ConflitosDeInteresse;
 use App\Support\CpfCnpj;
@@ -20,8 +22,10 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Contatos e Clientes (especificação 5 e 8.1; D37). Clientes é a mesma
@@ -31,12 +35,12 @@ class ContatoController extends Controller
 {
     public function __construct(private CadastroContatos $cadastro) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|StreamedResponse
     {
         return $this->lista($request, apenasClientes: false);
     }
 
-    public function clientes(Request $request): View
+    public function clientes(Request $request): View|StreamedResponse
     {
         Gate::authorize('clientes.acessar');
 
@@ -148,7 +152,7 @@ class ContatoController extends Controller
         ]);
     }
 
-    private function lista(Request $request, bool $apenasClientes): View
+    private function lista(Request $request, bool $apenasClientes): View|StreamedResponse
     {
         $filtros = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
@@ -157,6 +161,9 @@ class ContatoController extends Controller
             'situacao' => ['nullable', 'in:ativos,inativos,todos'],
             'ordem' => ['nullable', 'in:nome,recentes'],
             'letra' => ['nullable', 'regex:/^([a-z]|#)$/'],
+            'colunas' => ['nullable', 'array'],
+            'colunas.*' => ['in:tipo,documento,email,telefone,perfil,situacao'],
+            'formato' => ['nullable', 'in:csv'],
         ]);
 
         $consulta = $this->filtrarPorTermo(Contato::query(), (string) ($filtros['q'] ?? ''))
@@ -172,11 +179,58 @@ class ContatoController extends Controller
 
         ($filtros['ordem'] ?? 'nome') === 'recentes' ? $consulta->latest('id') : $consulta->orderBy('nome');
 
+        // Colunas exibidas: escolhidas pelo usuário na própria lista (o padrão mostra documento, e-mail, telefone e perfil).
+        $colunas = $filtros['colunas'] ?? ['documento', 'email', 'telefone', 'perfil'];
+
+        // Exportação com os filtros e a ordem atuais, sem paginação. Fica na auditoria.
+        if (($filtros['formato'] ?? null) === 'csv') {
+            app(Auditoria::class)->registrar(acao: AcaoAuditoria::Exportar, entidade: 'contatos', dadosDepois: ['filtros' => $filtros]);
+
+            return $this->exportarCsv($consulta->get(), $colunas);
+        }
+
         return view('contatos.index', [
             'contatos' => $consulta->paginate(25)->withQueryString(),
             'filtros' => $filtros,
             'apenasClientes' => $apenasClientes,
+            'colunas' => $colunas,
         ]);
+    }
+
+    /**
+     * Rótulo e valor de cada coluna da lista (tela, CSV e impressão usam os mesmos).
+     *
+     * @return array<string, array{0: string, 1: callable(Contato): ?string}>
+     */
+    public static function colunasDaLista(): array
+    {
+        return [
+            'tipo' => ['Tipo', fn (Contato $contato): string => $contato->tipo_pessoa->rotulo()],
+            'documento' => ['CPF/CNPJ', fn (Contato $contato): ?string => $contato->cpfCnpjFormatado()],
+            'email' => ['E-mail', fn (Contato $contato): ?string => $contato->emailPrincipal()],
+            'telefone' => ['Telefone', fn (Contato $contato): ?string => $contato->telefonePrincipal()?->numeroFormatado()],
+            'perfil' => ['Perfil', fn (Contato $contato): string => $contato->perfil->rotulo()],
+            'situacao' => ['Situação', fn (Contato $contato): string => $contato->ativo ? 'Ativo' : 'Inativo'],
+        ];
+    }
+
+    /**
+     * @param  Collection<int, Contato>  $contatos
+     * @param  list<string>  $colunas
+     */
+    private function exportarCsv(Collection $contatos, array $colunas): StreamedResponse
+    {
+        $definicoes = self::colunasDaLista();
+
+        return response()->streamDownload(function () use ($contatos, $colunas, $definicoes): void {
+            $saida = fopen('php://output', 'w');
+            fwrite($saida, "\xEF\xBB\xBF");
+            fputcsv($saida, ['Nome', ...array_map(fn (string $coluna): string => $definicoes[$coluna][0], $colunas)], ';');
+
+            foreach ($contatos as $contato) {
+                fputcsv($saida, [$contato->nome, ...array_map(fn (string $coluna): ?string => $definicoes[$coluna][1]($contato), $colunas)], ';');
+            }
+        }, 'contatos-'.now()->format('Y-m-d-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     /**

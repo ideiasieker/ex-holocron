@@ -1,7 +1,7 @@
 @php
     $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none';
     $modos = ['lista' => 'Lista', 'dia' => 'Dia', 'semana' => 'Semana', 'mes' => 'Mês', 'ano' => 'Ano'];
-    $base = array_filter(['modo' => $modo, 'tipos' => $filtros['tipos'] ?? null, 'pessoa' => $filtros['pessoa'] ?? null, 'q' => $filtros['q'] ?? null, 'etiqueta' => $filtros['etiqueta'] ?? null]);
+    $base = array_filter(['modo' => $modo, 'tipos' => $filtros['tipos'] ?? null, 'status' => $filtros['status'] ?? null, 'pessoa' => $filtros['pessoa'] ?? null, 'q' => $filtros['q'] ?? null, 'etiqueta' => $filtros['etiqueta'] ?? null]);
     $link = fn (array $extra) => route('agenda.index', [...$base, ...$extra]);
     // No período escolhido, anterior e próximo deslocam o intervalo inteiro.
     $duracao = (int) $de->diffInDays($ate);
@@ -71,21 +71,41 @@
             <input type="hidden" name="data" value="{{ $data->format('Y-m-d') }}">
         @endif
 
-        <fieldset class="flex flex-wrap gap-3">
-            <legend class="mb-1 text-sm font-medium">Mostrar</legend>
-            @foreach (\App\Services\Agenda::TIPOS as $chave => $rotulo)
-                <label class="flex items-center gap-2 text-sm">
-                    <input type="checkbox" name="tipos[]" value="{{ $chave }}" @checked(in_array($chave, $tipos, true)) @change="$root.submit()" class="accent-acento-forte">
-                    {{ $rotulo }}
-                </label>
-            @endforeach
-        </fieldset>
+        {{-- Filtrar por tipo e por status: listas de seleção com marcação múltipla. --}}
+        <div>
+            <span class="mb-1 block text-sm font-medium">Filtrar por</span>
+            <details class="relative">
+                <summary class="{{ $seletor }} cursor-pointer list-none">Tipo: {{ count($tipos) === count(\App\Services\Agenda::TIPOS) ? 'todos' : count($tipos).' selecionado(s)' }}</summary>
+                <div class="absolute z-10 mt-2 w-56 space-y-2 rounded-card bg-superficie p-3 text-sm shadow-suave">
+                    @foreach (\App\Services\Agenda::TIPOS as $chave => $rotulo)
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" name="tipos[]" value="{{ $chave }}" @checked(in_array($chave, $tipos, true)) @change="$root.submit()" class="accent-acento-forte">
+                            {{ $rotulo }}
+                        </label>
+                    @endforeach
+                </div>
+            </details>
+        </div>
+
+        <div>
+            <span class="mb-1 block text-sm font-medium">Status</span>
+            <details class="relative">
+                <summary class="{{ $seletor }} cursor-pointer list-none">Status: {{ $status === [] ? 'todos' : count($status).' selecionado(s)' }}</summary>
+                <div class="absolute z-10 mt-2 w-56 space-y-2 rounded-card bg-superficie p-3 text-sm shadow-suave">
+                    @foreach (\App\Services\Agenda::STATUS as $chave => $rotulo)
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" name="status[]" value="{{ $chave }}" @checked(in_array($chave, $status, true)) @change="$root.submit()" class="accent-acento-forte">
+                            {{ $rotulo }}
+                        </label>
+                    @endforeach
+                </div>
+            </details>
+        </div>
 
         <div>
             <label for="pessoa" class="mb-1 block text-sm font-medium">De quem</label>
             <select id="pessoa" name="pessoa" @change="$root.submit()" class="{{ $seletor }}">
                 <option value="">Todos</option>
-                <option value="meus" @selected(($filtros['pessoa'] ?? '') === 'meus')>Os meus</option>
                 @if ($equipes->isNotEmpty())
                     <optgroup label="Equipes">
                         @foreach ($equipes as $equipe)

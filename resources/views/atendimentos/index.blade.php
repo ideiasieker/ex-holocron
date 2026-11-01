@@ -74,58 +74,85 @@
         </div>
 
         <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold">Buscar</button></noscript>
+        <div>
+            <label for="de" class="mb-1 block text-sm font-medium">De</label>
+            <input id="de" type="date" name="de" value="{{ $filtros['de'] ?? '' }}" @change="$root.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none">
+        </div>
+        <div>
+            <label for="ate" class="mb-1 block text-sm font-medium">Até</label>
+            <input id="ate" type="date" name="ate" value="{{ $filtros['ate'] ?? '' }}" @change="$root.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none">
+        </div>
+        <div>
+            <label for="por_pagina" class="mb-1 block text-sm font-medium">Por página</label>
+            <select id="por_pagina" name="por_pagina" @change="$root.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none">
+                @foreach ([10, 25, 50, 100] as $opcao)
+                    <option value="{{ $opcao }}" @selected((int) ($filtros['por_pagina'] ?? 25) === $opcao)>{{ $opcao }}</option>
+                @endforeach
+            </select>
+        </div>
     </form>
 
     <p class="mb-3 text-sm text-texto-secundario">
         {{ $atendimentos->total() }} {{ $atendimentos->total() === 1 ? 'atendimento' : 'atendimentos' }}
     </p>
 
-    <section class="space-y-2">
-        @forelse ($atendimentos as $atendimento)
-            @php
-                $principal = $atendimento->contatos->firstWhere('pivot.principal', true) ?? $atendimento->contatos->first();
-                $outros = $atendimento->contatos->count() - 1;
-                $aceita = $atendimento->propostaAceita();
-                $ultima = $atendimento->ultimaProposta();
-            @endphp
-            <a href="{{ route('atendimentos.show', $atendimento) }}" class="block rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
-                <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
-                    <div class="w-36 text-sm">
-                        <p class="font-medium">{{ $atendimento->realizado_em?->format('d/m/Y') ?? 'Sem data' }}</p>
-                        <p class="text-texto-secundario">{{ $atendimento->realizado_em?->format('H:i') }} · {{ $atendimento->modalidade->rotulo() }}</p>
-                    </div>
-
-                    <div class="min-w-64 flex-1">
-                        <p class="font-semibold text-titulo">
+    <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
+        <table class="w-full min-w-[56rem] text-left text-sm">
+            <thead class="text-xs uppercase tracking-wide text-texto-secundario">
+                <tr>
+                    <th scope="col" class="px-4 py-3 font-medium">Data</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Contato</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Assunto</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Modalidade</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Responsáveis</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Situação</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($atendimentos as $atendimento)
+                    @php
+                        $principal = $atendimento->contatos->firstWhere('pivot.principal', true) ?? $atendimento->contatos->first();
+                        $outros = $atendimento->contatos->count() - 1;
+                        $aceita = $atendimento->propostaAceita();
+                        $ultima = $atendimento->ultimaProposta();
+                    @endphp
+                    <tr class="border-t border-borda hover:bg-areia-clara">
+                        <td class="whitespace-nowrap px-4 py-3">
+                            <a href="{{ route('atendimentos.show', $atendimento) }}" class="hover:underline">{{ $atendimento->realizado_em?->format('d/m/Y H:i') ?? 'Sem data' }}</a>
+                        </td>
+                        <td class="px-4 py-3 font-semibold text-titulo">
                             {{ $principal?->nome ?? 'Sem contato' }}
                             @if ($outros > 0)
-                                <span class="text-sm font-normal text-texto-secundario">e mais {{ $outros }}</span>
+                                <span class="text-xs font-normal text-texto-secundario">e mais {{ $outros }}</span>
                             @endif
-                        </p>
-                        <p class="text-sm text-texto-secundario">{{ \Illuminate\Support\Str::limit($atendimento->descricao, 120) }}</p>
-                    </div>
-
-                    <p class="w-48 truncate text-sm">{{ $atendimento->responsaveis->pluck('name')->implode(', ') }}</p>
-
-                    <div class="flex flex-wrap gap-2">
-                        @if ($atendimento->gravacaoPendente())
-                            <span class="rounded-pill bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800">Gravação pendente</span>
-                        @endif
-                        @if ($aceita)
-                            <span class="rounded-pill bg-acento-suave px-3 py-1 text-xs font-medium text-acento-forte">Proposta aceita</span>
-                        @elseif ($ultima?->enviada_em)
-                            <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">Proposta enviada</span>
-                        @endif
-                        @if ($atendimento->resultado)
-                            <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $atendimento->resultado->rotulo() }}</span>
-                        @endif
-                    </div>
-                </div>
-            </a>
-        @empty
-            <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhum atendimento encontrado.</p>
-        @endforelse
-    </section>
+                        </td>
+                        <td class="px-4 py-3 text-texto-secundario">{{ \Illuminate\Support\Str::limit($atendimento->descricao, 100) }}</td>
+                        <td class="px-4 py-3">{{ $atendimento->modalidade->rotulo() }}</td>
+                        <td class="px-4 py-3">{{ $atendimento->responsaveis->pluck('name')->implode(', ') ?: '—' }}</td>
+                        <td class="px-4 py-3">
+                            <div class="flex flex-wrap gap-2">
+                                @if ($atendimento->gravacaoPendente())
+                                    <span class="rounded-pill bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800">Gravação pendente</span>
+                                @endif
+                                @if ($aceita)
+                                    <span class="rounded-pill bg-acento-suave px-3 py-1 text-xs font-medium text-acento-forte">Proposta aceita</span>
+                                @elseif ($ultima?->enviada_em)
+                                    <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">Proposta enviada</span>
+                                @endif
+                                @if ($atendimento->resultado)
+                                    <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $atendimento->resultado->rotulo() }}</span>
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6" class="px-4 py-6 text-center text-texto-secundario">Nenhum atendimento encontrado.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 
     <div class="mt-6">{{ $atendimentos->links() }}</div>
 </x-layouts.app>

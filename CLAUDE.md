@@ -78,7 +78,8 @@ Documentos de referência (fonte de verdade, nesta ordem em caso de conflito):
 ## Identidade visual
 - Sem preto na interface, exceto em textos (D36). Sidebar fixa na cor areia, `#E5E5DF`. Tela de entrada no mesmo areia.
 - Acento `#A8A254` só para preenchimento. Texto oliva usa `#8A8444` ou `#6F6A32`. Nunca `#A8A254` puro como cor de texto.
-- Cards com raio 14px. Pills do menu com raio 9px. Sem linhas divisórias nem bordas duras.
+- Cards com raio 14px. Pills do menu com raio 9px. Cards e painéis sem borda dura.
+- Listas em tabela (contatos, casos, processos, atendimentos, publicações): cabeçalho com colunas, linhas separadoras finas (`border-borda`) e destaque ao passar o mouse. Decisão do administrador em 2026-10-31, mudando a regra anterior sem linhas divisórias.
 - Tokens completos em `docs/contexto-v0.2.docx`, seção 4.
 
 ## Ao trabalhar neste repositório

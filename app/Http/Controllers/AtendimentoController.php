@@ -37,6 +37,9 @@ class AtendimentoController extends Controller
             'modalidade' => ['nullable', 'in:presencial,virtual'],
             'resultado' => ['nullable', 'in:sem_resultado,'.collect(ResultadoAtendimento::cases())->pluck('value')->implode(',')],
             'gravacao' => ['nullable', 'in:pendente'],
+            'de' => ['nullable', 'date'],
+            'ate' => ['nullable', 'date', 'after_or_equal:de'],
+            'por_pagina' => ['nullable', 'in:10,25,50,100'],
         ]);
 
         $termo = trim((string) ($filtros['q'] ?? ''));
@@ -54,9 +57,11 @@ class AtendimentoController extends Controller
             ->when(($filtros['gravacao'] ?? null) === 'pendente', fn (Builder $consulta) => $consulta
                 ->where('modalidade', ModalidadeAtendimento::Virtual)
                 ->where(fn (Builder $semLink) => $semLink->whereNull('link_gravacao')->orWhere('link_gravacao', '')))
+            ->when(filled($filtros['de'] ?? null), fn (Builder $consulta) => $consulta->whereDate('realizado_em', '>=', $filtros['de']))
+            ->when(filled($filtros['ate'] ?? null), fn (Builder $consulta) => $consulta->whereDate('realizado_em', '<=', $filtros['ate']))
             ->orderByDesc('realizado_em')
             ->orderByDesc('id')
-            ->paginate(25)
+            ->paginate((int) ($filtros['por_pagina'] ?? 25))
             ->withQueryString();
 
         return view('atendimentos.index', [

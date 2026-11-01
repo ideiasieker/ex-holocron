@@ -84,6 +84,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/busca', BuscaGlobalController::class)->middleware('throttle:120,1')->name('busca');
     Route::get('/notificacoes', [NotificacaoController::class, 'index'])->name('notificacoes.index');
     Route::post('/notificacoes/lidas', [NotificacaoController::class, 'marcarTodasComoLidas'])->name('notificacoes.lidas');
+    Route::post('/notificacoes/{notificacao}/lida', [NotificacaoController::class, 'lida'])->name('notificacoes.lida');
+    Route::post('/notificacoes/{notificacao}/nao-lida', [NotificacaoController::class, 'naoLida'])->name('notificacoes.nao_lida');
+    Route::post('/notificacoes/{notificacao}/arquivar', [NotificacaoController::class, 'arquivar'])->name('notificacoes.arquivar');
+    Route::post('/notificacoes/{notificacao}/desarquivar', [NotificacaoController::class, 'desarquivar'])->name('notificacoes.desarquivar');
     Route::post('/cronometro/parar', [CronometroController::class, 'parar'])->name('cronometro.parar');
     Route::post('/cronometro/iniciar', [TimesheetController::class, 'iniciar'])->name('cronometro.iniciar');
     Route::get('/timesheet', [TimesheetController::class, 'index'])->name('timesheet.index');

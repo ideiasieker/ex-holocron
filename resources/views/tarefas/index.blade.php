@@ -67,22 +67,13 @@
             <label for="responsavel" class="mb-1 block text-sm font-medium">Responsável</label>
             <select id="responsavel" name="responsavel" @change="$root.submit()" class="{{ $seletor }}">
                 <option value="">Todos</option>
-                <option value="minhas" @selected(($filtros['responsavel'] ?? '') === 'minhas')>Minhas tarefas</option>
                 @foreach ($usuarios as $usuario)
                     <option value="{{ $usuario->id }}" @selected(($filtros['responsavel'] ?? '') === (string) $usuario->id)>{{ $usuario->name }}</option>
                 @endforeach
             </select>
         </div>
 
-        <div>
-            <label for="lista" class="mb-1 block text-sm font-medium">Lista</label>
-            <select id="lista" name="lista" @change="$root.submit()" class="{{ $seletor }}">
-                <option value="">Todas</option>
-                @foreach ($listas as $lista)
-                    <option value="{{ $lista->id }}" @selected((int) ($filtros['lista'] ?? 0) === $lista->id)>{{ $lista->nome }}</option>
-                @endforeach
-            </select>
-        </div>
+        <x-filtro-multiplo rotulo="Status" nome="status" :opcoes="$statusOpcoes" :selecionadas="$filtros['status'] ?? []" />
 
         <div>
             <label for="prioridade" class="mb-1 block text-sm font-medium">Prioridade</label>
@@ -155,19 +146,68 @@
             <p class="mt-3 text-xs text-texto-secundario">O quadro mostra as 200 primeiras. Use os filtros para ver as demais.</p>
         @endif
     @else
-        <p class="mb-3 text-sm text-texto-secundario">{{ $tarefas->total() }} {{ $tarefas->total() === 1 ? 'tarefa' : 'tarefas' }}</p>
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-sm text-texto-secundario">{{ $tarefas->total() }} {{ $tarefas->total() === 1 ? 'tarefa' : 'tarefas' }}</p>
 
-        <section class="grid gap-2">
-            @forelse ($tarefas as $tarefa)
-                <div class="relative">
-                    @include('tarefas.partes.cartao')
-                    <span class="absolute right-4 top-4 rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $tarefa->situacao->rotulo() }}</span>
-                </div>
-            @empty
-                <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhuma tarefa encontrada.</p>
-            @endforelse
-        </section>
+            <div class="flex items-center gap-2 text-sm print:hidden" x-data>
+                <form method="GET" action="{{ route('tarefas.index') }}" class="flex items-center gap-2">
+                    @foreach (request()->except(['por_pagina', 'page']) as $nome => $valor)
+                        @if (! is_array($valor))
+                            <input type="hidden" name="{{ $nome }}" value="{{ $valor }}">
+                        @endif
+                    @endforeach
+                    @foreach ((array) request()->input('status', []) as $valor)
+                        <input type="hidden" name="status[]" value="{{ $valor }}">
+                    @endforeach
+                    <label for="por_pagina" class="text-texto-secundario">Por página</label>
+                    <select id="por_pagina" name="por_pagina" @change="$el.form.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none">
+                        @foreach ([10, 25, 50, 100] as $opcao)
+                            <option value="{{ $opcao }}" @selected((int) ($filtros['por_pagina'] ?? 25) === $opcao)>{{ $opcao }}</option>
+                        @endforeach
+                    </select>
+                </form>
+                <a href="{{ request()->fullUrlWithQuery(['formato' => 'csv', 'page' => null]) }}" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave">Exportar CSV</a>
+                <button type="button" @click="window.print()" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave">Imprimir</button>
+            </div>
+        </div>
 
-        <div class="mt-6">{{ $tarefas->links() }}</div>
+        <div class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
+            <table class="w-full min-w-[56rem] text-left text-sm">
+                <thead class="text-xs uppercase tracking-wide text-texto-secundario">
+                    <tr>
+                        <th scope="col" class="px-4 py-3 font-medium">Tarefa</th>
+                        <th scope="col" class="px-4 py-3 font-medium">Status</th>
+                        <th scope="col" class="px-4 py-3 font-medium">Prioridade</th>
+                        <th scope="col" class="px-4 py-3 font-medium">Data</th>
+                        <th scope="col" class="px-4 py-3 font-medium">Responsáveis</th>
+                        <th scope="col" class="px-4 py-3 font-medium">Processo ou caso</th>
+                        <th scope="col" class="px-4 py-3 font-medium">Lista</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($tarefas as $tarefa)
+                        <tr class="border-t border-borda hover:bg-areia-clara">
+                            <td class="px-4 py-3">
+                                <a href="{{ route('tarefas.show', $tarefa) }}" class="font-semibold text-titulo hover:underline">{{ $tarefa->descricao }}</a>
+                            </td>
+                            <td class="px-4 py-3">
+                                <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $tarefa->situacao->rotulo() }}</span>
+                            </td>
+                            <td class="px-4 py-3">{{ $tarefa->prioridade?->rotulo() ?? '—' }}</td>
+                            <td class="px-4 py-3">{{ $tarefa->data?->format('d/m/Y') ?? '—' }}</td>
+                            <td class="px-4 py-3">{{ $tarefa->responsaveis->pluck('name')->implode(', ') ?: '—' }}</td>
+                            <td class="px-4 py-3">{{ $tarefa->processo?->numeroCnjFormatado() ?? $tarefa->caso?->descricao ?? '—' }}</td>
+                            <td class="px-4 py-3">{{ $tarefa->lista?->nome ?? '—' }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="px-4 py-6 text-center text-texto-secundario">Nenhuma tarefa encontrada.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-6 print:hidden">{{ $tarefas->links() }}</div>
     @endif
 </x-layouts.app>

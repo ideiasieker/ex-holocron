@@ -38,55 +38,21 @@
             >
         </div>
 
-        <div>
-            <label for="tipo" class="mb-1 block text-sm font-medium">Tipo</label>
-            <select id="tipo" name="tipo" @change="$root.submit()" class="{{ $seletor }}">
-                <option value="">Todos</option>
-                <option value="judicial" @selected(($filtros['tipo'] ?? '') === 'judicial')>Judicial</option>
-                <option value="extrajudicial" @selected(($filtros['tipo'] ?? '') === 'extrajudicial')>Extrajudicial</option>
-            </select>
-        </div>
+        <x-filtro-multiplo rotulo="Tipo" nome="tipo" :opcoes="['judicial' => 'Judicial', 'extrajudicial' => 'Extrajudicial']" :selecionadas="$filtros['tipo'] ?? []" />
 
-        <div>
-            <label for="situacao" class="mb-1 block text-sm font-medium">Situação</label>
-            <select id="situacao" name="situacao" @change="$root.submit()" class="{{ $seletor }}">
-                <option value="">Todas</option>
-                @foreach ($situacoes as $situacao)
-                    <option value="{{ $situacao->value }}" @selected(($filtros['situacao'] ?? '') === $situacao->value)>{{ $situacao->rotulo() }}</option>
-                @endforeach
-            </select>
-        </div>
+        <x-filtro-multiplo rotulo="Situação" nome="situacao" :opcoes="collect($situacoes)->mapWithKeys(fn ($s) => [$s->value => $s->rotulo()])->all()" :selecionadas="$filtros['situacao'] ?? []" />
 
-        <div>
-            <label for="responsavel" class="mb-1 block text-sm font-medium">Responsável</label>
-            <select id="responsavel" name="responsavel" @change="$root.submit()" class="{{ $seletor }}">
-                <option value="">Todos</option>
-                @foreach ($usuarios as $usuario)
-                    <option value="{{ $usuario->id }}" @selected((int) ($filtros['responsavel'] ?? 0) === $usuario->id)>{{ $usuario->name }}</option>
-                @endforeach
-            </select>
-        </div>
+        <x-filtro-multiplo rotulo="Responsável" nome="responsavel" :opcoes="$usuarios->mapWithKeys(fn ($u) => [(string) $u->id => $u->name])->all()" :selecionadas="array_map('strval', $filtros['responsavel'] ?? [])" />
 
-        <div>
-            <label for="area" class="mb-1 block text-sm font-medium">Área</label>
-            <select id="area" name="area" @change="$root.submit()" class="{{ $seletor }}">
-                <option value="">Todas</option>
-                @foreach ($areas as $area)
-                    <option value="{{ $area->id }}" @selected((int) ($filtros['area'] ?? 0) === $area->id)>{{ $area->nome }}</option>
-                @endforeach
-            </select>
-        </div>
+        <x-filtro-multiplo rotulo="Área" nome="area" :opcoes="$areas->mapWithKeys(fn ($a) => [(string) $a->id => $a->nome])->all()" :selecionadas="array_map('strval', $filtros['area'] ?? [])" />
 
         <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" />
 
-        <label class="flex items-center gap-2 pb-2 text-sm">
-            <input type="checkbox" name="importantes" value="1" @checked($filtros['importantes'] ?? false) @change="$root.submit()" class="accent-acento-forte">
-            Só meus importantes
-        </label>
-
-        <label class="flex items-center gap-2 pb-2 text-sm">
-            <input type="checkbox" name="apensos" value="1" @checked($filtros['apensos'] ?? false) @change="$root.submit()" class="accent-acento-forte">
-            Mostrar apensos
+        {{-- Só meus importantes: a mesma estrela amarela da lista. --}}
+        <label class="flex cursor-pointer items-center gap-2 pb-2 text-sm" title="Só meus importantes">
+            <input type="checkbox" name="importantes" value="1" @checked($filtros['importantes'] ?? false) @change="$root.submit()" class="peer sr-only">
+            <span class="text-lg leading-none text-texto-suave peer-checked:text-yellow-400" aria-hidden="true">★</span>
+            <span>Só meus importantes</span>
         </label>
 
         @if ($ordemAtual)
@@ -112,19 +78,14 @@
         <table class="w-full min-w-[60rem] text-left text-sm">
             <thead class="text-xs uppercase tracking-wide text-texto-secundario">
                 <tr>
-                    @foreach ($colunasOrdenaveis as $chave => $rotulo)
-                        @php
-                            $ativa = $ordemAtual === $chave;
-                            $proximaDirecao = $ativa && $direcaoAtual === 'asc' ? 'desc' : 'asc';
-                        @endphp
-                        <th scope="col" class="px-3 py-3 font-medium" @if ($ativa) aria-sort="{{ $direcaoAtual === 'asc' ? 'ascending' : 'descending' }}" @endif>
-                            <a href="{{ request()->fullUrlWithQuery(['ordem' => $chave, 'direcao' => $proximaDirecao, 'page' => null]) }}" class="inline-flex items-center gap-1 hover:text-titulo">
-                                {{ $rotulo }}
-                                <span aria-hidden="true">{{ $ativa ? ($direcaoAtual === 'asc' ? '▲' : '▼') : '↕' }}</span>
-                            </a>
-                        </th>
-                    @endforeach
-                    <th scope="col" class="px-3 py-3 font-medium">Cliente</th>
+                    <th scope="col" class="w-10 px-3 py-3"><span class="sr-only">Importante</span></th>
+                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'numero', 'rotulo' => 'Número CNJ'])
+                    <th scope="col" class="whitespace-nowrap px-3 py-3 font-medium">Cliente</th>
+                    <th scope="col" class="whitespace-nowrap px-3 py-3 font-medium">Pasta</th>
+                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'area', 'rotulo' => 'Ação'])
+                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'tribunal', 'rotulo' => 'Tribunal'])
+                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'tipo', 'rotulo' => 'Tipo'])
+                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'situacao', 'rotulo' => 'Situação'])
                     <th scope="col" class="px-3 py-3 font-medium">Responsáveis</th>
                     <th scope="col" class="px-3 py-3 font-medium">Restrições</th>
                 </tr>
@@ -135,19 +96,23 @@
                         $cliente = $processo->contatos->firstWhere('pivot.principal', true) ?? $processo->contatos->first();
                     @endphp
                     <tr class="border-t border-borda hover:bg-areia-clara">
-                        <td class="px-3 py-3 font-semibold text-titulo">
-                            <a href="{{ route('processos.show', $processo) }}" class="hover:underline">
-                                @if ($processo->importante)
-                                    <span class="text-acento-forte" title="Importante para você">★</span>
-                                @endif
-                                {{ $processo->numeroCnjFormatado() ?? 'Extrajudicial' }}
-                            </a>
+                        <td class="px-3 py-3">
+                            <form method="POST" action="{{ route('processos.importante', $processo) }}">
+                                @csrf
+                                <button type="submit"
+                                    title="{{ $processo->importante ? 'Importante para você (clique para desmarcar)' : 'Marcar como importante para você' }}"
+                                    aria-pressed="{{ $processo->importante ? 'true' : 'false' }}"
+                                    @class(['text-lg leading-none', 'text-yellow-400' => $processo->importante, 'text-texto-suave hover:text-yellow-400' => ! $processo->importante])>★</button>
+                            </form>
+                        </td>
+                        <td class="whitespace-nowrap px-3 py-3 font-semibold text-titulo">
+                            <a href="{{ route('processos.show', $processo) }}" class="hover:underline">{{ $processo->numeroCnjFormatado() ?? 'Extrajudicial' }}</a>
                             <x-etiquetas-chips :etiquetas="$processo->etiquetas" />
                         </td>
                         <td class="px-3 py-3">{{ $cliente?->nome ?? '—' }}</td>
-                        <td class="px-3 py-3">{{ $processo->tipo_acao ?? '—' }}</td>
-                        <td class="px-3 py-3">{{ $processo->tribunal ?? '—' }}</td>
+                        <td class="whitespace-nowrap px-3 py-3">{{ $processo->codigo_pasta ?? '—' }}</td>
                         <td class="px-3 py-3">{{ $processo->area?->nome ?? '—' }}</td>
+                        <td class="px-3 py-3">{{ $processo->tribunal ?? '—' }}</td>
                         <td class="px-3 py-3">{{ $processo->tipo?->rotulo() ?? '—' }}</td>
                         <td class="px-3 py-3">{{ $processo->situacao->rotulo() }}</td>
                         <td class="px-3 py-3">{{ $processo->responsaveis->pluck('name')->implode(', ') ?: '—' }}</td>
@@ -166,7 +131,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="9" class="px-3 py-6 text-center text-texto-secundario">Nenhum processo encontrado.</td>
+                        <td colspan="10" class="px-3 py-6 text-center text-texto-secundario">Nenhum processo encontrado.</td>
                     </tr>
                 @endforelse
             </tbody>

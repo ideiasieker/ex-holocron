@@ -43,7 +43,9 @@ class MensagemController extends Controller
             ->when($aba === 'enviadas', fn ($consulta) => $consulta->where(fn ($q) => $q
                 ->where('remetente_id', $usuario->id)
                 ->orWhereHas('respostas', fn ($r) => $r->where('remetente_id', $usuario->id))))
-            ->latest('id')
+            // Pela última atividade: a conversa sobe quando chega uma resposta.
+            ->orderByRaw('coalesce(respostas_max_created_at, created_at) desc')
+            ->orderByDesc('id')
             ->paginate(30)
             ->withQueryString();
 

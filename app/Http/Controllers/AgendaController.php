@@ -27,6 +27,8 @@ class AgendaController extends Controller
             'ate' => ['nullable', 'date', 'after_or_equal:de', 'before_or_equal:'.Carbon::parse($request->input('de') ?: today())->addYear()->toDateString()],
             'tipos' => ['nullable', 'array'],
             'tipos.*' => ['in:'.implode(',', array_keys(Agenda::TIPOS))],
+            'status' => ['nullable', 'array'],
+            'status.*' => ['in:'.implode(',', array_keys(Agenda::STATUS))],
             'pessoa' => ['nullable', 'string', 'max:30'],
             'q' => ['nullable', 'string', 'max:100'],
             'etiqueta' => ['nullable', 'integer'],
@@ -36,6 +38,7 @@ class AgendaController extends Controller
         $modo = ($filtros['modo'] ?? 'semana') === 'periodo' ? 'lista' : ($filtros['modo'] ?? 'semana');
         $data = Carbon::parse($filtros['data'] ?? today())->startOfDay();
         $tipos = $filtros['tipos'] ?? array_keys(Agenda::TIPOS);
+        $status = $filtros['status'] ?? [];
 
         [$de, $ate, $anterior, $proxima, $titulo] = match ($modo) {
             'dia' => [$data, $data, $data->copy()->subDay(), $data->copy()->addDay(), $data->translatedFormat('l, d \d\e F \d\e Y')],
@@ -66,7 +69,7 @@ class AgendaController extends Controller
 
         $pessoas = $this->pessoas($filtros['pessoa'] ?? null, $usuario);
         $agenda->comEtiqueta(isset($filtros['etiqueta']) ? (int) $filtros['etiqueta'] : null);
-        $itens = $agenda->itens($usuario, $de, $ate, $tipos, $pessoas, (string) ($filtros['q'] ?? ''));
+        $itens = $agenda->itens($usuario, $de, $ate, $tipos, $pessoas, (string) ($filtros['q'] ?? ''), $status);
 
         return view('agenda.index', [
             'modo' => $modo,
@@ -78,6 +81,7 @@ class AgendaController extends Controller
             'titulo' => $titulo,
             'filtros' => $filtros,
             'tipos' => $tipos,
+            'status' => $status,
             'itens' => $itens,
             'porDia' => $itens->groupBy(fn (array $item): string => $item['inicio']->format('Y-m-d')),
             'atrasados' => $modo === 'lista' && $de->isToday() ? $agenda->atrasados($usuario, $tipos, $pessoas) : collect(),
@@ -95,7 +99,6 @@ class AgendaController extends Controller
     private function pessoas(?string $filtro, User $usuario): ?array
     {
         return match (true) {
-            $filtro === 'meus' => [$usuario->id],
             is_numeric($filtro) => [(int) $filtro],
             is_string($filtro) && str_starts_with($filtro, 'equipe-') => DB::table('equipe_usuario')->where('equipe_id', (int) substr($filtro, 7))->pluck('usuario_id')->map(fn ($id): int => (int) $id)->all(),
             default => null,

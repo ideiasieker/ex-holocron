@@ -1,49 +1,137 @@
-@php
-    $real = fn ($valor): string => 'R$ '.number_format((float) $valor, 2, ',', '.');
-    $saldo = $saldoAnterior;
-@endphp
-
 <x-layouts.app titulo="Livro Caixa">
+    @php
+        $real = fn ($valor): string => 'R$ '.number_format((float) $valor, 2, ',', '.');
+        $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none';
+    @endphp
+
     @if ($errors->any())
         <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $errors->first() }}</p>
     @endif
 
-    <div class="mb-4 flex flex-wrap items-center gap-3">
-        <a href="{{ route('financeiro.livro-caixa', ['data' => $mes->copy()->subMonth()->format('Y-m-d')]) }}" class="rounded-pill bg-superficie px-3 py-2 text-sm hover:bg-acento-suave" aria-label="Mês anterior">‹</a>
-        <h2 class="font-semibold text-titulo">{{ ucfirst($mes->translatedFormat('F \d\e Y')) }}</h2>
-        <a href="{{ route('financeiro.livro-caixa', ['data' => $mes->copy()->addMonth()->format('Y-m-d')]) }}" class="rounded-pill bg-superficie px-3 py-2 text-sm hover:bg-acento-suave" aria-label="Próximo mês">›</a>
-        <p class="ml-auto text-sm">Saldo anterior: <span class="font-semibold">{{ $real($saldoAnterior) }}</span></p>
+    <form method="GET" action="{{ route('financeiro.livro-caixa') }}" class="mb-6 flex flex-wrap items-end gap-3 rounded-card bg-superficie p-4 shadow-suave print:hidden"
+        x-data="{ enviar() { const termo = this.$refs.termo.value.trim(); if (termo.length === 0 || termo.length >= 2) { this.$root.submit(); } } }">
+        <div class="min-w-64 flex-1">
+            <label for="q" class="mb-1 block text-sm font-medium">Buscar</label>
+            <input id="q" name="q" x-ref="termo" value="{{ $filtros['q'] ?? '' }}" autocomplete="off"
+                placeholder="Descrição, nome, CPF/CNPJ, processo, pasta, valor ou data (dd/mm/aaaa)"
+                @input.debounce.300ms="enviar()" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto">
+        </div>
+        <div>
+            <label for="de" class="mb-1 block text-sm font-medium">De</label>
+            <input id="de" type="date" name="de" value="{{ $filtros['de'] ?? '' }}" @change="$root.submit()" class="{{ $seletor }}">
+        </div>
+        <div>
+            <label for="ate" class="mb-1 block text-sm font-medium">Até</label>
+            <input id="ate" type="date" name="ate" value="{{ $filtros['ate'] ?? '' }}" @change="$root.submit()" class="{{ $seletor }}">
+        </div>
+        <div>
+            <label for="tipo" class="mb-1 block text-sm font-medium">Tipo</label>
+            <select id="tipo" name="tipo" @change="$root.submit()" class="{{ $seletor }}">
+                <option value="">Todos</option>
+                <option value="receita" @selected(($filtros['tipo'] ?? '') === 'receita')>Entrada</option>
+                <option value="despesa" @selected(($filtros['tipo'] ?? '') === 'despesa')>Saída</option>
+            </select>
+        </div>
+        <div>
+            <label for="situacao" class="mb-1 block text-sm font-medium">Situação</label>
+            <select id="situacao" name="situacao" @change="$root.submit()" class="{{ $seletor }}">
+                <option value="">Todas</option>
+                @foreach (\App\Enums\SituacaoLancamento::cases() as $situacao)
+                    <option value="{{ $situacao->value }}" @selected(($filtros['situacao'] ?? '') === $situacao->value)>{{ $situacao->rotulo() }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label for="por_pagina" class="mb-1 block text-sm font-medium">Por página</label>
+            <select id="por_pagina" name="por_pagina" @change="$root.submit()" class="{{ $seletor }}">
+                @foreach ([10, 25, 50, 100] as $opcao)
+                    <option value="{{ $opcao }}" @selected((int) ($filtros['por_pagina'] ?? 25) === $opcao)>{{ $opcao }}</option>
+                @endforeach
+            </select>
+        </div>
+        <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold">Buscar</button></noscript>
+    </form>
+
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-texto-secundario">
+            {{ $lancamentos->total() }} {{ $lancamentos->total() === 1 ? 'lançamento' : 'lançamentos' }}
+            · Entradas pagas: <span class="font-semibold text-titulo">{{ $real($totalReceitas) }}</span>
+            · Saídas pagas: <span class="font-semibold text-red-700">{{ $real($totalDespesas) }}</span>
+            · Saldo: <span class="font-semibold text-titulo">{{ $real($totalReceitas - $totalDespesas) }}</span>
+        </p>
+        <div class="flex items-center gap-2 text-sm print:hidden">
+            <a href="{{ request()->fullUrlWithQuery(['formato' => 'csv', 'page' => null]) }}" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave">Exportar CSV</a>
+            <button type="button" onclick="window.print()" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave">Imprimir</button>
+        </div>
     </div>
 
-    <section class="mb-6 rounded-card bg-superficie p-4 shadow-suave">
-        <ul class="space-y-1 text-sm">
-            <li class="flex gap-3 px-3 text-xs text-texto-secundario"><span class="w-24">Pago em</span><span class="flex-1">Descrição</span><span class="w-28 text-right">Entrada</span><span class="w-28 text-right">Saída</span><span class="w-32 text-right">Saldo</span></li>
-            @forelse ($movimentos as $movimento)
-                @php $entrada = $movimento->tipo === \App\Enums\TipoLancamento::Receita; $saldo += $entrada ? (float) $movimento->valor : -(float) $movimento->valor; @endphp
-                <li class="flex gap-3 rounded-pill px-3 py-2 hover:bg-areia-clara">
-                    <span class="w-24 text-texto-secundario">{{ $movimento->data_pagamento->format('d/m/Y') }}</span>
-                    <a href="{{ route('financeiro.lancamentos.show', $movimento) }}" class="flex-1 hover:underline">{{ $movimento->descricao }} <span class="text-xs text-texto-secundario">{{ $movimento->contato?->nome }}</span></a>
-                    <span class="w-28 text-right">{{ $entrada ? $real($movimento->valor) : '' }}</span>
-                    <span class="w-28 text-right text-red-700">{{ $entrada ? '' : $real($movimento->valor) }}</span>
-                    <span class="w-32 text-right font-medium">{{ $real($saldo) }}</span>
-                </li>
-            @empty
-                <li class="px-3 text-texto-suave">Nenhum pagamento no mês.</li>
-            @endforelse
-        </ul>
-        <p class="mt-4 px-3 text-right text-sm">Saldo final: <span class="font-semibold text-titulo">{{ $real($saldo) }}</span></p>
-    </section>
+    <div class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
+        <table class="w-full min-w-[60rem] text-left text-sm">
+            <thead class="text-xs uppercase tracking-wide text-texto-secundario">
+                <tr>
+                    <th scope="col" class="whitespace-nowrap px-4 py-3 font-medium">Data</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Descrição</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Contato</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Processo ou caso</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Situação</th>
+                    <th scope="col" class="px-4 py-3 text-right font-medium">Entrada</th>
+                    <th scope="col" class="px-4 py-3 text-right font-medium">Saída</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($lancamentos as $lancamento)
+                    @php
+                        $entrada = $lancamento->tipo === \App\Enums\TipoLancamento::Receita;
+                        $dataLancamento = $lancamento->data_pagamento ?? $lancamento->data_vencimento ?? $lancamento->data_competencia;
+                    @endphp
+                    <tr class="border-t border-borda hover:bg-areia-clara">
+                        <td class="whitespace-nowrap px-4 py-3">{{ $dataLancamento?->format('d/m/Y') ?? '—' }}</td>
+                        <td class="px-4 py-3">
+                            <a href="{{ route('financeiro.lancamentos.show', $lancamento) }}" class="font-semibold text-titulo hover:underline">{{ $lancamento->descricao }}</a>
+                            @if ($lancamento->categoria)
+                                <p class="text-xs text-texto-secundario">{{ $lancamento->categoria }}</p>
+                            @endif
+                        </td>
+                        <td class="px-4 py-3">
+                            {{ $lancamento->contato?->nome ?? '—' }}
+                            @if ($lancamento->contato?->cpf_cnpj)
+                                <p class="text-xs text-texto-secundario">{{ $lancamento->contato->cpfCnpjFormatado() }}</p>
+                            @endif
+                        </td>
+                        <td class="px-4 py-3">
+                            @if ($lancamento->processo)
+                                {{ $lancamento->processo->numeroCnjFormatado() ?? $lancamento->processo->codigo_pasta ?? $lancamento->processo->objeto }}
+                            @elseif ($lancamento->caso)
+                                {{ $lancamento->caso->descricao }}
+                            @else
+                                —
+                            @endif
+                        </td>
+                        <td class="px-4 py-3">{{ $lancamento->situacao->rotulo() }}</td>
+                        <td class="px-4 py-3 text-right">{{ $entrada ? $real($lancamento->valor) : '' }}</td>
+                        <td class="px-4 py-3 text-right text-red-700">{{ $entrada ? '' : $real($lancamento->valor) }}</td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="7" class="px-4 py-6 text-center text-texto-secundario">Nenhum lançamento encontrado.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-6 print:hidden">{{ $lancamentos->links() }}</div>
 
     @can('administrar-financeiro')
         {{-- Bloqueios de honorários (D20 a D25, D46) --}}
-        <section class="rounded-card bg-superficie p-6 shadow-suave">
+        <section class="mt-8 rounded-card bg-superficie p-6 shadow-suave print:hidden">
             <h2 class="mb-1 font-semibold text-titulo">Honorários bloqueados por atraso</h2>
             <p class="mb-4 text-xs text-texto-secundario">Tarefa ou prazo atrasado retém só os honorários daquele processo. Salário não é afetado. Ao liberar, os valores retidos voltam a ser pagos.</p>
             <ul class="space-y-2 text-sm">
                 @forelse ($bloqueios as $bloqueio)
                     <li class="flex flex-wrap items-center gap-3">
                         <span class="w-40 font-medium">{{ $bloqueio->usuario->name }}</span>
-                        <span class="flex-1">{{ $bloqueio->motivo->rotulo() }} · {{ $bloqueio->processo ? ($bloqueio->processo->numeroCnjFormatado() ?? $bloqueio->processo->objeto) : 'caso' }} · desde {{ $bloqueio->created_at->format('d/m/Y') }}</span>
+                        <span class="flex-1">{{ $bloqueio->motivo->rotulo() }} · {{ $bloqueio->processo ? ($bloqueio->processo->numeroCnjFormatado() ?? $bloqueio->processo->objeto) : 'caso' }}</span>
                         <form method="POST" action="{{ route('financeiro.bloqueios.liberar', $bloqueio) }}" class="flex gap-2">
                             @csrf
                             <input name="observacao" maxlength="500" placeholder="Observação (opcional)" aria-label="Observação" class="rounded-pill bg-areia-clara px-3 py-1 text-sm outline-none">

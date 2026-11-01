@@ -1,9 +1,11 @@
 @php
     $rotaLista = $apenasClientes ? 'clientes.index' : 'contatos.index';
+    $definicoes = \App\Http\Controllers\ContatoController::colunasDaLista();
+    $colunasEscolhidas = $colunas;
 @endphp
 
 <x-layouts.app :titulo="$apenasClientes ? 'Clientes' : 'Contatos'">
-    <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+    <div class="mb-6 flex flex-wrap items-start justify-between gap-4 print:hidden">
         <p class="max-w-2xl text-texto-secundario">
             @if ($apenasClientes)
                 Contatos vinculados como cliente a um caso ou processo.
@@ -21,7 +23,7 @@
     <form
         method="GET"
         action="{{ route($rotaLista) }}"
-        class="mb-6 flex flex-wrap items-end gap-3 rounded-card bg-superficie p-4 shadow-suave"
+        class="mb-6 flex flex-wrap items-end gap-3 rounded-card bg-superficie p-4 shadow-suave print:hidden"
         x-data="{ enviar() { const termo = this.$refs.termo.value.trim(); if (termo.length === 0 || termo.length >= 2) { this.$root.submit(); } } }"
     >
         <div class="min-w-64 flex-1">
@@ -76,12 +78,28 @@
             </select>
         </div>
 
+        {{-- Colunas exibidas na lista: marcação múltipla, salva na própria URL. --}}
+        <div>
+            <span class="mb-1 block text-sm font-medium">Colunas</span>
+            <details class="relative">
+                <summary class="cursor-pointer list-none rounded-pill bg-areia-clara px-3 py-2 text-sm">{{ count($colunasEscolhidas) }} exibida(s)</summary>
+                <div class="absolute z-10 mt-2 w-56 space-y-2 rounded-card bg-superficie p-3 text-sm shadow-suave">
+                    @foreach ($definicoes as $chave => [$rotulo])
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" name="colunas[]" value="{{ $chave }}" @checked(in_array($chave, $colunasEscolhidas, true)) @change="$root.submit()" class="accent-acento-forte">
+                            {{ $rotulo }}
+                        </label>
+                    @endforeach
+                </div>
+            </details>
+        </div>
+
         <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold">Buscar</button></noscript>
     </form>
 
     {{-- Índice alfabético (como no Astrea). Mantém os outros filtros. --}}
     @php $letraAtual = $filtros['letra'] ?? null; @endphp
-    <nav class="mb-6 flex flex-wrap gap-1" aria-label="Filtrar pela letra inicial">
+    <nav class="mb-6 flex flex-wrap gap-1 print:hidden" aria-label="Filtrar pela letra inicial">
         <a href="{{ route($rotaLista, request()->except('letra', 'page')) }}"
             @class(['rounded-pill px-3 py-1 text-sm', 'bg-acento font-semibold text-titulo' => $letraAtual === null, 'bg-superficie text-texto hover:bg-acento-suave' => $letraAtual !== null])>Todas</a>
         @foreach ([...range('a', 'z'), '#'] as $letra)
@@ -91,40 +109,60 @@
         @endforeach
     </nav>
 
-    <p class="mb-3 text-sm text-texto-secundario">
-        {{ $contatos->total() }} {{ $contatos->total() === 1 ? 'registro' : 'registros' }}
-    </p>
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-texto-secundario">
+            {{ $contatos->total() }} {{ $contatos->total() === 1 ? 'registro' : 'registros' }}
+        </p>
 
-    <section class="space-y-2">
-        @forelse ($contatos as $contato)
-            <a href="{{ route('contatos.show', $contato) }}" class="block rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
-                <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
-                    <div class="min-w-64 flex-1">
-                        <p @class(['font-semibold', 'text-titulo' => $contato->ativo, 'text-texto-suave' => ! $contato->ativo])>
-                            {{ $contato->nome }}
+        <div class="flex items-center gap-2 text-sm print:hidden" x-data>
+            <a href="{{ request()->fullUrlWithQuery(['formato' => 'csv', 'page' => null]) }}" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave">Exportar CSV</a>
+            <button type="button" @click="window.print()" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave">Imprimir</button>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
+        <table class="w-full min-w-[48rem] text-left text-sm">
+            <thead class="sticky top-0 bg-superficie text-xs uppercase tracking-wide text-texto-secundario">
+                <tr>
+                    <th scope="col" class="px-4 py-3 font-medium">Nome</th>
+                    @foreach ($colunasEscolhidas as $chave)
+                        <th scope="col" class="px-4 py-3 font-medium">{{ $definicoes[$chave][0] }}</th>
+                    @endforeach
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($contatos as $contato)
+                    <tr class="border-t border-borda hover:bg-areia-clara">
+                        <td class="px-4 py-3">
+                            <a href="{{ route('contatos.show', $contato) }}" @class(['font-semibold hover:underline', 'text-titulo' => $contato->ativo, 'text-texto-suave' => ! $contato->ativo])>
+                                {{ $contato->nome }}
+                            </a>
                             @if ($contato->falecido)
-                                <span class="ml-1 text-xs font-normal text-texto-secundario">(falecido)</span>
+                                <span class="ml-1 text-xs text-texto-secundario">(falecido)</span>
                             @endif
-                        </p>
-                        <p class="text-sm text-texto-secundario">
-                            {{ collect([$contato->tipo_pessoa->rotulo(), $contato->cpfCnpjFormatado() ?? 'Sem documento'])->implode(' · ') }}
-                        </p>
-                    </div>
+                        </td>
+                        @foreach ($colunasEscolhidas as $chave)
+                            <td class="px-4 py-3 {{ $chave === 'email' ? 'max-w-56 truncate' : '' }}">
+                                @if ($chave === 'perfil')
+                                    <span @class([
+                                        'rounded-pill px-3 py-1 text-xs font-medium',
+                                        'bg-acento-suave text-acento-forte' => $contato->eCliente(),
+                                        'bg-areia-clara' => ! $contato->eCliente(),
+                                    ])>{{ $contato->perfil->rotulo() }}</span>
+                                @else
+                                    {{ $definicoes[$chave][1]($contato) ?? '—' }}
+                                @endif
+                            </td>
+                        @endforeach
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="{{ count($colunasEscolhidas) + 1 }}" class="px-4 py-6 text-center text-texto-secundario">Nenhum registro encontrado.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 
-                    <p class="w-56 truncate text-sm">{{ $contato->emailPrincipal() ?? '—' }}</p>
-                    <p class="w-36 text-sm">{{ $contato->telefonePrincipal()?->numeroFormatado() ?? '—' }}</p>
-
-                    <span @class([
-                        'rounded-pill px-3 py-1 text-xs font-medium',
-                        'bg-acento-suave text-acento-forte' => $contato->eCliente(),
-                        'bg-areia-clara' => ! $contato->eCliente(),
-                    ])>{{ $contato->perfil->rotulo() }}</span>
-                </div>
-            </a>
-        @empty
-            <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhum registro encontrado.</p>
-        @endforelse
-    </section>
-
-    <div class="mt-6">{{ $contatos->links() }}</div>
+    <div class="mt-6 print:hidden">{{ $contatos->links() }}</div>
 </x-layouts.app>
