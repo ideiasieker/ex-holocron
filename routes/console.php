@@ -36,3 +36,24 @@ Schedule::command('emails:sincronizar')
     ->timezone('America/Sao_Paulo')
     ->withoutOverlapping()
     ->onOneServer();
+
+// Resumo por e-mail às 18h: agenda e audiências de amanhã, e tarefas designadas ainda não enviadas.
+Schedule::command('emails:resumo fim-do-dia')
+    ->dailyAt('18:00')
+    ->timezone('America/Sao_Paulo')
+    ->withoutOverlapping()
+    ->onOneServer();
+
+// Resumo por e-mail às 07h: tarefas designadas depois das 18h e as publicações do dia.
+Schedule::command('emails:resumo manha')
+    ->dailyAt('07:00')
+    ->timezone('America/Sao_Paulo')
+    ->withoutOverlapping()
+    ->onOneServer();
+
+// Leitura das publicações em horário aleatório na madrugada (sorteado todo dia às 00h05).
+Schedule::command('publicacoes:agendar-coleta')
+    ->dailyAt('00:05')
+    ->timezone('America/Sao_Paulo')
+    ->withoutOverlapping()
+    ->onOneServer();

@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\Audiencias;
 use App\Services\Remarcacoes;
 use App\Services\Tarefas;
+use App\Support\AvisosAgenda;
 use App\Support\TarefasDaAudiencia;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
@@ -147,6 +148,7 @@ class AudienciaController extends Controller
 
         $audiencia->update(['orgao' => $dados['orgao'] ?? null, 'observacoes' => $dados['observacoes'] ?? null]);
         $audiencia->responsaveis()->sync(array_map('intval', $dados['responsaveis']));
+        AvisosAgenda::agenda($audiencia, false, $request->user());
         Etiqueta::sincronizar($audiencia, $request);
 
         return redirect()->route('audiencias.show', $audiencia)->with('status', 'Audiência atualizada.');

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\SituacaoAudiencia;
 use App\Models\Audiencia;
 use App\Models\User;
+use App\Support\AvisosAgenda;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -50,6 +51,9 @@ class Audiencias
                     'criado_por' => $autor->id,
                 ]);
                 $audiencia->responsaveis()->sync($responsaveis);
+                if ($i === 0) {
+                    AvisosAgenda::agenda($audiencia, true, $autor);
+                }
                 $criadas->push($audiencia);
             }
 

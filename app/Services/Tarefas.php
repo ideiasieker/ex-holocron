@@ -18,6 +18,7 @@ use App\Models\TarefaComentario;
 use App\Models\User;
 use App\Notifications\TarefaAguardandoConferencia;
 use App\Support\Avisos;
+use App\Support\AvisosAgenda;
 use App\Support\Gatilhos;
 use App\Support\Mencoes;
 use App\Support\NormalizadorBusca;
@@ -65,6 +66,7 @@ class Tarefas
             ]);
 
             $tarefa->responsaveis()->sync($responsaveis);
+            AvisosAgenda::designarTarefa($tarefa, $responsaveis, $autor);
 
             return $tarefa;
         });
@@ -302,9 +304,15 @@ class Tarefas
             throw new LogicException('A tarefa precisa de pelo menos um responsável (núcleo D-42).');
         }
 
-        return DB::transaction(function () use ($tarefa, $dados, $responsaveis): Tarefa {
+        $anteriores = $tarefa->responsaveis()->pluck('users.id')->map(fn ($id): int => (int) $id)->all();
+
+        return DB::transaction(function () use ($tarefa, $dados, $responsaveis, $anteriores): Tarefa {
             $tarefa->update($dados);
             $tarefa->responsaveis()->sync($responsaveis);
+
+            if ($autorAtual = auth()->user()) {
+                AvisosAgenda::designarTarefa($tarefa, array_values(array_diff($responsaveis, $anteriores)), $autorAtual);
+            }
 
             return $tarefa;
         });

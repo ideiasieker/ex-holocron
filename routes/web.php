@@ -16,6 +16,7 @@ use App\Http\Controllers\BuscaGlobalController;
 use App\Http\Controllers\CasoController;
 use App\Http\Controllers\CasoFichaController;
 use App\Http\Controllers\Configuracoes\CaixaEmailController;
+use App\Http\Controllers\Configuracoes\ConfiguracaoEmailController;
 use App\Http\Controllers\Configuracoes\CorrecoesAstreaController;
 use App\Http\Controllers\Configuracoes\ImportacaoAstreaController;
 use App\Http\Controllers\Configuracoes\ListaAuxiliarController;
@@ -362,6 +363,14 @@ Route::middleware('auth')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::post('/analisar', 'analisar')->name('analisar');
             Route::post('/aplicar', 'aplicar')->name('aplicar');
+        });
+
+    // E-mail transacional do escritório (cópias das notificações): configuração das variáveis (só administradores).
+    Route::middleware('can:configuracoes.editar')->prefix('configuracoes/integracoes/email-transacional')->name('configuracoes.email-transacional.')
+        ->controller(ConfiguracaoEmailController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'salvar')->name('salvar');
+            Route::post('/testar', 'testar')->name('testar');
         });
 
     // Configurações › Integrações › E-mail: caixas reais e aliases (D28).

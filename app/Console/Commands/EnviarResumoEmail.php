@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Mail\ResumoDiario;
+use App\Models\User;
+use App\Services\Email\EmailTransacional;
+use App\Support\ResumoEmail;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
+
+/**
+ * Envia o resumo por e-mail: fim-do-dia (18h) ou manha (07h), para quem recebe cópia.
+ */
+#[Signature('emails:resumo {periodo : fim-do-dia ou manha}')]
+#[Description('Envia o resumo por e-mail (18h: fim-do-dia; 07h: manha)')]
+class EnviarResumoEmail extends Command
+{
+    public function handle(EmailTransacional $transacional): int
+    {
+        $periodo = (string) $this->argument('periodo');
+
+        if (! in_array($periodo, [ResumoEmail::FIM_DO_DIA, ResumoEmail::MANHA], true)) {
+            $this->error('Período inválido.');
+
+            return self::FAILURE;
+        }
+
+        if (! $transacional->configurado()) {
+            $this->warn('E-mail transacional não configurado: nada enviado.');
+
+            return self::SUCCESS;
+        }
+
+        $assunto = $periodo === ResumoEmail::FIM_DO_DIA ? 'Resumo de amanhã' : 'Resumo da manhã';
+        [$endereco, $nome] = $transacional->remetente();
+        $enviados = 0;
+
+        User::query()->where('ativo', true)->whereHas('emailsAdicionais', fn ($q) => $q->where('receber_copia', true))->get()
+            ->each(function (User $usuario) use ($periodo, $assunto, $transacional, $endereco, $nome, &$enviados): void {
+                $secoes = ResumoEmail::secoes($usuario, $periodo);
+
+                if ($secoes === []) {
+                    return;
+                }
+
+                $destinos = $usuario->emailsAdicionais()->where('receber_copia', true)->pluck('email')->all();
+
+                try {
+                    Mail::mailer($transacional->preparar())->to($destinos)->send(new ResumoDiario($assunto, $secoes, $endereco, $nome));
+                    ResumoEmail::marcarTarefasEnviadas($usuario);
+                    $enviados++;
+                } catch (Throwable $erro) {
+                    $this->error("Falha com {$usuario->name}: ".mb_substr($erro->getMessage(), 0, 120));
+                }
+            });
+
+        $this->info("Resumo {$periodo}: {$enviados} envio(s).");
+
+        return self::SUCCESS;
+    }
+}

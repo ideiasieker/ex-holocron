@@ -9,6 +9,7 @@ use App\Models\Etiqueta;
 use App\Models\Evento;
 use App\Models\Processo;
 use App\Models\User;
+use App\Support\AvisosAgenda;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -56,6 +57,7 @@ class EventoController extends Controller
         $evento = DB::transaction(function () use ($dados, $responsaveis, $request): Evento {
             $evento = Evento::create([...$dados, 'criado_por' => $request->user()->id]);
             $evento->responsaveis()->sync($responsaveis);
+            AvisosAgenda::agenda($evento, true, $request->user());
             Etiqueta::sincronizar($evento, $request);
 
             return $evento;
@@ -91,6 +93,7 @@ class EventoController extends Controller
         DB::transaction(function () use ($evento, $dados, $responsaveis, $request): void {
             $evento->update($dados);
             $evento->responsaveis()->sync($responsaveis);
+            AvisosAgenda::agenda($evento, false, $request->user());
             Etiqueta::sincronizar($evento, $request);
         });
 

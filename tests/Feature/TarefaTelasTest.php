@@ -206,7 +206,7 @@ class TarefaTelasTest extends TestCase
         $this->assertEqualsCanonicalizing([$this->estagiario->id, $this->advogado->id], $comentario->mencionados);
 
         // Só a mencionada é avisada (o autor não), com link para o comentário.
-        $aviso = $this->estagiario->notifications()->sole();
+        $aviso = $this->estagiario->notifications()->where('data->tipo', 'mencao')->sole();
         $this->assertSame('mencao', $aviso->data['tipo']);
         $this->assertStringContainsString('#comentario-'.$comentario->id, $aviso->data['url']);
         $this->assertSame(0, $this->advogado->notifications()->count());
