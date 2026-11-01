@@ -9,6 +9,7 @@ use App\Models\CaixaEmail;
 use App\Models\ContatoEmail;
 use App\Models\EmailSincronizado;
 use App\Models\EnderecoEmail;
+use App\Models\MensagemAnexo;
 use App\Models\MensagemInterna;
 use App\Models\PastaOneDrive;
 use App\Models\Processo;
@@ -27,6 +28,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Mensagens › Internas (G2; D26 a D28). Cada conversa começa numa mensagem e
@@ -353,6 +355,85 @@ class MensagemController extends Controller
     }
 
     /**
+     * Confere os arquivos do OneDrive escolhidos para uma mensagem interna: só pastas que o usuário pode ver.
+     *
+     * @param  list<string>  $ids
+     * @return list<array{id: string, nome: string, tamanho: int}>
+     */
+    private function anexosInternos(User $usuario, array $ids, OneDrive $onedrive, AcessoArquivos $acesso): array
+    {
+        $limiteArquivo = 10 * 1024 * 1024;
+        $limiteTotal = 20 * 1024 * 1024;
+        $total = 0;
+        $lista = [];
+
+        foreach (array_unique($ids) as $id) {
+            $dados = $onedrive->dados($id);
+
+            if (isset($dados['folder'])) {
+                throw new RuntimeException('"'.$dados['name'].'" é uma pasta, não um arquivo.');
+            }
+
+            $pastaPai = $dados['parentReference']['id'] ?? null;
+
+            if (! $acesso->veTudo($usuario) && ($pastaPai === null || $acesso->caminho($usuario, $pastaPai) === null)) {
+                throw new RuntimeException('Você não tem acesso ao arquivo "'.$dados['name'].'".');
+            }
+
+            $tamanho = (int) ($dados['size'] ?? 0);
+
+            if ($tamanho > $limiteArquivo || $total + $tamanho > $limiteTotal) {
+                throw new RuntimeException('Anexos grandes demais: até 10 MB por arquivo e 20 MB no total.');
+            }
+
+            $total += $tamanho;
+            $lista[] = ['id' => $id, 'nome' => (string) $dados['name'], 'tamanho' => $tamanho];
+        }
+
+        return $lista;
+    }
+
+    /**
+     * Baixa um anexo de mensagem interna. Quem vê a mensagem baixa, desde que possa ver a pasta do arquivo.
+     */
+    public function baixarAnexoInterno(Request $request, MensagemAnexo $anexo, OneDrive $onedrive, AcessoArquivos $acesso): StreamedResponse
+    {
+        $usuario = $request->user();
+        abort_unless($anexo->mensagem !== null && $anexo->mensagem->visivelPara($usuario), 404);
+
+        $dados = $onedrive->dados($anexo->onedrive_item_id);
+        $pastaPai = $dados['parentReference']['id'] ?? null;
+
+        if (! $acesso->veTudo($usuario) && ($pastaPai === null || $acesso->caminho($usuario, $pastaPai) === null)) {
+            abort(403, 'Você não tem acesso à pasta deste arquivo.');
+        }
+
+        $conteudo = $onedrive->baixar($anexo->onedrive_item_id);
+
+        return response()->streamDownload(function () use ($conteudo): void {
+            echo $conteudo;
+        }, $anexo->nome);
+    }
+
+    /**
+     * Grava os anexos confirmados na mensagem (ou resposta).
+     *
+     * @param  list<array{id: string, nome: string, tamanho: int}>  $anexos
+     */
+    private function gravarAnexosInternos(MensagemInterna $mensagem, array $anexos, User $autor): void
+    {
+        foreach ($anexos as $anexo) {
+            MensagemAnexo::query()->create([
+                'mensagem_interna_id' => $mensagem->id,
+                'onedrive_item_id' => $anexo['id'],
+                'nome' => $anexo['nome'],
+                'tamanho' => $anexo['tamanho'],
+                'criado_por' => $autor->id,
+            ]);
+        }
+    }
+
+    /**
      * @return list<string>
      */
     private function listaDeEnderecos(string $texto): array
@@ -383,7 +464,7 @@ class MensagemController extends Controller
         return view('mensagens.form', ['usuarios' => User::query()->where('ativo', true)->whereKeyNot(auth()->id())->orderBy('name')->get(['id', 'name'])]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, OneDrive $onedrive, AcessoArquivos $acesso): RedirectResponse
     {
         $dados = $request->validate([
             'destinatarios' => ['required', 'array', 'min:1'],
@@ -391,7 +472,15 @@ class MensagemController extends Controller
             'assunto' => ['required', 'string', 'max:255'],
             'corpo' => ['required', 'string', 'max:20000'],
             'processo_id' => ['nullable', 'integer', 'exists:processos,id'],
+            'anexos_onedrive' => ['nullable', 'array', 'max:10'],
+            'anexos_onedrive.*' => ['string', 'max:200'],
         ]);
+
+        try {
+            $anexos = $this->anexosInternos($request->user(), $dados['anexos_onedrive'] ?? [], $onedrive, $acesso);
+        } catch (RuntimeException $erro) {
+            return back()->withErrors(['anexos' => $erro->getMessage()])->withInput();
+        }
 
         $mensagem = MensagemInterna::create([
             'remetente_id' => $request->user()->id,
@@ -400,6 +489,7 @@ class MensagemController extends Controller
             'processo_id' => $dados['processo_id'] ?? null,
         ]);
         $this->entregar($mensagem, $dados['destinatarios'], $request->user());
+        $this->gravarAnexosInternos($mensagem, $anexos, $request->user());
 
         return redirect()->route('mensagens.show', $mensagem)->with('status', 'Mensagem enviada.');
     }
@@ -433,9 +523,9 @@ class MensagemController extends Controller
         return view('mensagens.show', ['raiz' => $raiz->load('processo'), 'mensagens' => $mensagens, 'sugestao' => $sugestao, 'participa' => $participa]);
     }
 
-    public function responder(Request $request, MensagemInterna $mensagem): RedirectResponse
+    public function responder(Request $request, MensagemInterna $mensagem, OneDrive $onedrive, AcessoArquivos $acesso): RedirectResponse
     {
-        $dados = $request->validate(['corpo' => ['required', 'string', 'max:20000']]);
+        $dados = $request->validate(['corpo' => ['required', 'string', 'max:20000'], 'anexos_onedrive' => ['nullable', 'array', 'max:10'], 'anexos_onedrive.*' => ['string', 'max:200']]);
         $usuario = $request->user();
         $raiz = $mensagem->resposta_a_id ? MensagemInterna::query()->findOrFail($mensagem->resposta_a_id) : $mensagem;
         $conversa = MensagemInterna::query()->with('destinatarios:id')->whereKey($raiz->id)->orWhere('resposta_a_id', $raiz->id)->get();
@@ -444,8 +534,15 @@ class MensagemController extends Controller
         $participantes = $conversa->flatMap(fn (MensagemInterna $item) => [$item->remetente_id, ...$item->destinatarios->pluck('id')])->unique();
         abort_unless($participantes->contains($usuario->id), 403);
 
+        try {
+            $anexos = $this->anexosInternos($usuario, $dados['anexos_onedrive'] ?? [], $onedrive, $acesso);
+        } catch (RuntimeException $erro) {
+            return back()->withErrors(['anexos' => $erro->getMessage()]);
+        }
+
         $resposta = MensagemInterna::create(['remetente_id' => $usuario->id, 'assunto' => $raiz->assunto, 'corpo' => $dados['corpo'], 'resposta_a_id' => $raiz->id, 'processo_id' => $raiz->processo_id]);
         $this->entregar($resposta, $participantes->reject(fn (int $id): bool => $id === $usuario->id)->values()->all(), $usuario);
+        $this->gravarAnexosInternos($resposta, $anexos, $usuario);
 
         return redirect()->route('mensagens.show', $raiz)->with('status', 'Resposta enviada.');
     }

@@ -68,4 +68,12 @@ class MensagemInterna extends Model
     {
         return $this->hasMany(MensagemInterna::class, 'resposta_a_id');
     }
+
+    /**
+     * @return HasMany<MensagemAnexo, $this>
+     */
+    public function anexos(): HasMany
+    {
+        return $this->hasMany(MensagemAnexo::class, 'mensagem_interna_id');
+    }
 }

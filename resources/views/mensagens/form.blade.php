@@ -18,6 +18,7 @@
         <div><label for="assunto" class="mb-1 block text-sm font-medium">Assunto</label><input id="assunto" name="assunto" value="{{ old('assunto') }}" required maxlength="255" class="{{ $campo }}"></div>
         <div><label for="corpo" class="mb-1 block text-sm font-medium">Mensagem</label><textarea id="corpo" name="corpo" rows="8" required maxlength="20000" class="{{ $campo }} rounded-card">{{ old('corpo') }}</textarea></div>
         <x-seletor-contato nome="processo_id" rotulo="Processo (opcional)" :url="route('processos.buscar')" vazio="Nenhum processo encontrado." />
-        <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Enviar</button>
+        <x-anexos-onedrive />
+    <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Enviar</button>
     </form>
 </x-layouts.app>

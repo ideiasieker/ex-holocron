@@ -16,6 +16,9 @@
             <article class="rounded-card bg-superficie p-5 shadow-suave">
                 <p class="mb-2 text-xs text-texto-secundario"><span class="font-medium text-texto">{{ $mensagem->remetente->name }}</span> para {{ $mensagem->destinatarios->pluck('name')->implode(', ') }} · {{ $mensagem->created_at->format('d/m/Y H:i') }}</p>
                 <div class="whitespace-pre-line text-sm">{{ $mensagem->corpo }}</div>
+                @foreach ($mensagem->anexos as $anexo)
+                    <p class="mt-1 text-sm">📎 <a href="{{ route('mensagens.anexo', $anexo) }}" class="text-acento-forte hover:underline">{{ $anexo->nome }}</a></p>
+                @endforeach
             </article>
         @endforeach
     </div>
@@ -23,6 +26,7 @@
     @if ($participa)
         <form method="POST" action="{{ route('mensagens.responder', $raiz) }}" class="mt-4 space-y-3 rounded-card bg-superficie p-5 shadow-suave">
             @csrf
+            <x-anexos-onedrive />
             <textarea name="corpo" rows="4" required maxlength="20000" placeholder="Responder a todos" aria-label="Resposta" class="block w-full rounded-card bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto"></textarea>
             <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Responder</button>
         </form>

@@ -111,6 +111,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('/mensagens')->name('mensagens.')->controller(MensagemController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/nova', 'create')->name('create');
+        Route::get('/anexos/{anexo}', 'baixarAnexoInterno')->whereNumber('anexo')->name('anexo');
         Route::get('/email/novo', 'novoEmail')->name('email.novo');
         Route::get('/email/anexos-onedrive', 'anexosOneDrive')->name('email.anexos');
         Route::post('/email/documento', 'uploadDocumento')->name('email.documento');
