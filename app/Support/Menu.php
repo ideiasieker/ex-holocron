@@ -180,6 +180,7 @@ class Menu
                     ['rotulo' => 'Livro Caixa', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.livro-caixa'],
                     ['rotulo' => 'Honorários', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.honorarios'],
                     ['rotulo' => 'Lançamentos', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.lancamentos'],
+                    ['rotulo' => 'Contratos', 'modulo' => Modulo::Financeiro, 'rota' => 'contratos.index'],
                 ],
             ],
             [

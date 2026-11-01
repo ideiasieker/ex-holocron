@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Caso;
+use App\Models\Contato;
+use App\Models\Contrato;
+use App\Models\Processo;
+use App\Services\Contratos;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
+
+/**
+ * Contratos e procurações: cadastro do plano de pagamento e registro da assinatura, que gera os lançamentos.
+ */
+class ContratoController extends Controller
+{
+    public function __construct(private Contratos $contratos) {}
+
+    public function index(): View
+    {
+        return view('contratos.index', [
+            'contratos' => Contrato::query()->with('contato:id,nome')->latest('id')->paginate(30),
+        ]);
+    }
+
+    public function create(Request $request): View
+    {
+        Gate::authorize('financeiro.criar');
+
+        return view('contratos.form', [
+            'contatos' => Contato::query()->orderBy('nome')->limit(500)->get(['id', 'nome']),
+            'processos' => Processo::query()->visiveisPara($request->user())->with('contatos:id,nome')->latest('id')->limit(300)->get(),
+            'casos' => Caso::query()->visiveisPara($request->user())->latest('id')->limit(300)->get(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        Gate::authorize('financeiro.criar');
+
+        $dados = $request->validate([
+            'contato_id' => ['required', 'integer', 'exists:contatos,id'],
+            'tipo' => ['required', 'in:contrato,procuracao'],
+            'valor_inicial' => ['nullable', 'numeric', 'min:0'],
+            'valor_parcela' => ['nullable', 'numeric', 'min:0'],
+            'quantidade_parcelas' => ['nullable', 'integer', 'min:0', 'max:60'],
+            'processos' => ['nullable', 'array'],
+            'processos.*' => ['integer', 'exists:processos,id'],
+            'casos' => ['nullable', 'array'],
+            'casos.*' => ['integer', 'exists:casos,id'],
+        ]);
+
+        if (empty($dados['processos']) && empty($dados['casos'])) {
+            return back()->withErrors(['processos' => 'Vincule o contrato a pelo menos um processo ou caso.'])->withInput();
+        }
+
+        $contrato = Contrato::query()->create([
+            'contato_id' => $dados['contato_id'],
+            'tipo' => $dados['tipo'],
+            'situacao' => Contrato::GERADO,
+            'valor_inicial' => $dados['valor_inicial'] ?? null,
+            'valor_parcela' => $dados['valor_parcela'] ?? null,
+            'quantidade_parcelas' => $dados['quantidade_parcelas'] ?? 0,
+        ]);
+        $contrato->processos()->sync($dados['processos'] ?? []);
+        $contrato->casos()->sync($dados['casos'] ?? []);
+
+        return redirect()->route('contratos.index')->with('status', 'Contrato cadastrado. Registre a assinatura quando o documento assinado voltar.');
+    }
+
+    /**
+     * Registra a assinatura do cliente e gera a inicial e as parcelas no Financeiro.
+     */
+    public function assinar(Request $request, Contrato $contrato): RedirectResponse
+    {
+        Gate::authorize('financeiro.criar');
+
+        $dados = $request->validate(['data_assinatura' => ['required', 'date']]);
+        $this->contratos->registrarAssinatura($contrato, Carbon::parse($dados['data_assinatura']), $request->user());
+
+        return redirect()->route('contratos.index')->with('status', 'Assinatura registrada e lançamentos gerados no Financeiro.');
+    }
+}

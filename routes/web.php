@@ -21,6 +21,7 @@ use App\Http\Controllers\Configuracoes\OabMonitoradaController;
 use App\Http\Controllers\Configuracoes\OneDriveController;
 use App\Http\Controllers\Configuracoes\SistemaController;
 use App\Http\Controllers\ContatoController;
+use App\Http\Controllers\ContratoController;
 use App\Http\Controllers\CronometroController;
 use App\Http\Controllers\DocumentoController;
 use App\Http\Controllers\EmConstrucaoController;
@@ -293,6 +294,15 @@ Route::middleware('auth')->group(function () {
         Route::post('/fluxos/{regra}/alternar', 'alternarFluxo')->name('fluxos.alternar');
         Route::get('/whatsapp', 'whatsapp')->name('whatsapp');
     });
+    // Contratos e procurações: cadastro e registro da assinatura (gera lançamentos no Financeiro).
+    Route::middleware(['auth', 'can:financeiro.acessar'])->prefix('/contratos')->name('contratos.')
+        ->controller(ContratoController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/novo', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::post('/{contrato}/assinatura', 'assinar')->whereNumber('contrato')->name('assinar');
+        });
+
     // Revisão da importação do Astrea (só administrador; o controller confere).
     Route::middleware('can:configuracoes.editar')->prefix('/configuracoes/importacao-astrea')->name('configuracoes.importacao-astrea.')
         ->controller(ImportacaoAstreaController::class)->group(function () {
