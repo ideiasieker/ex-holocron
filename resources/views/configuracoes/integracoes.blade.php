@@ -20,9 +20,19 @@
             <h2 class="mb-1 font-semibold text-titulo">Correções do Astrea</h2>
             <p class="text-sm text-texto-secundario">Envie o plano de correções, veja a prévia e aplique só o aprovado. Só administradores.</p>
         </a>
-        <div class="rounded-card bg-superficie p-6 opacity-70 shadow-suave">
-            <h2 class="mb-1 font-semibold text-titulo">Conta Google e Inteligência Artificial</h2>
-            <p class="text-sm text-texto-secundario">Na Fase 4.</p>
+        @php($conexaoGoogle = \App\Models\ConexaoGoogle::atual())
+        <div class="rounded-card bg-superficie p-6 shadow-suave">
+            <h2 class="mb-1 font-semibold text-titulo">Conta Google (Drive e Meet)</h2>
+            <p class="text-sm text-texto-secundario">
+                @if ($conexaoGoogle) Conectada: {{ $conexaoGoogle->conta_email }} @else Não conectada. @endif
+            </p>
+            <div class="mt-3 flex flex-wrap gap-2 text-sm">
+                <a href="{{ route('configuracoes.google.conectar') }}" class="rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">{{ $conexaoGoogle ? 'Reconectar' : 'Conectar' }}</a>
+                @if ($conexaoGoogle)
+                    <form method="POST" action="{{ route('configuracoes.google.testar') }}">@csrf<button type="submit" class="rounded-pill bg-superficie px-4 py-2 ring-1 ring-acento hover:bg-acento-suave">Testar Drive</button></form>
+                    <form method="POST" action="{{ route('configuracoes.google.desconectar') }}">@csrf<button type="submit" class="rounded-pill px-4 py-2 text-red-700 hover:bg-superficie">Desconectar</button></form>
+                @endif
+            </div>
         </div>
     </div>
 </x-layouts.app>

@@ -23,6 +23,14 @@ return [
      * delegadas Files.ReadWrite, offline_access e User.Read (especificação 8.2).
      * Os valores ficam só no .env de cada ambiente, pelo painel.
      */
+    // Conta Google do escritório: Drive (backups) e Calendar/Meet. Credenciais vêm do ambiente (EasyPanel).
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect_uri' => env('GOOGLE_REDIRECT_URI'),
+        'escopos' => 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar.events openid email',
+    ],
+
     'microsoft' => [
         'client_id' => env('ONEDRIVE_CLIENT_ID'),
         'client_secret' => env('ONEDRIVE_CLIENT_SECRET'),

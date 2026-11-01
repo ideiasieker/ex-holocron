@@ -18,6 +18,7 @@ use App\Http\Controllers\CasoFichaController;
 use App\Http\Controllers\Configuracoes\CaixaEmailController;
 use App\Http\Controllers\Configuracoes\ConfiguracaoEmailController;
 use App\Http\Controllers\Configuracoes\CorrecoesAstreaController;
+use App\Http\Controllers\Configuracoes\GoogleConexaoController;
 use App\Http\Controllers\Configuracoes\ImportacaoAstreaController;
 use App\Http\Controllers\Configuracoes\ListaAuxiliarController;
 use App\Http\Controllers\Configuracoes\ModeloDocumentoController;
@@ -366,6 +367,15 @@ Route::middleware('auth')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::post('/analisar', 'analisar')->name('analisar');
             Route::post('/aplicar', 'aplicar')->name('aplicar');
+        });
+
+    // Conta Google do escritório (Drive e Meet): conexão e teste (só administradores).
+    Route::middleware('can:configuracoes.editar')->prefix('configuracoes/integracoes/google')->name('configuracoes.google.')
+        ->controller(GoogleConexaoController::class)->group(function () {
+            Route::get('/conectar', 'conectar')->name('conectar');
+            Route::get('/retorno', 'retorno')->name('retorno');
+            Route::post('/testar', 'testar')->name('testar');
+            Route::post('/desconectar', 'desconectar')->name('desconectar');
         });
 
     // E-mail transacional do escritório (cópias das notificações): configuração das variáveis (só administradores).
