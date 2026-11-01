@@ -36,6 +36,12 @@ return [
         'url' => env('COMUNICA_URL', 'https://comunicaapi.pje.jus.br/api/v1'),
     ],
 
+    // DataJud (CNJ): chave pública, por variável de ambiente. Pode mudar: não gravar no código.
+    'datajud' => [
+        'url' => env('DATAJUD_URL', 'https://api-publica.datajud.cnj.jus.br'),
+        'chave' => env('DATAJUD_API_KEY'),
+    ],
+
     'microsoft' => [
         'client_id' => env('ONEDRIVE_CLIENT_ID'),
         'client_secret' => env('ONEDRIVE_CLIENT_SECRET'),
