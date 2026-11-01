@@ -17,6 +17,7 @@ use App\Http\Controllers\CasoController;
 use App\Http\Controllers\CasoFichaController;
 use App\Http\Controllers\Configuracoes\ImportacaoAstreaController;
 use App\Http\Controllers\Configuracoes\ListaAuxiliarController;
+use App\Http\Controllers\Configuracoes\ModeloDocumentoController;
 use App\Http\Controllers\Configuracoes\OabMonitoradaController;
 use App\Http\Controllers\Configuracoes\OneDriveController;
 use App\Http\Controllers\Configuracoes\SistemaController;
@@ -308,6 +309,14 @@ Route::middleware('auth')->group(function () {
             Route::get('/novo', 'create')->name('create');
             Route::post('/', 'store')->name('store');
             Route::post('/{contrato}/assinatura', 'assinar')->whereNumber('contrato')->name('assinar');
+        });
+
+    // Modelos de contrato e procuração (cadastro dos arquivos Word e dos campos).
+    Route::middleware('can:configuracoes.editar')->prefix('/configuracoes/modelos-documento')->name('configuracoes.modelos-documento.')
+        ->controller(ModeloDocumentoController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::post('/{modelo}/alternar', 'alternar')->whereNumber('modelo')->name('alternar');
         });
 
     // Revisão da importação do Astrea (só administrador; o controller confere).

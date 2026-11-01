@@ -385,6 +385,52 @@ class OneDrive
         return $conexao;
     }
 
+    /**
+     * Conteúdo do arquivo (bytes), seguindo o redirecionamento do Graph.
+     */
+    public function baixar(string $itemId): string
+    {
+        $resposta = $this->graph()->get($this->item($itemId, '/content'));
+
+        if ($resposta->failed()) {
+            $this->verificar($resposta);
+        }
+
+        return $resposta->body();
+    }
+
+    /**
+     * PDF do arquivo, convertido pelo próprio Microsoft (Word, Excel ou PowerPoint).
+     */
+    public function pdfDe(string $itemId): string
+    {
+        $resposta = $this->graph()->get($this->item($itemId, '/content?format=pdf'));
+
+        if ($resposta->failed()) {
+            $this->verificar($resposta);
+        }
+
+        return $resposta->body();
+    }
+
+    /**
+     * Envia um arquivo pequeno (até 4 MB) para uma pasta; sobrescreve se já existir.
+     *
+     * @return array<string, mixed>
+     */
+    public function enviarArquivo(string $pastaId, string $nome, string $conteudo): array
+    {
+        $this->exigirGravacao();
+
+        if (strlen($conteudo) > 4 * 1024 * 1024) {
+            throw new OneDriveException('Arquivo grande demais para envio direto (limite de 4 MB).');
+        }
+
+        return $this->verificar($this->graph()
+            ->withBody($conteudo, 'application/octet-stream')
+            ->put($this->item($pastaId, ':/'.rawurlencode($nome).':/content?@microsoft.graph.conflictBehavior=replace')));
+    }
+
     private function graph(): PendingRequest
     {
         return Http::withToken($this->token())->acceptJson()->timeout(30)->retry(2, 500, throw: false);

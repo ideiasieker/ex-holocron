@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Contrato;
+
+/**
+ * Catálogo de campos (tags) dos modelos de documento, com o valor de cada um para um contrato.
+ * Nos modelos, cada campo aparece entre chaves, como ${cliente.nome}.
+ */
+final class TagsDocumento
+{
+    /**
+     * @return array<string, string> tag => descrição (para a tela de modelos)
+     */
+    public static function catalogo(): array
+    {
+        return [
+            'cliente.nome' => 'Nome do cliente',
+            'cliente.documento' => 'CPF ou CNPJ do cliente',
+            'cliente.pasta' => 'Pasta do cliente',
+            'processo.numero' => 'Número CNJ do primeiro processo',
+            'processo.objeto' => 'Objeto do primeiro processo',
+            'processo.tribunal' => 'Tribunal do primeiro processo',
+            'caso.descricao' => 'Descrição do primeiro caso',
+            'contrato.valor_inicial' => 'Valor da inicial',
+            'contrato.quantidade_parcelas' => 'Quantidade de parcelas',
+            'contrato.valor_parcela' => 'Valor de cada parcela',
+            'data.hoje' => 'Data de hoje',
+        ];
+    }
+
+    /**
+     * @return array<string, string> valores das tags para o contrato
+     */
+    public static function valores(Contrato $contrato): array
+    {
+        $contrato->loadMissing(['contato', 'processos.contatos', 'casos']);
+        $contato = $contrato->contato;
+        $processo = $contrato->processos->first();
+        $caso = $contrato->casos->first();
+
+        return [
+            'cliente.nome' => (string) $contato?->nome,
+            'cliente.documento' => (string) $contato?->cpfCnpjFormatado(),
+            'cliente.pasta' => (string) $contato?->codigo_pasta,
+            'processo.numero' => (string) $processo?->numeroCnjFormatado(),
+            'processo.objeto' => (string) $processo?->objeto,
+            'processo.tribunal' => (string) $processo?->tribunal,
+            'caso.descricao' => (string) $caso?->descricao,
+            'contrato.valor_inicial' => self::dinheiro($contrato->valor_inicial),
+            'contrato.quantidade_parcelas' => (string) $contrato->quantidade_parcelas,
+            'contrato.valor_parcela' => self::dinheiro($contrato->valor_parcela),
+            'data.hoje' => now()->format('d/m/Y'),
+        ];
+    }
+
+    /**
+     * Linhas da tabela de pagamento: inicial e parcelas. As datas dependem da assinatura, então
+     * o documento mostra "mês n após a assinatura" até o contrato ser assinado.
+     *
+     * @return list<array{parc_numero: string, parc_descricao: string, parc_valor: string}>
+     */
+    public static function linhasDePagamento(Contrato $contrato): array
+    {
+        $linhas = [];
+
+        if ((float) $contrato->valor_inicial > 0) {
+            $linhas[] = ['parc_numero' => 'Inicial', 'parc_descricao' => 'Na assinatura', 'parc_valor' => self::dinheiro($contrato->valor_inicial)];
+        }
+
+        for ($parcela = 1; $parcela <= $contrato->quantidade_parcelas; $parcela++) {
+            $linhas[] = [
+                'parc_numero' => "Parcela {$parcela}/{$contrato->quantidade_parcelas}",
+                'parc_descricao' => "Mês {$parcela} após a assinatura",
+                'parc_valor' => self::dinheiro($contrato->valor_parcela),
+            ];
+        }
+
+        return $linhas;
+    }
+
+    private static function dinheiro(?string $valor): string
+    {
+        return 'R$ '.number_format((float) $valor, 2, ',', '.');
+    }
+}
