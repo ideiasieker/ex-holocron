@@ -63,7 +63,16 @@ export default (config) => ({
             const filhas = resposta.ok ? await resposta.json() : [];
             const posicao = this.nos.indexOf(no);
 
-            this.nos.splice(posicao + 1, 0, ...filhas.map((f) => ({ id: f.id, nome: f.nome, nivel: no.nivel + 1, aberto: false, carregando: false, temFilhas: f.temFilhas })));
+            // O nó saiu da árvore enquanto carregava (a árvore foi reiniciada): não insere nada.
+            if (posicao < 0) {
+                return;
+            }
+
+            // Substitui os filhos que já estiverem na lista, para nunca duplicar a mesma pasta.
+            const fim = this.fimDosFilhos(posicao);
+            const novas = filhas.map((f) => ({ id: f.id, nome: f.nome, nivel: no.nivel + 1, aberto: false, carregando: false, temFilhas: f.temFilhas }));
+
+            this.nos.splice(posicao + 1, fim - posicao - 1, ...novas);
             no.aberto = true;
             no.temFilhas = filhas.length > 0;
         } finally {
@@ -71,15 +80,25 @@ export default (config) => ({
         }
     },
 
-    fechar(no) {
-        const posicao = this.nos.indexOf(no);
+    fimDosFilhos(posicao) {
+        const nivel = this.nos[posicao].nivel;
         let fim = posicao + 1;
 
-        while (fim < this.nos.length && this.nos[fim].nivel > no.nivel) {
+        while (fim < this.nos.length && this.nos[fim].nivel > nivel) {
             fim++;
         }
 
-        this.nos.splice(posicao + 1, fim - posicao - 1);
+        return fim;
+    },
+
+    fechar(no) {
+        const posicao = this.nos.indexOf(no);
+
+        if (posicao < 0) {
+            return;
+        }
+
+        this.nos.splice(posicao + 1, this.fimDosFilhos(posicao) - posicao - 1);
         no.aberto = false;
     },
 
