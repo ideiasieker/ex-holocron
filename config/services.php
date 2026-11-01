@@ -31,6 +31,11 @@ return [
         'escopos' => 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar.events openid email',
     ],
 
+    // Comunica PJe (DJEN): consulta pública, sem chave.
+    'comunica' => [
+        'url' => env('COMUNICA_URL', 'https://comunicaapi.pje.jus.br/api/v1'),
+    ],
+
     'microsoft' => [
         'client_id' => env('ONEDRIVE_CLIENT_ID'),
         'client_secret' => env('ONEDRIVE_CLIENT_SECRET'),
