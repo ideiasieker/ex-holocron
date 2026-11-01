@@ -34,6 +34,13 @@
                         @foreach ($areas as $area)<option value="{{ $area->id }}" @selected((int) old('area_id') === $area->id)>{{ $area->nome }}</option>@endforeach
                     </select>
                 </div>
+                <div>
+                    <label for="caixa_id" class="mb-1 block text-sm font-medium">Caixa (escopo por caixa)</label>
+                    <select id="caixa_id" name="caixa_id" class="{{ $campo }}">
+                        <option value="">—</option>
+                        @foreach ($caixas ?? [] as $caixa)<option value="{{ $caixa->id }}" @selected((int) old('caixa_id') === $caixa->id)>{{ $caixa->nome }}</option>@endforeach
+                    </select>
+                </div>
                 <div><label for="vigencia_inicio" class="mb-1 block text-sm font-medium">Vale a partir de</label><input id="vigencia_inicio" name="vigencia_inicio" type="date" value="{{ old('vigencia_inicio', today()->format('Y-m-d')) }}" required class="{{ $campo }}"></div>
             </div>
         @else

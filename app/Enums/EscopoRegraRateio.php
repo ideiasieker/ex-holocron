@@ -10,6 +10,7 @@ enum EscopoRegraRateio: string
     case Caso = 'caso';
     case Processo = 'processo';
     case Area = 'area';
+    case Caixa = 'caixa';
     case Global = 'global';
 
     public function rotulo(): string
@@ -18,6 +19,7 @@ enum EscopoRegraRateio: string
             self::Caso => 'Caso',
             self::Processo => 'Processo',
             self::Area => 'Área',
+            self::Caixa => 'Caixa',
             self::Global => 'Global',
         };
     }

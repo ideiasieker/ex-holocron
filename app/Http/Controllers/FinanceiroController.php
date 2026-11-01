@@ -302,6 +302,7 @@ class FinanceiroController extends Controller
                     'nome' => $dados['nome'],
                     'escopo' => $dados['escopo'],
                     'area_id' => $dados['area_id'] ?? null,
+                    'caixa_id' => $dados['caixa_id'] ?? null,
                     'vigencia_inicio' => $dados['vigencia_inicio'],
                     'ativo' => true,
                 ], $itens, $request->user());

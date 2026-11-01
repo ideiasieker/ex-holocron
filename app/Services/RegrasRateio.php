@@ -46,7 +46,7 @@ class RegrasRateio
     public function substituirItens(RegraRateio $regra, array $itens, User $autor): RegraRateio
     {
         $this->exigirPermissao($autor);
-        $this->validar(['escopo' => $regra->escopo, 'area_id' => $regra->area_id], $itens);
+        $this->validar(['escopo' => $regra->escopo, 'area_id' => $regra->area_id, 'caixa_id' => $regra->caixa_id], $itens);
 
         return DB::transaction(function () use ($regra, $itens): RegraRateio {
             $regra->itens()->get()->each->delete();
@@ -66,6 +66,10 @@ class RegrasRateio
 
         if ($escopo === null) {
             throw new RateioInvalidoException('Escolha o escopo da regra: caso, processo, área ou global (D12).');
+        }
+
+        if ($escopo === EscopoRegraRateio::Caixa && empty($dados['caixa_id'] ?? null)) {
+            throw new RateioInvalidoException('Regra por caixa precisa do caixa.');
         }
 
         if ($escopo === EscopoRegraRateio::Area && empty($dados['area_id'])) {

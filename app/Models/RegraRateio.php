@@ -25,7 +25,7 @@ class RegraRateio extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['nome', 'escopo', 'area_id', 'vigencia_inicio', 'vigencia_fim', 'ativo'];
+    protected $fillable = ['nome', 'escopo', 'area_id', 'caixa_id', 'vigencia_inicio', 'vigencia_fim', 'ativo'];
 
     /**
      * @return array<string, mixed>
