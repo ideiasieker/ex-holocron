@@ -79,4 +79,13 @@ class AndamentosDataJudTest extends TestCase
 
         $this->assertSame(2, Andamento::query()->where('processo_id', $this->processo->id)->count());
     }
+
+    public function test_tela_do_processo_mostra_o_botao_do_datajud_para_quem_pode_editar(): void
+    {
+        $administrador = User::factory()->administrador()->semDoisFatores()->create();
+
+        $this->actingAs($administrador)->get(route('processos.show', $this->processo))
+            ->assertOk()
+            ->assertSee('Atualizar pelo DataJud');
+    }
 }
