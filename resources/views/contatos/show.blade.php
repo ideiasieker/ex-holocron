@@ -14,6 +14,8 @@
 @endphp
 
 <x-layouts.app :titulo="$contato->nome">
+    <p class="mb-4 text-sm"><span class="text-texto-secundario">Palavra de segurança:</span>
+        <strong class="text-titulo">{{ \App\Services\PalavrasSeguranca::doContato($contato)?->palavra ?? 'será gerada com o primeiro contrato' }}</strong></p>
     <div class="mb-6 flex flex-wrap items-center gap-3">
         <span @class([
             'rounded-pill px-3 py-1 text-xs font-medium',

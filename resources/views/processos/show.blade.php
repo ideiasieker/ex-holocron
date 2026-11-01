@@ -31,6 +31,9 @@
         <span class="rounded-pill bg-acento-suave px-3 py-1 text-xs font-medium text-acento-forte">{{ $processo->situacao->rotulo() }}</span>
         <span class="rounded-pill bg-superficie px-3 py-1 text-xs">{{ $processo->tipo->rotulo() }}</span>
         <x-etiquetas-chips :etiquetas="$processo->etiquetas" />
+        @php($principal = $processo->contatos()->orderByPivot('principal', 'desc')->first())
+        <p class="mt-2 text-sm"><span class="text-texto-secundario">Palavra de segurança:</span>
+            <strong class="text-titulo">{{ $principal ? (\App\Services\PalavrasSeguranca::doContato($principal)?->palavra ?? 'será gerada com o primeiro contrato') : 'sem cliente' }}</strong></p>
         <p class="mt-2 text-sm"><a href="{{ route('processos.exito', $processo) }}" class="text-acento-forte hover:underline">Honorário de êxito</a></p>
         @if ($processo->segredo_justica)
             <span class="rounded-pill bg-areia px-3 py-1 text-xs">Segredo de justiça</span>

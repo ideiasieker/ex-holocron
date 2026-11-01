@@ -42,7 +42,7 @@ class GeracaoDocumento
             $pdf = $this->onedrive->pdfDe($itemDocx['id']);
             $itemPdf = $this->onedrive->enviarArquivo($pastaContratos, $nome.'.pdf', $pdf);
 
-            return DocumentoGerado::query()->create([
+            $documento = DocumentoGerado::query()->create([
                 'contrato_id' => $contrato->id,
                 'modelo_id' => $modelo->id,
                 'nome' => $nome,
@@ -51,6 +51,13 @@ class GeracaoDocumento
                 'web_url' => $itemDocx['webUrl'] ?? null,
                 'gerado_por' => $autor->id,
             ]);
+
+            // A palavra de segurança do contrato é reservada na geração e nunca se repete.
+            if (PalavrasSeguranca::doContrato($contrato) === null) {
+                PalavrasSeguranca::reservar($contrato);
+            }
+
+            return $documento;
         });
     }
 
