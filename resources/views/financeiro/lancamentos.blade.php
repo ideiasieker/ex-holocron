@@ -13,6 +13,7 @@
                     <option value="{{ $tipo->value }}" @selected(request('tipo') === $tipo->value)>{{ $tipo->rotulo() }}</option>
                 @endforeach
             </select>
+            <x-filtro-multiplo rotulo="Caixa" nome="caixa" :opcoes="$caixas->mapWithKeys(fn ($c) => [(string) $c->id => $c->nome])->all()" :selecionadas="array_map('strval', (array) request('caixa', []))" />
             <x-filtro-multiplo rotulo="Situação" nome="situacao" :opcoes="['pago' => 'Pago', 'a_pagar' => 'A pagar', 'vencido' => 'Vencidos']" :selecionadas="(array) request('situacao', [])" />
         </form>
         @can('financeiro.criar')
