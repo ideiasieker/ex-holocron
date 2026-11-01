@@ -31,7 +31,9 @@ class CorrecoesAstreaController extends Controller
     {
         $request->validate(['arquivo' => ['required', 'file', 'mimes:json,txt', 'max:20480']]);
 
-        $plano = json_decode((string) file_get_contents($request->file('arquivo')->getRealPath()), true);
+        // O Windows PowerShell grava o arquivo com marca BOM no início; ela é removida antes de ler o JSON.
+        $conteudo = ltrim((string) file_get_contents($request->file('arquivo')->getRealPath()), "\xEF\xBB\xBF");
+        $plano = json_decode($conteudo, true);
 
         if (! is_array($plano) || ! array_is_list($plano)) {
             return back()->withErrors(['arquivo' => 'O arquivo não tem a lista de correções esperada.']);
