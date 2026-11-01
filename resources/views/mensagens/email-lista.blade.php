@@ -1,6 +1,6 @@
 <x-layouts.app titulo="Mensagens">
     <div class="mb-4 flex flex-wrap items-center gap-2 text-sm">
-        @foreach (['recebidas' => 'Internas recebidas', 'enviadas' => 'Internas enviadas', 'email' => 'E-mail', ...($admin ? ['todas' => 'Todas (administrador)'] : [])] as $chave => $rotulo)
+        @foreach (['internas' => 'Mensagens internas', 'email' => 'E-mail', ...($admin ? ['todas' => 'Todas (administrador)'] : [])] as $chave => $rotulo)
             <a href="{{ route('mensagens.index', ['aba' => $chave]) }}" @class(['rounded-pill px-4 py-2', 'bg-acento font-medium text-titulo' => $aba === $chave, 'bg-superficie hover:bg-acento-suave' => $aba !== $chave])>{{ $rotulo }}</a>
         @endforeach
         <a href="{{ route('mensagens.create') }}" class="ml-auto rounded-pill bg-superficie px-4 py-2 text-sm hover:bg-acento-suave">+ Mensagem interna</a>
@@ -13,26 +13,57 @@
         <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-sm text-acento-forte" role="status">{{ session('status') }}</p>
     @endif
 
-    {{-- Pastas do e-mail. A Lixeira guarda o que foi excluído logicamente, com o motivo. --}}
+    {{-- Pastas do e-mail. A Lixeira guarda o que foi arquivado ou excluído, com o motivo. --}}
     <nav class="mb-4 flex flex-wrap gap-2 text-sm" aria-label="Pastas de e-mail">
-        @foreach (['recebidos' => 'Recebidos', 'enviados' => 'Enviados', 'lixeira' => 'Lixeira'] as $chave => $rotulo)
+        @foreach (['recebidos' => 'Recebidos', 'enviados' => 'Enviados', 'lixeira' => 'Lixeira / arquivados'] as $chave => $rotulo)
             <a href="{{ route('mensagens.index', ['aba' => 'email', 'pasta' => $chave]) }}" @class(['rounded-pill px-3 py-1', 'bg-areia-clara font-medium text-titulo' => $pasta === $chave, 'hover:bg-areia-clara' => $pasta !== $chave])>{{ $rotulo }}</a>
         @endforeach
     </nav>
 
+    {{-- Filtros: texto, período e conta. O administrador também filtra por usuário e vê todas as caixas. --}}
+    <form method="GET" action="{{ route('mensagens.index') }}" class="mb-4 flex flex-wrap items-end gap-2 rounded-card bg-superficie p-4 text-sm shadow-suave">
+        <input type="hidden" name="aba" value="email">
+        <input type="hidden" name="pasta" value="{{ $pasta }}">
+        <label><span class="mb-1 block text-xs text-texto-secundario">Buscar</span>
+            <input name="q" type="search" value="{{ $filtros['q'] ?? '' }}" placeholder="Assunto, texto ou remetente" class="rounded-pill bg-areia-clara px-3 py-2 outline-none"></label>
+        <label><span class="mb-1 block text-xs text-texto-secundario">De</span>
+            <input name="de" type="date" value="{{ $filtros['de'] ?? '' }}" class="rounded-pill bg-areia-clara px-3 py-2 outline-none"></label>
+        <label><span class="mb-1 block text-xs text-texto-secundario">Até</span>
+            <input name="ate" type="date" value="{{ $filtros['ate'] ?? '' }}" class="rounded-pill bg-areia-clara px-3 py-2 outline-none"></label>
+        <label><span class="mb-1 block text-xs text-texto-secundario">Conta</span>
+            <select name="caixa" class="rounded-pill bg-areia-clara px-3 py-2 outline-none">
+                <option value="">Todas</option>
+                @foreach ($caixas as $caixa)
+                    <option value="{{ $caixa->id }}" @selected((string) ($filtros['caixa'] ?? '') === (string) $caixa->id)>{{ $caixa->nome }} · {{ $caixa->endereco }}</option>
+                @endforeach
+            </select></label>
+        @if ($ehAdmin)
+            <label><span class="mb-1 block text-xs text-texto-secundario">Usuário</span>
+                <select name="usuario" class="rounded-pill bg-areia-clara px-3 py-2 outline-none">
+                    <option value="">Todos</option>
+                    @foreach ($usuarios as $usuarioOpcao)
+                        <option value="{{ $usuarioOpcao->id }}" @selected((string) ($filtros['usuario'] ?? '') === (string) $usuarioOpcao->id)>{{ $usuarioOpcao->name }}</option>
+                    @endforeach
+                </select></label>
+        @endif
+        <button type="submit" class="rounded-pill bg-superficie px-4 py-2 ring-1 ring-acento hover:bg-acento-suave">Filtrar</button>
+        <a href="{{ route('mensagens.index', ['aba' => 'email', 'pasta' => $pasta]) }}" class="rounded-pill px-3 py-2 text-acento-forte hover:bg-acento-suave">Limpar</a>
+    </form>
+
     <p class="mb-3 text-sm text-texto-secundario">
-        {{ $emails->total() }} {{ $emails->total() === 1 ? 'e-mail' : 'e-mails' }}{{ $admin ? ' (todos os aliases)' : ' nos seus aliases' }}
+        {{ $emails->total() }} {{ $emails->total() === 1 ? 'e-mail' : 'e-mails' }}{{ $admin ? ' (todas as caixas)' : ' nos seus aliases' }}
     </p>
 
     <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
-        <table class="w-full min-w-[48rem] text-left text-sm">
+        <table class="w-full min-w-[56rem] text-left text-sm">
             <thead class="text-xs uppercase tracking-wide text-texto-secundario">
                 <tr>
                     <th scope="col" class="px-4 py-3 font-medium">{{ $pasta === 'enviados' ? 'Enviado em' : 'Recebido em' }}</th>
                     <th scope="col" class="px-4 py-3 font-medium">{{ $pasta === 'enviados' ? 'Para' : 'De' }}</th>
                     <th scope="col" class="px-4 py-3 font-medium">Assunto</th>
                     <th scope="col" class="px-4 py-3 font-medium">Processo</th>
-                    <th scope="col" class="px-4 py-3 font-medium">{{ $pasta === 'lixeira' ? 'Excluído em' : 'Situação' }}</th>
+                    <th scope="col" class="px-4 py-3 font-medium">{{ $pasta === 'lixeira' ? 'Arquivado em' : 'Situação' }}</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -61,11 +92,21 @@
                                 {{ $email->lido_em ? 'Lido' : 'Não lido' }}
                             @endif
                         </td>
+                        <td class="whitespace-nowrap px-4 py-3">
+                            @if ($pasta !== 'lixeira')
+                                <a href="{{ route('mensagens.email.show', $email) }}#responder" class="text-acento-forte hover:underline">Responder</a>
+                                <form method="POST" action="{{ route('mensagens.email.excluir', $email) }}" class="inline">
+                                    @csrf
+                                    <input type="hidden" name="motivo" value="Arquivado pelo usuário">
+                                    <button type="submit" class="ml-3 text-texto-secundario hover:underline">Arquivar</button>
+                                </form>
+                            @endif
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="px-4 py-6 text-center text-texto-secundario">
-                            @if ($pasta === 'enviados') Nenhum e-mail enviado. @elseif ($pasta === 'lixeira') A Lixeira está vazia. @else Nenhum e-mail recebido. @endif
+                        <td colspan="6" class="px-4 py-6 text-center text-texto-secundario">
+                            @if ($pasta === 'enviados') Nenhum e-mail enviado. @elseif ($pasta === 'lixeira') Nada arquivado. @else Nenhum e-mail recebido. @endif
                         </td>
                     </tr>
                 @endforelse

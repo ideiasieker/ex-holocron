@@ -60,7 +60,7 @@
 
     @if (! $email->trashed() && $email->direcao === \App\Enums\DirecaoEmail::Recebido && $email->eDoUsuario(auth()->user()) && $email->endereco_id)
         <section class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
-            <h2 class="mb-2 font-semibold text-titulo">Responder</h2>
+            <h2 id="responder" class="mb-2 font-semibold text-titulo">Responder</h2>
             <form method="POST" action="{{ route('mensagens.email.enviar') }}" class="space-y-3">
                 @csrf
                 <input type="hidden" name="alias_id" value="{{ $email->endereco_id }}">

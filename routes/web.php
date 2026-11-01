@@ -112,6 +112,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/nova', 'create')->name('create');
         Route::get('/email/novo', 'novoEmail')->name('email.novo');
+        Route::get('/email/anexos-onedrive', 'anexosOneDrive')->name('email.anexos');
+        Route::post('/email/documento', 'uploadDocumento')->name('email.documento');
         Route::post('/email', 'enviarEmail')->name('email.enviar');
         Route::post('/email/{email}/excluir', 'excluirEmail')->name('email.excluir');
         Route::post('/email/{email}/restaurar', 'restaurarEmail')->withTrashed()->name('email.restaurar');
@@ -379,6 +381,8 @@ Route::middleware('auth')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::post('/caixas', 'storeCaixa')->name('caixas.store');
             Route::post('/caixas/{caixa}/testar', 'testar')->whereNumber('caixa')->name('caixas.testar');
+            Route::post('/caixas/{caixa}/excluir', 'excluirCaixa')->whereNumber('caixa')->name('caixas.excluir');
+            Route::post('/aliases/{alias}/excluir', 'excluirAlias')->whereNumber('alias')->name('aliases.excluir');
             Route::put('/caixas/{caixa}', 'updateCaixa')->whereNumber('caixa')->name('caixas.update');
             Route::post('/aliases', 'storeAlias')->name('aliases.store');
             Route::put('/aliases/{alias}', 'updateAlias')->whereNumber('alias')->name('aliases.update');

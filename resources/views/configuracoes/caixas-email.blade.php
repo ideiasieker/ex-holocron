@@ -46,6 +46,12 @@
                         </div>
                     </form>
 
+                    <form method="POST" action="{{ route('configuracoes.caixas-email.caixas.excluir', $caixa) }}" class="mt-2 flex flex-wrap items-center gap-2">
+                        @csrf
+                        <input name="motivo" required maxlength="500" placeholder="Motivo para remover a caixa" aria-label="Motivo para remover a caixa" class="rounded-pill bg-superficie px-3 py-1 text-xs outline-none">
+                        <button type="submit" class="rounded-pill px-3 py-1 text-xs text-red-700 hover:bg-superficie">Remover caixa</button>
+                    </form>
+
                     <form method="POST" action="{{ route('configuracoes.caixas-email.caixas.testar', $caixa) }}" class="mt-4">
                         @csrf
                         <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-sm font-medium ring-1 ring-acento hover:bg-acento-suave">Testar conexão (IMAP e SMTP)</button>
@@ -68,6 +74,11 @@
                                     </select>
                                     <label class="flex items-center gap-1 text-xs"><input type="checkbox" name="principal" value="1" @checked($alias->principal) class="accent-acento-forte"> Principal</label>
                                     <button type="submit" class="rounded-pill bg-superficie px-3 py-1 text-xs font-medium ring-1 ring-acento hover:bg-acento-suave">Salvar</button>
+                                <form method="POST" action="{{ route('configuracoes.caixas-email.aliases.excluir', $alias) }}" class="mt-2 flex items-center gap-2">
+                                    @csrf
+                                    <input name="motivo" required maxlength="500" placeholder="Motivo para remover" aria-label="Motivo para remover o alias" class="rounded-pill bg-superficie px-3 py-1 text-xs outline-none">
+                                    <button type="submit" class="rounded-pill px-3 py-1 text-xs text-red-700 hover:bg-superficie">Remover alias</button>
+                                </form>
                                 </form>
                             </li>
                         @empty

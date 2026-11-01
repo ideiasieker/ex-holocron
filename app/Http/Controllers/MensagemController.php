@@ -5,16 +5,23 @@ namespace App\Http\Controllers;
 use App\Enums\AcaoAuditoria;
 use App\Enums\DirecaoEmail;
 use App\Enums\Perfil;
+use App\Models\CaixaEmail;
+use App\Models\ContatoEmail;
 use App\Models\EmailSincronizado;
 use App\Models\EnderecoEmail;
 use App\Models\MensagemInterna;
+use App\Models\PastaOneDrive;
 use App\Models\Processo;
 use App\Models\User;
+use App\Services\AcessoArquivos;
 use App\Services\Auditoria;
 use App\Services\Email\EnvioEmail;
 use App\Services\Emails;
+use App\Services\OneDrive;
+use App\Services\PastasOneDrive;
 use App\Support\Avisos;
 use App\Support\NumeroCnj;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -32,18 +39,37 @@ class MensagemController extends Controller
     public function index(Request $request): View
     {
         $usuario = $request->user();
-        $aba = in_array($request->query('aba'), ['recebidas', 'enviadas', 'todas', 'email'], true) ? $request->query('aba') : 'recebidas';
+        // Mensagens internas numa página só (recebidas e enviadas juntas). Links antigos continuam válidos.
+        $abaPedida = (string) $request->query('aba', 'internas');
+        $aba = in_array($abaPedida, ['recebidas', 'enviadas', 'internas'], true) ? 'internas' : (in_array($abaPedida, ['todas', 'email'], true) ? $abaPedida : 'internas');
 
         if ($aba === 'todas' && $usuario->perfil !== Perfil::Administrador) {
-            $aba = 'recebidas';
+            $aba = 'internas';
         }
 
         // E-mail: cada um vê os próprios aliases; o administrador vê todos (D26, D28).
         if ($aba === 'email') {
             $pasta = in_array($request->query('pasta'), ['recebidos', 'enviados', 'lixeira'], true) ? $request->query('pasta') : 'recebidos';
 
+            // Filtros: usuário, conta (caixa), período e texto. O administrador vê todas as caixas e pode filtrar por usuário.
+            $filtros = $request->validate([
+                'usuario' => ['nullable', 'integer'],
+                'caixa' => ['nullable', 'integer'],
+                'de' => ['nullable', 'date'],
+                'ate' => ['nullable', 'date', 'after_or_equal:de'],
+                'q' => ['nullable', 'string', 'max:100'],
+            ]);
+            $termoEmail = trim((string) ($filtros['q'] ?? ''));
+            $padraoEmail = '%'.$termoEmail.'%';
+            $ehAdmin = $usuario->perfil === Perfil::Administrador;
+
             $emails = EmailSincronizado::query()
                 ->when($pasta === 'lixeira', fn ($consulta) => $consulta->onlyTrashed(), fn ($consulta) => $consulta->where('direcao', $pasta === 'enviados' ? DirecaoEmail::Enviado : DirecaoEmail::Recebido))
+                ->when($ehAdmin && filled($filtros['usuario'] ?? null), fn ($consulta) => $consulta->where('usuario_id', (int) $filtros['usuario']))
+                ->when(filled($filtros['caixa'] ?? null), fn ($consulta) => $consulta->where('caixa_id', (int) $filtros['caixa']))
+                ->when(filled($filtros['de'] ?? null), fn ($consulta) => $consulta->whereDate('data_email', '>=', $filtros['de']))
+                ->when(filled($filtros['ate'] ?? null), fn ($consulta) => $consulta->whereDate('data_email', '<=', $filtros['ate']))
+                ->when(mb_strlen($termoEmail) >= 2, fn ($consulta) => $consulta->where(fn ($q) => $q->where('assunto', 'like', $padraoEmail)->orWhere('corpo_texto', 'like', $padraoEmail)->orWhere('remetente', 'like', $padraoEmail)))
                 ->when($usuario->perfil !== Perfil::Administrador, fn ($consulta) => $consulta->where('usuario_id', $usuario->id))
                 ->with('processo:id,codigo_publico,numero_cnj')
                 ->orderByDesc('data_email')
@@ -57,6 +83,10 @@ class MensagemController extends Controller
                 'pasta' => $pasta,
                 'admin' => $usuario->perfil === Perfil::Administrador,
                 'aliases' => EnderecoEmail::query()->where('usuario_id', $usuario->id)->with('caixa:id,nome,ativo')->orderBy('endereco')->get(),
+                'filtros' => $filtros,
+                'caixas' => CaixaEmail::query()->orderBy('nome')->get(['id', 'nome', 'endereco']),
+                'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
+                'ehAdmin' => $ehAdmin,
             ]);
         }
 
@@ -75,12 +105,11 @@ class MensagemController extends Controller
                 ->orWhereHas('remetente', fn ($r) => $r->where('name', 'like', $padrao))
                 ->orWhereHas('respostas', fn ($r) => $r->where('corpo', 'like', $padrao)
                     ->orWhereHas('remetente', fn ($u) => $u->where('name', 'like', $padrao)))))
-            ->when($aba === 'recebidas', fn ($consulta) => $consulta->where(fn ($q) => $q
-                ->whereHas('destinatarios', fn ($d) => $d->whereKey($usuario->id))
-                ->orWhereHas('respostas.destinatarios', fn ($d) => $d->whereKey($usuario->id))))
-            ->when($aba === 'enviadas', fn ($consulta) => $consulta->where(fn ($q) => $q
+            ->when($aba === 'internas', fn ($consulta) => $consulta->where(fn ($q) => $q
                 ->where('remetente_id', $usuario->id)
-                ->orWhereHas('respostas', fn ($r) => $r->where('remetente_id', $usuario->id))))
+                ->orWhereHas('destinatarios', fn ($d) => $d->whereKey($usuario->id))
+                ->orWhereHas('respostas', fn ($r) => $r->where('remetente_id', $usuario->id))
+                ->orWhereHas('respostas.destinatarios', fn ($d) => $d->whereKey($usuario->id))))
             // Pela última atividade: a conversa sobe quando chega uma resposta.
             ->orderByRaw('coalesce(respostas_max_created_at, created_at) desc')
             ->orderByDesc('id')
@@ -129,13 +158,14 @@ class MensagemController extends Controller
         return view('mensagens.email-novo', [
             'aliases' => EnderecoEmail::query()->where('usuario_id', $request->user()->id)->with('caixa:id,nome,ativo')->orderBy('endereco')->get(),
             'processos' => Processo::query()->visiveisPara($request->user())->latest('id')->limit(300)->get(['id', 'codigo_publico', 'numero_cnj', 'objeto']),
+            'sugestoes' => User::query()->where('ativo', true)->pluck('email')->merge(ContatoEmail::query()->pluck('email'))->filter()->unique()->sort()->values(),
         ]);
     }
 
     /**
      * Envia pelo alias escolhido e grava a cópia em Enviados. Erros de envio voltam para a tela com a mensagem.
      */
-    public function enviarEmail(Request $request, EnvioEmail $envio): RedirectResponse
+    public function enviarEmail(Request $request, EnvioEmail $envio, OneDrive $onedrive, AcessoArquivos $acesso): RedirectResponse
     {
         $dados = $request->validate([
             'alias_id' => ['required', 'integer', 'exists:enderecos_email,id'],
@@ -145,6 +175,8 @@ class MensagemController extends Controller
             'corpo' => ['required', 'string', 'max:20000'],
             'processo_id' => ['nullable', 'integer', 'exists:processos,id'],
             'responde_a' => ['nullable', 'string', 'max:64'],
+            'anexos_onedrive' => ['nullable', 'array', 'max:10'],
+            'anexos_onedrive.*' => ['string', 'max:200'],
         ]);
 
         $alias = EnderecoEmail::query()->where('usuario_id', $request->user()->id)->findOrFail($dados['alias_id']);
@@ -169,7 +201,7 @@ class MensagemController extends Controller
         $processo = filled($dados['processo_id'] ?? null) ? Processo::query()->findOrFail($dados['processo_id']) : null;
 
         try {
-            $email = $envio->enviar($request->user(), $alias, $destinatarios, $copias, $dados['assunto'], $dados['corpo'], $processo, $respostaA);
+            $email = $envio->enviar($request->user(), $alias, $destinatarios, $copias, $dados['assunto'], $dados['corpo'], $processo, $respostaA, $this->anexosDoOneDrive($request->user(), $dados['anexos_onedrive'] ?? [], $onedrive, $acesso));
         } catch (RuntimeException $erro) {
             return back()->withErrors(['envio' => $erro->getMessage()])->withInput();
         }
@@ -200,6 +232,124 @@ class MensagemController extends Controller
         $email->restore();
 
         return redirect()->route('mensagens.email.show', $email)->with('status', 'E-mail restaurado.');
+    }
+
+    /**
+     * Busca arquivos no OneDrive para anexar ao e-mail. Só as pastas que o usuário pode ver (administrador vê tudo).
+     */
+    public function anexosOneDrive(Request $request, OneDrive $onedrive, AcessoArquivos $acesso): JsonResponse
+    {
+        $termo = trim((string) $request->query('q', ''));
+
+        if (mb_strlen($termo) < 2) {
+            return response()->json(['arquivos' => []]);
+        }
+
+        $usuario = $request->user();
+        $raiz = $acesso->raiz();
+
+        if ($raiz === null) {
+            return response()->json(['arquivos' => [], 'erro' => 'OneDrive não conectado.']);
+        }
+
+        $pastas = $acesso->veTudo($usuario) ? [$raiz] : array_keys($acesso->pastasDoUsuario($usuario));
+        $arquivos = [];
+
+        foreach ($pastas as $pasta) {
+            foreach ($onedrive->buscar($pasta, $termo) as $item) {
+                if (! isset($item['file'])) {
+                    continue;
+                }
+
+                $arquivos[] = ['id' => $item['id'], 'nome' => $item['name'], 'tamanho' => $item['size'] ?? 0];
+
+                if (count($arquivos) >= 30) {
+                    break 2;
+                }
+            }
+        }
+
+        return response()->json(['arquivos' => $arquivos]);
+    }
+
+    /**
+     * Baixa do OneDrive os arquivos escolhidos para o anexo, respeitando as pastas que o usuário pode ver.
+     *
+     * @param  list<string>  $ids
+     * @return list<array{nome: string, conteudo: string}>
+     */
+    private function anexosDoOneDrive(User $usuario, array $ids, OneDrive $onedrive, AcessoArquivos $acesso): array
+    {
+        $limiteArquivo = 10 * 1024 * 1024;
+        $limiteTotal = 20 * 1024 * 1024;
+        $total = 0;
+        $anexos = [];
+
+        foreach (array_unique($ids) as $id) {
+            $dados = $onedrive->dados($id);
+
+            if (isset($dados['folder'])) {
+                throw new RuntimeException('"'.$dados['name'].'" é uma pasta, não um arquivo.');
+            }
+
+            $pastaPai = $dados['parentReference']['id'] ?? null;
+
+            if (! $acesso->veTudo($usuario) && ($pastaPai === null || $acesso->caminho($usuario, $pastaPai) === null)) {
+                throw new RuntimeException('Você não tem acesso ao arquivo "'.$dados['name'].'".');
+            }
+
+            $tamanho = (int) ($dados['size'] ?? 0);
+
+            if ($tamanho > $limiteArquivo || $total + $tamanho > $limiteTotal) {
+                throw new RuntimeException('Anexos grandes demais: até 10 MB por arquivo e 20 MB no total.');
+            }
+
+            $total += $tamanho;
+            $anexos[] = ['nome' => (string) $dados['name'], 'conteudo' => $onedrive->baixar($id)];
+        }
+
+        return $anexos;
+    }
+
+    /**
+     * Envia um arquivo do computador para a pasta Documentos do cliente principal do processo escolhido.
+     */
+    public function uploadDocumento(Request $request, OneDrive $onedrive, AcessoArquivos $acesso, PastasOneDrive $pastas): RedirectResponse
+    {
+        $dados = $request->validate([
+            'processo_id' => ['required', 'integer', 'exists:processos,id'],
+            'arquivo' => ['required', 'file', 'max:4096'],
+        ]);
+
+        $usuario = $request->user();
+        $processo = Processo::query()->findOrFail($dados['processo_id']);
+        abort_unless($processo->visivelPara($usuario), 404);
+
+        $contato = $processo->contatos()->orderByPivot('principal', 'desc')->first();
+
+        if ($contato === null) {
+            return back()->withErrors(['arquivo' => 'O processo não tem cliente para receber o arquivo.']);
+        }
+
+        $pasta = $pastas->pastaDe($contato, PastaOneDrive::DOCUMENTOS);
+
+        if ($pasta === null) {
+            return back()->withErrors(['arquivo' => 'A pasta Documentos deste cliente ainda não existe no OneDrive.']);
+        }
+
+        if (! $acesso->veTudo($usuario) && $acesso->caminho($usuario, $pasta->item_id) === null) {
+            return back()->withErrors(['arquivo' => 'Você não tem acesso à pasta Documentos deste cliente.']);
+        }
+
+        $arquivo = $request->file('arquivo');
+
+        try {
+            $onedrive->enviarArquivo($pasta->item_id, $arquivo->getClientOriginalName(), (string) file_get_contents($arquivo->getRealPath()));
+        } catch (\Throwable $erro) {
+            return back()->withErrors(['arquivo' => 'Não consegui enviar: '.mb_substr($erro->getMessage(), 0, 160)]);
+        }
+
+        return back()->with('status', 'Arquivo enviado para Documentos de '.$contato->nome.'.');
     }
 
     /**

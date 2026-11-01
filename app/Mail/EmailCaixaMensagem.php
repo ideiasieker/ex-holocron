@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Mail\Mailables\Headers;
@@ -29,7 +30,19 @@ class EmailCaixaMensagem extends Mailable
         public string $messageId,
         public ?string $referencia = null,
         public ?string $respondeA = null,
+        public array $anexos = [],
     ) {}
+
+    /**
+     * @return list<Attachment>
+     */
+    public function attachments(): array
+    {
+        return array_map(
+            fn (array $anexo) => Attachment::fromData(fn () => $anexo['conteudo'], $anexo['nome']),
+            $this->anexos,
+        );
+    }
 
     public function envelope(): Envelope
     {

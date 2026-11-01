@@ -42,6 +42,28 @@ class CaixaEmailController extends Controller
         return back()->withErrors(['teste' => implode(' · ', array_filter([$imapErro, $smtpErro]))]);
     }
 
+    /**
+     * Remove a caixa (exclusão lógica, com motivo). Os aliases dela deixam de receber.
+     */
+    public function excluirCaixa(Request $request, CaixaEmail $caixa): RedirectResponse
+    {
+        $motivo = $request->validate(['motivo' => ['required', 'string', 'max:500']], ['motivo.required' => 'Informe o motivo.'])['motivo'];
+        $caixa->excluir($motivo);
+
+        return back()->with('status', 'Caixa removida.');
+    }
+
+    /**
+     * Remove o alias (exclusão lógica, com motivo).
+     */
+    public function excluirAlias(Request $request, EnderecoEmail $alias): RedirectResponse
+    {
+        $motivo = $request->validate(['motivo' => ['required', 'string', 'max:500']], ['motivo.required' => 'Informe o motivo.'])['motivo'];
+        $alias->excluir($motivo);
+
+        return back()->with('status', 'Alias removido.');
+    }
+
     public function storeCaixa(Request $request): RedirectResponse
     {
         $dados = $this->validarCaixa($request, null);

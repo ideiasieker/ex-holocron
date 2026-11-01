@@ -1,6 +1,6 @@
 <x-layouts.app titulo="Mensagens">
     <div class="mb-4 flex flex-wrap items-center gap-2 text-sm">
-        @foreach (['recebidas' => 'Internas recebidas', 'enviadas' => 'Internas enviadas', 'email' => 'E-mail', ...($admin ? ['todas' => 'Todas (administrador)'] : [])] as $chave => $rotulo)
+        @foreach (['internas' => 'Mensagens internas', 'email' => 'E-mail', ...($admin ? ['todas' => 'Todas (administrador)'] : [])] as $chave => $rotulo)
             <a href="{{ route('mensagens.index', ['aba' => $chave]) }}" @class(['rounded-pill px-4 py-2', 'bg-acento font-medium text-titulo' => $aba === $chave, 'bg-superficie hover:bg-acento-suave' => $aba !== $chave])>{{ $rotulo }}</a>
         @endforeach
         <a href="{{ route('mensagens.create') }}" class="ml-auto rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">+ Nova mensagem</a>
@@ -21,7 +21,8 @@
             @forelse ($conversas as $conversa)
                 <li>
                     <a href="{{ route('mensagens.show', $conversa) }}" @class(['flex flex-wrap items-center gap-3 rounded-pill px-3 py-2 hover:bg-areia-clara', 'bg-acento-suave font-semibold text-titulo' => $naoLidas->has($conversa->id)])>
-                        <span class="w-40 truncate">{{ $conversa->remetente->name }}</span>
+                        <span class="w-20 text-xs font-medium {{ $conversa->remetente_id === auth()->id() ? 'text-texto-secundario' : 'text-acento-forte' }}">{{ $conversa->remetente_id === auth()->id() ? 'Enviada' : 'Recebida' }}</span>
+                        <span class="w-40 truncate">{{ $conversa->remetente_id === auth()->id() ? $conversa->destinatarios->pluck('name')->implode(', ') : $conversa->remetente->name }}</span>
                         <span class="min-w-64 flex-1 truncate">{{ $conversa->assunto }} <span class="font-normal text-texto-secundario">— {{ \Illuminate\Support\Str::limit($conversa->corpo, 80) }}</span></span>
                         @if ($conversa->processo)<span class="rounded-pill bg-acento-suave px-2 text-xs font-normal">{{ $conversa->processo->numeroCnjFormatado() }}</span>@endif
                         <span class="w-28 text-right text-xs font-normal text-texto-secundario">{{ \Illuminate\Support\Carbon::parse($conversa->respostas_max_created_at ?? $conversa->created_at)->format('d/m H:i') }}</span>
