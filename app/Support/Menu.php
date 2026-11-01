@@ -155,8 +155,7 @@ class Menu
                 'estado' => 'fechado',
                 'itens' => [
                     ['rotulo' => 'Arquivos', 'icone' => 'pasta', 'modulo' => Modulo::Documentos, 'rota' => 'arquivos.index'],
-                    ['rotulo' => 'Contratos', 'icone' => 'contrato', 'modulo' => Modulo::Contratos, 'rota' => 'documentos.lista', 'parametros' => ['contratos']],
-                    ['rotulo' => 'Procurações', 'icone' => 'procuracao', 'modulo' => Modulo::Procuracoes, 'rota' => 'documentos.lista', 'parametros' => ['procuracoes']],
+                    ['rotulo' => 'Gerador', 'icone' => 'contrato', 'modulo' => Modulo::Financeiro, 'rota' => 'contratos.index'],
                     ['rotulo' => 'Modelos', 'icone' => 'modelo', 'modulo' => Modulo::Modelos, 'rota' => 'documentos.modelos'],
                     ['rotulo' => 'Criador de Peças', 'icone' => 'peca', 'modulo' => Modulo::Modelos, 'rota' => 'documentos.posterior', 'parametros' => ['criador-de-pecas']],
                     ['rotulo' => 'Jurisprudência', 'icone' => 'jurisprudencia', 'rota' => 'documentos.posterior', 'parametros' => ['jurisprudencia']],
@@ -194,7 +193,6 @@ class Menu
                     ['rotulo' => 'Livro Caixa', 'icone' => 'caixa', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.livro-caixa'],
                     ['rotulo' => 'Honorários', 'icone' => 'honorario', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.honorarios'],
                     ['rotulo' => 'Lançamentos', 'icone' => 'lancamento', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.lancamentos'],
-                    ['rotulo' => 'Contratos', 'icone' => 'contrato', 'modulo' => Modulo::Financeiro, 'rota' => 'contratos.index'],
                 ],
             ],
             [

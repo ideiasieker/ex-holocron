@@ -108,7 +108,6 @@ Route::middleware('auth')->group(function () {
 
     // Documentos (bloco G)
     Route::get('/documentos/modelos', [DocumentoController::class, 'modelos'])->name('documentos.modelos');
-    Route::get('/documentos/{tipo}', [DocumentoController::class, 'lista'])->whereIn('tipo', ['contratos', 'procuracoes'])->name('documentos.lista');
     Route::get('/documentos/em-breve/{item}', [DocumentoController::class, 'posterior'])->name('documentos.posterior');
 
     // Relatórios (bloco F): o acesso de cada um é conferido no controller (D45).

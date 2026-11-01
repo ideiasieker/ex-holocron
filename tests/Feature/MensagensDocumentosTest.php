@@ -45,7 +45,7 @@ class MensagensDocumentosTest extends TestCase
     {
         $admin = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Administrador]);
 
-        foreach ([route('documentos.lista', 'contratos'), route('documentos.lista', 'procuracoes'), route('documentos.modelos'), route('documentos.posterior', 'jurisprudencia')] as $url) {
+        foreach ([route('documentos.modelos'), route('documentos.posterior', 'jurisprudencia')] as $url) {
             $this->actingAs($admin)->get($url)->assertOk();
         }
     }
