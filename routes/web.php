@@ -15,6 +15,7 @@ use App\Http\Controllers\Auth\SegurancaController;
 use App\Http\Controllers\BuscaGlobalController;
 use App\Http\Controllers\CasoController;
 use App\Http\Controllers\CasoFichaController;
+use App\Http\Controllers\Configuracoes\AstreaLigacoesController;
 use App\Http\Controllers\Configuracoes\CaixaEmailController;
 use App\Http\Controllers\Configuracoes\ImportacaoAstreaController;
 use App\Http\Controllers\Configuracoes\ListaAuxiliarController;
@@ -342,6 +343,10 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::view('/configuracoes/integracoes', 'configuracoes.integracoes')->middleware('can:configuracoes.editar')->name('configuracoes.integracoes.index');
+
+    // TEMPORÁRIO: download das ligações do Astrea para conferência. Remover após a conferência.
+    Route::get('/configuracoes/integracoes/astrea-ligacoes', [AstreaLigacoesController::class, 'download'])
+        ->middleware('can:configuracoes.editar')->name('configuracoes.astrea-ligacoes.download');
 
     // Configurações › Integrações › E-mail: caixas reais e aliases (D28).
     Route::middleware('can:configuracoes.editar')->prefix('configuracoes/integracoes/email')->name('configuracoes.caixas-email.')
