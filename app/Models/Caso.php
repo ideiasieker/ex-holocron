@@ -49,6 +49,7 @@ class Caso extends Model
      * @var list<string>
      */
     protected $fillable = [
+        'criado_por',
         'atendimento_id',
         'processo_id',
         'descricao',
@@ -78,6 +79,8 @@ class Caso extends Model
      */
     protected static function booted(): void
     {
+        static::creating(fn ($registro) => $registro->criado_por ??= auth()->id());
+
         // Pasta no OneDrive, pelo worker, depois de gravar (D-58, D-71; D58).
         static::created(function (Caso $caso): void {
             if (! Importacao::emCurso()) {

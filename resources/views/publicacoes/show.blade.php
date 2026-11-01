@@ -40,7 +40,8 @@
                 <div><dt class="text-xs text-texto-secundario">Recebida em</dt><dd class="text-sm">{{ $publicacao->coletado_em->format('d/m/Y H:i') }}</dd></div>
                 <div class="sm:col-span-3"><dt class="text-xs text-texto-secundario">Encontrada pela OAB</dt><dd class="text-sm">{{ $publicacao->oabs->map(fn ($oab) => $oab->nomeExibido().' · '.$oab->inscricao())->implode('; ') ?: '—' }}</dd></div>
             </dl>
-            <p class="whitespace-pre-line text-sm leading-relaxed">{{ $publicacao->conteudo }}</p>
+            {{-- HTML da publicação, limpo pelo sanitizador (só tags de formatação e tabelas). --}}
+            <div class="text-sm leading-relaxed [&_p]:mb-2 [&_table]:my-2 [&_table]:w-full [&_td]:border-t [&_td]:border-borda [&_td]:px-2 [&_td]:py-1 [&_th]:px-2 [&_th]:py-1 [&_th]:text-left">{!! \App\Support\ConteudoPublicacao::limpar($publicacao->conteudo) !!}</div>
         </section>
 
         {{-- Processo: tratar exige o vínculo (D-105a) --}}

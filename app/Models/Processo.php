@@ -56,6 +56,7 @@ class Processo extends Model
      * @var list<string>
      */
     protected $fillable = [
+        'criado_por',
         'percentual_exito',
         'valor_executado',
         'mandado_pagamento_em',
@@ -105,6 +106,8 @@ class Processo extends Model
      */
     protected static function booted(): void
     {
+        static::creating(fn ($registro) => $registro->criado_por ??= auth()->id());
+
         static::saving(function (Processo $processo): void {
             $processo->tipo ??= TipoProcesso::Judicial;
 

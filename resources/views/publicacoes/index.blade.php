@@ -177,7 +177,7 @@
                         <td class="px-4 py-3">{{ $publicacao->tipo_ato ?: '—' }}</td>
                         <td class="whitespace-nowrap px-4 py-3">{{ $publicacao->situacao->rotulo() }}</td>
                         <td class="px-4 py-3"><x-etiquetas-chips :etiquetas="$publicacao->etiquetas" /></td>
-                        <td class="px-4 py-3 text-texto-secundario">{{ \Illuminate\Support\Str::limit((string) $publicacao->conteudo, 160) }}</td>
+                        <td class="px-4 py-3 text-texto-secundario">{{ \Illuminate\Support\Str::limit(\App\Support\ConteudoPublicacao::texto($publicacao->conteudo), 160) }}</td>
                     </tr>
                 @empty
                     <tr>
