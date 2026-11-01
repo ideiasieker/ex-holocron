@@ -3,29 +3,43 @@
         @foreach (['recebidas' => 'Internas recebidas', 'enviadas' => 'Internas enviadas', 'email' => 'E-mail', ...($admin ? ['todas' => 'Todas (administrador)'] : [])] as $chave => $rotulo)
             <a href="{{ route('mensagens.index', ['aba' => $chave]) }}" @class(['rounded-pill px-4 py-2', 'bg-acento font-medium text-titulo' => $aba === $chave, 'bg-superficie hover:bg-acento-suave' => $aba !== $chave])>{{ $rotulo }}</a>
         @endforeach
-        <a href="{{ route('mensagens.create') }}" class="ml-auto rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">+ Nova mensagem</a>
+        <a href="{{ route('mensagens.create') }}" class="ml-auto rounded-pill bg-superficie px-4 py-2 text-sm hover:bg-acento-suave">+ Mensagem interna</a>
+        @if ($aliases->isNotEmpty())
+            <a href="{{ route('mensagens.email.novo') }}" class="rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">+ Novo e-mail</a>
+        @endif
     </div>
 
+    @if (session('status'))
+        <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-sm text-acento-forte" role="status">{{ session('status') }}</p>
+    @endif
+
+    {{-- Pastas do e-mail. A Lixeira guarda o que foi excluído logicamente, com o motivo. --}}
+    <nav class="mb-4 flex flex-wrap gap-2 text-sm" aria-label="Pastas de e-mail">
+        @foreach (['recebidos' => 'Recebidos', 'enviados' => 'Enviados', 'lixeira' => 'Lixeira'] as $chave => $rotulo)
+            <a href="{{ route('mensagens.index', ['aba' => 'email', 'pasta' => $chave]) }}" @class(['rounded-pill px-3 py-1', 'bg-areia-clara font-medium text-titulo' => $pasta === $chave, 'hover:bg-areia-clara' => $pasta !== $chave])>{{ $rotulo }}</a>
+        @endforeach
+    </nav>
+
     <p class="mb-3 text-sm text-texto-secundario">
-        {{ $emails->total() }} {{ $emails->total() === 1 ? 'e-mail recebido' : 'e-mails recebidos' }}{{ $admin ? ' (todos os aliases)' : ' nos seus aliases' }}
+        {{ $emails->total() }} {{ $emails->total() === 1 ? 'e-mail' : 'e-mails' }}{{ $admin ? ' (todos os aliases)' : ' nos seus aliases' }}
     </p>
 
     <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
         <table class="w-full min-w-[48rem] text-left text-sm">
             <thead class="text-xs uppercase tracking-wide text-texto-secundario">
                 <tr>
-                    <th scope="col" class="px-4 py-3 font-medium">Recebido em</th>
-                    <th scope="col" class="px-4 py-3 font-medium">De</th>
+                    <th scope="col" class="px-4 py-3 font-medium">{{ $pasta === 'enviados' ? 'Enviado em' : 'Recebido em' }}</th>
+                    <th scope="col" class="px-4 py-3 font-medium">{{ $pasta === 'enviados' ? 'Para' : 'De' }}</th>
                     <th scope="col" class="px-4 py-3 font-medium">Assunto</th>
                     <th scope="col" class="px-4 py-3 font-medium">Processo</th>
-                    <th scope="col" class="px-4 py-3 font-medium">Situação</th>
+                    <th scope="col" class="px-4 py-3 font-medium">{{ $pasta === 'lixeira' ? 'Excluído em' : 'Situação' }}</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($emails as $email)
                     <tr class="border-t border-borda hover:bg-areia-clara">
                         <td class="whitespace-nowrap px-4 py-3">{{ $email->data_email?->format('d/m/Y H:i') }}</td>
-                        <td class="px-4 py-3">{{ $email->remetente }}</td>
+                        <td class="px-4 py-3">{{ $pasta === 'enviados' ? implode(', ', $email->destinatarios ?? []) : $email->remetente }}</td>
                         <td class="px-4 py-3">
                             <a href="{{ route('mensagens.email.show', $email) }}" class="font-semibold text-titulo hover:underline">{{ $email->assunto ?: '(sem assunto)' }}</a>
                         </td>
@@ -38,11 +52,21 @@
                                 <span class="text-texto-secundario">Sem processo</span>
                             @endif
                         </td>
-                        <td class="px-4 py-3">{{ $email->lido_em ? 'Lido' : 'Não lido' }}</td>
+                        <td class="px-4 py-3">
+                            @if ($pasta === 'lixeira')
+                                {{ $email->deleted_at?->format('d/m/Y H:i') }}
+                            @elseif ($pasta === 'enviados')
+                                Enviado
+                            @else
+                                {{ $email->lido_em ? 'Lido' : 'Não lido' }}
+                            @endif
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="px-4 py-6 text-center text-texto-secundario">Nenhum e-mail recebido.</td>
+                        <td colspan="5" class="px-4 py-6 text-center text-texto-secundario">
+                            @if ($pasta === 'enviados') Nenhum e-mail enviado. @elseif ($pasta === 'lixeira') A Lixeira está vazia. @else Nenhum e-mail recebido. @endif
+                        </td>
                     </tr>
                 @endforelse
             </tbody>

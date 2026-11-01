@@ -102,7 +102,10 @@ Route::middleware('auth')->group(function () {
     Route::prefix('/mensagens')->name('mensagens.')->controller(MensagemController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/nova', 'create')->name('create');
-        Route::get('/email/{email}', 'verEmail')->name('email.show');
+        Route::get('/email/novo', 'novoEmail')->name('email.novo');
+        Route::post('/email', 'enviarEmail')->name('email.enviar');
+        Route::post('/email/{email}/excluir', 'excluirEmail')->name('email.excluir');
+        Route::get('/email/{email}', 'verEmail')->withTrashed()->name('email.show');
         Route::post('/email/{email}/vincular', 'vincularEmail')->name('email.vincular');
         Route::post('/', 'store')->middleware('throttle:60,1')->name('store');
         Route::get('/{mensagem}', 'show')->name('show');

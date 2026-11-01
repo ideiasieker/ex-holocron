@@ -6,10 +6,12 @@ use App\Enums\AcaoAuditoria;
 use App\Enums\DirecaoEmail;
 use App\Enums\Perfil;
 use App\Models\EmailSincronizado;
+use App\Models\EnderecoEmail;
 use App\Models\MensagemInterna;
 use App\Models\Processo;
 use App\Models\User;
 use App\Services\Auditoria;
+use App\Services\Email\EnvioEmail;
 use App\Services\Emails;
 use App\Support\Avisos;
 use App\Support\NumeroCnj;
@@ -17,6 +19,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use RuntimeException;
 
 /**
  * Mensagens › Internas (G2; D26 a D28). Cada conversa começa numa mensagem e
@@ -35,10 +38,12 @@ class MensagemController extends Controller
             $aba = 'recebidas';
         }
 
-        // E-mail recebido: cada um vê os próprios aliases; o administrador vê todos (D26, D28).
+        // E-mail: cada um vê os próprios aliases; o administrador vê todos (D26, D28).
         if ($aba === 'email') {
+            $pasta = in_array($request->query('pasta'), ['recebidos', 'enviados', 'lixeira'], true) ? $request->query('pasta') : 'recebidos';
+
             $emails = EmailSincronizado::query()
-                ->where('direcao', DirecaoEmail::Recebido)
+                ->when($pasta === 'lixeira', fn ($consulta) => $consulta->onlyTrashed(), fn ($consulta) => $consulta->where('direcao', $pasta === 'enviados' ? DirecaoEmail::Enviado : DirecaoEmail::Recebido))
                 ->when($usuario->perfil !== Perfil::Administrador, fn ($consulta) => $consulta->where('usuario_id', $usuario->id))
                 ->with('processo:id,codigo_publico,numero_cnj')
                 ->orderByDesc('data_email')
@@ -46,7 +51,13 @@ class MensagemController extends Controller
                 ->paginate(30)
                 ->withQueryString();
 
-            return view('mensagens.email-lista', ['emails' => $emails, 'aba' => $aba, 'admin' => $usuario->perfil === Perfil::Administrador]);
+            return view('mensagens.email-lista', [
+                'emails' => $emails,
+                'aba' => $aba,
+                'pasta' => $pasta,
+                'admin' => $usuario->perfil === Perfil::Administrador,
+                'aliases' => EnderecoEmail::query()->where('usuario_id', $usuario->id)->with('caixa:id,nome,ativo')->orderBy('endereco')->get(),
+            ]);
         }
 
         // Uma linha por conversa (a mensagem que abriu), com a última atividade.
@@ -98,6 +109,76 @@ class MensagemController extends Controller
             'email' => $email->load('processo:id,codigo_publico,numero_cnj', 'processoSugerido:id,codigo_publico,numero_cnj'),
             'processos' => Processo::query()->visiveisPara($usuario)->latest('id')->limit(300)->get(['id', 'codigo_publico', 'numero_cnj', 'objeto']),
         ]);
+    }
+
+    /**
+     * Tela de escrever e-mail: só os aliases do próprio usuário (D28).
+     */
+    public function novoEmail(Request $request): View
+    {
+        return view('mensagens.email-novo', [
+            'aliases' => EnderecoEmail::query()->where('usuario_id', $request->user()->id)->with('caixa:id,nome,ativo')->orderBy('endereco')->get(),
+            'processos' => Processo::query()->visiveisPara($request->user())->latest('id')->limit(300)->get(['id', 'codigo_publico', 'numero_cnj', 'objeto']),
+        ]);
+    }
+
+    /**
+     * Envia pelo alias escolhido e grava a cópia em Enviados. Erros de envio voltam para a tela com a mensagem.
+     */
+    public function enviarEmail(Request $request, EnvioEmail $envio): RedirectResponse
+    {
+        $dados = $request->validate([
+            'alias_id' => ['required', 'integer', 'exists:enderecos_email,id'],
+            'para' => ['required', 'string', 'max:1000'],
+            'copia' => ['nullable', 'string', 'max:1000'],
+            'assunto' => ['required', 'string', 'max:255'],
+            'corpo' => ['required', 'string', 'max:20000'],
+            'processo_id' => ['nullable', 'integer', 'exists:processos,id'],
+        ]);
+
+        $alias = EnderecoEmail::query()->where('usuario_id', $request->user()->id)->findOrFail($dados['alias_id']);
+        $destinatarios = $this->listaDeEnderecos($dados['para']);
+        $copias = $this->listaDeEnderecos((string) ($dados['copia'] ?? ''));
+
+        if ($destinatarios === []) {
+            return back()->withErrors(['para' => 'Informe pelo menos um destinatário com e-mail válido.'])->withInput();
+        }
+
+        $processo = filled($dados['processo_id'] ?? null) ? Processo::query()->findOrFail($dados['processo_id']) : null;
+
+        try {
+            $email = $envio->enviar($request->user(), $alias, $destinatarios, $copias, $dados['assunto'], $dados['corpo'], $processo);
+        } catch (RuntimeException $erro) {
+            return back()->withErrors(['envio' => $erro->getMessage()])->withInput();
+        }
+
+        return redirect()->route('mensagens.email.show', $email)->with('status', 'E-mail enviado.');
+    }
+
+    /**
+     * Exclusão lógica (Lixeira) com motivo, como nas demais exclusões do sistema.
+     */
+    public function excluirEmail(Request $request, EmailSincronizado $email): RedirectResponse
+    {
+        abort_unless($email->eDoUsuario($request->user()) || $request->user()->perfil === Perfil::Administrador, 404);
+
+        $motivo = $request->validate(['motivo' => ['required', 'string', 'max:500']], ['motivo.required' => 'Informe o motivo da exclusão.'])['motivo'];
+        $email->excluir($motivo);
+
+        return redirect()->route('mensagens.index', ['aba' => 'email', 'pasta' => 'lixeira'])->with('status', 'E-mail movido para a Lixeira.');
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function listaDeEnderecos(string $texto): array
+    {
+        return collect(preg_split('/[\s,;]+/', $texto) ?: [])
+            ->map(fn (string $e): string => mb_strtolower(trim($e)))
+            ->filter(fn (string $e): bool => filter_var($e, FILTER_VALIDATE_EMAIL) !== false)
+            ->unique()
+            ->values()
+            ->all();
     }
 
     /**

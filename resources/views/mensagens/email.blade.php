@@ -57,4 +57,19 @@
             </form>
         @endif
     </section>
+
+    @if (! $email->trashed())
+        <section class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
+            <h2 class="mb-2 font-semibold text-titulo">Excluir</h2>
+            <p class="mb-3 text-sm text-texto-secundario">O e-mail vai para a Lixeira. Nada é apagado do servidor de e-mail.</p>
+            <form method="POST" action="{{ route('mensagens.email.excluir', $email) }}" class="flex flex-wrap items-end gap-2">
+                @csrf
+                <label class="text-sm">
+                    <span class="mb-1 block font-medium">Motivo</span>
+                    <input name="motivo" required maxlength="500" class="rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none">
+                </label>
+                <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-sm font-medium ring-1 ring-acento hover:bg-acento-suave">Mover para a Lixeira</button>
+            </form>
+        </section>
+    @endif
 </x-layouts.app>
