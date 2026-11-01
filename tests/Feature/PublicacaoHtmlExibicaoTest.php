@@ -19,7 +19,7 @@ class PublicacaoHtmlExibicaoTest extends TestCase
         $this->actingAs($admin)->get(route('publicacoes.show', $publicacao))
             ->assertOk()
             ->assertSee('<strong>Intimação</strong>', false)
-            ->assertDontSee('<script>', false);
+            ->assertDontSee('alert(1)', false);
 
         $this->actingAs($admin)->get(route('publicacoes.index'))
             ->assertOk()
