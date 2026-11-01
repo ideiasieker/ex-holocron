@@ -11,6 +11,7 @@ use App\Enums\SituacaoTarefa;
 use App\Models\Atendimento;
 use App\Models\Audiencia;
 use App\Models\Caso;
+use App\Models\Etiqueta;
 use App\Models\ListaTarefa;
 use App\Models\Publicacao;
 use App\Models\Tarefa;
@@ -66,6 +67,7 @@ class Tarefas
             ]);
 
             $tarefa->responsaveis()->sync($responsaveis);
+            Etiqueta::marcarRecebida($tarefa, $autor);
             AvisosAgenda::designarTarefa($tarefa, $responsaveis, $autor);
 
             return $tarefa;
@@ -311,6 +313,7 @@ class Tarefas
             $tarefa->responsaveis()->sync($responsaveis);
 
             if ($autorAtual = auth()->user()) {
+                Etiqueta::marcarRecebida($tarefa, $autorAtual);
                 AvisosAgenda::designarTarefa($tarefa, array_values(array_diff($responsaveis, $anteriores)), $autorAtual);
             }
 

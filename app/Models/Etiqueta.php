@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\MostrarEtiquetaEm;
+use App\Enums\Perfil;
 use App\Enums\TipoEtiqueta;
 use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\NormalizaBusca;
@@ -31,6 +32,11 @@ class Etiqueta extends Model
     protected $fillable = ['nome', 'cor', 'tipo', 'mostrar_em', 'ativo', 'criado_por'];
 
     public const COR_PADRAO = '#8A8444';
+
+    /** Etiqueta automática das tarefas designadas. Só administrador ou advogado principal a remove. */
+    public const NOME_RECEBIDA = 'Recebida';
+
+    public const COR_RECEBIDA = '#000000';
 
     /**
      * @return array<string, mixed>
@@ -103,7 +109,53 @@ class Etiqueta extends Model
             }
         }
 
-        $registro->etiquetas()->sync($ids);
+        $registro->etiquetas()->sync(self::mantendoRecebida($registro, $ids, $request->user()));
+    }
+
+    /**
+     * Marca a tarefa como recebida pelos responsáveis designados. Chamado ao designar.
+     */
+    public static function marcarRecebida(Model $registro, User $autor): void
+    {
+        $etiqueta = self::recebida($autor);
+
+        if ($etiqueta !== null) {
+            $registro->etiquetas()->syncWithoutDetaching([$etiqueta->id]);
+        }
+    }
+
+    /**
+     * Etiqueta "Recebida", criada na primeira vez. Null se estiver na Lixeira (quem restaura é o administrador).
+     */
+    public static function recebida(?User $autor = null): ?self
+    {
+        $etiqueta = self::withTrashed()->firstOrCreate(
+            ['nome_busca' => NormalizadorBusca::normalizar(self::NOME_RECEBIDA)],
+            ['nome' => self::NOME_RECEBIDA, 'cor' => self::COR_RECEBIDA, 'tipo' => TipoEtiqueta::Geral, 'mostrar_em' => [MostrarEtiquetaEm::Tarefa->value], 'ativo' => true, 'criado_por' => $autor?->id],
+        );
+
+        return $etiqueta->trashed() ? null : $etiqueta;
+    }
+
+    /**
+     * Quem não é administrador nem advogado principal não tira a etiqueta "Recebida".
+     *
+     * @param  list<int>  $ids
+     * @return list<int>
+     */
+    private static function mantendoRecebida(Model $registro, array $ids, User $usuario): array
+    {
+        if (in_array($usuario->perfil, [Perfil::Administrador, Perfil::AdvogadoPrincipal], true)) {
+            return $ids;
+        }
+
+        $recebida = self::recebida($usuario);
+
+        if ($recebida === null || ! $registro->etiquetas()->whereKey($recebida->id)->exists()) {
+            return $ids;
+        }
+
+        return collect($ids)->push($recebida->id)->unique()->values()->all();
     }
 
     /**

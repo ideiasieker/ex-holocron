@@ -56,7 +56,8 @@ class EtiquetaTest extends TestCase
         ])->assertSessionHasNoErrors();
 
         $tarefa = Tarefa::query()->sole();
-        $this->assertSame(['Bancário', 'Urgente cliente'], $tarefa->etiquetas->pluck('nome')->all());
+        // Tarefa designada também recebe a etiqueta automática "Recebida".
+        $this->assertSame(['Bancário', 'Recebida', 'Urgente cliente'], $tarefa->etiquetas->pluck('nome')->all());
         $bancario = Etiqueta::query()->where('nome', 'Bancário')->sole();
 
         // Escolher a existente: não duplica.
@@ -64,7 +65,7 @@ class EtiquetaTest extends TestCase
             'titulo' => 'Reunião no banco', 'inicio' => '2026-11-05T10:00', 'vinculo_tipo' => 'nenhum',
             'responsaveis' => [$this->advogado->id], 'etiquetas' => [$bancario->id], 'etiquetas_novas' => 'bancario',
         ])->assertSessionHasNoErrors();
-        $this->assertSame(2, Etiqueta::query()->count());
+        $this->assertSame(3, Etiqueta::query()->count());
         $this->assertTrue(Evento::query()->sole()->etiquetas->first()->is($bancario));
 
         // Prazo herda a etiqueta do processo.
