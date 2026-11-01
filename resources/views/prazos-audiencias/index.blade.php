@@ -59,6 +59,7 @@
                 <label for="ate" class="mb-1 block text-sm font-medium">Até</label>
                 <input id="ate" name="ate" type="date" value="{{ $filtros['ate'] ?? '' }}" @change="$root.submit()" class="{{ $seletor }}">
             </div>
+            <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" />
             <div>
                 <label for="responsavel" class="mb-1 block text-sm font-medium">Responsável</label>
                 <select id="responsavel" name="responsavel" @change="$root.submit()" class="{{ $seletor }}">
@@ -141,6 +142,7 @@
                     </div>
                     <p class="w-40 truncate text-sm">{{ $audiencia->responsaveis->pluck('name')->implode(', ') }}</p>
                     <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $audiencia->situacao->rotulo() }}</span>
+                    <x-etiquetas-chips :etiquetas="$audiencia->etiquetas" />
                 </a>
             @empty
                 <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhuma audiência encontrada.</p>

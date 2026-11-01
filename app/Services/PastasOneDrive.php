@@ -63,7 +63,9 @@ class PastasOneDrive
         $codigo = filled($contato->codigo_pasta)
             ? $contato->codigo_pasta
             : $this->proximoNumero($area->pasta_prefixo, $this->maiorNumero($pastaDaArea['id'], '/^'.preg_quote($area->pasta_prefixo, '/').'(\d+)/iu'));
-        $principal = $this->onedrive->garantirPasta($pastaDaArea['id'], self::nomeDePasta($codigo.' - '.mb_strtoupper($contato->nome)));
+        // Grava o código antes de criar a pasta: se algo falhar depois, a nova tentativa usa o mesmo código.
+        $contato->forceFill(['codigo_pasta' => $codigo])->saveQuietly();
+        $principal = $this->garantirPastaDoCodigo($pastaDaArea['id'], $codigo, self::nomeDePasta($codigo.' - '.mb_strtoupper($contato->nome)));
 
         return DB::transaction(function () use ($contato, $principal, $codigo, $autorId): PastaOneDrive {
             $contato->forceFill(['codigo_pasta' => $codigo])->saveQuietly();
@@ -93,7 +95,9 @@ class PastasOneDrive
             ? $processo->codigo_pasta
             : $codigoCliente.'.'.$this->proximoNumero($codigoCliente, $this->maiorNumero($pastaDoCliente->item_id, '/^'.preg_quote($codigoCliente, '/').'\.(\d+)/iu'));
         $rotulo = $processo->numeroCnjFormatado() ?? Str::limit((string) $processo->objeto, 60, '');
-        $principal = $this->onedrive->garantirPasta($pastaDoCliente->item_id, self::nomeDePasta(trim($codigo.' - '.$rotulo, ' -')));
+        // Grava o código antes de criar a pasta: nova tentativa não cria outra pasta com o mesmo código.
+        $processo->forceFill(['codigo_pasta' => $codigo])->saveQuietly();
+        $principal = $this->garantirPastaDoCodigo($pastaDoCliente->item_id, $codigo, self::nomeDePasta(trim($codigo.' - '.$rotulo, ' -')));
 
         return DB::transaction(function () use ($processo, $principal, $codigo, $autorId): PastaOneDrive {
             $processo->forceFill(['codigo_pasta' => $codigo])->saveQuietly();
@@ -288,6 +292,27 @@ class PastasOneDrive
     /**
      * Sem barras e sem os caracteres que o OneDrive não aceita.
      */
+    /**
+     * Pasta filha que já começa com o código ("CR001 - ..."), ou a criação com o nome dado.
+     * Evita duplicar a pasta quando uma tentativa anterior criou a pasta e falhou depois.
+     *
+     * @return array<string, mixed>
+     */
+    private function garantirPastaDoCodigo(string $paiId, string $codigo, string $nome): array
+    {
+        $codigoMaiusculo = mb_strtoupper($codigo);
+
+        foreach ($this->onedrive->filhos($paiId) as $filha) {
+            $nomeFilha = mb_strtoupper((string) ($filha['name'] ?? ''));
+
+            if (isset($filha['folder']) && ($nomeFilha === $codigoMaiusculo || str_starts_with($nomeFilha, $codigoMaiusculo.' - '))) {
+                return $filha;
+            }
+        }
+
+        return $this->onedrive->garantirPasta($paiId, $nome);
+    }
+
     public static function nomeDePasta(string $nome): string
     {
         return Str::limit(trim((string) preg_replace('/\s+/', ' ', str_replace(['"', '*', ':', '<', '>', '?', '/', '\\', '|', '#', '%'], ' ', $nome)), ' .'), 200, '');

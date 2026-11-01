@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\MostrarEtiquetaEm;
 use App\Enums\SituacaoAudiencia;
 use App\Enums\SituacaoPrazo;
 use App\Enums\SituacaoSolicitacao;
 use App\Models\Audiencia;
 use App\Models\EstadoPrazo;
+use App\Models\Etiqueta;
 use App\Models\Prazo;
 use App\Models\SolicitacaoRemarcacao;
 use App\Models\User;
@@ -32,6 +34,7 @@ class PrazoAudienciaController extends Controller
             'responsavel' => ['nullable', 'string', 'max:20'],
             'estado' => ['nullable', 'string', 'max:20'],
             'situacao' => ['nullable', 'in:'.collect(SituacaoAudiencia::cases())->pluck('value')->implode(',').',todas'],
+            'etiqueta' => ['nullable', 'integer'],
         ]);
 
         $usuario = $request->user();
@@ -67,7 +70,8 @@ class PrazoAudienciaController extends Controller
 
         $audiencias = Audiencia::query()
             ->visiveisPara($usuario)
-            ->with(['processo', 'caso', 'responsaveis'])
+            ->with(['processo', 'caso', 'responsaveis', 'etiquetas'])
+            ->when($filtros['etiqueta'] ?? null, fn (Builder $consulta, $etiqueta) => $consulta->comEtiqueta((int) $etiqueta))
             ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->where(fn (Builder $busca) => $busca
                 ->where('local', 'like', '%'.$termo.'%')
                 ->orWhere(fn (Builder $doProcesso) => $porProcesso($doProcesso))
@@ -93,6 +97,7 @@ class PrazoAudienciaController extends Controller
             'filtros' => $filtros,
             'prazos' => $aba === 'prazos' ? $prazos->paginate(25)->withQueryString() : null,
             'audiencias' => $aba === 'audiencias' ? $audiencias->paginate(25)->withQueryString() : null,
+            'etiquetas' => Etiqueta::ativas(MostrarEtiquetaEm::Audiencia),
             'remarcacoes' => $remarcacoes,
             'indicadores' => [
                 'Prazos que vencem hoje' => Prazo::query()->visiveisPara($usuario)->where('estado_id', $aberto->id)->whereDate('data_fim', $hoje)->count(),

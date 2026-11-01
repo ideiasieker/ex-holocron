@@ -161,6 +161,27 @@ class OneDriveTest extends TestCase
         $this->assertSame(1, PastaOneDrive::query()->where('referencia_type', 'processo')->where('tipo', 'principal')->count());
     }
 
+    public function test_nova_tentativa_nao_duplica_a_pasta_do_cliente(): void
+    {
+        $this->seed(QualificacoesSeeder::class);
+        $this->conectado();
+        $criadas = [];
+        $this->graphFalso($criadas);
+        $area = Area::factory()->create(['nome' => 'Criminal', 'pasta_prefixo' => 'CR', 'pasta_nome' => 'CR - CRIMINAL']);
+        $maria = Contato::factory()->create(['nome' => 'Maria Souza']);
+
+        $pastas = app(PastasOneDrive::class);
+        $pastas->pastaDoCliente($maria, $area);
+
+        // Simula a falha depois de criar a pasta: o vínculo local se perde, mas o código já foi gravado.
+        PastaOneDrive::query()->delete();
+
+        $pastas->pastaDoCliente($maria->fresh(), $area);
+
+        $this->assertSame(1, count(array_filter($criadas, fn (string $nome): bool => str_contains($nome, 'MARIA SOUZA'))));
+        $this->assertSame('CR001', $maria->fresh()->codigo_pasta);
+    }
+
     public function test_dev_so_le_e_nada_e_apagado(): void
     {
         config(['services.microsoft.somente_leitura' => true]);
