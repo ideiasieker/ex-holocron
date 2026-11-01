@@ -1,4 +1,4 @@
-{{-- Etiquetas do registro: escolher as existentes ou criar novas, separadas por vírgula. --}}
+{{-- Etiquetas do registro: escolhidas por clique entre as cadastradas. Novas etiquetas são criadas em Configurações. --}}
 {{-- $em: "processo", "tarefa", "evento"... Só mostra as etiquetas que podem ser usadas nesse tipo de registro. --}}
 @props(['selecionadas' => [], 'em' => null])
 
@@ -21,7 +21,8 @@
             @endforeach
         </div>
     @endif
-    <input name="etiquetas_novas" maxlength="300" value="{{ old('etiquetas_novas') }}" placeholder="Nova etiqueta (separe várias por vírgula)" aria-label="Novas etiquetas"
-        class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto">
-    @error('etiquetas_novas') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+    @if ($todas->isEmpty())
+        <p class="text-sm text-texto-secundario">Nenhuma etiqueta cadastrada para este registro. Cadastre em Configurações › Sistema › Etiquetas.</p>
+    @endif
+    @error('etiquetas') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
 </fieldset>
