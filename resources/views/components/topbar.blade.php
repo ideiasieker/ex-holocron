@@ -164,6 +164,7 @@
             </div>
             <a href="{{ route('configuracoes.aparencia') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Aparência</a>
             <a href="{{ route('seguranca') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Segurança da conta</a>
+            <a href="{{ route('perfil.emails.index') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Meus e-mails</a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="block w-full rounded-pill px-3 py-2 text-left hover:bg-areia-clara">Sair</button>

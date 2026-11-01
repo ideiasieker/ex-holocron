@@ -34,6 +34,7 @@ use App\Http\Controllers\HonorarioExitoController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\MensagemController;
 use App\Http\Controllers\NotificacaoController;
+use App\Http\Controllers\PerfilEmailsController;
 use App\Http\Controllers\PrazoAudienciaController;
 use App\Http\Controllers\PrazoController;
 use App\Http\Controllers\ProcessoController;
@@ -72,6 +73,13 @@ Route::get('/agenda/assinatura/{chave}.ics', [AgendaAssinaturaController::class,
     ->name('agenda.assinatura');
 
 Route::middleware('auth')->group(function () {
+    // Meus e-mails: pessoais, com ou sem cópia das notificações (qualquer usuário, para si mesmo).
+    Route::prefix('/perfil/emails')->name('perfil.emails.')->controller(PerfilEmailsController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::post('/{email}/copia', 'alternarCopia')->whereNumber('email')->name('copia');
+        Route::post('/{email}/excluir', 'excluir')->whereNumber('email')->name('excluir');
+    });
     Route::post('/sair', [LoginController::class, 'destroy'])->name('logout');
 
     // Verificação em duas etapas: liberadas pelo middleware ExigirDoisFatores.

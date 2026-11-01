@@ -6,6 +6,7 @@ use App\Enums\AcaoPermissao;
 use App\Enums\Modulo;
 use App\Enums\Perfil;
 use App\Exceptions\OneDriveNaoConfiguradoException;
+use App\Jobs\EnviarCopiaNotificacao;
 use App\Models\Atendimento;
 use App\Models\Audiencia;
 use App\Models\Caso;
@@ -19,10 +20,13 @@ use App\Models\Processo;
 use App\Models\Publicacao;
 use App\Models\Tarefa;
 use App\Models\User;
+use App\Notifications\Aviso;
 use App\Services\Permissoes;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Notifications\Events\NotificationSent;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
@@ -46,6 +50,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registrarMacrosDeMigracao();
+        $this->copiarNotificacoesPorEmail();
         $this->registrarDiscoOneDrive();
         $this->definirRegraDeSenha();
         $this->definirPermissoes();
@@ -200,6 +205,22 @@ class AppServiceProvider extends ServiceProvider
             }
 
             throw new LogicException('Disco OneDrive configurado, mas o adaptador do Microsoft Graph só entra na Fase 4.');
+        });
+    }
+
+    /**
+     * Cópia das notificações internas para os e-mails pessoais que marcaram "receber cópia" (job em fila).
+     */
+    private function copiarNotificacoesPorEmail(): void
+    {
+        Event::listen(NotificationSent::class, function (NotificationSent $evento): void {
+            if ($evento->channel !== 'database' || ! $evento->notification instanceof Aviso || ! $evento->notifiable instanceof User) {
+                return;
+            }
+
+            $aviso = $evento->notification;
+
+            EnviarCopiaNotificacao::dispatch($evento->notifiable->id, $aviso->titulo, $aviso->mensagem, $aviso->dados['link'] ?? null);
         });
     }
 }

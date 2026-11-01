@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -100,5 +101,15 @@ class User extends Authenticatable
     public function sendPasswordResetNotification($token): void
     {
         $this->notify(new RedefinicaoSenha($token));
+    }
+
+    /**
+     * E-mails do usuário além do de acesso (pessoais, com ou sem cópia das notificações).
+     *
+     * @return HasMany<UsuarioEmail, $this>
+     */
+    public function emailsAdicionais(): HasMany
+    {
+        return $this->hasMany(UsuarioEmail::class, 'usuario_id');
     }
 }
