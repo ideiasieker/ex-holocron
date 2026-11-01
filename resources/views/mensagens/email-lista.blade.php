@@ -1,0 +1,53 @@
+<x-layouts.app titulo="Mensagens">
+    <div class="mb-4 flex flex-wrap items-center gap-2 text-sm">
+        @foreach (['recebidas' => 'Internas recebidas', 'enviadas' => 'Internas enviadas', 'email' => 'E-mail', ...($admin ? ['todas' => 'Todas (administrador)'] : [])] as $chave => $rotulo)
+            <a href="{{ route('mensagens.index', ['aba' => $chave]) }}" @class(['rounded-pill px-4 py-2', 'bg-acento font-medium text-titulo' => $aba === $chave, 'bg-superficie hover:bg-acento-suave' => $aba !== $chave])>{{ $rotulo }}</a>
+        @endforeach
+        <a href="{{ route('mensagens.create') }}" class="ml-auto rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">+ Nova mensagem</a>
+    </div>
+
+    <p class="mb-3 text-sm text-texto-secundario">
+        {{ $emails->total() }} {{ $emails->total() === 1 ? 'e-mail recebido' : 'e-mails recebidos' }}{{ $admin ? ' (todos os aliases)' : ' nos seus aliases' }}
+    </p>
+
+    <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
+        <table class="w-full min-w-[48rem] text-left text-sm">
+            <thead class="text-xs uppercase tracking-wide text-texto-secundario">
+                <tr>
+                    <th scope="col" class="px-4 py-3 font-medium">Recebido em</th>
+                    <th scope="col" class="px-4 py-3 font-medium">De</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Assunto</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Processo</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Situação</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($emails as $email)
+                    <tr class="border-t border-borda hover:bg-areia-clara">
+                        <td class="whitespace-nowrap px-4 py-3">{{ $email->data_email?->format('d/m/Y H:i') }}</td>
+                        <td class="px-4 py-3">{{ $email->remetente }}</td>
+                        <td class="px-4 py-3">
+                            <a href="{{ route('mensagens.email.show', $email) }}" class="font-semibold text-titulo hover:underline">{{ $email->assunto ?: '(sem assunto)' }}</a>
+                        </td>
+                        <td class="px-4 py-3">
+                            @if ($email->processo)
+                                {{ $email->processo->numeroCnjFormatado() ?? 'Processo' }}
+                            @elseif ($email->processo_sugerido_id)
+                                <span class="rounded-pill bg-amber-100 px-3 py-1 text-xs text-amber-800">Sugestão pendente</span>
+                            @else
+                                <span class="text-texto-secundario">Sem processo</span>
+                            @endif
+                        </td>
+                        <td class="px-4 py-3">{{ $email->lido_em ? 'Lido' : 'Não lido' }}</td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" class="px-4 py-6 text-center text-texto-secundario">Nenhum e-mail recebido.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-6">{{ $emails->links() }}</div>
+</x-layouts.app>

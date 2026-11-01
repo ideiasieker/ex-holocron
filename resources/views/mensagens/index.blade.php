@@ -1,9 +1,8 @@
 <x-layouts.app titulo="Mensagens">
     <div class="mb-4 flex flex-wrap items-center gap-2 text-sm">
-        @foreach (['recebidas' => 'Recebidas', 'enviadas' => 'Enviadas', ...($admin ? ['todas' => 'Todas (administrador)'] : [])] as $chave => $rotulo)
+        @foreach (['recebidas' => 'Internas recebidas', 'enviadas' => 'Internas enviadas', 'email' => 'E-mail', ...($admin ? ['todas' => 'Todas (administrador)'] : [])] as $chave => $rotulo)
             <a href="{{ route('mensagens.index', ['aba' => $chave]) }}" @class(['rounded-pill px-4 py-2', 'bg-acento font-medium text-titulo' => $aba === $chave, 'bg-superficie hover:bg-acento-suave' => $aba !== $chave])>{{ $rotulo }}</a>
         @endforeach
-        <span class="rounded-pill bg-superficie px-4 py-2 text-texto-suave" title="Entra na Fase 4 (integrações)">Webmail (em breve)</span>
         <a href="{{ route('mensagens.create') }}" class="ml-auto rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">+ Nova mensagem</a>
     </div>
 

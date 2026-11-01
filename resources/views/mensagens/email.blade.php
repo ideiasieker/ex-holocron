@@ -1,0 +1,60 @@
+<x-layouts.app titulo="E-mail">
+    <div class="mb-4 flex flex-wrap items-center gap-3 text-sm">
+        <a href="{{ route('mensagens.index', ['aba' => 'email']) }}" class="rounded-pill px-3 py-1 hover:bg-acento-suave">← E-mails</a>
+        @if (session('status'))
+            <span class="rounded-pill bg-acento-suave px-3 py-1 text-acento-forte" role="status">{{ session('status') }}</span>
+        @endif
+    </div>
+
+    <article class="rounded-card bg-superficie p-6 shadow-suave">
+        <header class="mb-4 border-b border-borda pb-4">
+            <h1 class="text-lg font-semibold text-titulo">{{ $email->assunto ?: '(sem assunto)' }}</h1>
+            <p class="mt-1 text-sm text-texto-secundario">
+                De {{ $email->remetente }} · para {{ implode(', ', $email->destinatarios ?? []) }}
+                @if (! empty($email->copias)) · cópia {{ implode(', ', $email->copias) }} @endif
+                · {{ $email->data_email?->format('d/m/Y H:i') }}
+            </p>
+        </header>
+
+        {{-- Texto puro, escapado. O HTML do e-mail não é exibido: pode trazer conteúdo ativo. --}}
+        <div class="whitespace-pre-line text-sm text-texto">{{ $email->corpo_texto ?: 'Este e-mail não tem texto. Veja o original na caixa de origem.' }}</div>
+
+        @if (! empty($email->anexos))
+            <p class="mt-4 text-sm text-texto-secundario">Anexos (nomes): {{ implode(', ', $email->anexos) }}</p>
+        @endif
+    </article>
+
+    <section class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
+        <h2 class="mb-2 font-semibold text-titulo">Processo</h2>
+
+        @if ($email->processo)
+            <p class="text-sm">Vinculado a {{ $email->processo->numeroCnjFormatado() ?? 'um processo' }}.</p>
+        @else
+            @if ($email->processoSugerido)
+                <p class="mb-3 text-sm">
+                    Sugestão pelo número CNJ no e-mail: <strong>{{ $email->processoSugerido->numeroCnjFormatado() }}</strong>.
+                    A sugestão só vale se você confirmar.
+                </p>
+                <form method="POST" action="{{ route('mensagens.email.vincular', $email) }}" class="mb-4">
+                    @csrf
+                    <input type="hidden" name="processo_id" value="{{ $email->processoSugerido->id }}">
+                    <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Confirmar esta sugestão</button>
+                </form>
+            @endif
+
+            <form method="POST" action="{{ route('mensagens.email.vincular', $email) }}" class="flex flex-wrap items-end gap-2">
+                @csrf
+                <label class="text-sm">
+                    <span class="mb-1 block font-medium">Vincular a outro processo</span>
+                    <select name="processo_id" required class="rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none">
+                        <option value="">Escolha o processo</option>
+                        @foreach ($processos as $processo)
+                            <option value="{{ $processo->id }}">{{ $processo->numeroCnjFormatado() ?? $processo->objeto }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Vincular</button>
+            </form>
+        @endif
+    </section>
+</x-layouts.app>

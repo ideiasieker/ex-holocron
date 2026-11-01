@@ -29,3 +29,10 @@ Schedule::command('contratos:avisar-assinaturas')
     ->timezone('America/Sao_Paulo')
     ->withoutOverlapping()
     ->onOneServer();
+
+// E-mails recebidos nos aliases: busca a cada 5 minutos (D28).
+Schedule::command('emails:sincronizar')
+    ->everyFiveMinutes()
+    ->timezone('America/Sao_Paulo')
+    ->withoutOverlapping()
+    ->onOneServer();

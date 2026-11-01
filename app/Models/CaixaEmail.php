@@ -25,7 +25,7 @@ class CaixaEmail extends Model
      */
     protected $fillable = [
         'nome', 'endereco', 'imap_servidor', 'imap_porta', 'smtp_servidor', 'smtp_porta',
-        'seguranca', 'login', 'senha', 'ativo', 'sincronizado_em', 'ultimo_erro',
+        'seguranca', 'login', 'senha', 'ativo', 'sincronizado_em', 'ultimo_uid', 'ultimo_erro',
     ];
 
     /**
