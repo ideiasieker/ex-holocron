@@ -34,6 +34,10 @@
                         @foreach ($areas as $area)<option value="{{ $area->id }}" @selected((int) old('area_id') === $area->id)>{{ $area->nome }}</option>@endforeach
                     </select>
                 </div>
+                <label class="flex items-center gap-2 text-sm md:col-span-2">
+                    <input type="checkbox" name="excluir_salarios" value="1" @checked(old('excluir_salarios', $regra?->excluir_salarios ?? false)) class="size-4 accent-acento-forte">
+                    Excluir salários da base de cálculo (lançamentos com categoria marcada como salário)
+                </label>
                 <div>
                     <label for="caixa_id" class="mb-1 block text-sm font-medium">Caixa (escopo por caixa)</label>
                     <select id="caixa_id" name="caixa_id" class="{{ $campo }}">

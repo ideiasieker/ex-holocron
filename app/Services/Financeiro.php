@@ -9,6 +9,7 @@ use App\Enums\SituacaoRateio;
 use App\Enums\TipoBeneficiario;
 use App\Models\BloqueioHonorario;
 use App\Models\Caso;
+use App\Models\CategoriaLancamento;
 use App\Models\Lancamento;
 use App\Models\LancamentoRateio;
 use App\Models\Processo;
@@ -234,6 +235,15 @@ class Financeiro
      * com a menor porcentagem (usuário ou contato; no empate, o primeiro da
      * regra), e a soma bate com o valor (D52).
      */
+    /**
+     * O lançamento é de salário quando a categoria dele está marcada como salário na lista de categorias.
+     */
+    private function ehSalario(Lancamento $lancamento): bool
+    {
+        return filled($lancamento->categoria)
+            && CategoriaLancamento::query()->where('nome', $lancamento->categoria)->where('eh_salario', true)->exists();
+    }
+
     public function congelarRateio(Lancamento $lancamento): void
     {
         if (! $lancamento->exigeRateio() || $lancamento->rateio()->exists()) {
@@ -241,6 +251,12 @@ class Financeiro
         }
 
         $regra = $lancamento->regraRateio()->with('itens')->firstOrFail();
+
+        // Regra que exclui salários: o pagamento de salário fica fora da base de cálculo.
+        if ($regra->excluir_salarios && $this->ehSalario($lancamento)) {
+            return;
+        }
+
         $totalCentavos = (int) round(((float) $lancamento->valor) * 100);
         $agora = now();
 

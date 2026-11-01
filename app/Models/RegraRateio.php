@@ -25,7 +25,7 @@ class RegraRateio extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['nome', 'escopo', 'area_id', 'caixa_id', 'vigencia_inicio', 'vigencia_fim', 'ativo'];
+    protected $fillable = ['nome', 'escopo', 'area_id', 'caixa_id', 'excluir_salarios', 'vigencia_inicio', 'vigencia_fim', 'ativo'];
 
     /**
      * @return array<string, mixed>
@@ -34,6 +34,7 @@ class RegraRateio extends Model
     {
         return [
             'escopo' => EscopoRegraRateio::class,
+            'excluir_salarios' => 'boolean',
             'vigencia_inicio' => 'date',
             'vigencia_fim' => 'date',
             'ativo' => 'boolean',

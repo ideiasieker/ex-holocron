@@ -303,6 +303,7 @@ class FinanceiroController extends Controller
                     'escopo' => $dados['escopo'],
                     'area_id' => $dados['area_id'] ?? null,
                     'caixa_id' => $dados['caixa_id'] ?? null,
+                    'excluir_salarios' => $request->boolean('excluir_salarios'),
                     'vigencia_inicio' => $dados['vigencia_inicio'],
                     'ativo' => true,
                 ], $itens, $request->user());
