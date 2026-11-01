@@ -134,9 +134,21 @@ class MensagemController extends Controller
             'assunto' => ['required', 'string', 'max:255'],
             'corpo' => ['required', 'string', 'max:20000'],
             'processo_id' => ['nullable', 'integer', 'exists:processos,id'],
+            'responde_a' => ['nullable', 'string', 'max:64'],
         ]);
 
         $alias = EnderecoEmail::query()->where('usuario_id', $request->user()->id)->findOrFail($dados['alias_id']);
+
+        // Resposta: só a e-mails recebidos pelo próprio usuário, para manter a conversa (In-Reply-To e References).
+        $respostaA = null;
+
+        if (filled($dados['responde_a'] ?? null)) {
+            $respostaA = EmailSincronizado::query()
+                ->where('codigo_publico', $dados['responde_a'])
+                ->where('usuario_id', $request->user()->id)
+                ->where('direcao', DirecaoEmail::Recebido)
+                ->firstOrFail();
+        }
         $destinatarios = $this->listaDeEnderecos($dados['para']);
         $copias = $this->listaDeEnderecos((string) ($dados['copia'] ?? ''));
 
@@ -147,7 +159,7 @@ class MensagemController extends Controller
         $processo = filled($dados['processo_id'] ?? null) ? Processo::query()->findOrFail($dados['processo_id']) : null;
 
         try {
-            $email = $envio->enviar($request->user(), $alias, $destinatarios, $copias, $dados['assunto'], $dados['corpo'], $processo);
+            $email = $envio->enviar($request->user(), $alias, $destinatarios, $copias, $dados['assunto'], $dados['corpo'], $processo, $respostaA);
         } catch (RuntimeException $erro) {
             return back()->withErrors(['envio' => $erro->getMessage()])->withInput();
         }
@@ -166,6 +178,18 @@ class MensagemController extends Controller
         $email->excluir($motivo);
 
         return redirect()->route('mensagens.index', ['aba' => 'email', 'pasta' => 'lixeira'])->with('status', 'E-mail movido para a Lixeira.');
+    }
+
+    /**
+     * Restaura da Lixeira. Só o administrador restaura (regra de exclusão do sistema).
+     */
+    public function restaurarEmail(Request $request, EmailSincronizado $email): RedirectResponse
+    {
+        abort_unless($request->user()->perfil === Perfil::Administrador, 403);
+
+        $email->restore();
+
+        return redirect()->route('mensagens.email.show', $email)->with('status', 'E-mail restaurado.');
     }
 
     /**

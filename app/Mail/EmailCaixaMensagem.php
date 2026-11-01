@@ -28,6 +28,7 @@ class EmailCaixaMensagem extends Mailable
         public string $corpo,
         public string $messageId,
         public ?string $referencia = null,
+        public ?string $respondeA = null,
     ) {}
 
     public function envelope(): Envelope
@@ -50,6 +51,7 @@ class EmailCaixaMensagem extends Mailable
         return new Headers(
             messageId: $this->messageId,
             references: $this->referencia ? [$this->referencia] : [],
+            text: $this->respondeA ? ['In-Reply-To' => $this->respondeA] : [],
         );
     }
 }

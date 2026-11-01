@@ -29,7 +29,7 @@ class EnvioEmail
      *
      * @throws RuntimeException quando o alias não é do usuário, a caixa está inativa ou o envio falha
      */
-    public function enviar(User $usuario, EnderecoEmail $alias, array $destinatarios, array $copias, string $assunto, string $corpo, ?Processo $processo = null): EmailSincronizado
+    public function enviar(User $usuario, EnderecoEmail $alias, array $destinatarios, array $copias, string $assunto, string $corpo, ?Processo $processo = null, ?EmailSincronizado $respostaA = null): EmailSincronizado
     {
         if ($alias->usuario_id !== $usuario->id) {
             throw new RuntimeException('Você só pode enviar pelos seus aliases.');
@@ -54,6 +54,8 @@ class EnvioEmail
                 assunto: $assunto,
                 corpo: $corpo,
                 messageId: $messageId,
+                referencia: $respostaA ? '<'.$respostaA->message_id.'>' : null,
+                respondeA: $respostaA ? '<'.$respostaA->message_id.'>' : null,
             ));
         } catch (\Throwable $erro) {
             throw new RuntimeException('Não consegui enviar: '.mb_substr($erro->getMessage(), 0, 200), 0, $erro);
@@ -65,7 +67,7 @@ class EnvioEmail
             'usuario_id' => $usuario->id,
             'direcao' => DirecaoEmail::Enviado,
             'message_id' => trim($messageId, '<>'),
-            'conversa' => hash('sha256', trim($messageId, '<>')),
+            'conversa' => $respostaA?->conversa ?? hash('sha256', trim($messageId, '<>')),
             'assunto' => $assunto,
             'remetente' => $alias->endereco,
             'destinatarios' => $destinatarios,

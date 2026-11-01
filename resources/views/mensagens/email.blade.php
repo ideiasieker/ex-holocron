@@ -58,6 +58,31 @@
         @endif
     </section>
 
+    @if (! $email->trashed() && $email->direcao === \App\Enums\DirecaoEmail::Recebido && $email->eDoUsuario(auth()->user()) && $email->endereco_id)
+        <section class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
+            <h2 class="mb-2 font-semibold text-titulo">Responder</h2>
+            <form method="POST" action="{{ route('mensagens.email.enviar') }}" class="space-y-3">
+                @csrf
+                <input type="hidden" name="alias_id" value="{{ $email->endereco_id }}">
+                <input type="hidden" name="responde_a" value="{{ $email->codigo_publico }}">
+                <input type="hidden" name="para" value="{{ $email->remetente }}">
+                <input type="hidden" name="assunto" value="{{ str_starts_with(strtolower((string) $email->assunto), 're:') ? $email->assunto : 'Re: '.$email->assunto }}">
+                <textarea name="corpo" required rows="6" maxlength="20000" aria-label="Resposta" class="block w-full rounded-card bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto"></textarea>
+                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Enviar resposta</button>
+            </form>
+        </section>
+    @endif
+
+    @if ($email->trashed() && auth()->user()->perfil === \App\Enums\Perfil::Administrador)
+        <section class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
+            <h2 class="mb-2 font-semibold text-titulo">Restaurar</h2>
+            <form method="POST" action="{{ route('mensagens.email.restaurar', $email) }}">
+                @csrf
+                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Restaurar da Lixeira</button>
+            </form>
+        </section>
+    @endif
+
     @if (! $email->trashed())
         <section class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
             <h2 class="mb-2 font-semibold text-titulo">Excluir</h2>
