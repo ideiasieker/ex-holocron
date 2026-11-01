@@ -368,6 +368,20 @@
 
         {{-- Andamentos --}}
         <div x-show="aba === 'andamentos'" x-cloak class="space-y-4">
+            @php($pendenciasDataJud = in_array(auth()->user()->perfil, [\App\Enums\Perfil::Administrador, \App\Enums\Perfil::AdvogadoPrincipal], true) ? \App\Services\CapaDataJud::pendentes($processo) : collect())
+            @if ($pendenciasDataJud->isNotEmpty())
+                <section class="space-y-3 rounded-card bg-superficie p-6 shadow-suave" aria-label="Trocas pendentes do DataJud">
+                    <h2 class="font-semibold text-titulo">Trocas pendentes do DataJud</h2>
+                    @foreach ($pendenciasDataJud as $pendencia)
+                        <div class="flex flex-wrap items-center gap-3 text-sm">
+                            <span><strong>{{ $pendencia->data['rotulo'] }}:</strong> {{ $pendencia->data['atual'] }} → {{ $pendencia->data['novo'] }}</span>
+                            <form method="POST" action="{{ route('processos.datajud.pendencia', [$processo, $pendencia->id]) }}">@csrf<input type="hidden" name="acao" value="aprovar"><button type="submit" class="rounded-pill bg-acento px-3 py-1 font-semibold text-titulo hover:bg-acento-texto">Aprovar</button></form>
+                            <form method="POST" action="{{ route('processos.datajud.pendencia', [$processo, $pendencia->id]) }}">@csrf<input type="hidden" name="acao" value="recusar"><button type="submit" class="rounded-pill px-3 py-1 text-red-700 hover:bg-superficie">Recusar</button></form>
+                        </div>
+                    @endforeach
+                </section>
+            @endif
+
             @if ($podeEditar)
                 <form method="POST" action="{{ route('processos.datajud', $processo) }}" class="flex flex-wrap items-center gap-3 text-sm">
                     @csrf

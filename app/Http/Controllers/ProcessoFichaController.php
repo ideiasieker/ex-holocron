@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\LadoAdvogado;
+use App\Enums\Perfil;
 use App\Enums\Polo;
 use App\Enums\TipoVinculoProcesso;
 use App\Models\AdvogadoVinculado;
@@ -11,9 +12,11 @@ use App\Models\Processo;
 use App\Models\ProcessoVinculo;
 use App\Models\Qualificacao;
 use App\Services\AndamentosDataJud;
+use App\Services\CapaDataJud;
 use App\Services\Processos;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -143,6 +146,30 @@ class ProcessoFichaController extends Controller
         }
 
         return $this->voltar($processo, 'andamentos', $quantidade > 0 ? "{$quantidade} movimentação(ões) do DataJud na linha do tempo." : 'O DataJud não tem movimentações para este processo.');
+    }
+
+    /**
+     * Aprova ou recusa a troca de um dado da capa que veio do DataJud. Só administrador ou advogado principal.
+     */
+    public function decidirPendenciaDataJud(Request $request, Processo $processo, string $pendencia): RedirectResponse
+    {
+        $usuario = $request->user();
+
+        if (! in_array($usuario->perfil, [Perfil::Administrador, Perfil::AdvogadoPrincipal], true)) {
+            abort(403);
+        }
+
+        $dados = $request->validate(['acao' => ['required', 'in:aprovar,recusar']]);
+        $aviso = DatabaseNotification::query()->whereKey($pendencia)->whereNull('read_at')->firstOrFail();
+
+        if ((int) $aviso->data['processo_id'] !== $processo->id) {
+            abort(404);
+        }
+
+        $capa = app(CapaDataJud::class);
+        $dados['acao'] === 'aprovar' ? $capa->aprovar($aviso) : $capa->recusar($aviso);
+
+        return $this->voltar($processo, 'andamentos', $dados['acao'] === 'aprovar' ? 'Troca aprovada.' : 'Troca recusada.');
     }
 
     /**

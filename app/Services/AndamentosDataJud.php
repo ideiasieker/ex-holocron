@@ -14,7 +14,7 @@ use LogicException;
  */
 class AndamentosDataJud
 {
-    public function __construct(private DataJud $datajud) {}
+    public function __construct(private DataJud $datajud, private CapaDataJud $capa) {}
 
     /**
      * @return int quantidade de andamentos criados ou atualizados
@@ -32,6 +32,8 @@ class AndamentosDataJud
         if ($dados === null) {
             return 0;
         }
+
+        $this->capa->aplicar($processo, $dados);
 
         $quantidade = 0;
 
