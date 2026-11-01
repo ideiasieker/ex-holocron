@@ -40,6 +40,7 @@ class Lancamento extends Model
         'caso_id',
         'area_id',
         'caixa_id',
+        'contrato_id',
         'contato_id',
         'regra_rateio_id',
         'origem',

@@ -1,0 +1,69 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\Auditavel;
+use App\Models\Concerns\RegistraExclusao;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * Contrato ou procuração do cliente, ligado a um ou mais processos ou casos.
+ */
+class Contrato extends Model
+{
+    use Auditavel, RegistraExclusao;
+
+    public const GERADO = 'gerado';
+
+    public const ASSINADO = 'assinado';
+
+    protected $table = 'contratos';
+
+    /**
+     * @var list<string>
+     */
+    protected $fillable = ['contato_id', 'tipo', 'situacao', 'data_assinatura', 'valor_inicial', 'valor_parcela', 'quantidade_parcelas'];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['data_assinatura' => 'date', 'valor_inicial' => 'decimal:2', 'valor_parcela' => 'decimal:2'];
+    }
+
+    /**
+     * @return BelongsTo<Contato, $this>
+     */
+    public function contato(): BelongsTo
+    {
+        return $this->belongsTo(Contato::class);
+    }
+
+    /**
+     * @return BelongsToMany<Processo, $this>
+     */
+    public function processos(): BelongsToMany
+    {
+        return $this->belongsToMany(Processo::class, 'contrato_processo');
+    }
+
+    /**
+     * @return BelongsToMany<Caso, $this>
+     */
+    public function casos(): BelongsToMany
+    {
+        return $this->belongsToMany(Caso::class, 'contrato_caso');
+    }
+
+    /**
+     * @return HasMany<Lancamento, $this>
+     */
+    public function lancamentos(): HasMany
+    {
+        return $this->hasMany(Lancamento::class);
+    }
+}
