@@ -40,6 +40,23 @@ export default (url) => ({
         }
     },
 
+    async abrirPrimeiro() {
+        if (this.termo.trim().length < 2) {
+            return;
+        }
+
+        // Se a consulta ainda não chegou (300 ms de espera), faz agora.
+        if (this.grupos.length === 0) {
+            await this.buscar();
+        }
+
+        const primeiro = this.grupos.flatMap((grupo) => grupo.itens ?? [])[0];
+
+        if (primeiro?.url) {
+            window.location.href = primeiro.url;
+        }
+    },
+
     fechar() {
         this.aberta = false;
     },

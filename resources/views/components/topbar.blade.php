@@ -25,6 +25,7 @@
                 x-model="termo"
                 x-on:input.debounce.300ms="buscar()"
                 @focus="termo.trim().length >= 2 && (aberta = true)"
+                @keydown.enter.prevent="abrirPrimeiro()"
             >
             <span x-cloak x-show="carregando" class="text-xs text-texto-suave">…</span>
         </div>
