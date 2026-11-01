@@ -2,9 +2,12 @@
 
 namespace App\Services;
 
+use App\Enums\Perfil;
 use App\Enums\TipoLancamento;
 use App\Models\Contrato;
 use App\Models\User;
+use App\Notifications\Aviso;
+use App\Support\Avisos;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -69,5 +72,44 @@ class Contratos
 
             return $contrato;
         });
+    }
+
+    /**
+     * Contrato gerado e sem assinatura há mais de 7 dias: avisa Atendimento e Administrador, uma vez por contrato.
+     */
+    public function avisarAssinaturasAtrasadas(): int
+    {
+        $avisados = 0;
+
+        $contratos = Contrato::query()
+            ->where('situacao', Contrato::GERADO)
+            ->whereHas('documentosGerados', fn ($consulta) => $consulta->where('created_at', '<=', now()->subDays(7)))
+            ->with('contato:id,nome')
+            ->get();
+
+        foreach ($contratos as $contrato) {
+            $jaAvisado = DB::table('notifications')
+                ->where('type', Aviso::class)
+                ->where('data->tipo', 'contrato_assinatura_atrasada')
+                ->where('data->contrato_id', $contrato->id)
+                ->exists();
+
+            if ($jaAvisado) {
+                continue;
+            }
+
+            $dados = ['contrato_id' => $contrato->id, 'link' => route('contratos.index')];
+            $titulo = 'Contrato sem assinatura há mais de 7 dias';
+            $mensagem = "{$contrato->contato?->nome}: o documento gerado ainda não voltou assinado.";
+
+            Avisos::paraAdministradores('contrato_assinatura_atrasada', $titulo, $mensagem, $dados);
+
+            User::query()->where('ativo', true)->where('perfil', Perfil::Atendimento)->get()
+                ->each(fn (User $usuario) => Avisos::paraUsuario($usuario, 'contrato_assinatura_atrasada', $titulo, $mensagem, $dados));
+
+            $avisados++;
+        }
+
+        return $avisados;
     }
 }

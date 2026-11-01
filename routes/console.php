@@ -22,3 +22,10 @@ Schedule::command('prazos:avisar-vencimentos')
     ->timezone('America/Sao_Paulo')
     ->withoutOverlapping()
     ->onOneServer();
+
+// Contrato gerado sem assinatura há mais de 7 dias: aviso ao Atendimento e ao Administrador. Todo dia às 7h.
+Schedule::command('contratos:avisar-assinaturas')
+    ->dailyAt('07:00')
+    ->timezone('America/Sao_Paulo')
+    ->withoutOverlapping()
+    ->onOneServer();

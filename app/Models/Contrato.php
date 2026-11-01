@@ -66,4 +66,12 @@ class Contrato extends Model
     {
         return $this->hasMany(Lancamento::class);
     }
+
+    /**
+     * @return HasMany<DocumentoGerado, $this>
+     */
+    public function documentosGerados(): HasMany
+    {
+        return $this->hasMany(DocumentoGerado::class);
+    }
 }
