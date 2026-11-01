@@ -41,6 +41,30 @@
         </form>
     </section>
 
+    <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave"
+        x-data="{ blocos: @js($painel), mover(i, d) { const j = i + d; if (j < 0 || j >= this.blocos.length) return; [this.blocos[i], this.blocos[j]] = [this.blocos[j], this.blocos[i]]; } }">
+        <h2 class="mb-1 font-semibold text-titulo">Tela inicial</h2>
+        <p class="mb-4 text-sm text-texto-secundario">Escolha quais blocos aparecem e a ordem em que aparecem na sua tela inicial.</p>
+        <form method="POST" action="{{ route('configuracoes.aparencia.painel') }}">
+            @csrf
+            @method('PUT')
+            <ul class="space-y-2">
+                <template x-for="(bloco, i) in blocos" :key="bloco.chave">
+                    <li class="flex items-center gap-3 rounded-card bg-areia-clara p-3">
+                        <input type="hidden" :name="`blocos[${i}][chave]`" :value="bloco.chave">
+                        <input type="checkbox" :name="`blocos[${i}][visivel]`" value="1" x-model="bloco.visivel" class="size-4 accent-acento-forte">
+                        <span class="flex-1 text-sm font-medium text-titulo" x-text="bloco.rotulo"></span>
+                        <button type="button" @click="mover(i, -1)" class="rounded-pill px-2 py-1 text-sm text-texto-secundario hover:bg-superficie" aria-label="Subir">↑</button>
+                        <button type="button" @click="mover(i, 1)" class="rounded-pill px-2 py-1 text-sm text-texto-secundario hover:bg-superficie" aria-label="Descer">↓</button>
+                    </li>
+                </template>
+            </ul>
+            <div class="mt-4 flex justify-end">
+                <button type="submit" class="rounded-pill bg-acento px-5 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Salvar tela inicial</button>
+            </div>
+        </form>
+    </section>
+
     <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
         <h2 class="mb-1 font-semibold text-titulo">Identidade desta instalação</h2>
         <p class="mb-4 text-sm text-texto-secundario">Cada instalação do Holocron tem nome, logo e cores próprios, definidos no ambiente. A troca pela tela entra junto da revisão visual.</p>

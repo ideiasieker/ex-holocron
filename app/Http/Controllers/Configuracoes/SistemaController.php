@@ -19,6 +19,7 @@ use App\Models\User;
 use App\Models\WorkflowRegra;
 use App\Services\FluxosDeTarefas;
 use App\Services\Permissoes;
+use App\Support\PainelInicial;
 use App\Support\TemaVisual;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -203,6 +204,7 @@ class SistemaController extends Controller
             'valores' => collect(TemaVisual::CORES)->mapWithKeys(fn (array $cor, string $chave): array => [$chave => $personalizadas[$chave] ?? $cor['padrao']])->all(),
             'personalizado' => $personalizadas !== [],
             'teste' => TemaVisual::TESTE,
+            'painel' => PainelInicial::ordem($usuario),
         ]);
     }
 
@@ -240,6 +242,27 @@ class SistemaController extends Controller
     /**
      * Aplica o tema de teste ao usuário (pode voltar ao atual quando quiser).
      */
+    /**
+     * Ordem e visibilidade dos blocos da tela inicial, do usuário.
+     */
+    public function salvarPainel(Request $request): RedirectResponse
+    {
+        $dados = $request->validate([
+            'blocos' => ['required', 'array'],
+            'blocos.*.chave' => ['required', Rule::in(array_keys(PainelInicial::BLOCOS))],
+            'blocos.*.visivel' => ['nullable', 'boolean'],
+        ]);
+
+        $blocos = collect($dados['blocos'])->unique('chave')->map(fn (array $bloco): array => [
+            'chave' => $bloco['chave'],
+            'visivel' => (bool) ($bloco['visivel'] ?? false),
+        ])->values()->all();
+
+        PreferenciaVisual::query()->updateOrCreate(['user_id' => $request->user()->id], ['painel' => ['blocos' => $blocos]]);
+
+        return redirect()->route('configuracoes.aparencia')->with('status', 'Tela inicial salva.');
+    }
+
     public function temaDeTeste(Request $request): RedirectResponse
     {
         PreferenciaVisual::query()->updateOrCreate(['user_id' => $request->user()->id], ['cores' => TemaVisual::TESTE]);

@@ -18,14 +18,14 @@ class PreferenciaVisual extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['user_id', 'cores'];
+    protected $fillable = ['user_id', 'cores', 'painel'];
 
     /**
      * @return array<string, mixed>
      */
     protected function casts(): array
     {
-        return ['cores' => 'array'];
+        return ['cores' => 'array', 'painel' => 'array'];
     }
 
     /**
