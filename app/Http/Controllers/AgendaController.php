@@ -33,6 +33,7 @@ class AgendaController extends Controller
             'pessoa' => ['nullable', 'string', 'max:30'],
             'q' => ['nullable', 'string', 'max:100'],
             'etiqueta' => ['nullable', 'integer'],
+            'criado_por' => ['nullable', 'integer'],
         ]);
 
         $usuario = $request->user();
@@ -79,6 +80,7 @@ class AgendaController extends Controller
 
         $pessoas = $this->pessoas($filtros['pessoa'] ?? null, $usuario);
         $agenda->comEtiqueta(isset($filtros['etiqueta']) ? (int) $filtros['etiqueta'] : null);
+        $agenda->criadoPor(isset($filtros['criado_por']) ? (int) $filtros['criado_por'] : null);
         $itens = $agenda->itens($usuario, $de, $ate, $tipos, $pessoas, (string) ($filtros['q'] ?? ''), $status);
 
         return view('agenda.index', [

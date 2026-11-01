@@ -68,6 +68,7 @@ class ProcessoController extends Controller
             'responsavel.*' => ['integer'],
             'area' => ['nullable', 'array'],
             'area.*' => ['integer'],
+            'criado_por' => ['nullable', 'integer'],
             'importantes' => ['nullable', 'in:1'],
             'apensos' => ['nullable', 'in:1'],
             'etiqueta' => ['nullable', 'integer'],
@@ -98,6 +99,7 @@ class ProcessoController extends Controller
             ->when(filled($filtros['situacao'] ?? null), fn (Builder $consulta) => $consulta->whereIn('situacao', $filtros['situacao']))
             ->when(filled($filtros['responsavel'] ?? null), fn (Builder $consulta) => $consulta->whereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereIn('users.id', $filtros['responsavel'])))
             ->when(filled($filtros['area'] ?? null), fn (Builder $consulta) => $consulta->whereIn('area_id', $filtros['area']))
+            ->when(filled($filtros['criado_por'] ?? null), fn (Builder $consulta) => $consulta->where('criado_por', (int) $filtros['criado_por']))
             ->when($filtros['importantes'] ?? null, fn (Builder $consulta) => $consulta->whereHas('marcadoComoImportantePor', fn (Builder $marcacoes) => $marcacoes->whereKey($usuario->id)))
             ->tap(fn (Builder $ordenavel) => $this->ordenar($ordenavel, $filtros['ordem'] ?? null, $filtros['direcao'] ?? 'asc'));
 

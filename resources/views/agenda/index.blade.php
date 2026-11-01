@@ -1,7 +1,7 @@
 @php
     $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none';
     $modos = ['lista' => 'Lista', 'dia' => 'Dia', 'semana' => 'Semana', 'mes' => 'Mês', 'ano' => 'Ano'];
-    $base = array_filter(['modo' => $modo, 'tipos' => $filtros['tipos'] ?? null, 'status' => $filtros['status'] ?? null, 'pessoa' => $filtros['pessoa'] ?? null, 'q' => $filtros['q'] ?? null, 'etiqueta' => $filtros['etiqueta'] ?? null]);
+    $base = array_filter(['modo' => $modo, 'tipos' => $filtros['tipos'] ?? null, 'status' => $filtros['status'] ?? null, 'pessoa' => $filtros['pessoa'] ?? null, 'q' => $filtros['q'] ?? null, 'etiqueta' => $filtros['etiqueta'] ?? null, 'criado_por' => $filtros['criado_por'] ?? null]);
     $link = fn (array $extra) => route('agenda.index', [...$base, ...$extra]);
     // No período escolhido, anterior e próximo deslocam o intervalo inteiro.
     $duracao = (int) $de->diffInDays($ate);
@@ -155,6 +155,16 @@
         </div>
 
         <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" />
+
+        <div>
+            <label for="criado_por" class="mb-1 block text-sm font-medium">Criado por</label>
+            <select id="criado_por" name="criado_por" onchange="this.form.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none">
+                <option value="">Todos</option>
+                @foreach ($usuarios as $usuario)
+                    <option value="{{ $usuario->id }}" @selected((int) ($filtros['criado_por'] ?? 0) === $usuario->id)>{{ $usuario->name }}</option>
+                @endforeach
+            </select>
+        </div>
 
         <div class="min-w-48 flex-1">
             <label for="q" class="mb-1 block text-sm font-medium">Buscar</label>

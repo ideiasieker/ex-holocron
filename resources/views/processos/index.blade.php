@@ -42,6 +42,15 @@
 
         <x-filtro-multiplo rotulo="Situação" nome="situacao" :opcoes="collect($situacoes)->mapWithKeys(fn ($s) => [$s->value => $s->rotulo()])->all()" :selecionadas="$filtros['situacao'] ?? []" />
 
+        <div>
+            <label for="criado_por" class="mb-1 block text-sm font-medium">Criado por</label>
+            <select id="criado_por" name="criado_por" onchange="this.form.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none">
+                <option value="">Todos</option>
+                @foreach ($usuarios as $usuario)
+                    <option value="{{ $usuario->id }}" @selected((int) ($filtros['criado_por'] ?? 0) === $usuario->id)>{{ $usuario->name }}</option>
+                @endforeach
+            </select>
+        </div>
         <x-filtro-multiplo rotulo="Responsável" nome="responsavel" :opcoes="$usuarios->mapWithKeys(fn ($u) => [(string) $u->id => $u->name])->all()" :selecionadas="array_map('strval', $filtros['responsavel'] ?? [])" />
 
         <x-filtro-multiplo rotulo="Área" nome="area" :opcoes="$areas->mapWithKeys(fn ($a) => [(string) $a->id => $a->nome])->all()" :selecionadas="array_map('strval', $filtros['area'] ?? [])" />

@@ -102,6 +102,18 @@ class Agenda
 
     private ?int $etiqueta = null;
 
+    private ?int $criadoPor = null;
+
+    /**
+     * Só eventos e audiências criados por este usuário. Prazos e tarefas saem da lista enquanto o filtro estiver ativo.
+     */
+    public function criadoPor(?int $usuario): self
+    {
+        $this->criadoPor = $usuario;
+
+        return $this;
+    }
+
     /**
      * Só o que tem a etiqueta. Prazos e audiências usam a do processo.
      */
@@ -123,6 +135,10 @@ class Agenda
         $ate = Carbon::parse($ate)->endOfDay();
         $termo = trim($termo);
         $itens = collect();
+
+        if ($this->criadoPor !== null) {
+            $tipos = array_values(array_intersect($tipos, ['evento', 'audiencia']));
+        }
 
         if (in_array('evento', $tipos, true)) {
             $itens = $itens->concat($this->eventos($usuario, $de, $ate, $pessoas, $termo));
@@ -185,6 +201,7 @@ class Agenda
             ->when($pessoas !== null, fn (Builder $consulta) => $consulta->whereHas('responsaveis', fn (Builder $r) => $r->whereIn('users.id', $pessoas)))
             ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->pesquisar($termo))
             ->when($this->etiqueta, fn (Builder $consulta, int $etiqueta) => $consulta->comEtiqueta($etiqueta))
+            ->when($this->criadoPor, fn (Builder $consulta, int $autor) => $consulta->where('criado_por', $autor))
             ->get()
             ->map(fn (Evento $evento): array => [
                 'tipo' => 'evento',
@@ -216,6 +233,7 @@ class Agenda
                 ->where('local', 'like', "%{$termo}%")
                 ->orWhereHas('processo.contatos', fn (Builder $contatos) => $contatos->pesquisar($termo))))
             ->when($this->etiqueta, fn (Builder $consulta, int $etiqueta) => $consulta->whereHas('processo', fn (Builder $processo) => $processo->comEtiqueta($etiqueta)))
+            ->when($this->criadoPor, fn (Builder $consulta, int $autor) => $consulta->where('criado_por', $autor))
             ->get()
             ->map(fn (Audiencia $audiencia): array => [
                 'tipo' => 'audiencia',

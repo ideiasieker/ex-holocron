@@ -44,6 +44,7 @@ class CasoController extends Controller
             'responsavel' => ['nullable', 'integer'],
             'area' => ['nullable', 'integer'],
             'etiqueta' => ['nullable', 'integer'],
+            'criado_por' => ['nullable', 'integer'],
         ]);
 
         $termo = trim((string) ($filtros['q'] ?? ''));
@@ -61,6 +62,7 @@ class CasoController extends Controller
             ->when(($filtros['convertidos'] ?? null) === 'nao', fn (Builder $consulta) => $consulta->whereNull('processo_id'))
             ->when($filtros['responsavel'] ?? null, fn (Builder $consulta, $usuario) => $consulta->whereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereKey((int) $usuario)))
             ->when($filtros['area'] ?? null, fn (Builder $consulta, $area) => $consulta->where('area_id', (int) $area))
+            ->when($filtros['criado_por'] ?? null, fn (Builder $consulta, $autor) => $consulta->where('criado_por', (int) $autor))
             ->latest('id')
             ->paginate(25)
             ->withQueryString();

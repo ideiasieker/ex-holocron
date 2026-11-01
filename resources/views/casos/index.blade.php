@@ -58,6 +58,16 @@
         </div>
 
         <div>
+            <label for="criado_por" class="mb-1 block text-sm font-medium">Criado por</label>
+            <select id="criado_por" name="criado_por" @change="$root.submit()" class="{{ $seletor }}">
+                <option value="">Todos</option>
+                @foreach ($usuarios as $usuario)
+                    <option value="{{ $usuario->id }}" @selected((int) ($filtros['criado_por'] ?? 0) === $usuario->id)>{{ $usuario->name }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div>
             <label for="responsavel" class="mb-1 block text-sm font-medium">Responsável</label>
             <select id="responsavel" name="responsavel" @change="$root.submit()" class="{{ $seletor }}">
                 <option value="">Todos</option>
