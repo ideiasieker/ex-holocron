@@ -36,7 +36,7 @@ class BackupBancoTest extends TestCase
 
         $nome = app(BackupBanco::class)->executar();
 
-        $this->assertStringEndsWith('.sql.gz', $nome);
+        $this->assertStringEndsWith('.sqlite.gz', $nome);
         Http::assertSent(fn ($req) => str_contains($req->url(), 'uploadType=multipart') && str_contains($req->body(), $nome));
         unlink($banco);
     }

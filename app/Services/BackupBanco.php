@@ -23,7 +23,8 @@ class BackupBanco
      */
     public function executar(): string
     {
-        $nome = 'holocron-'.now()->format('Y-m-d-His').'.sql.gz';
+        $extensao = config('database.default') === 'sqlite' ? 'sqlite.gz' : 'sql.gz';
+        $nome = 'holocron-'.now()->format('Y-m-d-His').'.'.$extensao;
         $temporario = storage_path('app/backups/'.$nome);
 
         if (! is_dir(dirname($temporario))) {
