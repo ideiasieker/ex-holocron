@@ -42,7 +42,7 @@
     </section>
 
     <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave"
-        x-data="{ blocos: @js($painel), mover(i, d) { const j = i + d; if (j < 0 || j >= this.blocos.length) return; [this.blocos[i], this.blocos[j]] = [this.blocos[j], this.blocos[i]]; } }">
+        x-data="{ blocos: @js($painel), arrastando: null, mover(i, d) { const j = i + d; if (j < 0 || j >= this.blocos.length) return; [this.blocos[i], this.blocos[j]] = [this.blocos[j], this.blocos[i]]; }, soltar(destino) { if (this.arrastando === null || this.arrastando === destino) { this.arrastando = null; return; } const [item] = this.blocos.splice(this.arrastando, 1); this.blocos.splice(destino, 0, item); this.arrastando = null; } }">
         <h2 class="mb-1 font-semibold text-titulo">Tela inicial</h2>
         <p class="mb-4 text-sm text-texto-secundario">Escolha quais blocos aparecem e a ordem em que aparecem na sua tela inicial.</p>
         <form method="POST" action="{{ route('configuracoes.aparencia.painel') }}">
@@ -50,7 +50,14 @@
             @method('PUT')
             <ul class="space-y-2">
                 <template x-for="(bloco, i) in blocos" :key="bloco.chave">
-                    <li class="flex items-center gap-3 rounded-card bg-areia-clara p-3">
+                    <li class="flex items-center gap-3 rounded-card bg-areia-clara p-3"
+                        draggable="true"
+                        @dragstart="arrastando = i"
+                        @dragend="arrastando = null"
+                        @dragover.prevent
+                        @drop.prevent="soltar(i)"
+                        :class="arrastando === i && 'opacity-50'">
+                        <span class="cursor-grab select-none text-lg leading-none text-texto-suave" aria-hidden="true" title="Arraste para reordenar">⠿</span>
                         <input type="hidden" :name="`blocos[${i}][chave]`" :value="bloco.chave">
                         <input type="checkbox" :name="`blocos[${i}][visivel]`" value="1" x-model="bloco.visivel" class="size-4 accent-acento-forte">
                         <span class="flex-1 text-sm font-medium text-titulo" x-text="bloco.rotulo"></span>
