@@ -10,7 +10,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Palavras de segurança dos contratos. Cada contrato gerado reserva uma palavra, que nunca se repete.
+ * Palavras de segurança dos clientes. Cada cliente recebe uma palavra na primeira geração de contrato; ela nunca se repete.
  * O tema muda todo mês até 01/01/2027, e depois a cada trimestre. Quando restam 10 palavras do tema,
  * um novo lote é gerado (50 palavras do tema, nunca repetidas).
  */
@@ -40,7 +40,7 @@ class PalavrasSeguranca
     }
 
     /**
-     * Reserva uma palavra para o destino (contrato). Devolve null se não houver palavra disponível em nenhum tema.
+     * Reserva uma palavra para o destino (o cliente). Devolve null se não houver palavra disponível em nenhum tema.
      */
     public static function reservar(Model $destino): ?PalavraSeguranca
     {
@@ -68,31 +68,22 @@ class PalavrasSeguranca
     }
 
     /**
-     * Palavra reservada para o contrato, se já houver.
+     * Palavra do cliente. Uma por cliente, usada em todos os contratos e processos dele.
      */
-    public static function doContrato(Contrato $contrato): ?PalavraSeguranca
+    public static function doContato(Contato $contato): ?PalavraSeguranca
     {
         return PalavraSeguranca::query()
-            ->where('usada_para_tipo', $contrato->getMorphClass())
-            ->where('usada_para_id', $contrato->getKey())
+            ->where('usada_para_tipo', $contato->getMorphClass())
+            ->where('usada_para_id', $contato->getKey())
             ->first();
     }
 
     /**
-     * Palavra do cliente: a do contrato mais recente que a tenha.
+     * Garante a palavra do cliente: reserva uma se ele ainda não tiver. Devolve null só se acabarem as palavras.
      */
-    public static function doContato(Contato $contato): ?PalavraSeguranca
+    public static function paraContato(Contato $contato): ?PalavraSeguranca
     {
-        $contratoId = Contrato::query()->where('contato_id', $contato->id)->latest('id')->value('id');
-
-        if ($contratoId === null) {
-            return null;
-        }
-
-        return PalavraSeguranca::query()
-            ->where('usada_para_tipo', (new Contrato)->getMorphClass())
-            ->where('usada_para_id', $contratoId)
-            ->first();
+        return self::doContato($contato) ?? self::reservar($contato);
     }
 
     public static function disponiveis(string $tema): int

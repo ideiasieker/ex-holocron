@@ -52,9 +52,9 @@ class GeracaoDocumento
                 'gerado_por' => $autor->id,
             ]);
 
-            // A palavra de segurança do contrato é reservada na geração e nunca se repete.
-            if (PalavrasSeguranca::doContrato($contrato) === null) {
-                PalavrasSeguranca::reservar($contrato);
+            // A palavra de segurança é do cliente: reservada na primeira geração de contrato dele e nunca se repete.
+            if ($contrato->contato !== null) {
+                PalavrasSeguranca::paraContato($contrato->contato);
             }
 
             return $documento;

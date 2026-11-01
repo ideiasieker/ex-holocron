@@ -33,19 +33,20 @@ class PalavrasSegurancaTest extends TestCase
         $this->assertContains($abril, $temas);
     }
 
-    public function test_cada_reserva_e_uma_palavra_diferente_e_o_contrato_guarda_a_sua(): void
+    public function test_palavra_e_do_cliente_e_nao_muda_entre_contratos(): void
     {
-        $contato = Contato::factory()->create();
-        $primeiro = $this->contratoDe($contato);
-        $segundo = $this->contratoDe($contato);
+        $ana = Contato::factory()->create();
+        $bruno = Contato::factory()->create();
 
-        $palavraA = PalavrasSeguranca::reservar($primeiro);
-        $palavraB = PalavrasSeguranca::reservar($segundo);
+        $daAna = PalavrasSeguranca::paraContato($ana);
+        $mesmaDaAna = PalavrasSeguranca::paraContato($ana);
+        $doBruno = PalavrasSeguranca::paraContato($bruno);
 
-        $this->assertNotNull($palavraA);
-        $this->assertNotSame($palavraA->palavra, $palavraB->palavra);
-        $this->assertSame($palavraA->id, PalavrasSeguranca::doContrato($primeiro)->id);
-        $this->assertSame($palavraB->id, PalavrasSeguranca::doContato($contato)->id);
+        $this->assertNotNull($daAna);
+        $this->assertSame($daAna->id, $mesmaDaAna->id);
+        $this->assertNotSame($daAna->palavra, $doBruno->palavra);
+        $this->assertSame($daAna->id, PalavrasSeguranca::doContato($ana)->id);
+        $this->assertSame(1, PalavraSeguranca::query()->where('usada_para_tipo', $ana->getMorphClass())->where('usada_para_id', $ana->id)->count());
     }
 
     public function test_palavra_usada_nunca_volta_e_o_lote_nao_repete(): void
@@ -58,5 +59,19 @@ class PalavrasSegurancaTest extends TestCase
         $palavras = PalavraSeguranca::query()->pluck('palavra')->all();
         $this->assertSame(count($palavras), count(array_unique($palavras)));
         $this->assertSame(PalavrasSeguranca::TAMANHO_LOTE, PalavraSeguranca::query()->where('categoria', $tema)->count());
+    }
+
+    public function test_migracao_passa_palavra_do_contrato_para_o_cliente_so_com_confirmacao(): void
+    {
+        $contato = Contato::factory()->create();
+        $contrato = $this->contratoDe($contato);
+        $palavra = PalavraSeguranca::query()->create(['palavra' => 'palavra-antiga', 'categoria' => 'teste', 'lote' => 1, 'usada_para_tipo' => $contrato->getMorphClass(), 'usada_para_id' => $contrato->id, 'usada_em' => now()]);
+
+        $this->artisan('palavras:migrar-clientes')->assertSuccessful();
+        $this->assertSame($contrato->getMorphClass(), $palavra->fresh()->usada_para_tipo);
+
+        $this->artisan('palavras:migrar-clientes', ['--confirmar' => true])->assertSuccessful();
+        $this->assertSame($contato->id, $palavra->fresh()->usada_para_id);
+        $this->assertSame($palavra->id, PalavrasSeguranca::doContato($contato)->id);
     }
 }
