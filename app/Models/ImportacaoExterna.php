@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\RegistraExclusao;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 /**
@@ -29,6 +30,11 @@ class ImportacaoExterna extends Model
     /**
      * @return MorphTo<Model, $this>
      */
+    public function revisao(): HasOne
+    {
+        return $this->hasOne(RevisaoImportacao::class, 'importacao_externa_id');
+    }
+
     public function referencia(): MorphTo
     {
         return $this->morphTo();

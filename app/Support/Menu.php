@@ -215,6 +215,7 @@ class Menu
                     ['rotulo' => 'WhatsApp Business', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.whatsapp', 'filhos' => ['Atendentes', 'Tratamentos', 'Respostas']],
                     ['rotulo' => 'Fluxos de tarefas', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.fluxos', 'filhos' => ['Atendimento', 'Financeiro', 'Jurídico', 'Cliente']],
                     ['rotulo' => 'Aparência', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.aparencia'],
+                    ['rotulo' => 'Importação do Astrea', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.importacao-astrea.index'],
                 ],
             ],
         ];

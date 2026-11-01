@@ -15,6 +15,7 @@ use App\Http\Controllers\Auth\SegurancaController;
 use App\Http\Controllers\BuscaGlobalController;
 use App\Http\Controllers\CasoController;
 use App\Http\Controllers\CasoFichaController;
+use App\Http\Controllers\Configuracoes\ImportacaoAstreaController;
 use App\Http\Controllers\Configuracoes\ListaAuxiliarController;
 use App\Http\Controllers\Configuracoes\OabMonitoradaController;
 use App\Http\Controllers\Configuracoes\OneDriveController;
@@ -292,6 +293,15 @@ Route::middleware('auth')->group(function () {
         Route::post('/fluxos/{regra}/alternar', 'alternarFluxo')->name('fluxos.alternar');
         Route::get('/whatsapp', 'whatsapp')->name('whatsapp');
     });
+    // Revisão da importação do Astrea (só administrador; o controller confere).
+    Route::middleware('can:configuracoes.editar')->prefix('/configuracoes/importacao-astrea')->name('configuracoes.importacao-astrea.')
+        ->controller(ImportacaoAstreaController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/lote', 'aprovarLote')->name('lote');
+            Route::post('/{revisao}/aprovar', 'aprovar')->whereNumber('revisao')->name('aprovar');
+            Route::post('/{revisao}/revisar', 'revisar')->whereNumber('revisao')->name('revisar');
+        });
+
     // Aparência é pessoal: qualquer usuário personaliza as próprias cores.
     Route::middleware('auth')->controller(SistemaController::class)->group(function () {
         Route::get('/configuracoes/aparencia', 'aparencia')->name('configuracoes.aparencia');
