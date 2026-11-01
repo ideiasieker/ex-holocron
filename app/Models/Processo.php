@@ -56,6 +56,9 @@ class Processo extends Model
      * @var list<string>
      */
     protected $fillable = [
+        'percentual_exito',
+        'valor_executado',
+        'mandado_pagamento_em',
         'tipo',
         'numero_cnj',
         'tribunal',
@@ -86,6 +89,9 @@ class Processo extends Model
             'tipo' => TipoProcesso::class,
             'instancia' => InstanciaProcesso::class,
             'situacao' => SituacaoProcesso::class,
+            'percentual_exito' => 'decimal:2',
+            'valor_executado' => 'decimal:2',
+            'mandado_pagamento_em' => 'date',
             'nivel_acesso' => NivelAcesso::class,
             'valor_causa' => 'decimal:2',
             'segredo_justica' => 'boolean',

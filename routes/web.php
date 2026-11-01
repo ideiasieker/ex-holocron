@@ -27,6 +27,7 @@ use App\Http\Controllers\DocumentoController;
 use App\Http\Controllers\EmConstrucaoController;
 use App\Http\Controllers\EventoController;
 use App\Http\Controllers\FinanceiroController;
+use App\Http\Controllers\HonorarioExitoController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\MensagemController;
 use App\Http\Controllers\NotificacaoController;
@@ -294,6 +295,12 @@ Route::middleware('auth')->group(function () {
         Route::post('/fluxos/{regra}/alternar', 'alternarFluxo')->name('fluxos.alternar');
         Route::get('/whatsapp', 'whatsapp')->name('whatsapp');
     });
+    // Honorário de êxito do processo (lançado quando o mandado de pagamento é informado).
+    Route::middleware(['auth', 'can:financeiro.acessar'])->group(function () {
+        Route::get('/processos/{processo}/exito', [HonorarioExitoController::class, 'edit'])->name('processos.exito');
+        Route::put('/processos/{processo}/exito', [HonorarioExitoController::class, 'update'])->name('processos.exito.update');
+    });
+
     // Contratos e procurações: cadastro e registro da assinatura (gera lançamentos no Financeiro).
     Route::middleware(['auth', 'can:financeiro.acessar'])->prefix('/contratos')->name('contratos.')
         ->controller(ContratoController::class)->group(function () {
