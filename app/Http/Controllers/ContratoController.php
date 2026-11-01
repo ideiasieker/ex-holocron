@@ -2,16 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\OneDriveException;
 use App\Models\Caso;
 use App\Models\Contato;
 use App\Models\Contrato;
+use App\Models\ModeloDocumento;
 use App\Models\Processo;
 use App\Services\Contratos;
+use App\Services\GeracaoDocumento;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
+use LogicException;
 
 /**
  * Contratos e procurações: cadastro do plano de pagamento e registro da assinatura, que gera os lançamentos.
@@ -24,6 +28,7 @@ class ContratoController extends Controller
     {
         return view('contratos.index', [
             'contratos' => Contrato::query()->with('contato:id,nome')->latest('id')->paginate(30),
+            'modelos' => ModeloDocumento::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome', 'tipo']),
         ]);
     }
 
@@ -70,6 +75,25 @@ class ContratoController extends Controller
         $contrato->casos()->sync($dados['casos'] ?? []);
 
         return redirect()->route('contratos.index')->with('status', 'Contrato cadastrado. Registre a assinatura quando o documento assinado voltar.');
+    }
+
+    /**
+     * Gera o documento a partir de um modelo ativo do mesmo tipo, na pasta "Contratos" do cliente.
+     */
+    public function gerar(Request $request, Contrato $contrato, GeracaoDocumento $geracao): RedirectResponse
+    {
+        Gate::authorize('financeiro.criar');
+
+        $dados = $request->validate(['modelo_id' => ['required', 'integer', 'exists:modelos_documento,id']]);
+        $modelo = ModeloDocumento::query()->where('ativo', true)->where('tipo', $contrato->tipo)->findOrFail($dados['modelo_id']);
+
+        try {
+            $documento = $geracao->gerar($contrato, $modelo, $request->user());
+        } catch (LogicException|OneDriveException $erro) {
+            return back()->withErrors(['modelo_id' => $erro->getMessage()]);
+        }
+
+        return back()->with('status', "Documento gerado: {$documento->nome} (.docx e .pdf na pasta Contratos).");
     }
 
     /**

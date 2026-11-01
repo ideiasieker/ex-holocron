@@ -309,6 +309,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/novo', 'create')->name('create');
             Route::post('/', 'store')->name('store');
             Route::post('/{contrato}/assinatura', 'assinar')->whereNumber('contrato')->name('assinar');
+            Route::post('/{contrato}/gerar', 'gerar')->whereNumber('contrato')->name('gerar');
         });
 
     // Modelos de contrato e procuração (cadastro dos arquivos Word e dos campos).

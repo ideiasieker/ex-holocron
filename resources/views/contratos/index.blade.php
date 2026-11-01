@@ -35,6 +35,18 @@
                             </span>
                         </td>
                         <td class="px-4 py-3">
+                            @can('financeiro.criar')
+                                <form method="POST" action="{{ route('contratos.gerar', $contrato) }}" class="mb-2 flex flex-wrap items-center gap-2">
+                                    @csrf
+                                    <select name="modelo_id" required class="rounded-pill bg-areia-clara px-3 py-1 text-xs outline-none">
+                                        <option value="">Modelo</option>
+                                        @foreach ($modelos->where('tipo', $contrato->tipo) as $modelo)
+                                            <option value="{{ $modelo->id }}">{{ $modelo->nome }}</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="submit" class="rounded-pill bg-areia-clara px-3 py-1 text-xs font-medium text-acento-forte hover:bg-acento-suave">Gerar documento</button>
+                                </form>
+                            @endcan
                             @if ($contrato->situacao !== 'assinado')
                                 @can('financeiro.criar')
                                     <form method="POST" action="{{ route('contratos.assinar', $contrato) }}" class="flex flex-wrap items-center gap-2">
