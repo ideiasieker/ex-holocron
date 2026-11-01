@@ -6,6 +6,16 @@
         <a href="{{ route('mensagens.create') }}" class="ml-auto rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">+ Nova mensagem</a>
     </div>
 
+    <form method="GET" action="{{ route('mensagens.index') }}" class="mb-4 flex flex-wrap items-center gap-2">
+        <input type="hidden" name="aba" value="{{ $aba }}">
+        <input name="q" type="search" value="{{ request('q') }}" placeholder="Buscar por assunto, texto ou remetente" aria-label="Buscar mensagens"
+            class="min-w-64 flex-1 rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto">
+        <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-sm hover:bg-acento-suave">Buscar</button>
+        @if (request('q'))
+            <a href="{{ route('mensagens.index', ['aba' => $aba]) }}" class="rounded-pill px-3 py-2 text-sm text-acento-forte hover:bg-acento-suave">Limpar</a>
+        @endif
+    </form>
+
     <section class="rounded-card bg-superficie p-4 shadow-suave">
         <ul class="space-y-1 text-sm">
             @forelse ($conversas as $conversa)

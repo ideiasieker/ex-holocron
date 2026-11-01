@@ -60,11 +60,21 @@ class MensagemController extends Controller
             ]);
         }
 
+        // Busca por assunto, texto ou remetente, na mensagem que abriu a conversa ou em qualquer resposta.
+        $termo = trim((string) $request->query('q', ''));
+        $padrao = '%'.$termo.'%';
+
         // Uma linha por conversa (a mensagem que abriu), com a última atividade.
         $conversas = MensagemInterna::query()
             ->whereNull('resposta_a_id')
             ->with(['remetente:id,name', 'destinatarios:id,name', 'processo:id,codigo_publico,numero_cnj'])
             ->withMax('respostas', 'created_at')
+            ->when(mb_strlen($termo) >= 2, fn ($consulta) => $consulta->where(fn ($q) => $q
+                ->where('assunto', 'like', $padrao)
+                ->orWhere('corpo', 'like', $padrao)
+                ->orWhereHas('remetente', fn ($r) => $r->where('name', 'like', $padrao))
+                ->orWhereHas('respostas', fn ($r) => $r->where('corpo', 'like', $padrao)
+                    ->orWhereHas('remetente', fn ($u) => $u->where('name', 'like', $padrao)))))
             ->when($aba === 'recebidas', fn ($consulta) => $consulta->where(fn ($q) => $q
                 ->whereHas('destinatarios', fn ($d) => $d->whereKey($usuario->id))
                 ->orWhereHas('respostas.destinatarios', fn ($d) => $d->whereKey($usuario->id))))
