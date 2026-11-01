@@ -39,6 +39,7 @@ class Lancamento extends Model
         'processo_id',
         'caso_id',
         'area_id',
+        'caixa_id',
         'contato_id',
         'regra_rateio_id',
         'origem',
@@ -70,6 +71,16 @@ class Lancamento extends Model
             'pagamento_informado_em' => 'datetime',
             'pagamento_aprovado_em' => 'datetime',
         ];
+    }
+
+    /**
+     * Caixa de origem (N - Novos, CR - Criminal...). Nulo até o administrador atribuir.
+     *
+     * @return BelongsTo<Caixa, $this>
+     */
+    public function caixa(): BelongsTo
+    {
+        return $this->belongsTo(Caixa::class);
     }
 
     /**

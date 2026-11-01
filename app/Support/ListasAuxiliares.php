@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Area;
+use App\Models\Caixa;
 use App\Models\EstadoPrazo;
 use App\Models\Etiqueta;
 use App\Models\Qualificacao;
@@ -24,6 +25,7 @@ class ListasAuxiliares
         'qualificacoes' => ['model' => Qualificacao::class, 'rotulo' => 'Qualificações', 'singular' => 'qualificação'],
         'estados-prazo' => ['model' => EstadoPrazo::class, 'rotulo' => 'Estados do prazo', 'singular' => 'estado do prazo'],
         'etiquetas' => ['model' => Etiqueta::class, 'rotulo' => 'Etiquetas', 'singular' => 'etiqueta'],
+        'caixas' => ['model' => Caixa::class, 'rotulo' => 'Caixas', 'singular' => 'caixa'],
     ];
 
     /**
