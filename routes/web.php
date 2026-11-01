@@ -15,6 +15,7 @@ use App\Http\Controllers\Auth\SegurancaController;
 use App\Http\Controllers\BuscaGlobalController;
 use App\Http\Controllers\CasoController;
 use App\Http\Controllers\CasoFichaController;
+use App\Http\Controllers\Configuracoes\CaixaEmailController;
 use App\Http\Controllers\Configuracoes\ImportacaoAstreaController;
 use App\Http\Controllers\Configuracoes\ListaAuxiliarController;
 use App\Http\Controllers\Configuracoes\ModeloDocumentoController;
@@ -341,6 +342,16 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::view('/configuracoes/integracoes', 'configuracoes.integracoes')->middleware('can:configuracoes.editar')->name('configuracoes.integracoes.index');
+
+    // Configurações › Integrações › E-mail: caixas reais e aliases (D28).
+    Route::middleware('can:configuracoes.editar')->prefix('configuracoes/integracoes/email')->name('configuracoes.caixas-email.')
+        ->controller(CaixaEmailController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/caixas', 'storeCaixa')->name('caixas.store');
+            Route::put('/caixas/{caixa}', 'updateCaixa')->whereNumber('caixa')->name('caixas.update');
+            Route::post('/aliases', 'storeAlias')->name('aliases.store');
+            Route::put('/aliases/{alias}', 'updateAlias')->whereNumber('alias')->name('aliases.update');
+        });
 
     // Configurações › Integrações › OneDrive (D02; D58).
     Route::middleware('can:configuracoes.editar')
