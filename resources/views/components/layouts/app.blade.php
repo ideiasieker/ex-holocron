@@ -132,9 +132,7 @@
                                             'text-texto-secundario hover:bg-areia-clara hover:text-titulo' => ! $itemAtivo($item),
                                         ])
                                     >
-                                        @if ($icone = \App\Support\Menu::iconeDoItem($item))
-                                            <x-icone :nome="$icone" class="mr-2 size-4 shrink-0" />
-                                        @endif
+                                        <x-icone :nome="$item['icone']" class="mr-2 size-4 shrink-0" />
                                         <span x-show="!recolhido">{{ $item['rotulo'] }}</span>
                                     </a>
                                 </li>
@@ -173,9 +171,19 @@
                                     'hover:bg-areia-clara' => ! $itemAtivo($item),
                                 ])
                             >
-                                {{ $item['rotulo'] }}
+                                <span class="flex items-center gap-2">
+                                    <x-icone :nome="$item['icone']" class="size-4" />
+                                    {{ $item['rotulo'] }}
+                                </span>
                                 @if ($item['filhos'] !== [])
-                                    <span class="mt-0.5 block text-sm text-texto-suave">{{ implode(' · ', $item['filhos']) }}</span>
+                                    <ul class="mt-1 space-y-0.5 pl-6 text-sm text-texto-suave">
+                                        @foreach ($item['filhos'] as $filho)
+                                            <li class="flex items-center gap-2">
+                                                <x-icone :nome="$filho['icone']" class="size-3.5" />
+                                                {{ $filho['rotulo'] }}
+                                            </li>
+                                        @endforeach
+                                    </ul>
                                 @endif
                             </a>
                         </li>

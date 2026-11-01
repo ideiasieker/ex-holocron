@@ -9,21 +9,21 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
 /**
- * Menu lateral (especificação funcional, seção 5): 37 itens em 7 grupos.
+ * Menu lateral (especificação funcional, seção 5).
  *
  * - "aberto": mostra os subitens por padrão.
  * - "fechado": mostra só a linha do grupo até o usuário abrir.
  * - "unico": item sem filhos.
  * - coluna_secundaria: os itens abrem numa coluna ao lado da sidebar.
  *
- * Cada item informa o módulo de permissão (D35). Itens de módulos que o
- * usuário não acessa somem do menu. Itens sem tela pronta apontam para a
- * página "em construção".
+ * Cada item informa o módulo de permissão (D35), o ícone e, quando tem, os subitens
+ * (cada um com rótulo e ícone). Itens de módulos que o usuário não acessa somem do menu.
+ * Itens sem tela pronta apontam para a página "em construção".
  */
 class Menu
 {
     /**
-     * @return list<array{chave: string, rotulo: string, icone: string, estado: string, coluna_secundaria: bool, itens: list<array{rotulo: string, url: string, rota: ?string, filhos: list<string>}>}>
+     * @return list<array{chave: string, rotulo: string, icone: string, estado: string, coluna_secundaria: bool, itens: list<array{rotulo: string, icone: string, url: string, rota: ?string, filhos: list<array{rotulo: string, icone: string}>}>}>
      */
     public static function paraUsuario(User $usuario): array
     {
@@ -44,6 +44,7 @@ class Menu
 
                 $itens[] = [
                     'rotulo' => $item['rotulo'],
+                    'icone' => $item['icone'],
                     'url' => $temRota ? route($rota, $item['parametros'] ?? []) : route('em-construcao', Str::slug($grupo['rotulo'].' '.$item['rotulo'])),
                     'rota' => $temRota ? $rota : null,
                     'filhos' => $item['filhos'] ?? [],
@@ -70,33 +71,22 @@ class Menu
     /**
      * Total de itens do menu completo (sem filtro de permissão).
      */
-    /**
-     * Ícone de cada item do menu, pela rota (quando não houver correspondência, o item fica sem ícone).
-     *
-     * @param  array<string, mixed>  $item
-     */
-    public static function iconeDoItem(array $item): ?string
-    {
-        $rota = (string) ($item['rota'] ?? '');
-
-        return match (true) {
-            str_starts_with($rota, 'agenda.') => 'agenda',
-            str_starts_with($rota, 'mensagens.') => 'mensagem',
-            str_starts_with($rota, 'contatos.'), str_starts_with($rota, 'clientes.') => 'pessoa',
-            str_starts_with($rota, 'tarefas.') => 'tarefa',
-            str_starts_with($rota, 'publicacoes.') => 'publicacao',
-            str_starts_with($rota, 'atendimentos.') => 'atendimento',
-            str_starts_with($rota, 'processos.'), str_starts_with($rota, 'casos.') => 'processo',
-            default => null,
-        };
-    }
-
     public static function totalDeItens(): int
     {
         return array_sum(array_map(
             fn (array $grupo): int => $grupo['estado'] === 'unico' ? 0 : count($grupo['itens']),
             self::definicao(),
         ));
+    }
+
+    /**
+     * Ícone de um item do menu (o nome do ícone vem declarado na definição).
+     *
+     * @param  array<string, mixed>  $item
+     */
+    public static function iconeDoItem(array $item): ?string
+    {
+        return $item['icone'] ?? null;
     }
 
     /**
@@ -116,7 +106,31 @@ class Menu
     }
 
     /**
-     * @return list<array{chave: string, rotulo: string, icone: string, estado: string, coluna_secundaria?: bool, itens: list<array{rotulo: string, modulo?: ?Modulo, rota?: string, filhos?: list<string>}>}>
+     * Todos os ícones usados pelo menu, de itens e de subitens (para conferência).
+     *
+     * @return list<string>
+     */
+    public static function iconesUsados(): array
+    {
+        $icones = [];
+
+        foreach (self::definicao() as $grupo) {
+            $icones[] = $grupo['icone'];
+
+            foreach ($grupo['itens'] as $item) {
+                $icones[] = $item['icone'] ?? '';
+
+                foreach ($item['filhos'] ?? [] as $filho) {
+                    $icones[] = $filho['icone'] ?? '';
+                }
+            }
+        }
+
+        return $icones;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
      */
     private static function definicao(): array
     {
@@ -127,11 +141,11 @@ class Menu
                 'icone' => 'trabalho',
                 'estado' => 'aberto',
                 'itens' => [
-                    ['rotulo' => 'Agenda', 'modulo' => Modulo::Agenda, 'rota' => 'agenda.index'],
-                    ['rotulo' => 'Contatos', 'modulo' => Modulo::Contatos, 'rota' => 'contatos.index'],
-                    ['rotulo' => 'Mensagens', 'rota' => 'mensagens.index'],
-                    ['rotulo' => 'Tarefas', 'modulo' => Modulo::Tarefas, 'rota' => 'tarefas.index'],
-                    ['rotulo' => 'Notificações', 'rota' => 'notificacoes.index'],
+                    ['rotulo' => 'Agenda', 'icone' => 'agenda', 'modulo' => Modulo::Agenda, 'rota' => 'agenda.index'],
+                    ['rotulo' => 'Contatos', 'icone' => 'pessoa', 'modulo' => Modulo::Contatos, 'rota' => 'contatos.index'],
+                    ['rotulo' => 'Mensagens', 'icone' => 'mensagem', 'rota' => 'mensagens.index'],
+                    ['rotulo' => 'Tarefas', 'icone' => 'tarefa', 'modulo' => Modulo::Tarefas, 'rota' => 'tarefas.index'],
+                    ['rotulo' => 'Notificações', 'icone' => 'sino', 'rota' => 'notificacoes.index'],
                 ],
             ],
             [
@@ -140,13 +154,13 @@ class Menu
                 'icone' => 'documentos',
                 'estado' => 'fechado',
                 'itens' => [
-                    ['rotulo' => 'Arquivos', 'modulo' => Modulo::Documentos, 'rota' => 'arquivos.index'],
-                    ['rotulo' => 'Contratos', 'modulo' => Modulo::Contratos, 'rota' => 'documentos.lista', 'parametros' => ['contratos']],
-                    ['rotulo' => 'Procurações', 'modulo' => Modulo::Procuracoes, 'rota' => 'documentos.lista', 'parametros' => ['procuracoes']],
-                    ['rotulo' => 'Modelos', 'modulo' => Modulo::Modelos, 'rota' => 'documentos.modelos'],
-                    ['rotulo' => 'Criador de Peças', 'modulo' => Modulo::Modelos, 'rota' => 'documentos.posterior', 'parametros' => ['criador-de-pecas']],
-                    ['rotulo' => 'Jurisprudência', 'rota' => 'documentos.posterior', 'parametros' => ['jurisprudencia']],
-                    ['rotulo' => 'Inteligência Artificial', 'rota' => 'documentos.posterior', 'parametros' => ['inteligencia-artificial']],
+                    ['rotulo' => 'Arquivos', 'icone' => 'pasta', 'modulo' => Modulo::Documentos, 'rota' => 'arquivos.index'],
+                    ['rotulo' => 'Contratos', 'icone' => 'contrato', 'modulo' => Modulo::Contratos, 'rota' => 'documentos.lista', 'parametros' => ['contratos']],
+                    ['rotulo' => 'Procurações', 'icone' => 'procuracao', 'modulo' => Modulo::Procuracoes, 'rota' => 'documentos.lista', 'parametros' => ['procuracoes']],
+                    ['rotulo' => 'Modelos', 'icone' => 'modelo', 'modulo' => Modulo::Modelos, 'rota' => 'documentos.modelos'],
+                    ['rotulo' => 'Criador de Peças', 'icone' => 'peca', 'modulo' => Modulo::Modelos, 'rota' => 'documentos.posterior', 'parametros' => ['criador-de-pecas']],
+                    ['rotulo' => 'Jurisprudência', 'icone' => 'jurisprudencia', 'rota' => 'documentos.posterior', 'parametros' => ['jurisprudencia']],
+                    ['rotulo' => 'Inteligência Artificial', 'icone' => 'ia', 'rota' => 'documentos.posterior', 'parametros' => ['inteligencia-artificial']],
                 ],
             ],
             [
@@ -155,11 +169,11 @@ class Menu
                 'icone' => 'juridico',
                 'estado' => 'aberto',
                 'itens' => [
-                    ['rotulo' => 'Atendimento', 'modulo' => Modulo::Atendimento, 'rota' => 'atendimentos.index'],
-                    ['rotulo' => 'Casos', 'modulo' => Modulo::Casos, 'rota' => 'casos.index'],
-                    ['rotulo' => 'Clientes', 'modulo' => Modulo::Clientes, 'rota' => 'clientes.index'],
-                    ['rotulo' => 'Processos', 'modulo' => Modulo::Processos, 'rota' => 'processos.index'],
-                    ['rotulo' => 'Publicações', 'modulo' => Modulo::Publicacoes, 'rota' => 'publicacoes.index'],
+                    ['rotulo' => 'Atendimento', 'icone' => 'atendimento', 'modulo' => Modulo::Atendimento, 'rota' => 'atendimentos.index'],
+                    ['rotulo' => 'Casos', 'icone' => 'caso', 'modulo' => Modulo::Casos, 'rota' => 'casos.index'],
+                    ['rotulo' => 'Clientes', 'icone' => 'pessoa', 'modulo' => Modulo::Clientes, 'rota' => 'clientes.index'],
+                    ['rotulo' => 'Processos', 'icone' => 'processo', 'modulo' => Modulo::Processos, 'rota' => 'processos.index'],
+                    ['rotulo' => 'Publicações', 'icone' => 'publicacao', 'modulo' => Modulo::Publicacoes, 'rota' => 'publicacoes.index'],
                 ],
             ],
             [
@@ -168,7 +182,7 @@ class Menu
                 'icone' => 'prazos',
                 'estado' => 'unico',
                 'itens' => [
-                    ['rotulo' => 'Prazos e Audiências', 'modulo' => Modulo::PrazosAudiencias, 'rota' => 'prazos-audiencias.index'],
+                    ['rotulo' => 'Prazos e Audiências', 'icone' => 'relogio', 'modulo' => Modulo::PrazosAudiencias, 'rota' => 'prazos-audiencias.index'],
                 ],
             ],
             [
@@ -177,10 +191,10 @@ class Menu
                 'icone' => 'financeiro',
                 'estado' => 'fechado',
                 'itens' => [
-                    ['rotulo' => 'Livro Caixa', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.livro-caixa'],
-                    ['rotulo' => 'Honorários', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.honorarios'],
-                    ['rotulo' => 'Lançamentos', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.lancamentos'],
-                    ['rotulo' => 'Contratos', 'modulo' => Modulo::Financeiro, 'rota' => 'contratos.index'],
+                    ['rotulo' => 'Livro Caixa', 'icone' => 'caixa', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.livro-caixa'],
+                    ['rotulo' => 'Honorários', 'icone' => 'honorario', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.honorarios'],
+                    ['rotulo' => 'Lançamentos', 'icone' => 'lancamento', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.lancamentos'],
+                    ['rotulo' => 'Contratos', 'icone' => 'contrato', 'modulo' => Modulo::Financeiro, 'rota' => 'contratos.index'],
                 ],
             ],
             [
@@ -193,6 +207,7 @@ class Menu
                 'itens' => array_map(
                     fn (string $rotulo): array => [
                         'rotulo' => $rotulo,
+                        'icone' => 'grafico',
                         'rota' => 'relatorios.show',
                         'parametros' => [array_search($rotulo, ['area' => 'Área', 'audiencias' => 'Audiências', 'advogado' => 'Advogado', 'cliente' => 'Cliente', 'estagiario' => 'Estagiário', 'indicacao' => 'Indicação', 'honorarios' => 'Honorários', 'impostos' => 'Impostos', 'tarefas' => 'Tarefas', 'atendimentos' => 'Atendimentos'], true)],
                         'modulo' => in_array($rotulo, ['Advogado', 'Cliente', 'Indicação', 'Honorários', 'Impostos'], true)
@@ -209,14 +224,59 @@ class Menu
                 'estado' => 'fechado',
                 'coluna_secundaria' => true,
                 'itens' => [
-                    ['rotulo' => 'Usuários', 'modulo' => Modulo::Configuracoes, 'rota' => 'usuarios.index'],
-                    ['rotulo' => 'Permissões', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.permissoes'],
-                    ['rotulo' => 'Sistema', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.listas.inicio', 'filhos' => ['Áreas', 'Tratamentos', 'Qualificações', 'Etiquetas', 'Equipes', 'Feriados']],
-                    ['rotulo' => 'Integrações', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.integracoes.index', 'filhos' => ['OneDrive', 'OABs monitoradas', 'Conta Google', 'Inteligência Artificial']],
-                    ['rotulo' => 'WhatsApp Business', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.whatsapp', 'filhos' => ['Atendentes', 'Tratamentos', 'Respostas']],
-                    ['rotulo' => 'Fluxos de tarefas', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.fluxos', 'filhos' => ['Atendimento', 'Financeiro', 'Jurídico', 'Cliente']],
-                    ['rotulo' => 'Aparência', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.aparencia'],
-                    ['rotulo' => 'Importação do Astrea', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.importacao-astrea.index'],
+                    ['rotulo' => 'Usuários', 'icone' => 'usuario', 'modulo' => Modulo::Configuracoes, 'rota' => 'usuarios.index'],
+                    ['rotulo' => 'Permissões', 'icone' => 'chave', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.permissoes'],
+                    [
+                        'rotulo' => 'Sistema',
+                        'icone' => 'engrenagem',
+                        'modulo' => Modulo::Configuracoes,
+                        'rota' => 'configuracoes.listas.inicio',
+                        'filhos' => [
+                            ['rotulo' => 'Áreas', 'icone' => 'area'],
+                            ['rotulo' => 'Tratamentos', 'icone' => 'tratamento'],
+                            ['rotulo' => 'Qualificações', 'icone' => 'qualificacao'],
+                            ['rotulo' => 'Etiquetas', 'icone' => 'etiqueta'],
+                            ['rotulo' => 'Equipes', 'icone' => 'equipe'],
+                            ['rotulo' => 'Feriados', 'icone' => 'calendario'],
+                        ],
+                    ],
+                    [
+                        'rotulo' => 'Integrações',
+                        'icone' => 'conexao',
+                        'modulo' => Modulo::Configuracoes,
+                        'rota' => 'configuracoes.integracoes.index',
+                        'filhos' => [
+                            ['rotulo' => 'OneDrive', 'icone' => 'nuvem'],
+                            ['rotulo' => 'OABs monitoradas', 'icone' => 'juridico'],
+                            ['rotulo' => 'Conta Google', 'icone' => 'conta'],
+                            ['rotulo' => 'Inteligência Artificial', 'icone' => 'ia'],
+                        ],
+                    ],
+                    [
+                        'rotulo' => 'WhatsApp Business',
+                        'icone' => 'whatsapp',
+                        'modulo' => Modulo::Configuracoes,
+                        'rota' => 'configuracoes.whatsapp',
+                        'filhos' => [
+                            ['rotulo' => 'Atendentes', 'icone' => 'pessoa'],
+                            ['rotulo' => 'Tratamentos', 'icone' => 'tratamento'],
+                            ['rotulo' => 'Respostas', 'icone' => 'resposta'],
+                        ],
+                    ],
+                    [
+                        'rotulo' => 'Fluxos de tarefas',
+                        'icone' => 'fluxo',
+                        'modulo' => Modulo::Configuracoes,
+                        'rota' => 'configuracoes.fluxos',
+                        'filhos' => [
+                            ['rotulo' => 'Atendimento', 'icone' => 'atendimento'],
+                            ['rotulo' => 'Financeiro', 'icone' => 'financeiro'],
+                            ['rotulo' => 'Jurídico', 'icone' => 'juridico'],
+                            ['rotulo' => 'Cliente', 'icone' => 'pessoa'],
+                        ],
+                    ],
+                    ['rotulo' => 'Aparência', 'icone' => 'aparencia', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.aparencia'],
+                    ['rotulo' => 'Importação do Astrea', 'icone' => 'importacao', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.importacao-astrea.index'],
                 ],
             ],
         ];
