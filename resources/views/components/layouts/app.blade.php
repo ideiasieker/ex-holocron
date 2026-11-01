@@ -42,21 +42,12 @@
         {{-- Sidebar preta fixa --}}
         <aside
             class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-sidebar transition-transform print:hidden lg:translate-x-0"
-            :class="[menuMovel && 'translate-x-0', recolhido ? 'lg:w-16' : 'lg:w-64']"
+            :class="menuMovel && 'translate-x-0'"
         >
             <a href="{{ route('inicio') }}" class="flex h-24 shrink-0 items-center px-5" title="Ir para o Início">
-                <img src="{{ $logo }}" alt="Holocron · Djuric Advocacia" x-show="!recolhido" class="h-auto max-h-16 w-full object-contain object-left">
+                <img src="{{ $logo }}" alt="Holocron · Djuric Advocacia" class="h-auto max-h-16 w-full object-contain object-left">
             </a>
 
-            <div class="hidden justify-end px-3 pb-2 lg:flex">
-                <button type="button" @click="alternarRecolhido()" class="rounded-pill p-2 text-texto-secundario hover:bg-areia-clara hover:text-titulo"
-                    :aria-expanded="!recolhido" :aria-label="recolhido ? 'Expandir menu' : 'Recolher menu'" :title="recolhido ? 'Expandir menu' : 'Recolher menu'">
-                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path x-show="!recolhido" d="M15 6l-6 6 6 6" />
-                        <path x-show="recolhido" d="M9 6l6 6-6 6" />
-                    </svg>
-                </button>
-            </div>
 
             <nav class="flex-1 overflow-y-auto px-3 pb-6 text-[0.9375rem]" aria-label="Menu principal">
                 <a
@@ -87,7 +78,7 @@
                             ])
                         >
                             <x-icone :nome="$grupo['icone']" />
-                            <span x-show="!recolhido">{{ $grupo['rotulo'] }}</span>
+                            {{ $grupo['rotulo'] }}
                         </a>
                     @elseif ($grupo['coluna_secundaria'])
                         <button
@@ -102,7 +93,7 @@
                             :class="coluna === '{{ $grupo['chave'] }}' && 'bg-areia-clara text-titulo'"
                         >
                             <x-icone :nome="$grupo['icone']" />
-                            <span class="flex-1" x-show="!recolhido">{{ $grupo['rotulo'] }}</span>
+                            <span class="flex-1">{{ $grupo['rotulo'] }}</span>
                             <x-icone nome="seta" class="size-4 text-texto-suave" />
                         </button>
                     @else
@@ -117,7 +108,7 @@
                             ])
                         >
                             <x-icone :nome="$grupo['icone']" />
-                            <span class="flex-1" x-show="!recolhido">{{ $grupo['rotulo'] }}</span>
+                            <span class="flex-1">{{ $grupo['rotulo'] }}</span>
                             <x-icone nome="seta" class="size-4 text-texto-suave transition-transform" ::class="aberto('{{ $grupo['chave'] }}') && 'rotate-90'" />
                         </button>
 
@@ -133,7 +124,7 @@
                                         ])
                                     >
                                         <x-icone :nome="$item['icone']" class="mr-2 size-4 shrink-0" />
-                                        <span x-show="!recolhido">{{ $item['rotulo'] }}</span>
+                                        {{ $item['rotulo'] }}
                                     </a>
                                 </li>
                             @endforeach
@@ -192,7 +183,7 @@
             </section>
         @endforeach
 
-        <div class="print:pl-0" :class="recolhido ? 'lg:pl-16' : 'lg:pl-64'">
+        <div class="lg:pl-64 print:pl-0">
             <x-topbar />
 
             <main class="px-6 pb-10">

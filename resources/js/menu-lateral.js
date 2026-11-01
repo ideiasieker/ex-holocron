@@ -6,20 +6,10 @@
  */
 const CHAVE = 'holocron.menu.grupos';
 
-const CHAVE_RECOLHIDO = 'holocron.menu.recolhido';
-
 export default (estadoInicial = {}) => ({
     grupos: { ...estadoInicial, ...lerEstado() },
     coluna: null,
     menuMovel: false,
-    // Menu recolhido: só os ícones (no computador). Guardado no navegador.
-    recolhido: localStorage.getItem(CHAVE_RECOLHIDO) === '1',
-
-    alternarRecolhido() {
-        this.recolhido = !this.recolhido;
-        localStorage.setItem(CHAVE_RECOLHIDO, this.recolhido ? '1' : '0');
-    },
-
     aberto(chave) {
         return Boolean(this.grupos[chave]);
     },
