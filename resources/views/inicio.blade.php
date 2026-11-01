@@ -21,12 +21,12 @@
         <a href="{{ route('configuracoes.aparencia') }}" class="text-sm text-acento-forte hover:underline">Personalizar tela inicial</a>
     </div>
 
-    <div class="grid gap-6 xl:grid-cols-2">
+    <div class="grid gap-6 xl:grid-cols-3">
     @foreach ($blocosVisiveis as $bloco)
         @switch($bloco)
             @case('indicadores')
                 {{-- Indicadores: cartões com ícone, valor grande e destaque quando há atraso. --}}
-                <div class="grid grid-cols-2 gap-4 xl:col-span-2 xl:grid-cols-5">
+                <div class="grid grid-cols-2 gap-4 xl:col-span-3 xl:grid-cols-5">
                     @foreach ($indicadores as $rotulo => $valor)
                         @php $atraso = $rotulo === 'Atrasados' && $valor > 0; @endphp
                         <div @class([
@@ -50,7 +50,7 @@
                 @break
 
             @case('atividades')
-                <section class="rounded-card bg-superficie p-6 shadow-suave xl:col-span-2">
+                <section class="rounded-card bg-superficie p-6 shadow-suave">
                     <div class="mb-5 flex items-center">
                         <h2 class="flex-1 text-xs font-medium uppercase tracking-wide text-texto-secundario">Minhas atividades</h2>
                         <a href="{{ route('agenda.index') }}" class="text-sm text-acento-forte hover:underline">Agenda</a>
@@ -71,7 +71,7 @@
                 @break
 
             @case('atalhos')
-                <section class="rounded-card bg-superficie p-6 shadow-suave xl:col-span-2">
+                <section class="rounded-card bg-superficie p-6 shadow-suave">
                     <h2 class="mb-5 text-xs font-medium uppercase tracking-wide text-texto-secundario">Atalhos</h2>
                     <ul class="grid gap-1 text-sm md:grid-cols-2 xl:grid-cols-4">
                         <li><a href="{{ route('tarefas.index') }}" class="block rounded-pill px-3 py-2 text-texto hover:bg-areia-clara hover:text-titulo">Tarefas</a></li>
@@ -83,7 +83,7 @@
                 @break
 
             @case('proximos')
-                <section class="rounded-card bg-superficie p-6 shadow-suave xl:col-span-2">
+                <section class="rounded-card bg-superficie p-6 shadow-suave">
                     <div class="mb-4 flex items-center">
                         <h2 class="flex-1 text-xs font-medium uppercase tracking-wide text-texto-secundario">Próximos 7 dias</h2>
                         <a href="{{ route('agenda.index') }}" class="text-sm text-acento-forte hover:underline">Agenda</a>
@@ -124,7 +124,7 @@
                 @break
 
             @case('movimentacoes')
-                <section class="rounded-card bg-superficie p-6 shadow-suave xl:col-span-2">
+                <section class="rounded-card bg-superficie p-6 shadow-suave">
                     <h2 class="mb-4 text-xs font-medium uppercase tracking-wide text-texto-secundario">Movimentações recentes</h2>
                     <ul class="space-y-1 text-sm">
                         @forelse ($movimentacoes as $andamento)
@@ -141,7 +141,7 @@
                 @break
 
             @case('notificacoes')
-                <section class="rounded-card bg-superficie p-6 shadow-suave xl:col-span-2">
+                <section class="rounded-card bg-superficie p-6 shadow-suave">
                     <div class="mb-4 flex items-center">
                         <h2 class="flex-1 text-xs font-medium uppercase tracking-wide text-texto-secundario">Notificações</h2>
                         <a href="{{ route('notificacoes.index') }}" class="text-sm text-acento-forte hover:underline">Todas</a>
