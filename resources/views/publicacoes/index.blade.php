@@ -5,13 +5,14 @@
     // Chips dos filtros aplicados, cada um com o link que o retira (D-110).
     $nomes = [
         'q' => 'Busca', 'de' => 'De', 'ate' => 'Até', 'responsavel' => 'Responsável', 'tipo' => 'Tipo',
-        'vinculo' => 'Vínculo', 'tribunal' => 'Tribunal', 'oab' => 'OAB',
+        'vinculo' => 'Vínculo', 'tribunal' => 'Tribunal', 'oab' => 'OAB', 'etiqueta' => 'Etiqueta',
     ];
-    $valorDoChip = function (string $campo, $valor) use ($usuarios, $oabs) {
+    $valorDoChip = function (string $campo, $valor) use ($usuarios, $oabs, $etiquetas) {
         return match ($campo) {
             'responsavel' => $usuarios->firstWhere('id', (int) $valor)?->name ?? $valor,
             'oab' => $valor === 'minhas' ? 'Minhas OABs' : ($oabs->firstWhere('id', (int) $valor)?->nomeExibido() ?? $valor),
             'vinculo' => $valor === 'vinculada' ? 'Com processo' : 'Sem processo',
+            'etiqueta' => $etiquetas->firstWhere('id', (int) $valor)?->nome ?? $valor,
             'de', 'ate' => \Illuminate\Support\Carbon::parse($valor)->format('d/m/Y'),
             default => $valor,
         };
@@ -100,7 +101,7 @@
         <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" />
 
         <div>
-            <label for="vinculo" class="mb-1 block text-sm font-medium">Processo</label>
+            <label for="vinculo" class="mb-1 block text-sm font-medium">Vínculo</label>
             <select id="vinculo" name="vinculo" @change="$root.submit()" class="{{ $seletor }}">
                 <option value="">Todas</option>
                 <option value="vinculada" @selected(($filtros['vinculo'] ?? '') === 'vinculada')>Com processo</option>
@@ -130,6 +131,7 @@
         </div>
 
         <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold">Buscar</button></noscript>
+        <a href="{{ route('publicacoes.index') }}" class="rounded-pill px-4 py-2 text-sm text-acento-forte hover:bg-acento-suave">Limpar filtros</a>
     </form>
 
     <div class="nao-imprimir mb-4 flex flex-wrap items-center gap-2">
@@ -139,11 +141,10 @@
             </a>
         @endforeach
 
-        {{-- Exportar, imprimir e atualizar com os filtros aplicados (D-109). --}}
+        {{-- Exportar e imprimir com os filtros aplicados (D-109). --}}
         <div class="ml-auto flex gap-2">
             <a href="{{ route('publicacoes.index', [...request()->query(), 'formato' => 'csv']) }}" class="rounded-pill bg-superficie px-4 py-2 text-sm hover:bg-acento-suave">Exportar CSV</a>
             <button type="button" onclick="window.print()" class="rounded-pill bg-superficie px-4 py-2 text-sm hover:bg-acento-suave">Imprimir</button>
-            <a href="{{ request()->fullUrl() }}" class="rounded-pill bg-superficie px-4 py-2 text-sm hover:bg-acento-suave" title="A coleta automática vem com a integração (Fase 4)">Atualizar</a>
         </div>
     </div>
 
@@ -151,30 +152,45 @@
         {{ $publicacoes->total() }} {{ $publicacoes->total() === 1 ? 'publicação' : 'publicações' }}
     </p>
 
-    <section class="space-y-2">
-        @forelse ($publicacoes as $publicacao)
-            <a href="{{ route('publicacoes.show', $publicacao) }}" class="block rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
-                <div class="mb-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                    <span class="font-semibold text-titulo">{{ $publicacao->processo?->numeroCnjFormatado() ?? \App\Support\NumeroCnj::formatar($publicacao->numero_processo_bruto) ?? ($publicacao->numero_processo_bruto ?: 'Sem número') }}</span>
-                    <span class="text-texto-secundario">{{ $publicacao->tribunal }}{{ $publicacao->orgao ? ' · '.$publicacao->orgao : '' }}</span>
-                    <span class="text-texto-secundario">{{ $publicacao->data_disponibilizacao?->format('d/m/Y') }}</span>
-                    <span class="ml-auto flex gap-2">
-                        @if ($publicacao->processo_id === null)
-                            <span class="rounded-pill bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800">Sem processo</span>
-                        @endif
-                        @if ($publicacao->tipo_ato)
-                            <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $publicacao->tipo_ato }}</span>
-                        @endif
-                        <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $publicacao->situacao->rotulo() }}</span>
-                    </span>
-                </div>
-                <p class="text-sm text-texto">{{ \Illuminate\Support\Str::limit((string) $publicacao->conteudo, 300) }}</p>
-                <x-etiquetas-chips :etiquetas="$publicacao->etiquetas" />
-            </a>
-        @empty
-            <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhuma publicação encontrada.</p>
-        @endforelse
-    </section>
+    <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
+        <table class="w-full min-w-[60rem] text-left text-sm">
+            <thead class="text-xs uppercase tracking-wide text-texto-secundario">
+                <tr>
+                    <th scope="col" class="px-4 py-3 font-medium">Divulgação</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Processo</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Tribunal · órgão</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Tipo</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Situação</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Etiquetas</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Resumo</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($publicacoes as $publicacao)
+                    <tr class="border-t border-borda hover:bg-areia-clara">
+                        <td class="whitespace-nowrap px-4 py-3">{{ $publicacao->data_disponibilizacao?->format('d/m/Y') ?? '—' }}</td>
+                        <td class="whitespace-nowrap px-4 py-3">
+                            <a href="{{ route('publicacoes.show', $publicacao) }}" class="font-semibold text-titulo hover:underline">
+                                {{ $publicacao->processo?->numeroCnjFormatado() ?? \App\Support\NumeroCnj::formatar($publicacao->numero_processo_bruto) ?? ($publicacao->numero_processo_bruto ?: 'Sem número') }}
+                            </a>
+                            @if ($publicacao->processo_id === null)
+                                <span class="ml-1 rounded-pill bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">Sem processo</span>
+                            @endif
+                        </td>
+                        <td class="px-4 py-3">{{ $publicacao->tribunal }}{{ $publicacao->orgao ? ' · '.$publicacao->orgao : '' }}</td>
+                        <td class="px-4 py-3">{{ $publicacao->tipo_ato ?: '—' }}</td>
+                        <td class="whitespace-nowrap px-4 py-3">{{ $publicacao->situacao->rotulo() }}</td>
+                        <td class="px-4 py-3"><x-etiquetas-chips :etiquetas="$publicacao->etiquetas" /></td>
+                        <td class="px-4 py-3 text-texto-secundario">{{ \Illuminate\Support\Str::limit((string) $publicacao->conteudo, 160) }}</td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="7" class="px-4 py-6 text-center text-texto-secundario">Nenhuma publicação encontrada.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 
     <div class="nao-imprimir mt-6">{{ $publicacoes->links() }}</div>
 </x-layouts.app>
