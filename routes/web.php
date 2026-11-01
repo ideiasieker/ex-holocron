@@ -291,8 +291,15 @@ Route::middleware('auth')->group(function () {
         Route::post('/fluxos', 'salvarFluxo')->name('fluxos.salvar');
         Route::post('/fluxos/{regra}/alternar', 'alternarFluxo')->name('fluxos.alternar');
         Route::get('/whatsapp', 'whatsapp')->name('whatsapp');
-        Route::get('/aparencia', 'aparencia')->name('aparencia');
     });
+    // Aparência é pessoal: qualquer usuário personaliza as próprias cores.
+    Route::middleware('auth')->controller(SistemaController::class)->group(function () {
+        Route::get('/configuracoes/aparencia', 'aparencia')->name('configuracoes.aparencia');
+        Route::put('/configuracoes/aparencia', 'salvarAparencia')->name('configuracoes.aparencia.salvar');
+        Route::delete('/configuracoes/aparencia', 'restaurarAparencia')->name('configuracoes.aparencia.restaurar');
+        Route::post('/configuracoes/aparencia/teste', 'temaDeTeste')->name('configuracoes.aparencia.teste');
+    });
+
     Route::view('/configuracoes/integracoes', 'configuracoes.integracoes')->middleware('can:configuracoes.editar')->name('configuracoes.integracoes.index');
 
     // Configurações › Integrações › OneDrive (D02; D58).

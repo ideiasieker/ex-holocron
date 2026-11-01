@@ -47,6 +47,30 @@
         @case('relogio')
             <circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 1.5M9 2h6" />
             @break
+        @case('agenda')
+            <rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" />
+            @break
+        @case('mensagem')
+            <path d="M4 5h16v11H8l-4 4z" /><path d="M4 8l8 5 8-5" />
+            @break
+        @case('pessoa')
+            <circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
+            @break
+        @case('tarefa')
+            <rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8 12l3 3 5-6" />
+            @break
+        @case('publicacao')
+            <path d="M4 5h13v14H4zM17 9h3v10a2 2 0 0 1-2 2H6" /><path d="M7 9h6M7 13h6" />
+            @break
+        @case('contrato')
+            <path d="M5 20l1-4 10-10 3 3-10 10z" /><path d="M14 6l3 3" />
+            @break
+        @case('atendimento')
+            <path d="M4 5h16v11h-8l-5 4v-4H4z" />
+            @break
+        @case('processo')
+            <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            @break
         @case('inicio')
             <path d="M3 11 12 4l9 7M5 10v10h14V10" />
             @break

@@ -161,6 +161,7 @@
                     <button type="button" @click="mudar(1)" class="rounded-pill px-2 hover:bg-areia-clara">A+</button>
                 </span>
             </div>
+            <a href="{{ route('configuracoes.aparencia') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Aparência</a>
             <a href="{{ route('seguranca') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Segurança da conta</a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf

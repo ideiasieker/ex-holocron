@@ -1,5 +1,47 @@
 <x-layouts.app titulo="Aparência">
     <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
+        <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+            <div>
+                <h2 class="font-semibold text-titulo">Cores do ambiente</h2>
+                <p class="text-sm text-texto-secundario">Cada usuário escolhe as próprias cores. Etiquetas mantêm as cores definidas em Configurações › Listas. Você pode voltar ao tema atual a qualquer momento.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <form method="POST" action="{{ route('configuracoes.aparencia.teste') }}">
+                    @csrf
+                    <button type="submit" class="rounded-pill bg-areia-clara px-4 py-2 text-sm font-medium text-titulo hover:bg-acento-suave">Aplicar tema de teste</button>
+                </form>
+                @if ($personalizado)
+                    <form method="POST" action="{{ route('configuracoes.aparencia.restaurar') }}">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Voltar ao tema atual</button>
+                    </form>
+                @endif
+            </div>
+        </div>
+
+        <form method="POST" action="{{ route('configuracoes.aparencia.salvar') }}">
+            @csrf
+            @method('PUT')
+            <div class="grid gap-3 md:grid-cols-2">
+                @foreach ($cores as $chave => $cor)
+                    <div class="flex items-center gap-3 rounded-card bg-superficie p-3">
+                        <input id="cor-{{ $chave }}" type="color" name="cores[{{ $chave }}]" value="{{ $valores[$chave] }}"
+                            class="h-10 w-14 cursor-pointer rounded-pill border border-borda bg-superficie">
+                        <label for="cor-{{ $chave }}" class="flex-1 text-sm">
+                            <span class="block font-medium text-titulo">{{ $cor['rotulo'] }}</span>
+                            <span class="block text-xs text-texto-secundario">padrão {{ $cor['padrao'] }}</span>
+                        </label>
+                    </div>
+                @endforeach
+            </div>
+            <div class="mt-4 flex justify-end">
+                <button type="submit" class="rounded-pill bg-acento px-5 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Salvar cores</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
         <h2 class="mb-1 font-semibold text-titulo">Identidade desta instalação</h2>
         <p class="mb-4 text-sm text-texto-secundario">Cada instalação do Holocron tem nome, logo e cores próprios, definidos no ambiente. A troca pela tela entra junto da revisão visual.</p>
         <dl class="grid gap-3 text-sm md:grid-cols-2">
@@ -9,12 +51,12 @@
     </section>
 
     <section class="rounded-card bg-superficie p-6 shadow-suave">
-        <h2 class="mb-4 font-semibold text-titulo">Paleta (D36)</h2>
+        <h2 class="mb-4 font-semibold text-titulo">Paleta padrão (D36)</h2>
         <div class="grid grid-cols-2 gap-3 text-xs md:grid-cols-5">
-            @foreach (['areia' => '#E5E5DF', 'areia-clara' => '#F2F2EE', 'superficie' => '#FFFFFF', 'texto' => '#595956', 'texto-secundario' => '#818C8B', 'acento' => '#A8A254', 'acento-texto' => '#8A8444', 'acento-forte' => '#6F6A32', 'acento-suave' => '#EFEEE3', 'titulo' => '#000000'] as $token => $cor)
-                <div class="rounded-card p-3 shadow-suave" style="background: {{ $cor }}; color: {{ in_array($token, ['texto', 'texto-secundario', 'acento-forte', 'titulo', 'acento-texto'], true) ? '#FFFFFF' : '#595956' }}">
-                    <p class="font-medium">{{ $token }}</p>
-                    <p>{{ $cor }}</p>
+            @foreach ($cores as $chave => $cor)
+                <div class="rounded-card p-3 shadow-suave" style="background: {{ $cor['padrao'] }}; color: {{ in_array($chave, ['texto', 'texto-secundario', 'acento-forte', 'titulo', 'acento-texto'], true) ? '#FFFFFF' : '#595956' }}">
+                    <p class="font-medium">{{ $chave }}</p>
+                    <p>{{ $cor['padrao'] }}</p>
                 </div>
             @endforeach
         </div>

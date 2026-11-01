@@ -41,7 +41,23 @@ class ContatoTelefone extends Model
 
     protected function numero(): Attribute
     {
-        return Attribute::set(fn (?string $valor): string => preg_replace('/\D/', '', (string) $valor));
+        return Attribute::set(fn (?string $valor): string => self::normalizarNumero((string) $valor));
+    }
+
+    /**
+     * Número brasileiro só com DDD e número (10 ou 11 dígitos). Remove o zero de tronco e o 55 do país
+     * quando vêm junto do DDD, como nos dados importados do Astrea (ex.: 05522999420015 → 22999420015).
+     */
+    public static function normalizarNumero(string $valor): string
+    {
+        $digitos = preg_replace('/\D/', '', $valor) ?? '';
+        $digitos = ltrim($digitos, '0');
+
+        if (strlen($digitos) >= 12 && str_starts_with($digitos, '55')) {
+            $digitos = substr($digitos, 2);
+        }
+
+        return substr($digitos, 0, 20);
     }
 
     /**

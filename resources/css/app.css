@@ -34,6 +34,23 @@
     --shadow-suave: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
 }
 
+/*
+ * Temas visuais (Configurações › Aparência). "atual" são as cores do @theme acima.
+ * "teste" sobrepõe só as cores, para comparação; o resto segue o tema atual.
+ */
+[data-tema='teste'] {
+    --color-areia: #dce6e3;
+    --color-areia-clara: #f2f6f5;
+    --color-sidebar: #f2f6f5;
+    --color-borda: #d9e3e0;
+    --color-texto: #3d4a48;
+    --color-texto-secundario: #6b7a78;
+    --color-acento: #7fb8b3;
+    --color-acento-texto: #3f7a74;
+    --color-acento-forte: #2e5f5a;
+    --color-acento-suave: #e4f1ef;
+}
+
 [x-cloak] {
     display: none !important;
 }

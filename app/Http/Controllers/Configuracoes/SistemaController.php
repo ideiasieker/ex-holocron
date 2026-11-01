@@ -14,10 +14,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Equipe;
 use App\Models\Feriado;
 use App\Models\PermissaoPerfil;
+use App\Models\PreferenciaVisual;
 use App\Models\User;
 use App\Models\WorkflowRegra;
 use App\Services\FluxosDeTarefas;
 use App\Services\Permissoes;
+use App\Support\TemaVisual;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -191,8 +193,57 @@ class SistemaController extends Controller
         return view('configuracoes.whatsapp');
     }
 
-    public function aparencia(): View
+    public function aparencia(Request $request): View
     {
-        return view('configuracoes.aparencia');
+        $usuario = $request->user();
+        $personalizadas = TemaVisual::doUsuario($usuario);
+
+        return view('configuracoes.aparencia', [
+            'cores' => TemaVisual::CORES,
+            'valores' => collect(TemaVisual::CORES)->mapWithKeys(fn (array $cor, string $chave): array => [$chave => $personalizadas[$chave] ?? $cor['padrao']])->all(),
+            'personalizado' => $personalizadas !== [],
+            'teste' => TemaVisual::TESTE,
+        ]);
+    }
+
+    /**
+     * Salva as cores do usuário. Cor igual ao padrão não precisa ser guardada.
+     */
+    public function salvarAparencia(Request $request): RedirectResponse
+    {
+        $dados = $request->validate([
+            'cores' => ['required', 'array'],
+            'cores.*' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+        ], ['cores.*.regex' => 'Escolha uma cor válida.']);
+
+        $cores = collect($dados['cores'])
+            ->filter(fn ($valor, $chave): bool => array_key_exists($chave, TemaVisual::CORES) && filled($valor))
+            ->map(fn (string $valor): string => strtoupper($valor))
+            ->filter(fn (string $valor, string $chave): bool => $valor !== strtoupper(TemaVisual::CORES[$chave]['padrao']))
+            ->all();
+
+        PreferenciaVisual::query()->updateOrCreate(['user_id' => $request->user()->id], ['cores' => $cores ?: null]);
+
+        return redirect()->route('configuracoes.aparencia')->with('status', 'Aparência salva para o seu usuário.');
+    }
+
+    /**
+     * Volta ao tema atual, apagando as cores personalizadas do usuário.
+     */
+    public function restaurarAparencia(Request $request): RedirectResponse
+    {
+        PreferenciaVisual::query()->where('user_id', $request->user()->id)->update(['cores' => null]);
+
+        return redirect()->route('configuracoes.aparencia')->with('status', 'Tema atual restaurado.');
+    }
+
+    /**
+     * Aplica o tema de teste ao usuário (pode voltar ao atual quando quiser).
+     */
+    public function temaDeTeste(Request $request): RedirectResponse
+    {
+        PreferenciaVisual::query()->updateOrCreate(['user_id' => $request->user()->id], ['cores' => TemaVisual::TESTE]);
+
+        return redirect()->route('configuracoes.aparencia')->with('status', 'Tema de teste aplicado.');
     }
 }

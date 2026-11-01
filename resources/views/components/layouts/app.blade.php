@@ -26,6 +26,10 @@
         @fonts
         @include('partials.reverb')
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        {{-- Cores personalizadas do usuário (Configurações › Aparência). Vazio no tema atual. --}}
+        @if ($corPersonalizada = \App\Support\TemaVisual::css(auth()->user()))
+            <style>{!! $corPersonalizada !!}</style>
+        @endif
     </head>
     <body
         class="min-h-screen bg-superficie font-sans text-base text-texto antialiased"
@@ -117,7 +121,12 @@
                                             'bg-acento font-medium text-black' => $itemAtivo($item),
                                             'text-texto-secundario hover:bg-areia-clara hover:text-titulo' => ! $itemAtivo($item),
                                         ])
-                                    >{{ $item['rotulo'] }}</a>
+                                    >
+                                        @if ($icone = \App\Support\Menu::iconeDoItem($item))
+                                            <x-icone :nome="$icone" class="mr-2 size-4 shrink-0" />
+                                        @endif
+                                        {{ $item['rotulo'] }}
+                                    </a>
                                 </li>
                             @endforeach
                         </ul>

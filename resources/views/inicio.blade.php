@@ -1,26 +1,57 @@
 <x-layouts.app titulo="Área de Trabalho">
     @php
-        $maximoIndicador = max(1, max($indicadores));
+        // Ícones de linha (estilo painel): um por indicador.
+        $icones = [
+            'Vence hoje' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+            'Próximos 7 dias' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+            'Atrasados' => '<path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/>',
+            'Publicações a tratar' => '<path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+            'Notificações novas' => '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21a2 2 0 0 0 4 0"/>',
+        ];
+        $alertaAtraso = ($indicadores['Atrasados'] ?? 0) > 0;
     @endphp
 
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <p class="text-lg font-semibold text-titulo">Olá, {{ auth()->user()->name }}.</p>
-        <p class="text-sm text-texto-secundario">{{ now()->translatedFormat('l, d \d\e F') }}</p>
+        <div>
+            <p class="text-lg font-semibold text-titulo">Olá, {{ auth()->user()->name }}.</p>
+            <p class="text-sm text-texto-secundario first-letter:uppercase">{{ now()->translatedFormat('l, d \d\e F') }}</p>
+        </div>
+    </div>
+
+    {{-- Indicadores: cartões com ícone, valor grande e destaque quando há atraso. --}}
+    <div class="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-5">
+        @foreach ($indicadores as $rotulo => $valor)
+            @php $atraso = $rotulo === 'Atrasados' && $valor > 0; @endphp
+            <div @class([
+                'flex items-center gap-4 rounded-card bg-superficie p-4 shadow-suave',
+                'ring-1 ring-red-300' => $atraso,
+            ])>
+                <span @class([
+                    'flex size-11 shrink-0 items-center justify-center rounded-pill',
+                    'bg-red-100 text-red-700' => $atraso,
+                    'bg-acento-suave text-acento-forte' => ! $atraso,
+                ])>
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">{!! $icones[$rotulo] ?? '<circle cx="12" cy="12" r="9"/>' !!}</svg>
+                </span>
+                <div class="min-w-0">
+                    <p class="truncate text-xs text-texto-secundario">{{ $rotulo }}</p>
+                    <p @class(['text-2xl font-semibold tabular-nums', 'text-red-700' => $atraso, 'text-titulo' => ! $atraso])>{{ $valor }}</p>
+                </div>
+            </div>
+        @endforeach
     </div>
 
     <div class="grid gap-6 xl:grid-cols-3">
-        {{-- Painel de atividades: contagens e barras, no estilo do Astrea --}}
+        {{-- Atividades: contagens em barras, como no Astrea. --}}
+        @php $maximoIndicador = max(1, max($indicadores)); @endphp
         <section class="rounded-card bg-superficie p-6 shadow-suave xl:col-span-2">
             <div class="mb-5 flex items-center">
                 <h2 class="flex-1 text-xs font-medium uppercase tracking-wide text-texto-secundario">Minhas atividades</h2>
                 <a href="{{ route('agenda.index') }}" class="text-sm text-acento-forte hover:underline">Agenda</a>
             </div>
-
             <ul class="space-y-4">
                 @foreach ($indicadores as $rotulo => $valor)
-                    @php
-                        $atrasoAtivo = $rotulo === 'Atrasados' && $valor > 0;
-                    @endphp
+                    @php $atrasoAtivo = $rotulo === 'Atrasados' && $valor > 0; @endphp
                     <li class="grid grid-cols-[minmax(8rem,12rem)_1fr_3rem] items-center gap-4 text-sm">
                         <span class="text-texto">{{ $rotulo }}</span>
                         <div class="h-3 overflow-hidden rounded-pill bg-areia-clara">
@@ -32,14 +63,14 @@
             </ul>
         </section>
 
-        {{-- Resumo rápido --}}
+        {{-- Atalhos --}}
         <section class="rounded-card bg-superficie p-6 shadow-suave">
             <h2 class="mb-5 text-xs font-medium uppercase tracking-wide text-texto-secundario">Atalhos</h2>
-            <ul class="space-y-2 text-sm">
-                <li><a href="{{ route('tarefas.index') }}" class="block rounded-pill px-3 py-2 text-texto hover:bg-areia-clara hover:text-titulo">Tarefas</a></li>
-                <li><a href="{{ route('processos.index') }}" class="block rounded-pill px-3 py-2 text-texto hover:bg-areia-clara hover:text-titulo">Processos e casos</a></li>
-                <li><a href="{{ route('publicacoes.index') }}" class="block rounded-pill px-3 py-2 text-texto hover:bg-areia-clara hover:text-titulo">Publicações</a></li>
-                <li><a href="{{ route('notificacoes.index') }}" class="block rounded-pill px-3 py-2 text-texto hover:bg-areia-clara hover:text-titulo">Notificações</a></li>
+            <ul class="space-y-1 text-sm">
+                <li><a href="{{ route('tarefas.index') }}" class="flex items-center gap-3 rounded-pill px-3 py-2 text-texto hover:bg-areia-clara hover:text-titulo">Tarefas</a></li>
+                <li><a href="{{ route('processos.index') }}" class="flex items-center gap-3 rounded-pill px-3 py-2 text-texto hover:bg-areia-clara hover:text-titulo">Processos e casos</a></li>
+                <li><a href="{{ route('publicacoes.index') }}" class="flex items-center gap-3 rounded-pill px-3 py-2 text-texto hover:bg-areia-clara hover:text-titulo">Publicações</a></li>
+                <li><a href="{{ route('notificacoes.index') }}" class="flex items-center gap-3 rounded-pill px-3 py-2 text-texto hover:bg-areia-clara hover:text-titulo">Notificações</a></li>
             </ul>
         </section>
 
@@ -63,7 +94,7 @@
             </ul>
         </section>
 
-        <section class="rounded-card bg-superficie p-6 shadow-suave">
+        <section @class(['rounded-card bg-superficie p-6 shadow-suave', 'ring-1 ring-red-300' => $alertaAtraso])>
             <div class="mb-4 flex items-center">
                 <h2 class="flex-1 text-xs font-medium uppercase tracking-wide text-texto-secundario">Atrasados</h2>
                 <a href="{{ route('tarefas.index') }}" class="text-sm text-acento-forte hover:underline">Tarefas</a>
@@ -75,7 +106,7 @@
                         <a href="{{ $item['url'] }}" class="flex-1 hover:underline">{{ $item['titulo'] }}</a>
                     </li>
                 @empty
-                    <li class="px-3 py-2 text-texto-suave">Nenhum atraso. 👏</li>
+                    <li class="px-3 py-2 text-texto-suave">Nenhum atraso.</li>
                 @endforelse
             </ul>
         </section>

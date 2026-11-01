@@ -70,6 +70,27 @@ class Menu
     /**
      * Total de itens do menu completo (sem filtro de permissão).
      */
+    /**
+     * Ícone de cada item do menu, pela rota (quando não houver correspondência, o item fica sem ícone).
+     *
+     * @param  array<string, mixed>  $item
+     */
+    public static function iconeDoItem(array $item): ?string
+    {
+        $rota = (string) ($item['rota'] ?? '');
+
+        return match (true) {
+            str_starts_with($rota, 'agenda.') => 'agenda',
+            str_starts_with($rota, 'mensagens.') => 'mensagem',
+            str_starts_with($rota, 'contatos.'), str_starts_with($rota, 'clientes.') => 'pessoa',
+            str_starts_with($rota, 'tarefas.') => 'tarefa',
+            str_starts_with($rota, 'publicacoes.') => 'publicacao',
+            str_starts_with($rota, 'atendimentos.') => 'atendimento',
+            str_starts_with($rota, 'processos.'), str_starts_with($rota, 'casos.') => 'processo',
+            default => null,
+        };
+    }
+
     public static function totalDeItens(): int
     {
         return array_sum(array_map(
