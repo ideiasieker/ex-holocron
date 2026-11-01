@@ -10,7 +10,7 @@
     $valorDoChip = function (string $campo, $valor) use ($usuarios, $oabs, $etiquetas) {
         return match ($campo) {
             'responsavel' => $usuarios->firstWhere('id', (int) $valor)?->name ?? $valor,
-            'oab' => $valor === 'minhas' ? 'Minhas OABs' : ($oabs->firstWhere('id', (int) $valor)?->nomeExibido() ?? $valor),
+            'oab' => collect((array) $valor)->map(fn ($item) => $item === 'minhas' ? 'Minhas OABs' : ($oabs->firstWhere('id', (int) $item)?->nomeExibido() ?? $item))->implode(', '),
             'vinculo' => $valor === 'vinculada' ? 'Com processo' : 'Sem processo',
             'etiqueta' => $etiquetas->firstWhere('id', (int) $valor)?->nome ?? $valor,
             'de', 'ate' => \Illuminate\Support\Carbon::parse($valor)->format('d/m/Y'),
@@ -119,16 +119,12 @@
             </select>
         </div>
 
-        <div>
-            <label for="oab" class="mb-1 block text-sm font-medium">OAB</label>
-            <select id="oab" name="oab" @change="$root.submit()" class="{{ $seletor }}">
-                <option value="">Todas</option>
-                <option value="minhas" @selected(($filtros['oab'] ?? '') === 'minhas')>Minhas OABs</option>
-                @foreach ($oabs as $oab)
-                    <option value="{{ $oab->id }}" @selected(($filtros['oab'] ?? '') === (string) $oab->id)>{{ $oab->nomeExibido() }} · {{ $oab->inscricao() }}</option>
-                @endforeach
-            </select>
-        </div>
+        <x-filtro-multiplo
+            rotulo="OAB"
+            nome="oab"
+            :opcoes="$oabs->mapWithKeys(fn ($oab) => [(string) $oab->id => $oab->nomeExibido().' · '.$oab->inscricao()])->prepend('Minhas OABs', 'minhas')->all()"
+            :selecionadas="array_map('strval', (array) ($filtros['oab'] ?? []))"
+        />
 
         <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold">Buscar</button></noscript>
         <a href="{{ route('publicacoes.index') }}" class="rounded-pill px-4 py-2 text-sm text-acento-forte hover:bg-acento-suave">Limpar filtros</a>

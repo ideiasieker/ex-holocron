@@ -48,7 +48,8 @@ class PublicacaoController extends Controller
             'vinculo' => ['nullable', 'in:vinculada,pendente'],
             'situacao' => ['nullable', 'in:nao_tratada,tratada,descartada,todas'],
             'tribunal' => ['nullable', 'string', 'max:30'],
-            'oab' => ['nullable', 'string', 'max:20'],
+            'oab' => ['nullable', 'array'],
+            'oab.*' => ['string', 'max:20'],
             'formato' => ['nullable', 'in:csv'],
             'etiqueta' => ['nullable', 'integer'],
         ]);
@@ -252,9 +253,30 @@ class PublicacaoController extends Controller
             ->when($filtros['tipo'] ?? null, fn (Builder $busca, string $tipo) => $busca->where('tipo_ato', $tipo))
             ->when($filtros['vinculo'] ?? null, fn (Builder $busca, string $vinculo) => $busca->where('vinculo', $vinculo))
             ->when($filtros['tribunal'] ?? null, fn (Builder $busca, string $tribunal) => $busca->where('tribunal', $tribunal))
-            ->when(($filtros['oab'] ?? null) === 'minhas', fn (Builder $busca) => $busca->whereHas('oabs.destinatarios', fn (Builder $destinatarios) => $destinatarios->whereKey(auth()->id())))
-            ->when(is_numeric($filtros['oab'] ?? null), fn (Builder $busca) => $busca->whereHas('oabs', fn (Builder $oabs) => $oabs->whereKey((int) $filtros['oab'])))
+            ->when(filled($filtros['oab'] ?? null), fn (Builder $busca) => $this->filtrarPorOabs($busca, (array) $filtros['oab']))
             ->when($situacao !== 'todas', fn (Builder $busca) => $busca->where('situacao', $situacao));
+    }
+
+    /**
+     * Publicações de uma ou mais OABs (ids marcados), ou das OABs que o usuário recebe ("minhas").
+     *
+     * @param  Builder<Publicacao>  $consulta
+     * @param  list<string>  $oabs
+     */
+    private function filtrarPorOabs(Builder $consulta, array $oabs): void
+    {
+        $ids = array_values(array_filter(array_map('intval', $oabs), fn (int $id): bool => $id > 0));
+        $minhas = in_array('minhas', $oabs, true);
+
+        $consulta->where(function (Builder $busca) use ($ids, $minhas): void {
+            if ($ids !== []) {
+                $busca->orWhereHas('oabs', fn (Builder $oabs) => $oabs->whereKey($ids));
+            }
+
+            if ($minhas) {
+                $busca->orWhereHas('oabs.destinatarios', fn (Builder $destinatarios) => $destinatarios->whereKey(auth()->id()));
+            }
+        });
     }
 
     /**
