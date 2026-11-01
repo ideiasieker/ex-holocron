@@ -20,7 +20,7 @@
             <div><label for="parcelas" class="mb-1 block text-sm font-medium">Parcelas</label><input id="parcelas" name="parcelas" type="number" min="1" max="24" value="{{ old('parcelas', 1) }}" class="{{ $campo }}"></div>
             <div><label for="data_competencia" class="mb-1 block text-sm font-medium">Competência</label><input id="data_competencia" name="data_competencia" type="date" value="{{ old('data_competencia', today()->format('Y-m-d')) }}" required class="{{ $campo }}"></div>
             <div><label for="data_vencimento" class="mb-1 block text-sm font-medium">Vencimento (1ª parcela)</label><input id="data_vencimento" name="data_vencimento" type="date" value="{{ old('data_vencimento') }}" class="{{ $campo }}"></div>
-            <div><label for="categoria" class="mb-1 block text-sm font-medium">Categoria</label><input id="categoria" name="categoria" value="{{ old('categoria') }}" maxlength="60" placeholder="ex.: aluguel, custas, consulta" class="{{ $campo }}"></div>
+            <div><label for="categoria" class="mb-1 block text-sm font-medium">Categoria</label><select id="categoria" name="categoria" class="{{ $campo }}"><option value="">—</option>@foreach ($categorias ?? [] as $cat)<option value="{{ $cat->nome }}" @selected(old("categoria") === $cat->nome)>{{ $cat->nome }}</option>@endforeach</select></div>
             <div>
                 <label for="area_id" class="mb-1 block text-sm font-medium">Área</label>
                 <select id="area_id" name="area_id" class="{{ $campo }}">

@@ -101,6 +101,10 @@ class ListaAuxiliarController extends Controller
             $regras['parte_contraria'] = ['boolean'];
         }
 
+        if ($lista === 'categorias-lancamento') {
+            $regras['nome'] = ['required', 'string', 'max:80'];
+        }
+
         if ($lista === 'etiquetas') {
             $regras['nome'] = ['required', 'string', 'max:60'];
             $regras['cor'] = ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'];
@@ -115,6 +119,11 @@ class ListaAuxiliarController extends Controller
             $dados['tipo'] = $dados['tipo'] ?? TipoEtiqueta::Geral->value;
             // Nenhuma opção marcada significa "Todos": grava nulo, não uma lista vazia.
             $dados['mostrar_em'] = filled($dados['mostrar_em'] ?? null) ? array_values(array_unique($dados['mostrar_em'])) : null;
+        }
+
+        if ($lista === 'categorias-lancamento') {
+            // Marcação de salário: a regra de rateio usa para excluir esses lançamentos da base.
+            $dados['eh_salario'] = $request->boolean('eh_salario');
         }
 
         if ($lista === 'qualificacoes') {

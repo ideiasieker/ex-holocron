@@ -10,6 +10,7 @@ use App\Exceptions\RateioInvalidoException;
 use App\Models\Area;
 use App\Models\BloqueioHonorario;
 use App\Models\Caixa;
+use App\Models\CategoriaLancamento;
 use App\Models\Contato;
 use App\Models\Lancamento;
 use App\Models\LancamentoRateio;
@@ -92,6 +93,7 @@ class FinanceiroController extends Controller
 
         return view('financeiro.lancamentos', [
             'caixas' => Caixa::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
+            'categorias' => CategoriaLancamento::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome', 'eh_salario']),
             'lancamentos' => $lancamentos,
             'periodo' => $periodo,
             'modo' => $modo,
@@ -107,6 +109,7 @@ class FinanceiroController extends Controller
         return view('financeiro.lancamento-form', [
             'areas' => Area::query()->orderBy('nome')->get(['id', 'nome']),
             'caixas' => Caixa::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
+            'categorias' => CategoriaLancamento::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome', 'eh_salario']),
             'regras' => RegraRateio::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
             'escolheRegra' => Gate::allows('administrar-financeiro'),
         ]);
@@ -253,6 +256,7 @@ class FinanceiroController extends Controller
             'regra' => $regra?->load('itens'),
             'areas' => Area::query()->orderBy('nome')->get(['id', 'nome']),
             'caixas' => Caixa::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
+            'categorias' => CategoriaLancamento::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome', 'eh_salario']),
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
         ]);
     }

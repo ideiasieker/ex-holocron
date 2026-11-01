@@ -24,6 +24,13 @@
                 @include('configuracoes.partials.campos-qualificacao', ['qualificacao' => null])
             @endif
 
+            @if ($lista === 'categorias-lancamento')
+                <label class="flex items-center gap-2 pb-2 text-sm">
+                    <input type="checkbox" name="eh_salario" value="1" class="size-4 accent-acento-texto">
+                    É salário
+                </label>
+            @endif
+
             @if ($lista === 'etiquetas')
                 <div>
                     <label for="cor-nova" class="mb-1 block text-sm font-medium">Cor</label>
@@ -86,6 +93,13 @@
 
                     @if ($lista === 'qualificacoes')
                         @include('configuracoes.partials.campos-qualificacao', ['qualificacao' => $item])
+                    @endif
+
+                    @if ($lista === 'categorias-lancamento')
+                        <label class="flex items-center gap-2 pb-2 text-sm">
+                            <input type="checkbox" name="eh_salario" value="1" @checked($item->eh_salario) class="size-4 accent-acento-texto">
+                            É salário
+                        </label>
                     @endif
 
                     @if ($lista === 'etiquetas')
