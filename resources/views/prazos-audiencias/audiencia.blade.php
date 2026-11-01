@@ -39,7 +39,7 @@
 
     {{-- Tarefas sugeridas conforme o tipo da audiência e o lado do cliente (núcleo D-16). --}}
     @if ($sugestoes !== [] && auth()->user()->can('tarefas.criar'))
-        <details class="mb-6 rounded-card bg-acento-suave p-6" @if ($sugerirTarefa || $errors->sugestoes->any()) open @endif>
+        <details class="mb-6 rounded-card bg-superficie shadow-suave p-6" @if ($sugerirTarefa || $errors->sugestoes->any()) open @endif>
             <summary class="cursor-pointer font-semibold text-titulo">Tarefas sugeridas para esta audiência</summary>
             <p class="mt-2 text-xs text-texto-secundario">
                 Lado do cliente: {{ $poloCliente?->rotulo() ?? 'não informado (informe o polo do cliente nas partes do processo)' }}. Marque, ajuste a data e crie. Os prazos citados não substituem o prazo processual.

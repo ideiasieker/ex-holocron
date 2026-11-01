@@ -47,7 +47,7 @@
 
     {{-- Ao concluir, o sistema pergunta pela próxima tarefa (núcleo D-46). --}}
     @if ($sugerirProxima && auth()->user()->can('tarefas.criar'))
-        <section x-data="{ visivel: true }" x-show="visivel" class="mb-6 flex flex-wrap items-center gap-4 rounded-card bg-acento-suave p-6">
+        <section x-data="{ visivel: true }" x-show="visivel" class="mb-6 flex flex-wrap items-center gap-4 rounded-card bg-superficie shadow-suave p-6">
             <p class="flex-1 text-sm"><span class="font-semibold text-titulo">Criar a próxima tarefa{{ $vinculo ? ' deste '.($tarefa->processo ? 'processo' : ($tarefa->caso ? 'caso' : 'atendimento')) : '' }}?</span> Ela fica ligada a esta, formando o histórico.</p>
             <a href="{{ route('tarefas.create', ['anterior' => $tarefa->codigo_publico]) }}" class="{{ $botao }} bg-acento text-titulo hover:bg-acento-texto">Criar a próxima</a>
             <button type="button" @click="visivel = false" class="rounded-pill px-3 py-2 text-sm hover:bg-superficie">Agora não</button>
@@ -162,7 +162,7 @@
                     </p>
 
                     @if ($comentario->respostas->isNotEmpty())
-                        <div class="ml-6 mt-3 space-y-3 rounded-card bg-areia-clara p-3">
+                        <div class="ml-6 mt-3 space-y-3 rounded-card bg-superficie shadow-suave p-3">
                             @foreach ($comentario->respostas->sortBy('id') as $resposta)
                                 <div id="comentario-{{ $resposta->id }}">
                                     <p class="whitespace-pre-line text-sm">{{ \App\Support\Mencoes::destacar($resposta->texto, $resposta->mencionados) }}</p>

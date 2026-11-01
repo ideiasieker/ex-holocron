@@ -110,7 +110,7 @@
         @else
             @if ($associando)
                 {{-- Modo de associar: navegue até a pasta e associe. --}}
-                <section class="mb-4 flex flex-wrap items-center gap-3 rounded-card bg-acento-suave p-4">
+                <section class="mb-4 flex flex-wrap items-center gap-3 rounded-card bg-superficie shadow-suave p-4">
                     <p class="flex-1 text-sm">Associar a <strong>{{ $nomeDaEntidade }}</strong>: entre na pasta e escolha. Pasta aberta: <strong>{{ $atual['name'] }}</strong>.</p>
                     @if ($atual['id'] !== $base)
                         @foreach (['1' => 'Associar como atual', '0' => 'Associar como anterior'] as $comoAtual => $rotulo)

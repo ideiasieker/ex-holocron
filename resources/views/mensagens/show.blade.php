@@ -3,7 +3,7 @@
         <p class="mb-4 text-sm">Vinculada ao processo <a href="{{ route('processos.show', $raiz->processo) }}" class="text-acento-forte hover:underline">{{ $raiz->processo->numeroCnjFormatado() }}</a></p>
     @elseif ($sugestao)
         {{-- Sugestão pelo número CNJ: só vale depois de confirmada (D27). --}}
-        <form method="POST" action="{{ route('mensagens.vincular', $raiz) }}" class="mb-4 flex flex-wrap items-center gap-3 rounded-card bg-acento-suave px-4 py-3 text-sm">
+        <form method="POST" action="{{ route('mensagens.vincular', $raiz) }}" class="mb-4 flex flex-wrap items-center gap-3 rounded-card bg-superficie shadow-suave px-4 py-3 text-sm">
             @csrf
             <input type="hidden" name="processo_id" value="{{ $sugestao->id }}">
             <span class="flex-1">O texto cita o processo {{ $sugestao->numeroCnjFormatado() }}. Vincular esta conversa a ele?</span>

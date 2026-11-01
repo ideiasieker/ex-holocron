@@ -54,7 +54,7 @@
 
             @if ($podeEditar && $aberta)
                 @if ($sugerido)
-                    <form method="POST" action="{{ route('publicacoes.vincular', $publicacao) }}" class="mb-4 rounded-card bg-acento-suave p-4">
+                    <form method="POST" action="{{ route('publicacoes.vincular', $publicacao) }}" class="mb-4 rounded-card bg-superficie shadow-suave p-4">
                         @csrf
                         <input type="hidden" name="processo_id" value="{{ $sugerido->id }}">
                         <p class="mb-2 text-sm">O processo {{ $sugerido->numeroCnjFormatado() }} já está cadastrado. Vincular?</p>

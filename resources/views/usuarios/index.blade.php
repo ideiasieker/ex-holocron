@@ -33,11 +33,11 @@
                 </div>
 
                 @if (auth()->user()->isNot($usuario))
-                    <div class="mt-4 flex flex-wrap items-start gap-3 text-sm">
+                    <div class="mt-4 flex flex-wrap items-center justify-center gap-3 text-sm">
                         @if ($usuario->temDoisFatoresAtivo())
-                            <details class="rounded-pill bg-areia-clara px-3 py-2">
+                            <details class="relative rounded-pill bg-areia-clara px-3 py-2">
                                 <summary class="cursor-pointer font-medium text-acento-forte">Zerar 2FA (celular perdido)</summary>
-                                <form method="POST" action="{{ route('usuarios.dois-fatores.zerar', $usuario) }}" class="mt-3 w-72">
+                                <form method="POST" action="{{ route('usuarios.dois-fatores.zerar', $usuario) }}" class="absolute left-1/2 top-full z-10 mt-2 w-72 -translate-x-1/2 rounded-card bg-superficie p-4 shadow-suave">
                                     @csrf
                                     <p class="mb-2 text-xs text-texto">Apaga o autenticador e os códigos de recuperação e encerra as sessões abertas. No próximo acesso, o usuário lê um novo QR Code.</p>
                                     <input name="motivo" required maxlength="500" placeholder="Motivo" class="mb-2 block w-full rounded-pill bg-superficie px-3 py-2 outline-none focus:ring-2 focus:ring-acento-texto">
@@ -47,9 +47,9 @@
                         @endif
 
                         @if ($usuario->precisaDeDoisFatores())
-                            <details class="rounded-pill bg-areia-clara px-3 py-2">
+                            <details class="relative rounded-pill bg-areia-clara px-3 py-2">
                                 <summary class="cursor-pointer font-medium text-acento-forte">Dispensar 2FA</summary>
-                                <form method="POST" action="{{ route('usuarios.dois-fatores.dispensar', $usuario) }}" class="mt-3 w-72">
+                                <form method="POST" action="{{ route('usuarios.dois-fatores.dispensar', $usuario) }}" class="absolute left-1/2 top-full z-10 mt-2 w-72 -translate-x-1/2 rounded-card bg-superficie p-4 shadow-suave">
                                     @csrf
                                     <p class="mb-2 text-xs text-texto">O usuário passa a entrar só com e-mail e senha.</p>
                                     <input name="motivo" required maxlength="500" placeholder="Motivo" class="mb-2 block w-full rounded-pill bg-superficie px-3 py-2 outline-none focus:ring-2 focus:ring-acento-texto">

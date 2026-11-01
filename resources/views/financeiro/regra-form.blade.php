@@ -44,7 +44,7 @@
             <legend class="mb-2 text-sm font-medium">Beneficiários (a soma precisa dar 100%)</legend>
             <div class="space-y-3">
                 @foreach ($itens as $indice => $item)
-                    <div class="grid items-end gap-3 rounded-card bg-areia-clara p-3 md:grid-cols-[1fr_1fr_7rem_9rem]">
+                    <div class="grid items-end gap-3 rounded-card bg-superficie shadow-suave p-3 md:grid-cols-[1fr_1fr_7rem_9rem]">
                         <div>
                             <label for="itens-{{ $indice }}-usuario" class="mb-1 block text-xs">Usuário</label>
                             <select id="itens-{{ $indice }}-usuario" name="itens[{{ $indice }}][usuario_id]" class="{{ $campo }} bg-superficie">

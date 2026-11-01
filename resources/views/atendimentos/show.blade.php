@@ -70,7 +70,7 @@
 
     {{-- Tarefa sugerida ao salvar, não obrigatória (D-81). --}}
     @if ($sugerirTarefa && auth()->user()->can('tarefas.criar'))
-        <section x-data="{ visivel: true }" x-show="visivel" class="mb-6 rounded-card bg-acento-suave p-6">
+        <section x-data="{ visivel: true }" x-show="visivel" class="mb-6 rounded-card bg-superficie shadow-suave p-6">
             <div class="mb-4 flex items-start justify-between gap-4">
                 <div>
                     <h2 class="font-semibold text-titulo">Criar uma tarefa para este atendimento?</h2>
@@ -185,7 +185,7 @@
             @endif
 
             @if ($aceita)
-                <p class="rounded-card bg-acento-suave p-4 text-sm text-acento-forte">
+                <p class="rounded-card bg-superficie shadow-suave p-4 text-sm text-acento-forte">
                     Versão {{ $aceita->versao }} aceita em {{ $aceita->aceita_em->format('d/m/Y H:i') }}. O caso foi aberto com a tarefa Inicial.
                 </p>
             @endif

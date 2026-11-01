@@ -108,7 +108,7 @@
                 @foreach ($colunas as $situacao => $rotulo)
                     @php $daColuna = $tarefas->filter(fn ($tarefa) => $tarefa->situacao->value === $situacao); @endphp
                     <section
-                        class="rounded-card bg-areia-clara p-3 transition"
+                        class="rounded-card bg-superficie shadow-suave p-3 transition"
                         :class="sobre === '{{ $situacao }}' ? 'ring-2 ring-acento-texto' : ''"
                         @dragover.prevent="sobre = '{{ $situacao }}'"
                         @dragleave="sobre = null"

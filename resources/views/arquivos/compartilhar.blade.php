@@ -15,7 +15,7 @@
 
     {{-- Link recém-criado, com botão de copiar. --}}
     @if (session('link_novo'))
-        <section class="mb-6 rounded-card bg-acento-suave p-4" x-data="{ copiado: false }">
+        <section class="mb-6 rounded-card bg-superficie shadow-suave p-4" x-data="{ copiado: false }">
             <p class="mb-2 text-sm font-medium text-titulo">Link criado</p>
             <div class="flex flex-wrap gap-2">
                 <input readonly value="{{ session('link_novo') }}" x-ref="link" onclick="this.select()" aria-label="Link" class="{{ $campo }} min-w-64 flex-1 bg-superficie">

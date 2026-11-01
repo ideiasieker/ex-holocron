@@ -225,7 +225,7 @@
                 <h2 class="mb-4 font-semibold text-titulo">Endereços</h2>
 
                 <template x-for="(endereco, indice) in enderecos" :key="indice">
-                    <div class="mb-6 rounded-card bg-areia-clara/60 p-4">
+                    <div class="mb-6 rounded-card bg-superficie shadow-suave p-4">
                         <input type="hidden" :name="`enderecos[${indice}][id]`" :value="endereco.id ?? ''">
                         <div class="grid gap-3 md:grid-cols-6">
                             <div class="md:col-span-1">

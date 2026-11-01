@@ -7,7 +7,7 @@
         Esta é a única vez que os códigos aparecem. Anote ou imprima agora e guarde em local seguro.
     </p>
 
-    <ul class="mb-6 grid grid-cols-2 gap-2 rounded-card bg-areia-clara p-4 font-mono text-sm">
+    <ul class="mb-6 grid grid-cols-2 gap-2 rounded-card bg-superficie shadow-suave p-4 font-mono text-sm">
         @foreach ($codigos as $codigo)
             <li>{{ $codigo }}</li>
         @endforeach

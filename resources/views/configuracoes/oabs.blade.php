@@ -15,7 +15,7 @@
 
     {{-- Advogados do escritório com OAB no cadastro: só falta dizer quem recebe. --}}
     @if ($semDestinatarios->isNotEmpty())
-        <section class="mb-6 rounded-card bg-acento-suave p-6">
+        <section class="mb-6 rounded-card bg-superficie shadow-suave p-6">
             <h2 class="mb-1 font-semibold text-titulo">Advogados do escritório com OAB no cadastro</h2>
             <p class="mb-4 text-sm">Diga quem recebe as publicações de cada um para incluí-los na pesquisa.</p>
             <div class="space-y-4">
