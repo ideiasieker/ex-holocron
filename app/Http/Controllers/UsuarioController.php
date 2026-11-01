@@ -21,10 +21,34 @@ use Illuminate\View\View;
  */
 class UsuarioController extends Controller
 {
-    public function index(): View
+    /**
+     * Lista em ordem alfabética, com busca por nome ou e-mail, função e situação do 2FA.
+     */
+    public function index(Request $request): View
     {
+        $filtros = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'perfil' => ['nullable', Rule::enum(Perfil::class)],
+            'dois_fatores' => ['nullable', 'in:ativo,pendente,dispensado'],
+        ]);
+
+        $termo = trim((string) ($filtros['q'] ?? ''));
+        $like = '%'.addcslashes($termo, '%_\\').'%';
+
+        $usuarios = User::query()
+            ->when(mb_strlen($termo) >= 2, fn ($consulta) => $consulta->where(fn ($busca) => $busca->pesquisar($termo)->orWhere('email', 'like', $like)))
+            ->when(filled($filtros['perfil'] ?? null), fn ($consulta) => $consulta->where('perfil', $filtros['perfil']))
+            ->when(($filtros['dois_fatores'] ?? null) === 'dispensado', fn ($consulta) => $consulta->where('dois_fatores_dispensado', true))
+            ->when(($filtros['dois_fatores'] ?? null) === 'ativo', fn ($consulta) => $consulta->where('dois_fatores_dispensado', false)->whereNotNull('dois_fatores_confirmado_em'))
+            ->when(($filtros['dois_fatores'] ?? null) === 'pendente', fn ($consulta) => $consulta->where('dois_fatores_dispensado', false)->whereNull('dois_fatores_confirmado_em'))
+            ->orderBy('name')
+            ->orderBy('id')
+            ->paginate(50)
+            ->withQueryString();
+
         return view('usuarios.index', [
-            'usuarios' => User::query()->orderByDesc('ativo')->orderBy('name')->paginate(50),
+            'usuarios' => $usuarios,
+            'filtros' => $filtros,
         ]);
     }
 

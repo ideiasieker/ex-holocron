@@ -1,71 +1,120 @@
 <x-layouts.app titulo="Usuários">
+    @php $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none'; @endphp
+
     @if ($errors->any())
         <p class="mb-6 rounded-pill bg-red-50 px-4 py-3 text-sm text-red-700">{{ $errors->first() }}</p>
     @endif
 
-    <div class="mb-4 flex justify-end"><a href="{{ route('usuarios.create') }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">+ Novo usuário</a></div>
+    <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <form method="GET" action="{{ route('usuarios.index') }}" class="flex flex-wrap items-end gap-3"
+            x-data="{ enviar() { const termo = this.$refs.termo.value.trim(); if (termo.length === 0 || termo.length >= 2) { this.$root.submit(); } } }">
+            <div class="min-w-64">
+                <label for="q" class="mb-1 block text-sm font-medium">Buscar</label>
+                <input id="q" name="q" x-ref="termo" value="{{ $filtros['q'] ?? '' }}" placeholder="Nome ou e-mail" autocomplete="off"
+                    @input.debounce.300ms="enviar()" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto">
+            </div>
+            <div>
+                <label for="perfil" class="mb-1 block text-sm font-medium">Função</label>
+                <select id="perfil" name="perfil" @change="$root.submit()" class="{{ $seletor }}">
+                    <option value="">Todas</option>
+                    @foreach (\App\Enums\Perfil::cases() as $perfil)
+                        <option value="{{ $perfil->value }}" @selected(($filtros['perfil'] ?? '') === $perfil->value)>{{ $perfil->rotulo() }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label for="dois_fatores" class="mb-1 block text-sm font-medium">2FA</label>
+                <select id="dois_fatores" name="dois_fatores" @change="$root.submit()" class="{{ $seletor }}">
+                    <option value="">Todos</option>
+                    <option value="ativo" @selected(($filtros['dois_fatores'] ?? '') === 'ativo')>Ativo</option>
+                    <option value="pendente" @selected(($filtros['dois_fatores'] ?? '') === 'pendente')>Pendente</option>
+                    <option value="dispensado" @selected(($filtros['dois_fatores'] ?? '') === 'dispensado')>Dispensado</option>
+                </select>
+            </div>
+            <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold">Buscar</button></noscript>
+        </form>
 
-    <div class="space-y-3">
-        @foreach ($usuarios as $usuario)
-            <article class="rounded-card bg-superficie shadow-suave p-5">
-                <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
-                    <div class="min-w-48 flex-1">
-                        <p class="font-semibold">{{ $usuario->name }}</p>
-                        <p class="text-sm text-texto-secundario">{{ $usuario->email }}</p>
-                    </div>
+        <a href="{{ route('usuarios.create') }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">+ Novo usuário</a>
+    </div>
 
-                    <p class="text-sm text-texto">{{ $usuario->perfil->rotulo() }}</p>
+    <p class="mb-3 text-sm text-texto-secundario">{{ $usuarios->total() }} {{ $usuarios->total() === 1 ? 'usuário' : 'usuários' }}</p>
 
-                    <a href="{{ route('usuarios.edit', $usuario) }}" class="text-sm text-acento-forte hover:underline">Editar</a>
-                    <a href="{{ route('usuarios.pastas', $usuario) }}" class="text-sm text-acento-forte hover:underline">Pastas em Arquivos</a>
+    <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
+        <table class="w-full min-w-[56rem] text-left text-sm">
+            <thead class="text-xs uppercase tracking-wide text-texto-secundario">
+                <tr>
+                    <th scope="col" class="px-4 py-3 font-medium">Nome</th>
+                    <th scope="col" class="px-4 py-3 font-medium">E-mail</th>
+                    <th scope="col" class="px-4 py-3 font-medium">2FA</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Função</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($usuarios as $usuario)
+                    <tr class="border-t border-borda hover:bg-areia-clara">
+                        <td class="px-4 py-3">
+                            <span @class(['font-semibold text-titulo', 'text-texto-suave line-through' => ! $usuario->ativo])>{{ $usuario->name }}</span>
+                            @unless ($usuario->ativo)
+                                <span class="ml-1 text-xs text-red-700">(inativo)</span>
+                            @endunless
+                        </td>
+                        <td class="px-4 py-3">{{ $usuario->email }}</td>
+                        <td class="px-4 py-3">
+                            @if (! $usuario->precisaDeDoisFatores())
+                                <span class="rounded-pill bg-areia px-3 py-1 text-xs font-medium">Dispensado</span>
+                            @elseif ($usuario->temDoisFatoresAtivo())
+                                <span class="rounded-pill bg-acento/20 px-3 py-1 text-xs font-medium text-acento-forte">Ativo</span>
+                            @else
+                                <span class="rounded-pill bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800">Pendente</span>
+                            @endif
+                        </td>
+                        <td class="px-4 py-3">{{ $usuario->perfil->rotulo() }}</td>
+                        <td class="px-4 py-3">
+                            <div class="flex flex-wrap items-center gap-3 text-sm">
+                                <a href="{{ route('usuarios.edit', $usuario) }}" class="text-acento-forte hover:underline">Editar</a>
+                                <a href="{{ route('usuarios.pastas', $usuario) }}" class="text-acento-forte hover:underline">Pastas em Arquivos</a>
 
-                    <p @class(['text-sm', 'text-texto' => $usuario->ativo, 'text-red-700' => ! $usuario->ativo])>
-                        {{ $usuario->ativo ? 'Ativo' : 'Inativo' }}
-                    </p>
+                                @if (auth()->user()->isNot($usuario))
+                                    @if ($usuario->temDoisFatoresAtivo())
+                                        <details class="relative rounded-pill bg-areia-clara px-3 py-1">
+                                            <summary class="cursor-pointer font-medium text-acento-forte">Zerar 2FA</summary>
+                                            <form method="POST" action="{{ route('usuarios.dois-fatores.zerar', $usuario) }}" class="absolute right-0 top-full z-10 mt-2 w-72 rounded-card bg-superficie p-4 shadow-suave">
+                                                @csrf
+                                                <p class="mb-2 text-xs text-texto">Apaga o autenticador e os códigos de recuperação e encerra as sessões abertas. No próximo acesso, o usuário lê um novo QR Code.</p>
+                                                <input name="motivo" required maxlength="500" placeholder="Motivo" class="mb-2 block w-full rounded-pill bg-superficie px-3 py-2 outline-none focus:ring-2 focus:ring-acento-texto">
+                                                <x-botao>Zerar 2FA</x-botao>
+                                            </form>
+                                        </details>
+                                    @endif
 
-                    @if (! $usuario->precisaDeDoisFatores())
-                        <span class="rounded-pill bg-areia px-3 py-1 text-xs font-medium">2FA dispensado</span>
-                    @elseif ($usuario->temDoisFatoresAtivo())
-                        <span class="rounded-pill bg-acento/20 px-3 py-1 text-xs font-medium text-acento-forte">2FA ativo</span>
-                    @else
-                        <span class="rounded-pill bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800">2FA pendente</span>
-                    @endif
-                </div>
-
-                @if (auth()->user()->isNot($usuario))
-                    <div class="mt-4 flex flex-wrap items-center justify-center gap-3 text-sm">
-                        @if ($usuario->temDoisFatoresAtivo())
-                            <details class="relative rounded-pill bg-areia-clara px-3 py-2">
-                                <summary class="cursor-pointer font-medium text-acento-forte">Zerar 2FA (celular perdido)</summary>
-                                <form method="POST" action="{{ route('usuarios.dois-fatores.zerar', $usuario) }}" class="absolute left-1/2 top-full z-10 mt-2 w-72 -translate-x-1/2 rounded-card bg-superficie p-4 shadow-suave">
-                                    @csrf
-                                    <p class="mb-2 text-xs text-texto">Apaga o autenticador e os códigos de recuperação e encerra as sessões abertas. No próximo acesso, o usuário lê um novo QR Code.</p>
-                                    <input name="motivo" required maxlength="500" placeholder="Motivo" class="mb-2 block w-full rounded-pill bg-superficie px-3 py-2 outline-none focus:ring-2 focus:ring-acento-texto">
-                                    <x-botao>Zerar 2FA</x-botao>
-                                </form>
-                            </details>
-                        @endif
-
-                        @if ($usuario->precisaDeDoisFatores())
-                            <details class="relative rounded-pill bg-areia-clara px-3 py-2">
-                                <summary class="cursor-pointer font-medium text-acento-forte">Dispensar 2FA</summary>
-                                <form method="POST" action="{{ route('usuarios.dois-fatores.dispensar', $usuario) }}" class="absolute left-1/2 top-full z-10 mt-2 w-72 -translate-x-1/2 rounded-card bg-superficie p-4 shadow-suave">
-                                    @csrf
-                                    <p class="mb-2 text-xs text-texto">O usuário passa a entrar só com e-mail e senha.</p>
-                                    <input name="motivo" required maxlength="500" placeholder="Motivo" class="mb-2 block w-full rounded-pill bg-superficie px-3 py-2 outline-none focus:ring-2 focus:ring-acento-texto">
-                                    <x-botao>Dispensar 2FA</x-botao>
-                                </form>
-                            </details>
-                        @else
-                            <form method="POST" action="{{ route('usuarios.dois-fatores.exigir', $usuario) }}">
-                                @csrf
-                                <button type="submit" class="rounded-pill bg-areia-clara px-3 py-2 font-medium text-acento-forte">Voltar a exigir 2FA</button>
-                            </form>
-                        @endif
-                    </div>
-                @endif
-            </article>
-        @endforeach
+                                    @if ($usuario->precisaDeDoisFatores())
+                                        <details class="relative rounded-pill bg-areia-clara px-3 py-1">
+                                            <summary class="cursor-pointer font-medium text-acento-forte">Dispensar 2FA</summary>
+                                            <form method="POST" action="{{ route('usuarios.dois-fatores.dispensar', $usuario) }}" class="absolute right-0 top-full z-10 mt-2 w-72 rounded-card bg-superficie p-4 shadow-suave">
+                                                @csrf
+                                                <p class="mb-2 text-xs text-texto">O usuário passa a entrar só com e-mail e senha.</p>
+                                                <input name="motivo" required maxlength="500" placeholder="Motivo" class="mb-2 block w-full rounded-pill bg-superficie px-3 py-2 outline-none focus:ring-2 focus:ring-acento-texto">
+                                                <x-botao>Dispensar 2FA</x-botao>
+                                            </form>
+                                        </details>
+                                    @else
+                                        <form method="POST" action="{{ route('usuarios.dois-fatores.exigir', $usuario) }}">
+                                            @csrf
+                                            <button type="submit" class="rounded-pill bg-areia-clara px-3 py-1 font-medium text-acento-forte">Voltar a exigir 2FA</button>
+                                        </form>
+                                    @endif
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" class="px-4 py-6 text-center text-texto-secundario">Nenhum usuário encontrado.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
 
     <div class="mt-6">{{ $usuarios->links() }}</div>

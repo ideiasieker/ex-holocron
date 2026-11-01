@@ -39,7 +39,7 @@ class AdministracaoDoisFatoresTest extends TestCase
 
         $this->entrarComoAdministrador();
         $this->get('/')->assertSee('Usuários');
-        $this->get(route('usuarios.index'))->assertOk()->assertSee('2FA ativo');
+        $this->get(route('usuarios.index'))->assertOk()->assertSee('>Ativo<', false);
     }
 
     public function test_quem_nao_e_administrador_nao_zera_nem_dispensa_2fa(): void
@@ -104,7 +104,7 @@ class AdministracaoDoisFatoresTest extends TestCase
 
         $this->assertFalse($alvo->fresh()->precisaDeDoisFatores());
         $this->assertTrue($this->registroDeAuditoria($alvo, ['dois_fatores' => 'dispensado', 'motivo' => 'Sem celular corporativo']));
-        $this->get(route('usuarios.index'))->assertSee('2FA dispensado');
+        $this->get(route('usuarios.index'))->assertSee('>Dispensado<', false);
 
         $this->post(route('usuarios.dois-fatores.exigir', $alvo))->assertRedirect(route('usuarios.index'));
 
