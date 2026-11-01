@@ -35,6 +35,7 @@ class AtendimentoRequest extends FormRequest
             'realizado_em' => ['required', 'date'],
             'modalidade' => ['required', Rule::enum(ModalidadeAtendimento::class)],
             'link_meet' => ['nullable', 'url:https', 'max:255'],
+            'criar_meet' => ['nullable', 'boolean'],
             'link_gravacao' => ['nullable', 'url:https', 'max:255'],
             'area_id' => ['nullable', Rule::exists('areas', 'id')->whereNull('deleted_at')],
             'descricao' => ['required', 'string', 'max:20000'],

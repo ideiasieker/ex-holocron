@@ -204,6 +204,12 @@
                     </p>
                 @endif
 
+                @if (session('erro_meet'))
+                    <p class="mb-6 rounded-pill bg-superficie px-4 py-3 text-sm text-red-700 ring-1 ring-red-200" role="alert">
+                        Atendimento salvo, mas o link do Meet não foi criado: {{ session('erro_meet') }}
+                    </p>
+                @endif
+
                 {{ $slot }}
             </main>
         </div>

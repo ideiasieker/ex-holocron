@@ -14,6 +14,7 @@ use App\Models\Contato;
 use App\Models\Etiqueta;
 use App\Models\User;
 use App\Services\Atendimentos;
+use App\Services\MeetAtendimento;
 use App\Support\DiasUteis;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -23,6 +24,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use RuntimeException;
 
 /**
  * Atendimento: lista, registro e ficha (núcleo D-77 a D-89; especificação 8.1).
@@ -126,7 +128,7 @@ class AtendimentoController extends Controller
         ));
     }
 
-    public function store(AtendimentoRequest $request): RedirectResponse
+    public function store(AtendimentoRequest $request, MeetAtendimento $meet): RedirectResponse
     {
         $atendimento = $this->atendimentos->criar(
             $request->dadosDoAtendimento(),
@@ -135,11 +137,13 @@ class AtendimentoController extends Controller
             $request->responsaveis(),
         );
         Etiqueta::sincronizar($atendimento, $request);
+        $erroMeet = $this->criarMeetSeSolicitado($request, $atendimento, $meet);
 
         // Tarefa é sugerida ao salvar, não obrigatória (D-81).
         return redirect()->route('atendimentos.show', $atendimento)
             ->with('status', 'Atendimento registrado.')
-            ->with('sugerir_tarefa', true);
+            ->with('sugerir_tarefa', true)
+            ->with('erro_meet', $erroMeet);
     }
 
     public function show(Request $request, Atendimento $atendimento): View
@@ -169,6 +173,24 @@ class AtendimentoController extends Controller
         ]);
     }
 
+    /**
+     * Cria o link do Meet quando solicitado. Devolve a mensagem de erro, ou null se deu certo ou não foi pedido.
+     */
+    private function criarMeetSeSolicitado(AtendimentoRequest $request, Atendimento $atendimento, MeetAtendimento $meet): ?string
+    {
+        if (! $request->boolean('criar_meet') || filled($atendimento->link_meet)) {
+            return null;
+        }
+
+        try {
+            $meet->criarPara($atendimento);
+        } catch (RuntimeException $erro) {
+            return $erro->getMessage();
+        }
+
+        return null;
+    }
+
     public function edit(Atendimento $atendimento): View
     {
         Gate::authorize('atendimento.editar');
@@ -183,7 +205,7 @@ class AtendimentoController extends Controller
         ));
     }
 
-    public function update(AtendimentoRequest $request, Atendimento $atendimento): RedirectResponse
+    public function update(AtendimentoRequest $request, Atendimento $atendimento, MeetAtendimento $meet): RedirectResponse
     {
         $this->atendimentos->atualizar(
             $atendimento,
@@ -193,11 +215,13 @@ class AtendimentoController extends Controller
             $request->responsaveis(),
         );
         Etiqueta::sincronizar($atendimento, $request);
+        $erroMeet = $this->criarMeetSeSolicitado($request, $atendimento->refresh(), $meet);
 
         // Sugere a tarefa de novo só enquanto o atendimento não tem nenhuma (D-81).
         return redirect()->route('atendimentos.show', $atendimento)
             ->with('status', 'Atendimento atualizado.')
-            ->with('sugerir_tarefa', ! $atendimento->tarefas()->exists());
+            ->with('sugerir_tarefa', ! $atendimento->tarefas()->exists())
+            ->with('erro_meet', $erroMeet);
     }
 
     public function destroy(Request $request, Atendimento $atendimento): RedirectResponse
