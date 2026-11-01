@@ -8,6 +8,7 @@ use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\NormalizaBusca;
 use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
+use App\Models\Concerns\TemEtiquetas;
 use Database\Factories\AtendimentoFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -22,7 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Atendimento extends Model
 {
     /** @use HasFactory<AtendimentoFactory> */
-    use Auditavel, HasFactory, NormalizaBusca, RegistraExclusao, TemCodigoPublico;
+    use Auditavel, HasFactory, NormalizaBusca, RegistraExclusao, TemCodigoPublico, TemEtiquetas;
 
     /**
      * @var list<string>

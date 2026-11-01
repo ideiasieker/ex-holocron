@@ -15,6 +15,7 @@
     <div class="mb-6 flex flex-wrap items-center gap-3">
         <span class="rounded-pill bg-acento-suave px-3 py-1 text-xs font-medium text-acento-forte">{{ $audiencia->situacao->rotulo() }}</span>
         <span class="rounded-pill bg-superficie px-3 py-1 text-xs">{{ $audiencia->modalidade->rotulo() }}</span>
+        <x-etiquetas-chips :etiquetas="$audiencia->etiquetas" />
         <a href="{{ \App\Support\GoogleAgenda::link('Audiência de '.mb_strtolower($audiencia->tipo->rotulo()).($audiencia->processo?->numeroCnjFormatado() ? ' · '.$audiencia->processo->numeroCnjFormatado() : ''), $audiencia->data_hora, null, false, collect([$audiencia->orgao, $audiencia->link ? 'Sala virtual: '.$audiencia->link : null, route('audiencias.show', $audiencia)])->filter()->implode("\n"), $audiencia->local) }}" target="_blank" rel="noopener" class="ml-auto rounded-pill bg-superficie px-4 py-2 text-sm hover:bg-acento-suave">Adicionar ao Google Agenda</a>
         @if ($audiencia->link)
             <a href="{{ $audiencia->link }}" target="_blank" rel="noopener" class="rounded-pill bg-superficie px-4 py-2 text-sm hover:bg-acento-suave">Entrar na sala</a>
@@ -183,6 +184,7 @@
                                     </label>
                                 @endforeach
                             </div>
+                            <x-etiquetas em="audiencia" :selecionadas="$audiencia->etiquetas->pluck('id')->all()" />
                             <input name="orgao" maxlength="255" value="{{ $audiencia->orgao }}" placeholder="Órgão" aria-label="Órgão" class="{{ $campo }}">
                             <textarea name="observacoes" rows="2" maxlength="5000" placeholder="Observações" aria-label="Observações" class="{{ $areaTexto }}">{{ $audiencia->observacoes }}</textarea>
                             <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Salvar</button>

@@ -35,6 +35,8 @@
             <span class="rounded-pill bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800">Regra de rateio pendente</span>
         @endif
 
+        <x-etiquetas-chips :etiquetas="$caso->etiquetas" />
+
         <div class="ml-auto flex flex-wrap gap-2">
             @if ($podeConverter)
                 <details class="relative" @if ($errors->conversao->any()) open @endif>

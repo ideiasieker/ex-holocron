@@ -7,6 +7,7 @@ use App\Enums\SituacaoAudiencia;
 use App\Enums\TipoAudiencia;
 use App\Models\Audiencia;
 use App\Models\Caso;
+use App\Models\Etiqueta;
 use App\Models\Processo;
 use App\Models\User;
 use App\Services\Audiencias;
@@ -99,6 +100,11 @@ class AudienciaController extends Controller
             'observacoes' => $dados['observacoes'] ?? null,
         ], array_values(array_unique(array_map('intval', $dados['responsaveis']))), $request->user(), (int) ($dados['ocorrencias'] ?? 1), (int) ($dados['intervalo_dias'] ?? 7));
 
+        // A mesma etiqueta vale para todas as ocorrências da série.
+        Etiqueta::sincronizar($criadas->first(), $request);
+        $etiquetas = $criadas->first()->etiquetas()->get()->pluck('id')->all();
+        $criadas->skip(1)->each(fn ($audiencia) => $audiencia->etiquetas()->sync($etiquetas));
+
         // Ao criar audiência, o sistema sugere a tarefa (núcleo D-16).
         return redirect()->route('audiencias.show', $criadas->first())
             ->with('status', $criadas->count() > 1 ? "{$criadas->count()} audiências cadastradas na série." : 'Audiência cadastrada.')
@@ -109,7 +115,7 @@ class AudienciaController extends Controller
     {
         $this->exigirVisivel($request->user(), $audiencia);
 
-        $audiencia->load(['processo', 'caso', 'responsaveis', 'audienciaAnterior', 'audienciaSeguinte', 'solicitacoes.solicitante']);
+        $audiencia->load(['processo', 'caso', 'responsaveis', 'audienciaAnterior', 'audienciaSeguinte', 'solicitacoes.solicitante', 'etiquetas']);
 
         return view('prazos-audiencias.audiencia', [
             'audiencia' => $audiencia,
@@ -141,6 +147,7 @@ class AudienciaController extends Controller
 
         $audiencia->update(['orgao' => $dados['orgao'] ?? null, 'observacoes' => $dados['observacoes'] ?? null]);
         $audiencia->responsaveis()->sync(array_map('intval', $dados['responsaveis']));
+        Etiqueta::sincronizar($audiencia, $request);
 
         return redirect()->route('audiencias.show', $audiencia)->with('status', 'Audiência atualizada.');
     }

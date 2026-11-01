@@ -240,6 +240,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/{publicacao}/vincular', 'vincular')->name('vincular');
         Route::post('/{publicacao}/tratar', 'tratar')->name('tratar');
         Route::post('/{publicacao}/descartar', 'descartar')->name('descartar');
+        Route::post('/{publicacao}/etiquetas', 'etiquetas')->name('etiquetas');
     });
 
     // Processos (Fase 3, bloco B3).

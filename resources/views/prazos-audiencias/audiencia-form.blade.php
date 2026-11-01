@@ -104,6 +104,8 @@
             </div>
         </section>
 
+        <x-etiquetas em="audiencia" />
+
         <div class="flex flex-wrap items-center gap-3">
             <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Cadastrar audiência</button>
             <a href="{{ route('prazos-audiencias.index', ['aba' => 'audiencias']) }}" class="rounded-pill px-4 py-2 text-sm hover:bg-acento-suave">Cancelar</a>

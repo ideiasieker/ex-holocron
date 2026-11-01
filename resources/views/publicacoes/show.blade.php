@@ -17,6 +17,14 @@
         @if ($publicacao->tratada_em)
             <span class="text-xs text-texto-secundario">em {{ $publicacao->tratada_em->format('d/m/Y H:i') }}</span>
         @endif
+        <x-etiquetas-chips :etiquetas="$publicacao->etiquetas" />
+        @can('publicacoes.editar')
+            <form method="POST" action="{{ route('publicacoes.etiquetas', $publicacao) }}" class="flex flex-wrap items-end gap-2">
+                @csrf
+                <x-etiquetas em="publicacao" :selecionadas="$publicacao->etiquetas->pluck('id')->all()" />
+                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Salvar etiquetas</button>
+            </form>
+        @endcan
         <a href="{{ route('publicacoes.index') }}" class="ml-auto rounded-pill px-4 py-2 text-sm hover:bg-acento-suave">Voltar à lista</a>
     </div>
 

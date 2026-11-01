@@ -2,7 +2,9 @@
 
 namespace App\Enums;
 
+use App\Models\Atendimento;
 use App\Models\Audiencia;
+use App\Models\Caso;
 use App\Models\Contato;
 use App\Models\Evento;
 use App\Models\Prazo;
@@ -26,11 +28,13 @@ enum MostrarEtiquetaEm: string
     case AndamentoAutomatico = 'andamento_automatico';
     case Prazo = 'prazo';
     case Audiencia = 'audiencia';
+    case Atendimento = 'atendimento';
 
     public function rotulo(): string
     {
         return match ($this) {
             self::Processo => 'Processos e casos',
+            self::Atendimento => 'Atendimento',
             self::Publicacao => 'Publicação',
             self::Contato => 'Contato',
             self::Tarefa => 'Tarefa',
@@ -48,7 +52,8 @@ enum MostrarEtiquetaEm: string
     public static function deRegistro(Model $registro): ?self
     {
         return match (true) {
-            $registro instanceof Processo => self::Processo,
+            $registro instanceof Processo, $registro instanceof Caso => self::Processo,
+            $registro instanceof Atendimento => self::Atendimento,
             $registro instanceof Publicacao => self::Publicacao,
             $registro instanceof Contato => self::Contato,
             $registro instanceof Tarefa => self::Tarefa,

@@ -39,6 +39,8 @@
             <span class="rounded-pill bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800">Gravação pendente</span>
         @endif
 
+        <x-etiquetas-chips :etiquetas="$atendimento->etiquetas" />
+
         <div class="ml-auto flex flex-wrap gap-2">
             @if ($atendimento->link_meet)
                 <a href="{{ $atendimento->link_meet }}" target="_blank" rel="noopener" class="rounded-pill bg-superficie px-4 py-2 text-sm hover:bg-acento-suave">Entrar no Meet</a>

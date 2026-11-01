@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ModalidadeAtendimento;
+use App\Enums\MostrarEtiquetaEm;
 use App\Enums\ResultadoAtendimento;
 use App\Enums\SituacaoDocumentoSolicitado;
 use App\Enums\TipoHonorario;
@@ -10,6 +11,7 @@ use App\Http\Requests\AtendimentoRequest;
 use App\Models\Area;
 use App\Models\Atendimento;
 use App\Models\Contato;
+use App\Models\Etiqueta;
 use App\Models\User;
 use App\Services\Atendimentos;
 use App\Support\DiasUteis;
@@ -40,12 +42,14 @@ class AtendimentoController extends Controller
             'de' => ['nullable', 'date'],
             'ate' => ['nullable', 'date', 'after_or_equal:de'],
             'por_pagina' => ['nullable', 'in:10,25,50,100'],
+            'etiqueta' => ['nullable', 'integer'],
         ]);
 
         $termo = trim((string) ($filtros['q'] ?? ''));
 
         $atendimentos = Atendimento::query()
-            ->with(['contatos', 'responsaveis', 'area', 'propostas'])
+            ->with(['contatos', 'responsaveis', 'area', 'propostas', 'etiquetas'])
+            ->when($filtros['etiqueta'] ?? null, fn (Builder $consulta, $etiqueta) => $consulta->comEtiqueta((int) $etiqueta))
             ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->where(fn (Builder $busca) => $busca
                 ->pesquisar($termo)
                 ->orWhereHas('contatos', fn (Builder $contatos) => $contatos->pesquisar($termo))))
@@ -66,6 +70,7 @@ class AtendimentoController extends Controller
 
         return view('atendimentos.index', [
             'atendimentos' => $atendimentos,
+            'etiquetas' => Etiqueta::ativas(MostrarEtiquetaEm::Atendimento),
             'filtros' => $filtros,
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'resultados' => ResultadoAtendimento::cases(),
@@ -129,6 +134,7 @@ class AtendimentoController extends Controller
             $request->contatoPrincipal(),
             $request->responsaveis(),
         );
+        Etiqueta::sincronizar($atendimento, $request);
 
         // Tarefa é sugerida ao salvar, não obrigatória (D-81).
         return redirect()->route('atendimentos.show', $atendimento)
@@ -148,6 +154,7 @@ class AtendimentoController extends Controller
             'registros.autor',
             'tarefas.responsaveis',
             'casos',
+            'etiquetas',
         ]);
 
         return view('atendimentos.show', [
@@ -166,7 +173,7 @@ class AtendimentoController extends Controller
     {
         Gate::authorize('atendimento.editar');
 
-        $atendimento->load(['contatos', 'responsaveis']);
+        $atendimento->load(['contatos', 'responsaveis', 'etiquetas']);
 
         return view('atendimentos.form', $this->dadosDoFormulario(
             $atendimento,
@@ -185,6 +192,7 @@ class AtendimentoController extends Controller
             $request->contatoPrincipal(),
             $request->responsaveis(),
         );
+        Etiqueta::sincronizar($atendimento, $request);
 
         // Sugere a tarefa de novo só enquanto o atendimento não tem nenhuma (D-81).
         return redirect()->route('atendimentos.show', $atendimento)

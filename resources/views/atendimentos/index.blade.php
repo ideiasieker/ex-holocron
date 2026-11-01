@@ -73,6 +73,8 @@
             </select>
         </div>
 
+        <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" />
+
         <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold">Buscar</button></noscript>
         <div>
             <label for="de" class="mb-1 block text-sm font-medium">De</label>
@@ -126,7 +128,7 @@
                                 <span class="text-xs font-normal text-texto-secundario">e mais {{ $outros }}</span>
                             @endif
                         </td>
-                        <td class="px-4 py-3 text-texto-secundario">{{ \Illuminate\Support\Str::limit($atendimento->descricao, 100) }}</td>
+                        <td class="px-4 py-3 text-texto-secundario">{{ \Illuminate\Support\Str::limit($atendimento->descricao, 100) }}<x-etiquetas-chips :etiquetas="$atendimento->etiquetas" /></td>
                         <td class="px-4 py-3">{{ $atendimento->modalidade->rotulo() }}</td>
                         <td class="px-4 py-3">{{ $atendimento->responsaveis->pluck('name')->implode(', ') ?: '—' }}</td>
                         <td class="px-4 py-3">

@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Enums\AcaoAuditoria;
 use App\Enums\ModalidadeAudiencia;
+use App\Enums\MostrarEtiquetaEm;
 use App\Enums\SituacaoPublicacao;
 use App\Enums\TipoAudiencia;
 use App\Enums\TipoContagem;
 use App\Enums\TipoPrazo;
+use App\Models\Etiqueta;
 use App\Models\OabMonitorada;
 use App\Models\Processo;
 use App\Models\Publicacao;
@@ -48,11 +50,13 @@ class PublicacaoController extends Controller
             'tribunal' => ['nullable', 'string', 'max:30'],
             'oab' => ['nullable', 'string', 'max:20'],
             'formato' => ['nullable', 'in:csv'],
+            'etiqueta' => ['nullable', 'integer'],
         ]);
 
         $usuario = $request->user();
         $consulta = $this->filtrar($this->visiveis($usuario), $filtros)
-            ->with('processo')
+            ->with(['processo', 'etiquetas'])
+            ->when($filtros['etiqueta'] ?? null, fn (Builder $busca, $etiqueta) => $busca->comEtiqueta((int) $etiqueta))
             ->orderByDesc('data_disponibilizacao')
             ->orderByDesc('id');
 
@@ -74,6 +78,7 @@ class PublicacaoController extends Controller
 
         return view('publicacoes.index', [
             'publicacoes' => $consulta->paginate(25)->withQueryString(),
+            'etiquetas' => Etiqueta::ativas(MostrarEtiquetaEm::Publicacao),
             'filtros' => $filtros,
             'indicadores' => $indicadores,
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
@@ -278,6 +283,18 @@ class PublicacaoController extends Controller
 
             fclose($saida);
         }, 'publicacoes-'.now()->format('Y-m-d-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * Grava as etiquetas da publicação. Quem pode tratar a publicação pode etiquetá-la.
+     */
+    public function etiquetas(Request $request, Publicacao $publicacao): RedirectResponse
+    {
+        $this->exigirEdicao($request->user(), $publicacao);
+
+        Etiqueta::sincronizar($publicacao, $request);
+
+        return back()->with('status', 'Etiquetas salvas.');
     }
 
     private function exigirEdicao(User $usuario, Publicacao $publicacao): void

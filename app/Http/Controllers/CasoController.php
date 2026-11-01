@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\InstanciaProcesso;
+use App\Enums\MostrarEtiquetaEm;
 use App\Enums\NivelAcesso;
 use App\Enums\Polo;
 use App\Enums\SituacaoCaso;
@@ -12,6 +13,7 @@ use App\Models\Area;
 use App\Models\Caso;
 use App\Models\Contato;
 use App\Models\Equipe;
+use App\Models\Etiqueta;
 use App\Models\Qualificacao;
 use App\Models\RegraRateio;
 use App\Models\User;
@@ -41,6 +43,7 @@ class CasoController extends Controller
             'convertidos' => ['nullable', 'in:sim,nao'],
             'responsavel' => ['nullable', 'integer'],
             'area' => ['nullable', 'integer'],
+            'etiqueta' => ['nullable', 'integer'],
         ]);
 
         $termo = trim((string) ($filtros['q'] ?? ''));
@@ -48,7 +51,8 @@ class CasoController extends Controller
         // Concluídos e arquivados continuam na lista padrão (D-76).
         $casos = Caso::query()
             ->visiveisPara($request->user())
-            ->with(['contatos', 'responsaveis', 'area', 'processo'])
+            ->with(['contatos', 'responsaveis', 'area', 'processo', 'etiquetas'])
+            ->when($filtros['etiqueta'] ?? null, fn (Builder $consulta, $etiqueta) => $consulta->comEtiqueta((int) $etiqueta))
             ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->where(fn (Builder $busca) => $busca
                 ->pesquisar($termo)
                 ->orWhereHas('contatos', fn (Builder $contatos) => $contatos->pesquisarNomeOuPasta($termo))))
@@ -67,6 +71,7 @@ class CasoController extends Controller
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'areas' => Area::query()->orderBy('nome')->get(['id', 'nome']),
             'situacoes' => SituacaoCaso::cases(),
+            'etiquetas' => Etiqueta::ativas(MostrarEtiquetaEm::Processo),
         ]);
     }
 
@@ -117,6 +122,7 @@ class CasoController extends Controller
             $request->responsaveis(),
             Polo::tryFrom((string) $request->validated('polo_cliente')),
         );
+        Etiqueta::sincronizar($caso, $request);
 
         return redirect()->route('casos.show', $caso)->with('status', 'Caso aberto.');
     }
@@ -137,6 +143,7 @@ class CasoController extends Controller
             'convertidoPor',
             'historico.usuario',
             'tarefas.responsaveis',
+            'etiquetas',
         ]);
 
         return view('casos.show', [
@@ -162,6 +169,7 @@ class CasoController extends Controller
         Gate::authorize('ver-registro', $caso);
 
         $this->casos->atualizar($caso, $request->dadosDoCaso(), $request->responsaveis(), $request->user());
+        Etiqueta::sincronizar($caso, $request);
 
         return redirect()->route('casos.show', $caso)->with('status', 'Caso atualizado.');
     }

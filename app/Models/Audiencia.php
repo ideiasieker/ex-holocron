@@ -10,6 +10,7 @@ use App\Enums\TipoAudiencia;
 use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
+use App\Models\Concerns\TemEtiquetas;
 use App\Support\Gatilhos;
 use Database\Factories\AudienciaFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -29,7 +30,7 @@ use InvalidArgumentException;
 class Audiencia extends Model
 {
     /** @use HasFactory<AudienciaFactory> */
-    use Auditavel, HasFactory, RegistraExclusao, TemCodigoPublico;
+    use Auditavel, HasFactory, RegistraExclusao, TemCodigoPublico, TemEtiquetas;
 
     /**
      * Campos que só mudam por remarcação aprovada (núcleo D-85a).

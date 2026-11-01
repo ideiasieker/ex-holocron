@@ -45,6 +45,8 @@
             </select>
         </div>
 
+        <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" />
+
         {{-- Filtro Convertidos, sem duplicar registro (D-23b, D40). --}}
         <div>
             <label for="convertidos" class="mb-1 block text-sm font-medium">Convertidos</label>
@@ -92,6 +94,7 @@
                     <div class="min-w-64 flex-1">
                         <p class="font-semibold text-titulo">{{ $cliente?->nome ?? 'Sem cliente' }}</p>
                         <p class="text-sm text-texto-secundario">{{ \Illuminate\Support\Str::limit($caso->descricao, 140) }}</p>
+                        <x-etiquetas-chips :etiquetas="$caso->etiquetas" />
                     </div>
 
                     <p class="w-32 text-sm">{{ $caso->area?->nome ?? '—' }}</p>

@@ -12,6 +12,7 @@ use App\Models\Concerns\ControlaAcesso;
 use App\Models\Concerns\NormalizaBusca;
 use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
+use App\Models\Concerns\TemEtiquetas;
 use App\Models\Concerns\VinculaContatos;
 use App\Support\Avisos;
 use App\Support\Gatilhos;
@@ -32,7 +33,7 @@ use Illuminate\Support\Facades\Auth;
 class Caso extends Model
 {
     /** @use HasFactory<CasoFactory> */
-    use Auditavel, ControlaAcesso, HasFactory, NormalizaBusca, RegistraExclusao, TemCodigoPublico, VinculaContatos;
+    use Auditavel, ControlaAcesso, HasFactory, NormalizaBusca, RegistraExclusao, TemCodigoPublico, TemEtiquetas, VinculaContatos;
 
     /**
      * Valores padrão iguais aos do banco, já disponíveis antes de recarregar.

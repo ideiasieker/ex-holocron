@@ -10,6 +10,7 @@ use App\Enums\VinculoPublicacao;
 use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
+use App\Models\Concerns\TemEtiquetas;
 use App\Notifications\PublicacaoSemProcesso;
 use App\Support\Gatilhos;
 use App\Support\Importacao;
@@ -28,7 +29,7 @@ use Illuminate\Support\Facades\Notification;
 class Publicacao extends Model
 {
     /** @use HasFactory<PublicacaoFactory> */
-    use Auditavel, HasFactory, RegistraExclusao, TemCodigoPublico;
+    use Auditavel, HasFactory, RegistraExclusao, TemCodigoPublico, TemEtiquetas;
 
     protected $table = 'publicacoes';
 

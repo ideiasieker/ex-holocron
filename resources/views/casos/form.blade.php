@@ -126,6 +126,8 @@
             </section>
         </div>
 
+        <x-etiquetas em="processo" :selecionadas="$caso->exists ? $caso->etiquetas->pluck('id')->all() : []" />
+
         <div class="flex flex-wrap items-center gap-3">
             <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">{{ $editando ? 'Salvar' : 'Abrir caso' }}</button>
             <a href="{{ $editando ? route('casos.show', $caso) : route('casos.index') }}" class="rounded-pill px-4 py-2 text-sm hover:bg-acento-suave">Cancelar</a>

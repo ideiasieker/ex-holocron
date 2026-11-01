@@ -97,6 +97,8 @@
             </select>
         </div>
 
+        <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" />
+
         <div>
             <label for="vinculo" class="mb-1 block text-sm font-medium">Processo</label>
             <select id="vinculo" name="vinculo" @change="$root.submit()" class="{{ $seletor }}">
@@ -167,6 +169,7 @@
                     </span>
                 </div>
                 <p class="text-sm text-texto">{{ \Illuminate\Support\Str::limit((string) $publicacao->conteudo, 300) }}</p>
+                <x-etiquetas-chips :etiquetas="$publicacao->etiquetas" />
             </a>
         @empty
             <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhuma publicação encontrada.</p>
