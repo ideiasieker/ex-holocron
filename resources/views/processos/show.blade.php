@@ -27,6 +27,11 @@
 @endphp
 
 <x-layouts.app :titulo="$titulo">
+@php
+                $origem = $processo->vinculoDeOrigem;
+                $vinculadosVisiveis = $processo->vinculados->filter(fn ($vinculo) => $vinculo->processo && $vinculo->processo->visivelPara(auth()->user()));
+                $nomeProcesso = fn ($item) => $item->numeroCnjFormatado() ?? 'Extrajudicial · '.\Illuminate\Support\Str::limit((string) $item->objeto, 50);
+@endphp
     <div class="mb-6 flex flex-wrap items-center gap-3">
         <span class="rounded-pill bg-acento-suave px-3 py-1 text-xs font-medium text-acento-forte">{{ $processo->situacao->rotulo() }}</span>
         <span class="rounded-pill bg-superficie px-3 py-1 text-xs">{{ $processo->tipo->rotulo() }}</span>
@@ -143,14 +148,10 @@
             </section>
 
             {{-- Recursos, desdobramentos e apensos. Processo que a pessoa não pode ver não aparece (D-66). --}}
-            @php
-                $origem = $processo->vinculoDeOrigem;
-                $vinculadosVisiveis = $processo->vinculados->filter(fn ($vinculo) => $vinculo->processo && $vinculo->processo->visivelPara(auth()->user()));
-                $nomeProcesso = fn ($item) => $item->numeroCnjFormatado() ?? 'Extrajudicial · '.\Illuminate\Support\Str::limit((string) $item->objeto, 50);
-            @endphp
             <section class="rounded-card bg-superficie p-6 shadow-suave lg:col-span-2">
                 <h2 class="mb-4 font-semibold text-titulo">Recursos, desdobramentos e apensos</h2>
 
+                @php($origem = $processo->vinculoDeOrigem)
                 @if ($origem && $origem->principal && $origem->principal->visivelPara(auth()->user()))
                     <p class="mb-4 text-sm">
                         Este processo é {{ mb_strtolower($origem->tipo->rotulo()) }} de
