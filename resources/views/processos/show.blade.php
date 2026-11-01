@@ -369,6 +369,12 @@
         {{-- Andamentos --}}
         <div x-show="aba === 'andamentos'" x-cloak class="space-y-4">
             @if ($podeEditar)
+                <form method="POST" action="{{ route('processos.datajud', $processo) }}" class="flex flex-wrap items-center gap-3 text-sm">
+                    @csrf
+                    <button type="submit" class="rounded-pill bg-superficie px-4 py-2 ring-1 ring-acento hover:bg-acento-suave">Atualizar pelo DataJud</button>
+                    <span class="text-texto-secundario">Busca as movimentações do processo na base pública do CNJ e acrescenta as novas.</span>
+                </form>
+
                 <form method="POST" action="{{ route('processos.andamentos.store', $processo) }}" class="grid gap-3 rounded-card bg-superficie p-6 shadow-suave sm:grid-cols-4">
                     @csrf
                     <div>

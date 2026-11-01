@@ -275,6 +275,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/advogados', 'adicionarAdvogado')->name('advogados.store');
             Route::delete('/advogados/{advogado}', 'removerAdvogado')->name('advogados.destroy');
             Route::post('/andamentos', 'registrarAndamento')->name('andamentos.store');
+            Route::post('/datajud', 'sincronizarDataJud')->name('datajud');
             Route::post('/importante', 'alternarImportante')->name('importante');
             Route::post('/vinculos', 'vincularProcesso')->name('vinculos.store');
             Route::delete('/vinculos/{vinculo}', 'desfazerVinculo')->whereNumber('vinculo')->name('vinculos.destroy');

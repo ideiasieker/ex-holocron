@@ -10,6 +10,7 @@ use App\Models\Contato;
 use App\Models\Processo;
 use App\Models\ProcessoVinculo;
 use App\Models\Qualificacao;
+use App\Services\AndamentosDataJud;
 use App\Services\Processos;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -126,6 +127,22 @@ class ProcessoFichaController extends Controller
         }
 
         return $this->voltar($processo, 'andamentos', 'Andamento registrado.');
+    }
+
+    /**
+     * Busca as movimentações no DataJud e grava como andamentos (linha do tempo).
+     */
+    public function sincronizarDataJud(Request $request, Processo $processo, AndamentosDataJud $andamentos): RedirectResponse
+    {
+        $this->exigirEdicao($processo);
+
+        try {
+            $quantidade = $andamentos->sincronizar($processo);
+        } catch (LogicException|\RuntimeException $erro) {
+            return $this->voltar($processo, 'andamentos', $erro->getMessage());
+        }
+
+        return $this->voltar($processo, 'andamentos', $quantidade > 0 ? "{$quantidade} movimentação(ões) do DataJud na linha do tempo." : 'O DataJud não tem movimentações para este processo.');
     }
 
     /**
