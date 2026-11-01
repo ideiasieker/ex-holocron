@@ -6,6 +6,7 @@ use App\Enums\TipoOabMonitorada;
 use App\Http\Controllers\Controller;
 use App\Models\OabMonitorada;
 use App\Models\User;
+use App\Models\UsuarioOab;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -72,9 +73,21 @@ class OabMonitoradaController extends Controller
             if ($dados['origem'] === 'usuario') {
                 $usuario = User::query()->findOrFail($dados['usuario_id']);
 
-                if (OabMonitorada::query()->where('usuario_id', $usuario->id)->exists()) {
+                $jaTem = OabMonitorada::query()->where('usuario_id', $usuario->id)->get();
+
+                // Mesma OAB já na lista: só troca quem recebe, na linha dele.
+                if ($numero === null && $jaTem->isNotEmpty()) {
                     throw ValidationException::withMessages(['usuario_id' => "{$usuario->name} já está na lista. Mude quem recebe na linha dele."])->errorBag('nova');
                 }
+
+                $mesmaDoCadastro = $jaTem->isNotEmpty() && $usuario->oab_numero === $numero && $usuario->oab_uf === $dados['oab_uf'];
+
+                if ($numero !== null && ($mesmaDoCadastro || $jaTem->contains(fn (OabMonitorada $o): bool => $o->oab_numero === $numero && $o->oab_uf === $dados['oab_uf']))) {
+                    throw ValidationException::withMessages(['oab_numero' => "Esta OAB/{$dados['oab_uf']} {$numero} já está na lista de {$usuario->name}. Mude quem recebe na linha dele."])->errorBag('nova');
+                }
+
+                // Outra OAB do mesmo advogado (outra seccional): entra como nova linha dele.
+                $outraOab = $numero !== null && filled($usuario->oab_numero) && ! ($usuario->oab_numero === $numero && $usuario->oab_uf === $dados['oab_uf']);
 
                 // Sem OAB no cadastro do usuário: a informada aqui vai para o cadastro dele.
                 if (blank($usuario->oab_numero)) {
@@ -86,7 +99,18 @@ class OabMonitoradaController extends Controller
                     $usuario->update(['oab_numero' => $numero, 'oab_uf' => $dados['oab_uf']]);
                 }
 
-                $oab = OabMonitorada::create(['tipo' => TipoOabMonitorada::Advogado, 'usuario_id' => $usuario->id, 'criado_por' => $request->user()->id]);
+                if ($outraOab) {
+                    $this->exigirOabLivre($numero, $dados['oab_uf']);
+                    UsuarioOab::query()->create(['usuario_id' => $usuario->id, 'oab_numero' => $numero, 'oab_uf' => $dados['oab_uf']]);
+                }
+
+                $oab = OabMonitorada::create([
+                    'tipo' => TipoOabMonitorada::Advogado,
+                    'usuario_id' => $usuario->id,
+                    'oab_numero' => $outraOab ? $numero : null,
+                    'oab_uf' => $outraOab ? $dados['oab_uf'] : null,
+                    'criado_por' => $request->user()->id,
+                ]);
             } else {
                 $this->exigirOabLivre($numero, $dados['oab_uf']);
 
