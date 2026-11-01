@@ -182,6 +182,31 @@ class OneDriveTest extends TestCase
         $this->assertSame('CR001', $maria->fresh()->codigo_pasta);
     }
 
+    public function test_listagem_de_filhos_nao_repete_itens_entre_paginas(): void
+    {
+        $this->conectado();
+        $a = ['id' => 'A', 'name' => 'N001 - MARINA', 'folder' => ['childCount' => 3]];
+        $b = ['id' => 'B', 'name' => 'N002 - ALYNE', 'folder' => ['childCount' => 3]];
+        $c = ['id' => 'C', 'name' => 'N003 - JOAQUIM', 'folder' => ['childCount' => 3]];
+
+        $urls = [];
+
+        Http::fake(function (Request $requisicao) use ($a, $b, $c, &$urls) {
+            $urls[] = $requisicao->url();
+
+            if (str_contains($requisicao->url(), 'skiptoken')) {
+                // Segunda página repete A e B e traz C.
+                return Http::response(['value' => [$a, $b, $c]]);
+            }
+
+            return Http::response(['value' => [$a, $b], '@odata.nextLink' => 'https://graph.microsoft.com/v1.0/x/children?skiptoken=2']);
+        });
+
+        $itens = app(OneDrive::class)->filhos('PASTA');
+
+        $this->assertSame(['A', 'B', 'C'], array_column($itens, 'id'), implode(' | ', $urls));
+    }
+
     public function test_dev_so_le_e_nada_e_apagado(): void
     {
         config(['services.microsoft.somente_leitura' => true]);

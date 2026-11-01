@@ -83,12 +83,33 @@ class OneDrive
     public function filhos(string $itemId): array
     {
         $itens = [];
+        $vistos = [];
         $url = $this->item($itemId, '/children');
         $parametros = ['$select' => 'id,name,folder,file,size,createdDateTime,lastModifiedDateTime,webUrl', '$top' => 200, '$orderby' => 'name'];
 
         for ($pagina = 0; $pagina < 5 && $url !== null; $pagina++) {
-            $resposta = $this->verificar($this->graph()->get($url, $parametros));
-            $itens = [...$itens, ...($resposta['value'] ?? [])];
+            // Na primeira página passamos os parâmetros; no próximo link (que já traz o skiptoken) não passamos nada,
+            // senão o cliente HTTP apaga a query do link e o Graph devolve a primeira página de novo.
+            $resposta = $this->verificar($parametros === []
+                ? $this->graph()->get($url)
+                : $this->graph()->get($url, $parametros));
+            $novosNaPagina = 0;
+
+            // Cada item entra uma vez só (pelo id). Página que não traz nada novo encerra a leitura.
+            foreach ($resposta['value'] ?? [] as $item) {
+                if (isset($vistos[$item['id']])) {
+                    continue;
+                }
+
+                $vistos[$item['id']] = true;
+                $itens[] = $item;
+                $novosNaPagina++;
+            }
+
+            if ($novosNaPagina === 0) {
+                break;
+            }
+
             $url = $resposta['@odata.nextLink'] ?? null;
             $parametros = [];
         }
