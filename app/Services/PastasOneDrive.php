@@ -69,8 +69,7 @@ class PastasOneDrive
             $contato->forceFill(['codigo_pasta' => $codigo])->saveQuietly();
 
             $pasta = $this->gravar($contato, PastaOneDrive::PRINCIPAL, $principal, $autorId);
-            $this->gravar($contato, PastaOneDrive::DOCUMENTOS, $this->onedrive->garantirPasta($principal['id'], 'Documentos'), $autorId);
-            $this->gravar($contato, PastaOneDrive::FINANCEIRO, $this->onedrive->garantirPasta($principal['id'], 'Financeiro'), $autorId);
+            $this->garantirSubpastasDoCliente($contato, $principal, $autorId);
 
             return $pasta;
         });
@@ -209,8 +208,7 @@ class PastasOneDrive
             }
 
             $pasta = $this->gravar($contato, PastaOneDrive::PRINCIPAL, $item, $autorId);
-            $this->gravar($contato, PastaOneDrive::DOCUMENTOS, $this->onedrive->garantirPasta($item['id'], 'Documentos'), $autorId);
-            $this->gravar($contato, PastaOneDrive::FINANCEIRO, $this->onedrive->garantirPasta($item['id'], 'Financeiro'), $autorId);
+            $this->garantirSubpastasDoCliente($contato, $item, $autorId);
 
             return $pasta;
         });
@@ -349,6 +347,34 @@ class PastasOneDrive
     /**
      * @param  array<string, mixed>  $item
      */
+    /**
+     * Subpastas do cliente dentro da pasta principal: Documentos, Financeiro, Contratos e Tarefas.
+     * Pode rodar mais de uma vez: só cria o que ainda falta.
+     *
+     * @param  array{id: string}  $principal
+     */
+    public function garantirSubpastasDoCliente(Contato $contato, array $principal, ?int $autorId = null): void
+    {
+        $subpastas = [
+            'Documentos' => PastaOneDrive::DOCUMENTOS,
+            'Financeiro' => PastaOneDrive::FINANCEIRO,
+            'Contratos' => PastaOneDrive::CONTRATOS,
+            'Tarefas' => PastaOneDrive::TAREFAS,
+        ];
+
+        foreach ($subpastas as $nome => $tipo) {
+            $existe = PastaOneDrive::query()
+                ->where('referencia_type', $contato->getMorphClass())
+                ->where('referencia_id', $contato->getKey())
+                ->where('tipo', $tipo)
+                ->exists();
+
+            if (! $existe) {
+                $this->gravar($contato, $tipo, $this->onedrive->garantirPasta($principal['id'], $nome), $autorId);
+            }
+        }
+    }
+
     private function gravar(Model $registro, string $tipo, array $item, ?int $autorId): PastaOneDrive
     {
         return PastaOneDrive::create([

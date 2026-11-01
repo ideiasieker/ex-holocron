@@ -37,6 +37,49 @@ class Agenda
     /**
      * Grupos de status, comuns a todos os tipos: o filtro "Status" usa estes.
      */
+    /**
+     * Períodos rápidos da lista (o "Definir período" usa as datas De e Até).
+     */
+    public const PERIODOS_RAPIDOS = [
+        'hoje' => 'Hoje',
+        'amanha' => 'Amanhã',
+        'esta_semana' => 'Esta semana',
+        'este_mes' => 'Este mês',
+        'proximos_3_dias' => 'Próximos 3 dias',
+        'proxima_semana' => 'Próxima semana',
+        'proximo_mes' => 'Próximo mês',
+        'ontem' => 'Ontem',
+        'ultimos_7_dias' => 'Últimos 7 dias',
+        'ultimos_30_dias' => 'Últimos 30 dias',
+        'definir' => 'Definir período',
+    ];
+
+    /**
+     * Intervalo de datas de um período rápido, com o rótulo para o título da tela.
+     *
+     * @return array{0: Carbon, 1: Carbon, 2: string}
+     */
+    public static function intervaloRapido(string $chave): array
+    {
+        $hoje = today();
+
+        [$de, $ate] = match ($chave) {
+            'hoje' => [$hoje, $hoje],
+            'amanha' => [$hoje->copy()->addDay(), $hoje->copy()->addDay()],
+            'esta_semana' => [$hoje->copy()->startOfWeek(Carbon::MONDAY), $hoje->copy()->endOfWeek(Carbon::SUNDAY)],
+            'este_mes' => [$hoje->copy()->startOfMonth(), $hoje->copy()->endOfMonth()],
+            'proximos_3_dias' => [$hoje, $hoje->copy()->addDays(2)],
+            'proxima_semana' => [$hoje->copy()->addWeek()->startOfWeek(Carbon::MONDAY), $hoje->copy()->addWeek()->endOfWeek(Carbon::SUNDAY)],
+            'proximo_mes' => [$hoje->copy()->addMonthNoOverflow()->startOfMonth(), $hoje->copy()->addMonthNoOverflow()->endOfMonth()],
+            'ontem' => [$hoje->copy()->subDay(), $hoje->copy()->subDay()],
+            'ultimos_7_dias' => [$hoje->copy()->subDays(6), $hoje],
+            'ultimos_30_dias' => [$hoje->copy()->subDays(29), $hoje],
+            default => [$hoje, $hoje],
+        };
+
+        return [$de->copy()->startOfDay(), $ate->copy()->startOfDay(), self::PERIODOS_RAPIDOS[$chave] ?? 'Período'];
+    }
+
     public const STATUS = [
         'aberto' => 'Em aberto',
         'concluido' => 'Concluído',

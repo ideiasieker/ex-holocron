@@ -63,14 +63,8 @@
             >
         </div>
 
-        <div>
-            <label for="responsavel" class="mb-1 block text-sm font-medium">Responsável</label>
-            <select id="responsavel" name="responsavel" @change="$root.submit()" class="{{ $seletor }}">
-                <option value="">Todos</option>
-                @foreach ($usuarios as $usuario)
-                    <option value="{{ $usuario->id }}" @selected(($filtros['responsavel'] ?? '') === (string) $usuario->id)>{{ $usuario->name }}</option>
-                @endforeach
-            </select>
+        <x-filtro-multiplo rotulo="Responsável" nome="responsavel" :opcoes="$usuarios->mapWithKeys(fn ($u) => [(string) $u->id => $u->name])->all()" :selecionadas="array_map('strval', (array) ($filtros['responsavel'] ?? []))" />
+        <x-filtro-multiplo rotulo="Quem criou" nome="criado_por" :opcoes="$usuarios->mapWithKeys(fn ($u) => [(string) $u->id => $u->name])->all()" :selecionadas="array_map('strval', (array) ($filtros['criado_por'] ?? []))" />
         </div>
 
         <x-filtro-multiplo rotulo="Status" nome="status" :opcoes="$statusOpcoes" :selecionadas="$filtros['status'] ?? []" />

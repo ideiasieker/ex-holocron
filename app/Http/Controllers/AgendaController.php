@@ -25,6 +25,7 @@ class AgendaController extends Controller
             // Período escolhido: até um ano.
             'de' => ['nullable', 'date'],
             'ate' => ['nullable', 'date', 'after_or_equal:de', 'before_or_equal:'.Carbon::parse($request->input('de') ?: today())->addYear()->toDateString()],
+            'periodo_rapido' => ['nullable', 'in:'.implode(',', array_keys(Agenda::PERIODOS_RAPIDOS))],
             'tipos' => ['nullable', 'array'],
             'tipos.*' => ['in:'.implode(',', array_keys(Agenda::TIPOS))],
             'status' => ['nullable', 'array'],
@@ -52,6 +53,15 @@ class AgendaController extends Controller
             'ano' => [$data->copy()->startOfYear(), $data->copy()->endOfYear()->startOfDay(), $data->copy()->subYear(), $data->copy()->addYear(), (string) $data->year],
             // Lista: de uma data a outra, escolhidas pelo usuário (padrão: 30 dias a partir de hoje).
             'lista', 'periodo' => (function () use ($filtros, $data): array {
+                $rapido = $filtros['periodo_rapido'] ?? null;
+
+                if ($rapido !== null && $rapido !== 'definir') {
+                    [$de, $ate, $rotulo] = Agenda::intervaloRapido($rapido);
+                    $dias = (int) $de->diffInDays($ate) + 1;
+
+                    return [$de, $ate, $de->copy()->subDays($dias), $de->copy()->addDays($dias), $rotulo.' · '.$de->format('d/m/Y').($de->isSameDay($ate) ? '' : ' a '.$ate->format('d/m/Y'))];
+                }
+
                 $de = Carbon::parse($filtros['de'] ?? $data)->startOfDay();
                 $ate = Carbon::parse($filtros['ate'] ?? $de->copy()->addDays(29))->startOfDay();
                 $dias = (int) $de->diffInDays($ate) + 1;

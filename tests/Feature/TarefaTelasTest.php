@@ -234,7 +234,7 @@ class TarefaTelasTest extends TestCase
             ->assertOk()->assertSee('Revisar cálculo')->assertDontSee('Tarefa antiga')->assertDontSee('Tarefa sigilosa');
         $this->actingAs($this->advogado)->get(route('tarefas.index', ['grupo' => 'concluidas']))->assertSee('Tarefa antiga')->assertDontSee('Revisar cálculo');
         $this->actingAs($this->advogado)->get(route('tarefas.index', ['exibir' => 'kanban']))->assertOk()->assertSee('Feita, aguardando conferência');
-        $this->actingAs($this->estagiario)->get(route('tarefas.index', ['responsavel' => 'minhas', 'q' => 'calculo']))->assertSee('Revisar cálculo');
+        $this->actingAs($this->estagiario)->get(route('tarefas.index', ['responsavel' => [(string) $this->estagiario->id], 'q' => 'calculo']))->assertSee('Revisar cálculo');
         $this->actingAs($this->advogado)->get(route('tarefas.show', $restrita))->assertForbidden();
         $this->actingAs($this->administrador)->get(route('tarefas.index'))->assertSee('Tarefa sigilosa');
         $this->actingAs($this->advogado)->get(route('tarefas.show', $minha))->assertOk();

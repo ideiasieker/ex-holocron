@@ -26,38 +26,71 @@
             <h2 class="ml-2 font-semibold text-titulo first-letter:uppercase">{{ $titulo }}</h2>
         </div>
 
-        @can('agenda.criar')
-            <a href="{{ route('eventos.create', ['data' => $data->format('Y-m-d')]) }}" class="ml-auto rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Novo evento</a>
-        @endcan
+        <div class="ml-auto flex items-center gap-2">
+            {{-- Google Agenda (.ics), com endereço secreto por usuário (D57). Só em produção. --}}
+            @if (config('app.agenda_assinatura'))
+                @if (session('endereco_assinatura'))
+                    <button type="button" x-data="{ copiado: false }"
+                        @click="navigator.clipboard.writeText(@js(session('endereco_assinatura'))); copiado = true; setTimeout(() => copiado = false, 2000)"
+                        title="Copiar endereço .ics do Google Agenda" aria-label="Copiar endereço .ics"
+                        class="relative flex size-9 items-center justify-center rounded-pill bg-areia-clara text-acento-forte hover:bg-acento-suave">
+                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+                        <span x-cloak x-show="copiado" class="absolute -bottom-6 whitespace-nowrap text-xs text-texto-secundario">Copiado</span>
+                    </button>
+                @else
+                    <form method="POST" action="{{ route('agenda.assinatura.gerar') }}">
+                        @csrf
+                        <button type="submit" title="Gerar endereço .ics do Google Agenda" aria-label="Gerar endereço .ics"
+                            class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-acento-forte hover:bg-acento-suave">
+                            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+                        </button>
+                    </form>
+                @endif
+
+                @if (auth()->user()->agenda_chave_hash)
+                    <form method="POST" action="{{ route('agenda.assinatura.revogar') }}">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" title="Desligar endereço .ics (o Google Agenda para de receber)" aria-label="Desligar endereço .ics"
+                            class="flex size-9 items-center justify-center rounded-pill text-red-700 hover:bg-red-50">
+                            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                        </button>
+                    </form>
+                @endif
+            @endif
+
+            @can('agenda.criar')
+                <a href="{{ route('eventos.create', ['data' => $data->format('Y-m-d')]) }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Novo evento</a>
+            @endcan
+        </div>
     </div>
 
-    {{-- Assinatura no Google Agenda: endereço secreto por usuário (D57). Só em produção. --}}
-    <details class="mb-4 rounded-card bg-superficie p-4 shadow-suave" @if (session('endereco_assinatura')) open @endif>
-        <summary class="cursor-pointer text-sm font-medium text-titulo">Ver os meus compromissos no Google Agenda</summary>
-        @if (! config('app.agenda_assinatura'))
-            <p class="mt-2 text-sm text-texto-secundario">A assinatura funciona só no ambiente de produção. Aqui, use o botão "Adicionar ao Google Agenda" de cada compromisso.</p>
-        @else
-            @if (session('endereco_assinatura'))
-                <p class="mt-3 text-sm">Copie o endereço abaixo. Ele aparece só agora; se perder, gere outro.</p>
-                <input readonly value="{{ session('endereco_assinatura') }}" onclick="this.select()" aria-label="Endereço de assinatura" class="mt-2 block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none">
-                <p class="mt-2 text-xs text-texto-secundario">No Google Agenda (computador): Outras agendas, "+", "Do URL", cole o endereço e clique em "Adicionar agenda". O Google atualiza sozinho, em algumas horas.</p>
-            @endif
-            <p class="mt-3 text-xs text-texto-secundario">Mostra os seus eventos, audiências, prazos e tarefas. Quem tiver o endereço vê esses compromissos: não compartilhe.{{ auth()->user()->agenda_chave_gerada_em ? ' Endereço atual gerado em '.auth()->user()->agenda_chave_gerada_em->format('d/m/Y H:i').'.' : '' }}</p>
-            <div class="mt-3 flex flex-wrap gap-2">
-                <form method="POST" action="{{ route('agenda.assinatura.gerar') }}">@csrf<button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">{{ auth()->user()->agenda_chave_hash ? 'Gerar endereço novo (o anterior para de funcionar)' : 'Gerar endereço' }}</button></form>
-                @if (auth()->user()->agenda_chave_hash)
-                    <form method="POST" action="{{ route('agenda.assinatura.revogar') }}">@csrf @method('DELETE')<button type="submit" class="rounded-pill px-4 py-2 text-sm text-red-700 hover:bg-red-50">Desligar</button></form>
-                @endif
-            </div>
-        @endif
-    </details>
 
     {{-- Filtros: tipo, atribuição (pessoa ou equipe) e busca (especificação 8.1). --}}
     <form method="GET" action="{{ route('agenda.index') }}" class="mb-6 flex flex-wrap items-end gap-3 rounded-card bg-superficie p-4 shadow-suave"
         x-data="{ enviar() { const termo = this.$refs.termo.value.trim(); if (termo.length === 0 || termo.length >= 2) { this.$root.submit(); } } }">
         <input type="hidden" name="modo" value="{{ $modo }}">
         @if ($modo === 'lista')
-            {{-- Lista: início e fim escolhidos pelo usuário, até um ano. --}}
+            {{-- Lista: período rápido ou, em "Definir período", início e fim escolhidos pelo usuário (até um ano). --}}
+            <div>
+                <label for="periodo_rapido" class="mb-1 block text-sm font-medium">Período</label>
+                <select id="periodo_rapido" name="periodo_rapido" @change="$root.submit()" class="{{ $seletor }}">
+                    <option value="" @selected(blank($filtros['periodo_rapido'] ?? null))>Próximos 30 dias</option>
+                    <optgroup label="Próximos">
+                        @foreach (['hoje', 'amanha', 'esta_semana', 'este_mes', 'proximos_3_dias', 'proxima_semana', 'proximo_mes'] as $chave)
+                            <option value="{{ $chave }}" @selected(($filtros['periodo_rapido'] ?? '') === $chave)>{{ \App\Services\Agenda::PERIODOS_RAPIDOS[$chave] }}</option>
+                        @endforeach
+                    </optgroup>
+                    <optgroup label="Anteriores">
+                        @foreach (['ontem', 'ultimos_7_dias', 'ultimos_30_dias'] as $chave)
+                            <option value="{{ $chave }}" @selected(($filtros['periodo_rapido'] ?? '') === $chave)>{{ \App\Services\Agenda::PERIODOS_RAPIDOS[$chave] }}</option>
+                        @endforeach
+                    </optgroup>
+                    <optgroup label="Outro">
+                        <option value="definir" @selected(($filtros['periodo_rapido'] ?? '') === 'definir')>Definir período</option>
+                    </optgroup>
+                </select>
+            </div>
             <div>
                 <label for="periodo-de" class="mb-1 block text-sm font-medium">De</label>
                 <input id="periodo-de" name="de" type="date" value="{{ $de->format('Y-m-d') }}" @change="$root.submit()" class="{{ $seletor }}">
@@ -191,22 +224,99 @@
             @endfor
         </div>
     @elseif ($modo === 'semana')
-        <div class="grid gap-2 lg:grid-cols-7">
-            @for ($dia = $de->copy(); $dia->lte($ate); $dia->addDay())
-                @php $doDia = $porDia->get($dia->format('Y-m-d'), collect()); @endphp
-                <section @class(['min-h-48 rounded-card bg-superficie p-3 shadow-suave', 'ring-2 ring-acento-texto' => $dia->isToday()])>
-                    <a href="{{ $link(['modo' => 'dia', 'data' => $dia->format('Y-m-d')]) }}" class="mb-2 block text-sm font-semibold text-titulo hover:underline">{{ $diasDaSemana[$dia->dayOfWeekIso - 1] }} {{ $dia->format('d/m') }}</a>
-                    <div class="space-y-1">
-                        @forelse ($doDia as $item)
-                            @include('agenda.partes.item', ['compacto' => true])
-                        @empty
-                            <p class="text-xs text-texto-suave">—</p>
-                        @endforelse
-                    </div>
-                </section>
-            @endfor
+        {{-- Semana: tabela com os 7 dias e uma linha a cada 30 minutos (00:00 às 23:30). Dia inteiro no topo. --}}
+        @php
+            $dias = collect();
+            for ($dia = $de->copy(); $dia->lte($ate); $dia->addDay()) {
+                $dias->push($dia->copy());
+            }
+            $porDiaHora = $dias->mapWithKeys(fn ($dia) => [$dia->format('Y-m-d') => ($porDia->get($dia->format('Y-m-d'), collect()))
+                ->reject(fn (array $item): bool => $item['dia_inteiro'])
+                ->groupBy(fn (array $item): string => $item['inicio']->format('H').':'.($item['inicio']->minute >= 30 ? '30' : '00'))]);
+            $inteirosPorDia = $dias->mapWithKeys(fn ($dia) => [$dia->format('Y-m-d') => ($porDia->get($dia->format('Y-m-d'), collect()))->filter(fn (array $item): bool => $item['dia_inteiro'])]);
+        @endphp
+
+        <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
+            <table class="w-full min-w-[60rem] table-fixed text-left text-xs">
+                <thead class="text-texto-secundario">
+                    <tr>
+                        <th scope="col" class="w-14 px-2 py-2 font-medium"></th>
+                        @foreach ($dias as $dia)
+                            <th scope="col" @class(['px-2 py-2 font-semibold text-sm', 'text-acento-forte' => $dia->isToday(), 'text-titulo' => ! $dia->isToday()])>
+                                <a href="{{ $link(['modo' => 'dia', 'data' => $dia->format('Y-m-d')]) }}" class="hover:underline">{{ $diasDaSemana[$dia->dayOfWeekIso - 1] }} {{ $dia->format('d/m') }}</a>
+                            </th>
+                        @endforeach
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="border-t border-borda align-top">
+                        <td class="px-2 py-2 text-texto-secundario">Dia</td>
+                        @foreach ($dias as $dia)
+                            <td class="px-2 py-2">
+                                <div class="space-y-1">
+                                    @foreach ($inteirosPorDia->get($dia->format('Y-m-d'), collect()) as $item)
+                                        @include('agenda.partes.item', ['compacto' => true])
+                                    @endforeach
+                                </div>
+                            </td>
+                        @endforeach
+                    </tr>
+                    @for ($minutos = 0; $minutos < 24 * 60; $minutos += 30)
+                        @php $chave = sprintf('%02d:%02d', intdiv($minutos, 60), $minutos % 60); @endphp
+                        <tr class="border-t border-borda align-top hover:bg-areia-clara">
+                            <td class="px-2 py-2 font-mono text-texto-secundario">{{ $chave }}</td>
+                            @foreach ($dias as $dia)
+                                <td class="px-2 py-2">
+                                    <div class="space-y-1">
+                                        @foreach ($porDiaHora->get($dia->format('Y-m-d'), collect())->get($chave, collect()) as $item)
+                                            @include('agenda.partes.item', ['compacto' => true])
+                                        @endforeach
+                                    </div>
+                                </td>
+                            @endforeach
+                        </tr>
+                    @endfor
+                </tbody>
+            </table>
         </div>
     @else
+        @if ($modo === 'dia')
+            {{-- Dia: agenda de papel, uma linha a cada 30 minutos, de 00:00 às 23:30. Itens de dia inteiro no topo. --}}
+            @php
+                $itensDoDia = collect($porDia)->flatten(1);
+                $diaInteiro = $itensDoDia->filter(fn (array $item): bool => $item['dia_inteiro']);
+                $comHora = $itensDoDia->reject(fn (array $item): bool => $item['dia_inteiro'])
+                    ->groupBy(fn (array $item): string => $item['inicio']->format('H').':'.($item['inicio']->minute >= 30 ? '30' : '00'));
+            @endphp
+
+            <section class="rounded-card bg-superficie shadow-suave">
+                <div class="flex gap-3 border-b border-borda px-4 py-3">
+                    <span class="w-14 shrink-0 text-xs font-medium text-texto-secundario">Dia</span>
+                    <div class="flex-1 space-y-1">
+                        @forelse ($diaInteiro as $item)
+                            @include('agenda.partes.item')
+                        @empty
+                            <span class="text-xs text-texto-suave">Sem compromissos de dia inteiro</span>
+                        @endforelse
+                    </div>
+                </div>
+
+                @for ($minutos = 0; $minutos < 24 * 60; $minutos += 30)
+                    @php
+                        $chave = sprintf('%02d:%02d', intdiv($minutos, 60), $minutos % 60);
+                        $noHorario = $comHora->get($chave, collect());
+                    @endphp
+                    <div class="flex gap-3 border-t border-borda px-4 py-2 hover:bg-areia-clara">
+                        <span class="w-14 shrink-0 font-mono text-xs text-texto-secundario">{{ $chave }}</span>
+                        <div class="flex-1 space-y-1">
+                            @foreach ($noHorario as $item)
+                                @include('agenda.partes.item')
+                            @endforeach
+                        </div>
+                    </div>
+                @endfor
+            </section>
+        @else
         {{-- Dia ou lista: agrupado por dia, com os atrasados no topo da lista de hoje. --}}
         @if ($atrasados->isNotEmpty())
             <section class="mb-6 rounded-card bg-red-50 p-4">
@@ -239,5 +349,6 @@
                 <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nada na agenda neste período.</p>
             @endforelse
         </section>
+        @endif
     @endif
 </x-layouts.app>

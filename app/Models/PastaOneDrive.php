@@ -24,6 +24,12 @@ class PastaOneDrive extends Model
 
     public const FINANCEIRO = 'financeiro';
 
+    /** Contratos gerados e assinados do cliente (pasta "Contratos"). */
+    public const CONTRATOS = 'contratos';
+
+    /** Anexos de comentários de tarefas do cliente (pasta "Tarefas"). */
+    public const TAREFAS = 'tarefas';
+
     /** Pasta antiga do cliente ou processo (ex.: R019, D185), depois da troca para a atual. */
     public const ANTERIOR = 'anterior';
 

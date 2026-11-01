@@ -43,7 +43,10 @@ class TarefaController extends Controller
         $filtros = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'grupo' => ['nullable', 'in:a_concluir,concluidas,canceladas,todas'],
-            'responsavel' => ['nullable', 'string', 'max:20'],
+            'responsavel' => ['nullable', 'array'],
+            'responsavel.*' => ['integer'],
+            'criado_por' => ['nullable', 'array'],
+            'criado_por.*' => ['integer'],
             'lista' => ['nullable', 'integer'],
             'formato' => ['nullable', 'in:csv'],
             'por_pagina' => ['nullable', 'in:10,25,50,100'],
@@ -84,7 +87,8 @@ class TarefaController extends Controller
             ->when($grupo === 'a_concluir', fn (Builder $busca) => $busca->whereIn('situacao', Tarefa::aConcluir()))
             ->when($grupo === 'concluidas', fn (Builder $busca) => $busca->where('situacao', SituacaoTarefa::Concluida))
             ->when($grupo === 'canceladas', fn (Builder $busca) => $busca->where('situacao', SituacaoTarefa::Cancelada))
-            ->when(is_numeric($filtros['responsavel'] ?? null), fn (Builder $busca) => $busca->whereHas('responsaveis', fn (Builder $r) => $r->whereKey((int) $filtros['responsavel'])))
+            ->when(filled($filtros['responsavel'] ?? null), fn (Builder $busca) => $busca->whereHas('responsaveis', fn (Builder $r) => $r->whereIn('users.id', $filtros['responsavel'])))
+            ->when(filled($filtros['criado_por'] ?? null), fn (Builder $busca) => $busca->whereIn('criado_por', $filtros['criado_por']))
             ->when($filtros['lista'] ?? null, fn (Builder $busca, $lista) => $busca->where('lista_id', (int) $lista))
             ->when(filled($filtros['status'] ?? null), fn (Builder $busca) => $busca->whereIn('situacao', $filtros['status']))
             ->when($filtros['prioridade'] ?? null, fn (Builder $busca, string $prioridade) => $busca->where('prioridade', $prioridade))
