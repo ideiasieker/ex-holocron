@@ -30,6 +30,7 @@
                 <a href="{{ route('configuracoes.google.conectar') }}" class="rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">{{ $conexaoGoogle ? 'Reconectar' : 'Conectar' }}</a>
                 @if ($conexaoGoogle)
                     <form method="POST" action="{{ route('configuracoes.google.testar') }}">@csrf<button type="submit" class="rounded-pill bg-superficie px-4 py-2 ring-1 ring-acento hover:bg-acento-suave">Testar Drive</button></form>
+                    <form method="POST" action="{{ route('configuracoes.google.backup') }}">@csrf<button type="submit" class="rounded-pill bg-superficie px-4 py-2 ring-1 ring-acento hover:bg-acento-suave">Fazer backup agora</button></form>
                     <form method="POST" action="{{ route('configuracoes.google.desconectar') }}">@csrf<button type="submit" class="rounded-pill px-4 py-2 text-red-700 hover:bg-superficie">Desconectar</button></form>
                 @endif
             </div>

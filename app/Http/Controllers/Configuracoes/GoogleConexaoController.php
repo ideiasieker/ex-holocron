@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Configuracoes;
 
 use App\Http\Controllers\Controller;
 use App\Models\ConexaoGoogle;
+use App\Services\BackupBanco;
 use App\Services\GoogleWorkspace;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -55,6 +56,17 @@ class GoogleConexaoController extends Controller
         }
 
         return back()->with('status', 'Conexão com o Drive funcionando. Pasta de backups: '.$pasta.'.');
+    }
+
+    public function backupAgora(BackupBanco $backup): RedirectResponse
+    {
+        try {
+            $nome = $backup->executar();
+        } catch (RuntimeException $erro) {
+            return back()->withErrors(['google' => 'Backup não concluído: '.$erro->getMessage()]);
+        }
+
+        return back()->with('status', 'Backup enviado ao Drive: '.$nome.'.');
     }
 
     public function desconectar(): RedirectResponse

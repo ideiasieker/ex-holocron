@@ -376,6 +376,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/retorno', 'retorno')->name('retorno');
             Route::post('/testar', 'testar')->name('testar');
             Route::post('/desconectar', 'desconectar')->name('desconectar');
+            Route::post('/backup', 'backupAgora')->name('backup');
         });
 
     // E-mail transacional do escritório (cópias das notificações): configuração das variáveis (só administradores).

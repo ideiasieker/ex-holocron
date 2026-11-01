@@ -57,3 +57,10 @@ Schedule::command('publicacoes:agendar-coleta')
     ->timezone('America/Sao_Paulo')
     ->withoutOverlapping()
     ->onOneServer();
+
+// Backup diário do banco para o Drive (02h, horário de Brasília).
+Schedule::command('backup:executar')
+    ->dailyAt('02:00')
+    ->timezone('America/Sao_Paulo')
+    ->withoutOverlapping()
+    ->onOneServer();
