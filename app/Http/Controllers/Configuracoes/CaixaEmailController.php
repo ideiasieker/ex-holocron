@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\CaixaEmail;
 use App\Models\EnderecoEmail;
 use App\Models\User;
+use App\Services\Email\ClienteImap;
+use App\Services\Email\EnvioEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -23,6 +25,21 @@ class CaixaEmailController extends Controller
             'caixas' => CaixaEmail::query()->with(['enderecos.usuario:id,name'])->orderBy('nome')->get(),
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
         ]);
+    }
+
+    /**
+     * Confere IMAP e SMTP da caixa, sem enviar nem ler e-mails. Mostra o resultado de cada um.
+     */
+    public function testar(CaixaEmail $caixa, ClienteImap $imap, EnvioEmail $envio): RedirectResponse
+    {
+        $imapErro = $imap->testarConexao($caixa);
+        $smtpErro = $envio->testarSmtp($caixa);
+
+        if ($imapErro === null && $smtpErro === null) {
+            return back()->with('status', "Caixa {$caixa->endereco}: IMAP e SMTP conectaram.");
+        }
+
+        return back()->withErrors(['teste' => implode(' · ', array_filter([$imapErro, $smtpErro]))]);
     }
 
     public function storeCaixa(Request $request): RedirectResponse

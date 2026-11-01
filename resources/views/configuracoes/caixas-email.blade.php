@@ -46,6 +46,11 @@
                         </div>
                     </form>
 
+                    <form method="POST" action="{{ route('configuracoes.caixas-email.caixas.testar', $caixa) }}" class="mt-4">
+                        @csrf
+                        <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-sm font-medium ring-1 ring-acento hover:bg-acento-suave">Testar conexão (IMAP e SMTP)</button>
+                    </form>
+
                     <h3 class="mb-2 mt-6 text-sm font-semibold text-titulo">Aliases recebidos nesta caixa</h3>
                     <ul class="space-y-2 text-sm">
                         @forelse ($caixa->enderecos as $alias)

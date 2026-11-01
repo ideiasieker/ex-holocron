@@ -17,6 +17,26 @@ class ClienteImap
     private const PRIMEIRA_SINCRONIZACAO = 50;
 
     /**
+     * Testa a conexão IMAP da caixa (sem ler mensagens). Devolve null se conectou, ou o motivo.
+     */
+    public function testarConexao(CaixaEmail $caixa): ?string
+    {
+        if (! function_exists('imap_open')) {
+            return 'A extensão IMAP não está instalada neste servidor.';
+        }
+
+        $stream = @imap_open($this->endereco($caixa), (string) $caixa->login, (string) $caixa->senha, OP_READONLY, 1);
+
+        if ($stream === false) {
+            return 'IMAP: '.(imap_last_error() ?: 'não consegui conectar');
+        }
+
+        imap_close($stream);
+
+        return null;
+    }
+
+    /**
      * @return list<array{uid: int, message_id: string, in_reply_to: ?string, references: list<string>, assunto: string, remetente: string, destinatarios: list<string>, copias: list<string>, data: ?string, texto: ?string, html: ?string, anexos: list<string>}>
      *
      * @throws RuntimeException

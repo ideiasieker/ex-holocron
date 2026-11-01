@@ -86,6 +86,20 @@ class EnvioEmail
     }
 
     /**
+     * Testa o login SMTP da caixa, sem enviar nada. Devolve null se entrou, ou o motivo.
+     */
+    public function testarSmtp(CaixaEmail $caixa): ?string
+    {
+        try {
+            Mail::build($this->configuracaoSmtp($caixa))->getSymfonyTransport()->start();
+        } catch (\Throwable $erro) {
+            return 'SMTP: '.mb_substr($erro->getMessage(), 0, 200);
+        }
+
+        return null;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function configuracaoSmtp(CaixaEmail $caixa): array

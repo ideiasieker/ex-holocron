@@ -361,6 +361,7 @@ Route::middleware('auth')->group(function () {
         ->controller(CaixaEmailController::class)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::post('/caixas', 'storeCaixa')->name('caixas.store');
+            Route::post('/caixas/{caixa}/testar', 'testar')->whereNumber('caixa')->name('caixas.testar');
             Route::put('/caixas/{caixa}', 'updateCaixa')->whereNumber('caixa')->name('caixas.update');
             Route::post('/aliases', 'storeAlias')->name('aliases.store');
             Route::put('/aliases/{alias}', 'updateAlias')->whereNumber('alias')->name('aliases.update');
