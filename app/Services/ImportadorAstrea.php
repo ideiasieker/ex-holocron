@@ -423,12 +423,51 @@ class ImportadorAstrea
         foreach ($vinculos as [$codigoPrincipal, $processo, $tipo]) {
             $principal = $this->achar('processo', $codigoPrincipal);
 
+            if ($principal instanceof Processo) {
+                [$principal, $processo, $tipo] = $this->orientarApenso($principal, $processo, $tipo);
+            }
+
             if ($principal instanceof Processo && $principal->id !== $processo->id
                 && ! ProcessoVinculo::query()->where('processo_principal_id', $principal->id)->where('processo_id', $processo->id)->exists()) {
                 ProcessoVinculo::create(['processo_principal_id' => $principal->id, 'processo_id' => $processo->id, 'tipo' => $tipo, 'observacao' => 'Importado do Astrea']);
                 $this->contar('vínculos entre processos');
             }
         }
+    }
+
+    /**
+     * Regra de 2º grau: um número que termina em .0000 (TJ) é recurso do processo de 1º grau de origem.
+     * O Astrea às vezes grava "apenso" ou com a direção invertida; aqui isso é corrigido.
+     *
+     * @return array{0: Processo, 1: Processo, 2: TipoVinculoProcesso}
+     */
+    private function orientarApenso(Processo $principal, Processo $processo, TipoVinculoProcesso $tipo): array
+    {
+        if ($tipo !== TipoVinculoProcesso::Apenso) {
+            return [$principal, $processo, $tipo];
+        }
+
+        $principalEhSegundoGrau = $this->segundoGrau($principal);
+        $processoEhSegundoGrau = $this->segundoGrau($processo);
+
+        // Pai de 2º grau e filho de 1º grau: o de 2º grau é o recurso, e o de 1º grau é a origem.
+        if ($principalEhSegundoGrau && ! $processoEhSegundoGrau) {
+            return [$processo, $principal, TipoVinculoProcesso::Recurso];
+        }
+
+        // Filho de 2º grau e pai de 1º grau: é recurso, com a direção certa.
+        if ($processoEhSegundoGrau && ! $principalEhSegundoGrau) {
+            return [$principal, $processo, TipoVinculoProcesso::Recurso];
+        }
+
+        return [$principal, $processo, $tipo];
+    }
+
+    private function segundoGrau(Processo $processo): bool
+    {
+        $numero = preg_replace('/\D/', '', (string) ($processo->numero_cnj ?? $processo->numero_externo));
+
+        return strlen($numero) === 20 && str_ends_with($numero, '0000');
     }
 
     private function processo(array $linha): ?Processo

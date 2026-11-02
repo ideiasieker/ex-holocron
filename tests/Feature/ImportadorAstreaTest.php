@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\SituacaoProcesso;
 use App\Enums\SituacaoTarefa;
 use App\Enums\TipoProcesso;
+use App\Enums\TipoVinculoProcesso;
 use App\Jobs\CriarPastaNoOneDrive;
 use App\Models\Andamento;
 use App\Models\Audiencia;
@@ -127,6 +128,45 @@ class ImportadorAstreaTest extends TestCase
         $this->assertSame($cnj, $recurso->numero_externo);
         $this->assertSame(TipoProcesso::Judicial, $recurso->tipo);
         $this->assertSame('recurso', ProcessoVinculo::query()->where('processo_principal_id', $principal->id)->where('processo_id', $recurso->id)->firstOrFail()->tipo->value);
+    }
+
+    public function test_apenso_de_2o_grau_vira_recurso_com_a_direcao_certa(): void
+    {
+        Queue::fake();
+        $base = [
+            'Titulo' => 'Cobrança', 'Clientes' => '', 'Qualificações dos clientes' => '', 'Cliente principal' => '', 'Responsável' => '',
+            'Pasta' => 'N1', 'Tipo' => 'Processo', 'Status' => 'Ativo', 'Valor' => '', 'Instância' => '1', 'Contatos das partes' => '',
+            'Qualificações das partes' => '', 'Parte principal' => '', 'Usuários' => '', 'Acesso' => 'Público', 'Quem criou' => '',
+            'Tipo de ação' => '', 'Número do processo' => '', 'Nome da Vara' => '', 'Data de distribuição' => '', 'Data de criação' => '',
+            'Etiquetas' => '', 'Descrição' => '', 'Observação' => '', 'Decisão da Ficha do Processo' => '', 'Apenso à' => '', 'Processo Pai Id' => '',
+        ];
+        $origem = $this->cnj('0001234', '20248190068');   // 1º grau, termina em 0068
+        $segundoGrau = $this->cnj('0005678', '20248190000'); // 2º grau, termina em 0000
+
+        // Caso 1: o 2º grau aponta para a origem (filho de 2º grau, pai de 1º grau).
+        // Caso 2: o 1º grau está gravado como apenso do 2º grau (direção invertida).
+        $total = $this->backup('BACKUP_TOTAL_4_2026-10-27', ['Processos.csv' => [
+            [...$base, 'Código' => 'O1', 'Número do processo' => NumeroCnj::formatar($origem)],
+            [...$base, 'Código' => 'T1', 'Número do processo' => NumeroCnj::formatar($segundoGrau), 'Apenso à' => 'O1'],
+            [...$base, 'Código' => 'O2', 'Número do processo' => NumeroCnj::formatar($this->cnj('0009999', '20248190068'))],
+            [...$base, 'Código' => 'T2', 'Número do processo' => NumeroCnj::formatar($this->cnj('0008888', '20248190000'))],
+            [...$base, 'Código' => 'O3', 'Número do processo' => NumeroCnj::formatar($this->cnj('0007777', '20248190068')), 'Apenso à' => 'T2'],
+        ]]);
+
+        app(ImportadorAstrea::class)->importar([$total]);
+
+        $origemProcesso = Processo::query()->where('numero_cnj', $origem)->firstOrFail();
+        $segundoProcesso = Processo::query()->where('numero_cnj', $segundoGrau)->firstOrFail();
+        $vinculo = ProcessoVinculo::query()->where('processo_id', $segundoProcesso->id)->firstOrFail();
+        $this->assertSame($origemProcesso->id, $vinculo->processo_principal_id);
+        $this->assertSame(TipoVinculoProcesso::Recurso, $vinculo->tipo);
+
+        $o3 = Processo::query()->where('numero_cnj', $this->cnj('0007777', '20248190068'))->firstOrFail();
+        $t2 = Processo::query()->where('numero_cnj', $this->cnj('0008888', '20248190000'))->firstOrFail();
+        // O 1º grau (O3) vira o pai, e o 2º grau (T2) vira o recurso.
+        $invertido = ProcessoVinculo::query()->where('processo_id', $t2->id)->firstOrFail();
+        $this->assertSame($o3->id, $invertido->processo_principal_id);
+        $this->assertSame(TipoVinculoProcesso::Recurso, $invertido->tipo);
     }
 
     private function cnj(string $sequencial, string $resto): string
