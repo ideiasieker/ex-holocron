@@ -49,10 +49,10 @@ Legenda: [x] concluído e verificado · [ ] pendente · [?] existe no código, f
 ## D. Fase 4: integrações e cobrança
 
 34. [→ pós-produção] Mercado Pago: link de pagamento, preço dinâmico, webhook e baixa automática. Fica para depois da produção (decisão de 02/11/2026; sem chaves ainda). Hoje a cobrança por e-mail já existe, sem link de pagamento.
-35. [ ] WhatsApp Business (API): disparos automáticos. Envio manual pelo wa.me já funciona.
-36. [?] Google Calendar e Meet: criação de evento com link já existe; confirmar a sincronização completa.
+35. [→ pós-produção] WhatsApp Business (API): disparos automáticos. Fica para depois da produção. Envio manual pelo wa.me já funciona.
+36. [ ] Google Calendar: hoje só cria a reunião com link do Meet para atendimentos. Não há sincronização da agenda com o Google (nos dois sentidos). Falta decidir direção e escopo.
 37. [→ pós-produção] Integração Inteligência Artificial em Configurações. Fica para depois da produção.
-38. [?] OABs monitoradas: coleta do Comunica PJe existe; confirmar o cadastro de OABs na tela.
+38. [x] OABs monitoradas: cadastro na tela (usuário do escritório, externo ou sociedade, com destinatários) e coleta pelo Comunica PJe, verificados no código em 02/11/2026.
 39. [x] DataJud: capa do processo, andamentos e atualização automática pela publicação.
 40. [x] Webmail: sincronização IMAP e aba de e-mails em Mensagens.
 
@@ -75,6 +75,7 @@ Legenda: [x] concluído e verificado · [ ] pendente · [?] existe no código, f
 
 - Documentos: Criador de Peças, Jurisprudência e Inteligência Artificial (item 21).
 - WhatsApp Business: cadastros e definição entre atendimento manual ou por agentes de IA (item 25).
+- WhatsApp Business (API) com disparos automáticos (item 35).
 - Integração de Inteligência Artificial em Configurações (item 37) e sugestões de IA para publicações (item 48).
 - Mercado Pago: link de pagamento, preço dinâmico, webhook e baixa automática (item 34).
 
