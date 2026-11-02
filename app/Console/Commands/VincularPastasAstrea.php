@@ -6,17 +6,19 @@ use App\Exceptions\OneDriveException;
 use App\Models\Contato;
 use App\Models\Processo;
 use App\Services\PastasOneDrive;
+use App\Support\NormalizadorBusca;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 /**
- * Pasta raiz do cliente no OneDrive (N100 → "N100 - NOME DO CLIENTE"). A ligação é por cliente:
- * um vínculo por cliente. O processo mantém a pasta que foi gravada (ex.: N100.27) e usa a raiz
- * pelo código. Nada é criado no OneDrive.
+ * Pasta raiz do cliente no OneDrive ("N100 - LUCAS DIAS RODRIGUES"). A ligação é por cliente:
+ * a pasta vai para o contato cujo nome é o nome da pasta (empresas que usam o mesmo código não
+ * recebem a pasta; chegam por código). O processo mantém a pasta gravada (ex.: N100.27).
+ * Nada é criado no OneDrive.
  */
 #[Signature('astrea:vincular-pastas {--simular : Mostra o que seria ligado, sem gravar}')]
-#[Description('Liga a pasta raiz de cada cliente do Astrea no OneDrive, pelo código dos processos')]
+#[Description('Liga a pasta raiz de cada cliente do Astrea no OneDrive, pelo nome da pasta')]
 class VincularPastasAstrea extends Command
 {
     /**
@@ -37,12 +39,12 @@ class VincularPastasAstrea extends Command
 
         $porCodigo = $pastas->pastasComCodigo(true);
 
-        // Um código de raiz por cliente: o primeiro processo com cliente define a raiz.
-        $raizDoCliente = [];
-        Processo::query()->whereNotNull('codigo_pasta')->orderBy('id')->each(function (Processo $processo) use (&$raizDoCliente, $pastas): void {
+        // Clientes de cada raiz (um processo com cliente define a raiz desse cliente).
+        $clientesDaRaiz = [];
+        Processo::query()->whereNotNull('codigo_pasta')->orderBy('id')->each(function (Processo $processo) use (&$clientesDaRaiz, $pastas): void {
             $cliente = $pastas->clienteDoProcesso($processo);
-            if ($cliente !== null && ! isset($raizDoCliente[$cliente->id])) {
-                $raizDoCliente[$cliente->id] = self::raizDoCodigo($processo->codigo_pasta);
+            if ($cliente !== null) {
+                $clientesDaRaiz[self::raizDoCodigo($processo->codigo_pasta)][$cliente->id] = true;
             }
         });
 
@@ -50,16 +52,9 @@ class VincularPastasAstrea extends Command
         $jaLigados = 0;
         $semPasta = [];
         $duplicadas = [];
+        $semNomeCorrespondente = [];
 
-        foreach ($raizDoCliente as $clienteId => $codigo) {
-            $cliente = Contato::query()->find($clienteId);
-
-            if ($cliente === null || $pastas->pastaDe($cliente) !== null) {
-                $jaLigados++;
-
-                continue;
-            }
-
+        foreach ($clientesDaRaiz as $codigo => $clientes) {
             $candidatas = $porCodigo[mb_strtoupper($codigo)] ?? [];
 
             if ($candidatas === []) {
@@ -74,6 +69,23 @@ class VincularPastasAstrea extends Command
                 continue;
             }
 
+            $pasta = $candidatas[0];
+            $nomeDaPasta = NormalizadorBusca::normalizar(trim(explode(' - ', $pasta['nome'], 2)[1] ?? ''));
+            $cliente = Contato::query()->whereIn('id', array_keys($clientes))->get()
+                ->first(fn (Contato $contato): bool => NormalizadorBusca::normalizar($contato->nome) === $nomeDaPasta);
+
+            if ($cliente === null) {
+                $semNomeCorrespondente[] = $codigo;
+
+                continue;
+            }
+
+            if ($pastas->pastaDe($cliente) !== null) {
+                $jaLigados++;
+
+                continue;
+            }
+
             if ($this->option('simular')) {
                 $ligados++;
 
@@ -81,7 +93,7 @@ class VincularPastasAstrea extends Command
             }
 
             try {
-                $pastas->associar($cliente, $candidatas[0]['id'], true);
+                $pastas->associar($cliente, $pasta['id'], true);
                 if (blank($cliente->codigo_pasta)) {
                     $cliente->forceFill(['codigo_pasta' => $codigo])->saveQuietly();
                 }
@@ -91,17 +103,18 @@ class VincularPastasAstrea extends Command
             }
         }
 
-        $semPasta = array_values(array_unique($semPasta));
-        $duplicadas = array_values(array_unique($duplicadas));
-
-        $this->info(($this->option('simular') ? 'Seriam ligados: ' : 'Ligados: ').$ligados.' · já ligados: '.$jaLigados.' · sem pasta: '.count($semPasta).' · pasta duplicada: '.count($duplicadas));
+        $this->info(($this->option('simular') ? 'Seriam ligados: ' : 'Ligados: ').$ligados.' · já ligados: '.$jaLigados.' · sem pasta: '.count($semPasta).' · sem cliente de mesmo nome: '.count($semNomeCorrespondente).' · pasta duplicada: '.count($duplicadas));
 
         if ($semPasta !== []) {
-            $this->warn('Sem pasta ou pasta em conflito: '.implode(', ', array_slice($semPasta, 0, 50)));
+            $this->warn('Sem pasta ou pasta em conflito: '.implode(', ', array_slice(array_unique($semPasta), 0, 50)));
+        }
+
+        if ($semNomeCorrespondente !== []) {
+            $this->warn('Pasta sem cliente de mesmo nome (ligar à mão): '.implode(', ', array_slice(array_unique($semNomeCorrespondente), 0, 50)));
         }
 
         if ($duplicadas !== []) {
-            $this->warn('Mais de uma pasta com o mesmo código (conferir antes): '.implode(', ', array_slice($duplicadas, 0, 50)));
+            $this->warn('Mais de uma pasta com o mesmo código (conferir antes): '.implode(', ', array_unique($duplicadas)));
         }
 
         return self::SUCCESS;
