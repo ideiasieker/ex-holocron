@@ -6,8 +6,13 @@ use App\Enums\Perfil;
 use App\Mail\ResumoDiario;
 use App\Models\Audiencia;
 use App\Models\ConfiguracaoEmail;
+use App\Models\Publicacao;
+use App\Models\Tarefa;
 use App\Models\User;
 use App\Models\UsuarioEmail;
+use App\Notifications\Aviso;
+use App\Notifications\PublicacaoSemProcesso;
+use App\Notifications\TarefaAguardandoConferencia;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
@@ -66,5 +71,40 @@ class ConfiguracaoEmailTransacionalTest extends TestCase
         ConfiguracaoEmail::query()->create([...$this->dados(), 'ativo' => true]);
         $this->artisan('emails:resumo fim-do-dia')->assertSuccessful();
         Mail::assertSent(ResumoDiario::class, fn (ResumoDiario $m) => $m->hasTo('ana@gmail.test'));
+    }
+
+    public function test_resumo_vai_para_o_email_principal_e_os_adicionais_sem_repetir(): void
+    {
+        Mail::fake();
+        ConfiguracaoEmail::query()->create([...$this->dados(), 'ativo' => true]);
+        $ana = User::factory()->semDoisFatores()->create(['email' => 'ana@djuricadvocacia.test']);
+        UsuarioEmail::query()->create(['usuario_id' => $ana->id, 'email' => 'ana@gmail.test', 'receber_copia' => false]);
+        UsuarioEmail::query()->create(['usuario_id' => $ana->id, 'email' => 'ana@djuricadvocacia.test', 'receber_copia' => false]);
+        Audiencia::factory()->create(['data_hora' => now()->addDay()->setTime(10, 0)])->responsaveis()->attach($ana->id);
+
+        $this->artisan('emails:resumo fim-do-dia')->assertSuccessful();
+
+        Mail::assertSent(ResumoDiario::class, fn (ResumoDiario $m) => $m->hasTo('ana@djuricadvocacia.test') && $m->hasTo('ana@gmail.test') && count($m->to) === 2);
+    }
+
+    public function test_avisos_internos_nao_geram_email_para_usuarios(): void
+    {
+        $usuario = User::factory()->semDoisFatores()->create();
+
+        $this->assertSame(['database'], (new Aviso('tarefa', 'Título', 'Mensagem'))->via($usuario));
+        $this->assertSame(['database'], (new TarefaAguardandoConferencia(Tarefa::factory()->create(), $usuario))->via($usuario));
+        $this->assertSame(['database'], (new PublicacaoSemProcesso(Publicacao::factory()->create()))->via($usuario));
+    }
+
+    public function test_resumo_nao_vai_para_usuario_inativo(): void
+    {
+        Mail::fake();
+        ConfiguracaoEmail::query()->create([...$this->dados(), 'ativo' => true]);
+        $inativo = User::factory()->inativo()->semDoisFatores()->create(['email' => 'inativo@djuricadvocacia.test']);
+        Audiencia::factory()->create(['data_hora' => now()->addDay()->setTime(10, 0)])->responsaveis()->attach($inativo->id);
+
+        $this->artisan('emails:resumo fim-do-dia')->assertSuccessful();
+
+        Mail::assertNothingSent();
     }
 }
