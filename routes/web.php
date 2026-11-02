@@ -395,6 +395,9 @@ Route::middleware('auth')->group(function () {
     Route::middleware('can:configuracoes.editar')->prefix('configuracoes/integracoes/disparos-email')->name('configuracoes.disparos.')
         ->controller(DisparosEmailController::class)->group(function () {
             Route::get('/', 'index')->name('index');
+            Route::post('/modelos', 'criarModelo')->name('modelos.criar');
+            Route::post('/modelos/{modelo}/salvar', 'salvarModelo')->name('modelos.salvar');
+            Route::post('/modelos/{modelo}/excluir', 'excluirModelo')->name('modelos.excluir');
             Route::post('/{tipo}', 'salvar')->name('salvar');
         });
 

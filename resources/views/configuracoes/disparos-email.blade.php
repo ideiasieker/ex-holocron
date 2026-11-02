@@ -74,4 +74,62 @@
             </form>
         @endforeach
     @endforeach
+    <h2 class="mb-3 mt-10 text-sm font-semibold uppercase tracking-wide text-texto-secundario">Modelos próprios</h2>
+    <p class="mb-4 max-w-3xl text-sm text-texto-secundario">Modelos automáticos que você cria. Cada um sai ao cliente com e-mail cadastrado, no momento definido pela antecedência, uma vez por compromisso ou lançamento.</p>
+
+    @foreach ($modelos as $modelo)
+        <form method="POST" action="{{ route('configuracoes.disparos.modelos.salvar', $modelo->id) }}" class="mb-4 max-w-3xl space-y-4 rounded-card bg-superficie p-6 shadow-suave">
+            @csrf
+            <div class="grid gap-4 md:grid-cols-2">
+                <label class="text-sm"><span class="mb-1 block font-medium">Nome</span>
+                    <input name="nome" required maxlength="120" value="{{ old('nome', $modelo->nome) }}" class="{{ $campo }}"></label>
+                <label class="text-sm"><span class="mb-1 block font-medium">Gatilho</span>
+                    <select name="gatilho" class="{{ $campo }}">
+                        @foreach ($gatilhos as $valor => $rotulo)
+                            <option value="{{ $valor }}" @selected($modelo->gatilho === $valor)>{{ $rotulo }}</option>
+                        @endforeach
+                    </select></label>
+                <label class="text-sm"><span class="mb-1 block font-medium">Antecedência (horas)</span>
+                    <input name="antecedencia_horas" type="number" min="1" max="720" required value="{{ old('antecedencia_horas', $modelo->antecedencia_horas) }}" class="{{ $campo }}"></label>
+                <label class="flex items-end gap-2 text-sm pb-2"><input type="checkbox" name="ativo" value="1" @checked($modelo->ativo) class="accent-acento-forte"> Ligado</label>
+            </div>
+            <label class="block text-sm"><span class="mb-1 block font-medium">Assunto</span>
+                <input name="assunto" required maxlength="255" value="{{ old('assunto', $modelo->assunto) }}" class="{{ $campo }}"></label>
+            <label class="block text-sm"><span class="mb-1 block font-medium">Texto</span>
+                <textarea name="corpo" required rows="5" maxlength="5000" class="{{ $campo }} rounded-card">{{ old('corpo', $modelo->corpo) }}</textarea></label>
+            <div class="flex flex-wrap gap-3">
+                <button type="submit" class="rounded-pill bg-acento px-5 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Salvar</button>
+            </div>
+        </form>
+        <form method="POST" action="{{ route('configuracoes.disparos.modelos.excluir', $modelo->id) }}" class="-mt-2 mb-6 max-w-3xl" onsubmit="return confirm('Excluir este modelo? Os envios já feitos continuam no histórico.')">
+            @csrf
+            <div class="flex flex-wrap items-center gap-3">
+                <input name="motivo" required maxlength="255" placeholder="Motivo da exclusão" class="{{ $campo }} max-w-sm">
+                <button type="submit" class="text-sm text-red-700 hover:underline">Excluir "{{ $modelo->nome }}"</button>
+            </div>
+        </form>
+    @endforeach
+
+    <h3 class="mb-2 mt-6 font-semibold text-titulo">Novo modelo</h3>
+    <form method="POST" action="{{ route('configuracoes.disparos.modelos.criar') }}" class="mb-4 max-w-3xl space-y-4 rounded-card bg-superficie p-6 shadow-suave">
+        @csrf
+        <div class="grid gap-4 md:grid-cols-2">
+            <label class="text-sm"><span class="mb-1 block font-medium">Nome</span>
+                <input name="nome" required maxlength="120" value="{{ old('nome') }}" class="{{ $campo }}"></label>
+            <label class="text-sm"><span class="mb-1 block font-medium">Gatilho</span>
+                <select name="gatilho" class="{{ $campo }}">
+                    @foreach ($gatilhos as $valor => $rotulo)
+                        <option value="{{ $valor }}">{{ $rotulo }}</option>
+                    @endforeach
+                </select></label>
+            <label class="text-sm"><span class="mb-1 block font-medium">Antecedência (horas)</span>
+                <input name="antecedencia_horas" type="number" min="1" max="720" required value="{{ old('antecedencia_horas', 24) }}" class="{{ $campo }}"></label>
+            <label class="flex items-end gap-2 text-sm pb-2"><input type="checkbox" name="ativo" value="1" class="accent-acento-forte"> Ligado</label>
+        </div>
+        <label class="block text-sm"><span class="mb-1 block font-medium">Assunto</span>
+            <input name="assunto" required maxlength="255" value="{{ old('assunto') }}" class="{{ $campo }}"></label>
+        <label class="block text-sm"><span class="mb-1 block font-medium">Texto</span>
+            <textarea name="corpo" required rows="5" maxlength="5000" class="{{ $campo }} rounded-card">{{ old('corpo') }}</textarea></label>
+        <button type="submit" class="rounded-pill bg-acento px-5 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Criar modelo</button>
+    </form>
 </x-layouts.app>

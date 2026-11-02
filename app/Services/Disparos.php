@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\DisparoConfiguracao;
+use App\Models\DisparoModelo;
 
 /**
  * Catálogo dos e-mails automáticos e leitura da configuração de cada tipo.
@@ -29,7 +30,12 @@ class Disparos
         '{hora}' => 'Hora do compromisso',
         '{detalhe}' => 'Processo, local e demais dados do compromisso',
         '{motivo}' => 'Motivo da falha de envio',
+        '{valor}' => 'Valor do lançamento em aberto (cobrança)',
+        '{vencimento}' => 'Data de vencimento do lançamento (cobrança)',
+        '{descricao}' => 'Descrição do lançamento (cobrança)',
     ];
+
+    public const PREFIXO_MODELO = 'modelo:';
 
     /**
      * @return array<string, array{rotulo: string, descricao: string, grupo: string, editavel_destinatarios: bool, destinatarios: list<string>, antecedencia_horas: ?int, ativo_padrao: bool, assunto: string, corpo: string}>
@@ -95,6 +101,18 @@ class Disparos
      */
     public static function configuracao(string $tipo): array
     {
+        if (self::ehModelo($tipo)) {
+            $modelo = DisparoModelo::query()->find(self::idDoModelo($tipo));
+
+            return [
+                'ativo' => (bool) $modelo?->ativo,
+                'destinatarios' => ['cliente'],
+                'antecedencia_horas' => $modelo?->antecedencia_horas ?? 24,
+                'assunto' => $modelo?->assunto ?? '',
+                'corpo' => $modelo?->corpo ?? '',
+            ];
+        }
+
         $padrao = self::catalogo()[$tipo] ?? throw new \InvalidArgumentException("Tipo de disparo desconhecido: {$tipo}");
         $salva = DisparoConfiguracao::query()->where('tipo', $tipo)->first();
 
@@ -105,6 +123,16 @@ class Disparos
             'assunto' => $salva?->assunto ?? $padrao['assunto'],
             'corpo' => $salva?->corpo ?? $padrao['corpo'],
         ];
+    }
+
+    public static function ehModelo(string $tipo): bool
+    {
+        return str_starts_with($tipo, self::PREFIXO_MODELO);
+    }
+
+    public static function idDoModelo(string $tipo): int
+    {
+        return (int) substr($tipo, strlen(self::PREFIXO_MODELO));
     }
 
     public static function ativo(string $tipo): bool

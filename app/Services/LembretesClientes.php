@@ -5,10 +5,14 @@ namespace App\Services;
 use App\Enums\Perfil;
 use App\Enums\SituacaoAudiencia;
 use App\Enums\SituacaoEvento;
+use App\Enums\SituacaoLancamento;
+use App\Enums\TipoLancamento;
 use App\Mail\CopiaNotificacao;
 use App\Models\Audiencia;
 use App\Models\Contato;
+use App\Models\DisparoModelo;
 use App\Models\Evento;
+use App\Models\Lancamento;
 use App\Models\LembreteEnviado;
 use App\Models\User;
 use App\Notifications\Aviso;
@@ -46,7 +50,7 @@ class LembretesClientes
 
         $enviados = 0;
 
-        foreach ($this->compromissos(now(), now()->addHours(self::JANELA_MAXIMA_HORAS)) as $compromisso) {
+        foreach ($this->todosOsCompromissos() as $compromisso) {
             $configuracao = Disparos::configuracao($compromisso['disparo']);
 
             if (! $configuracao['ativo'] || $compromisso['inicio']->gt(now()->addHours((int) $configuracao['antecedencia_horas']))) {
@@ -224,12 +228,84 @@ class LembretesClientes
             'hora' => $compromisso['inicio']->format('H:i'),
             'detalhe' => $compromisso['detalhe'],
             'motivo' => '',
+            'valor' => (string) ($compromisso['valor'] ?? ''),
+            'vencimento' => (string) ($compromisso['vencimento'] ?? ''),
+            'descricao' => (string) ($compromisso['descricao'] ?? ''),
         ];
     }
 
     /**
      * @return Collection<int, array<string, mixed>>
      */
+    /**
+     * Lembretes padrão (audiência, evento, atendimento), modelos próprios por data e cobranças em aberto.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function todosOsCompromissos(): Collection
+    {
+        $base = $this->compromissos(now(), now()->addHours(self::JANELA_MAXIMA_HORAS));
+        $modelos = DisparoModelo::query()->where('ativo', true)->get();
+        $todos = $base->map(fn (array $compromisso): array => array_merge($compromisso, ['disparo' => $compromisso['padrao']]));
+
+        foreach ($modelos as $modelo) {
+            $chave = Disparos::PREFIXO_MODELO.$modelo->id;
+
+            if ($modelo->gatilho === DisparoModelo::GATILHO_COBRANCA) {
+                $todos = $todos->merge($this->cobrancas($chave));
+
+                continue;
+            }
+
+            $todos = $todos->merge(
+                $base->filter(fn (array $compromisso): bool => $compromisso['padrao_gatilho'] === $modelo->gatilho)
+                    ->map(fn (array $compromisso): array => array_merge($compromisso, ['disparo' => $chave, 'tipo' => $chave])),
+            );
+        }
+
+        return $todos->values();
+    }
+
+    /**
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function cobrancas(string $chave): Collection
+    {
+        return Lancamento::query()
+            ->where('tipo', TipoLancamento::Receita->value)
+            ->whereIn('situacao', [SituacaoLancamento::Previsto->value, SituacaoLancamento::Atrasado->value])
+            ->whereNotNull('data_vencimento')
+            ->where('data_vencimento', '<=', now()->addHours(self::JANELA_MAXIMA_HORAS))
+            ->with(['processo.contatos', 'caso.contatos'])
+            ->get()
+            ->map(fn (Lancamento $lancamento): array => $this->montarCobranca($lancamento, $chave));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function montarCobranca(Lancamento $lancamento, string $chave): array
+    {
+        $vencimento = $lancamento->data_vencimento->copy()->startOfDay();
+
+        return [
+            'tipo' => $chave,
+            'disparo' => $chave,
+            'padrao' => null,
+            'padrao_gatilho' => DisparoModelo::GATILHO_COBRANCA,
+            'registro_id' => $lancamento->id,
+            'inicio' => $vencimento,
+            'contatos' => $this->clientes(collect([$lancamento->processo, $lancamento->caso])),
+            'responsaveis' => collect(),
+            'rotulo' => 'cobrança',
+            'detalhe' => trim(($lancamento->descricao ? $lancamento->descricao.'.' : '').' Valor: R$ '.number_format((float) $lancamento->valor, 2, ',', '.').'.'),
+            'link' => null,
+            'valor' => 'R$ '.number_format((float) $lancamento->valor, 2, ',', '.'),
+            'vencimento' => $vencimento->format('d/m/Y'),
+            'descricao' => (string) $lancamento->descricao,
+        ];
+    }
+
     private function compromissos(Carbon $inicio, Carbon $fim): Collection
     {
         $compromissos = collect();
@@ -258,6 +334,26 @@ class LembretesClientes
      */
     private function compromissoDe(string $tipo, int $registroId): ?array
     {
+        if (Disparos::ehModelo($tipo)) {
+            $modelo = DisparoModelo::query()->find(Disparos::idDoModelo($tipo));
+
+            if ($modelo === null) {
+                return null;
+            }
+
+            if ($modelo->gatilho === DisparoModelo::GATILHO_COBRANCA) {
+                $lancamento = Lancamento::query()->find($registroId);
+
+                return $lancamento ? $this->montarCobranca($lancamento, $tipo) : null;
+            }
+
+            $base = $modelo->gatilho === DisparoModelo::GATILHO_AUDIENCIA
+                ? (($audiencia = Audiencia::query()->find($registroId)) ? $this->montarAudiencia($audiencia) : null)
+                : (($evento = Evento::query()->find($registroId)) ? $this->montarEvento($evento) : null);
+
+            return $base ? array_merge($base, ['disparo' => $tipo, 'tipo' => $tipo]) : null;
+        }
+
         if ($tipo === 'audiencia') {
             $audiencia = Audiencia::query()->find($registroId);
 
@@ -280,6 +376,8 @@ class LembretesClientes
         return [
             'tipo' => 'audiencia',
             'disparo' => Disparos::LEMBRETE_AUDIENCIA,
+            'padrao' => Disparos::LEMBRETE_AUDIENCIA,
+            'padrao_gatilho' => DisparoModelo::GATILHO_AUDIENCIA,
             'registro_id' => $audiencia->id,
             'inicio' => $audiencia->data_hora,
             'contatos' => $this->clientes(collect([$audiencia->processo, $audiencia->caso])),
@@ -301,6 +399,8 @@ class LembretesClientes
         return [
             'tipo' => $doAtendimento ? 'atendimento' : 'evento',
             'disparo' => $doAtendimento ? Disparos::LEMBRETE_ATENDIMENTO : Disparos::LEMBRETE_EVENTO,
+            'padrao' => $doAtendimento ? Disparos::LEMBRETE_ATENDIMENTO : Disparos::LEMBRETE_EVENTO,
+            'padrao_gatilho' => $doAtendimento ? DisparoModelo::GATILHO_ATENDIMENTO : DisparoModelo::GATILHO_EVENTO,
             'registro_id' => $evento->id,
             'inicio' => $evento->inicio,
             'contatos' => $doAtendimento
