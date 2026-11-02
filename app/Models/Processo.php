@@ -111,7 +111,7 @@ class Processo extends Model
         static::saving(function (Processo $processo): void {
             $processo->tipo ??= TipoProcesso::Judicial;
 
-            if ($processo->tipo === TipoProcesso::Judicial && ! NumeroCnj::valido($processo->numero_cnj)) {
+            if ($processo->tipo === TipoProcesso::Judicial && ! NumeroCnj::valido($processo->numero_cnj) && ! $processo->aguardaNumeroCnj()) {
                 throw NumeroCnjInvalidoException::para($processo->numero_cnj);
             }
         });
@@ -182,6 +182,15 @@ class Processo extends Model
 
             return $digitos === '' ? null : $digitos;
         });
+    }
+
+    /**
+     * Recurso autuado em apartado que chegou do Astrea sem número CNJ próprio:
+     * fica com o número do Astrea em numero_externo até o CNJ real ser conhecido (Resolução CNJ 65/2008).
+     */
+    public function aguardaNumeroCnj(): bool
+    {
+        return $this->tipo === TipoProcesso::Judicial && blank($this->numero_cnj) && filled($this->numero_externo);
     }
 
     public function numeroCnjFormatado(): ?string

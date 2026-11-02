@@ -102,6 +102,33 @@ class ImportadorAstreaTest extends TestCase
         $this->assertSame(['recurso', 'desdobramento'], $tipos);
     }
 
+    public function test_recurso_com_o_mesmo_cnj_do_pai_vira_processo_proprio_sem_cnj(): void
+    {
+        Queue::fake();
+        $base = [
+            'Titulo' => 'Cobrança', 'Clientes' => '', 'Qualificações dos clientes' => '', 'Cliente principal' => '', 'Responsável' => '',
+            'Pasta' => 'N1', 'Tipo' => 'Processo', 'Status' => 'Ativo', 'Valor' => '', 'Instância' => '1', 'Contatos das partes' => '',
+            'Qualificações das partes' => '', 'Parte principal' => '', 'Usuários' => '', 'Acesso' => 'Público', 'Quem criou' => '',
+            'Tipo de ação' => '', 'Número do processo' => '', 'Nome da Vara' => '', 'Data de distribuição' => '', 'Data de criação' => '',
+            'Etiquetas' => '', 'Descrição' => '', 'Observação' => '', 'Decisão da Ficha do Processo' => '', 'Apenso à' => '', 'Processo Pai Id' => '',
+        ];
+        $cnj = $this->cnj('0001234', '20248190068');
+
+        $total = $this->backup('BACKUP_TOTAL_3_2026-10-27', ['Processos.csv' => [
+            [...$base, 'Código' => 'P1', 'Número do processo' => NumeroCnj::formatar($cnj)],
+            [...$base, 'Código' => 'P2', 'Tipo' => 'Recurso', 'Número do processo' => NumeroCnj::formatar($cnj), 'Processo Pai Id' => 'P1'],
+        ]]);
+
+        app(ImportadorAstrea::class)->importar([$total]);
+
+        $this->assertSame(2, Processo::query()->count());
+        $principal = Processo::query()->where('numero_cnj', $cnj)->firstOrFail();
+        $recurso = Processo::query()->whereNull('numero_cnj')->firstOrFail();
+        $this->assertSame($cnj, $recurso->numero_externo);
+        $this->assertSame(TipoProcesso::Judicial, $recurso->tipo);
+        $this->assertSame('recurso', ProcessoVinculo::query()->where('processo_principal_id', $principal->id)->where('processo_id', $recurso->id)->firstOrFail()->tipo->value);
+    }
+
     private function cnj(string $sequencial, string $resto): string
     {
         return $sequencial.NumeroCnj::digitoVerificador($sequencial.'00'.$resto).$resto;

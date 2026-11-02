@@ -437,11 +437,17 @@ class ImportadorAstrea
         $valido = $numero !== null && NumeroCnj::valido($numero);
         $existente = $this->achar('processo', $linha['Código']);
 
+        // Recurso autuado em apartado tem processo próprio (Resolução CNJ 65/2008). Se o Astrea repete o
+        // número do pai, ele fica sem CNJ e guarda o número em numero_externo, até o número real ser conhecido.
+        $recursoComMesmoNumero = false;
+
         // Mesmo número CNJ em dois registros do Astrea: vira um processo só (D09).
         if (! $existente instanceof Processo && $valido) {
             $mesmoNumero = Processo::withTrashed()->where('numero_cnj', $numero)->first();
 
-            if ($mesmoNumero !== null) {
+            if ($mesmoNumero !== null && $linha['Tipo'] === 'Recurso') {
+                $recursoComMesmoNumero = true;
+            } elseif ($mesmoNumero !== null) {
                 $this->registrar('processo', $linha['Código'], $mesmoNumero, ['fundido' => true, 'pasta' => $linha['Pasta']]);
                 $this->contar('processos com CNJ repetido (unidos)');
                 $this->avisar("CNJ {$linha['Número do processo']} aparece mais de uma vez no Astrea; unido ao processo já importado".(filled($linha['Pasta']) ? " (pasta {$linha['Pasta']})." : '.'));
@@ -460,8 +466,9 @@ class ImportadorAstrea
 
         $dados = [
             'tipo' => $valido ? TipoProcesso::Judicial : TipoProcesso::Extrajudicial,
-            'numero_cnj' => $valido ? $numero : null,
-            'tribunal' => $valido ? $this->tribunal($numero) : null,
+            'numero_cnj' => $valido && ! $recursoComMesmoNumero ? $numero : null,
+            'numero_externo' => $recursoComMesmoNumero ? $numero : null,
+            'tribunal' => $valido && ! $recursoComMesmoNumero ? $this->tribunal($numero) : null,
             'orgao_julgador' => $this->texto($this->varas[$linha['Nome da Vara']] ?? $linha['Nome da Vara'], 255),
             'instancia' => match (trim($linha['Instância'])) {
                 '1' => InstanciaProcesso::PrimeiroGrau,
