@@ -60,7 +60,7 @@
             · Saldo: <span class="font-semibold text-titulo">{{ $real($totalReceitas - $totalDespesas) }}</span>
         </p>
         <div class="flex items-center gap-2 text-sm print:hidden">
-            <a href="{{ request()->fullUrlWithQuery(['formato' => 'csv', 'page' => null]) }}" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave">Exportar CSV</a>
+            <x-exportar :imprimir="false" />
             <button type="button" onclick="window.print()" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave">Imprimir</button>
         </div>
     </div>

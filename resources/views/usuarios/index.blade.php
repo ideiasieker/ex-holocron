@@ -1,4 +1,5 @@
 <x-layouts.app titulo="Usuários">
+    <div class="mb-4 flex justify-end"><x-exportar /></div>
     @php $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none'; @endphp
 
     @if ($errors->any())

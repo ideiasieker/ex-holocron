@@ -4,6 +4,7 @@
 @endphp
 
 <x-layouts.app titulo="Timesheet">
+    <div class="mb-4 flex justify-end"><x-exportar /></div>
     @if ($errors->any())
         <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $errors->first() }}</p>
     @endif

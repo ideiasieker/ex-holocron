@@ -16,15 +16,19 @@ use App\Models\User;
 use App\Services\Atendimentos;
 use App\Services\MeetAtendimento;
 use App\Support\DiasUteis;
+use App\Support\Exportacao;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Atendimento: lista, registro e ficha (núcleo D-77 a D-89; especificação 8.1).
@@ -33,7 +37,7 @@ class AtendimentoController extends Controller
 {
     public function __construct(private Atendimentos $atendimentos) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|Response|BinaryFileResponse|StreamedResponse
     {
         $filtros = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
@@ -45,11 +49,12 @@ class AtendimentoController extends Controller
             'ate' => ['nullable', 'date', 'after_or_equal:de'],
             'por_pagina' => ['nullable', 'in:10,25,50,100'],
             'etiqueta' => ['nullable', 'integer'],
+            'formato' => ['nullable', 'in:'.implode(',', Exportacao::FORMATOS)],
         ]);
 
         $termo = trim((string) ($filtros['q'] ?? ''));
 
-        $atendimentos = Atendimento::query()
+        $consulta = Atendimento::query()
             ->with(['contatos', 'responsaveis', 'area', 'propostas', 'etiquetas'])
             ->when($filtros['etiqueta'] ?? null, fn (Builder $consulta, $etiqueta) => $consulta->comEtiqueta((int) $etiqueta))
             ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->where(fn (Builder $busca) => $busca
@@ -66,9 +71,22 @@ class AtendimentoController extends Controller
             ->when(filled($filtros['de'] ?? null), fn (Builder $consulta) => $consulta->whereDate('realizado_em', '>=', $filtros['de']))
             ->when(filled($filtros['ate'] ?? null), fn (Builder $consulta) => $consulta->whereDate('realizado_em', '<=', $filtros['ate']))
             ->orderByDesc('realizado_em')
-            ->orderByDesc('id')
-            ->paginate((int) ($filtros['por_pagina'] ?? 25))
-            ->withQueryString();
+            ->orderByDesc('id');
+
+        if (($formato = Exportacao::formato($request)) !== null) {
+            $linhas = $consulta->get()->map(fn (Atendimento $atendimento): array => [
+                $atendimento->realizado_em?->format('d/m/Y H:i'),
+                $atendimento->contatoPrincipal()?->nome,
+                $atendimento->descricao,
+                $atendimento->modalidade?->rotulo(),
+                $atendimento->responsaveis->pluck('name')->implode(', '),
+                $atendimento->resultado?->rotulo() ?? 'Sem resultado',
+            ])->all();
+
+            return Exportacao::responder($formato, 'atendimentos-'.now()->format('Y-m-d-His'), 'Atendimentos', ['Data', 'Contato', 'Assunto', 'Modalidade', 'Responsáveis', 'Resultado'], $linhas);
+        }
+
+        $atendimentos = $consulta->paginate((int) ($filtros['por_pagina'] ?? 25))->withQueryString();
 
         return view('atendimentos.index', [
             'atendimentos' => $atendimentos,

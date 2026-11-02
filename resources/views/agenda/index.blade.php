@@ -12,6 +12,7 @@
 @endphp
 
 <x-layouts.app titulo="Agenda">
+    <div class="mb-4 flex justify-end"><x-exportar /></div>
     <div class="mb-4 flex flex-wrap items-center gap-3">
         <nav class="flex flex-wrap gap-2" aria-label="Exibição">
             @foreach ($modos as $chave => $rotulo)

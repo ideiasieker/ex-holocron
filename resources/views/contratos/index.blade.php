@@ -1,4 +1,5 @@
 <x-layouts.app titulo="Gerador">
+    <div class="mb-4 flex justify-end"><x-exportar /></div>
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p class="text-sm text-texto-secundario">{{ $contratos->total() }} {{ $contratos->total() === 1 ? 'documento' : 'documentos' }}</p>
         @can('financeiro.criar')

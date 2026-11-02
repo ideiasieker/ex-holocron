@@ -160,7 +160,7 @@
                         @endforeach
                     </select>
                 </form>
-                <a href="{{ request()->fullUrlWithQuery(['formato' => 'csv', 'page' => null]) }}" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave">Exportar CSV</a>
+            <x-exportar :imprimir="false" />
                 <button type="button" @click="window.print()" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave">Imprimir</button>
             </div>
         </div>

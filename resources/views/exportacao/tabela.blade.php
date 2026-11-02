@@ -21,7 +21,9 @@
 </head>
 <body>
     <h1>{{ $titulo }}</h1>
-    <p class="periodo">Período: {{ $de->format('d/m/Y') }} a {{ $ate->format('d/m/Y') }}</p>
+    @if ($periodo)
+        <p class="periodo">{{ $periodo }}</p>
+    @endif
     <table>
         <thead>
             <tr>
@@ -36,7 +38,7 @@
                     @endforeach
                 </tr>
             @empty
-                <tr><td colspan="{{ count($colunas) }}">Nada no período.</td></tr>
+                <tr><td colspan="{{ count($colunas) }}">Nada para exibir.</td></tr>
             @endforelse
         </tbody>
     </table>

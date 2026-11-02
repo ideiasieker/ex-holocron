@@ -17,15 +17,18 @@ use App\Models\User;
 use App\Services\Auditoria;
 use App\Services\Publicacoes;
 use App\Support\CpfCnpj;
+use App\Support\Exportacao;
 use App\Support\NumeroCnj;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use LogicException;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -37,7 +40,7 @@ class PublicacaoController extends Controller
 {
     public function __construct(private Publicacoes $publicacoes) {}
 
-    public function index(Request $request, Auditoria $auditoria): View|StreamedResponse
+    public function index(Request $request, Auditoria $auditoria): View|Response|StreamedResponse|BinaryFileResponse
     {
         $filtros = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
@@ -50,7 +53,7 @@ class PublicacaoController extends Controller
             'tribunal' => ['nullable', 'string', 'max:30'],
             'oab' => ['nullable', 'array'],
             'oab.*' => ['string', 'max:20'],
-            'formato' => ['nullable', 'in:csv'],
+            'formato' => ['nullable', 'in:'.implode(',', Exportacao::FORMATOS)],
             'etiqueta' => ['nullable', 'integer'],
         ]);
 
@@ -62,10 +65,10 @@ class PublicacaoController extends Controller
             ->orderByDesc('id');
 
         // Exportação com os filtros aplicados (D-109). Fica na auditoria.
-        if (($filtros['formato'] ?? null) === 'csv') {
+        if (Exportacao::formato($request) !== null) {
             $auditoria->registrar(acao: AcaoAuditoria::Exportar, entidade: 'publicacoes', dadosDepois: ['filtros' => $filtros]);
 
-            return $this->exportar($consulta);
+            return $this->exportar(Exportacao::formato($request), $consulta);
         }
 
         // Indicadores do dia (D-111), sem os filtros.
@@ -282,29 +285,19 @@ class PublicacaoController extends Controller
     /**
      * @param  Builder<Publicacao>  $consulta
      */
-    private function exportar(Builder $consulta): StreamedResponse
+    private function exportar(string $formato, Builder $consulta): Response|StreamedResponse|BinaryFileResponse
     {
-        return response()->streamDownload(function () use ($consulta): void {
-            $saida = fopen('php://output', 'w');
-            fwrite($saida, "\xEF\xBB\xBF");
-            fputcsv($saida, ['Disponibilização', 'Tribunal', 'Órgão', 'Tipo', 'Processo', 'Situação', 'Conteúdo'], ';');
+        $linhas = $consulta->get()->map(fn (Publicacao $publicacao): array => [
+            $publicacao->data_disponibilizacao?->format('d/m/Y'),
+            $publicacao->tribunal,
+            $publicacao->orgao,
+            $publicacao->tipo_ato,
+            $publicacao->processo?->numeroCnjFormatado() ?? NumeroCnj::formatar($publicacao->numero_processo_bruto) ?? $publicacao->numero_processo_bruto,
+            $publicacao->situacao->rotulo(),
+            $publicacao->conteudo,
+        ])->all();
 
-            $consulta->chunk(500, function ($publicacoes) use ($saida): void {
-                foreach ($publicacoes as $publicacao) {
-                    fputcsv($saida, [
-                        $publicacao->data_disponibilizacao?->format('d/m/Y'),
-                        $publicacao->tribunal,
-                        $publicacao->orgao,
-                        $publicacao->tipo_ato,
-                        $publicacao->processo?->numeroCnjFormatado() ?? NumeroCnj::formatar($publicacao->numero_processo_bruto) ?? $publicacao->numero_processo_bruto,
-                        $publicacao->situacao->rotulo(),
-                        $publicacao->conteudo,
-                    ], ';');
-                }
-            });
-
-            fclose($saida);
-        }, 'publicacoes-'.now()->format('Y-m-d-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        return Exportacao::responder($formato, 'publicacoes-'.now()->format('Y-m-d-His'), 'Publicações', ['Disponibilização', 'Tribunal', 'Órgão', 'Tipo', 'Processo', 'Situação', 'Conteúdo'], $linhas);
     }
 
     /**

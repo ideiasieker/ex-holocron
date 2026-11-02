@@ -20,17 +20,20 @@ use App\Services\BloqueiosHonorario;
 use App\Services\Financeiro;
 use App\Services\RegrasRateio;
 use App\Support\Dinheiro;
+use App\Support\Exportacao;
 use App\Support\Periodo;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use LogicException;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -45,7 +48,7 @@ class FinanceiroController extends Controller
 
     // ---------------------------------------------------------------- Lançamentos
 
-    public function lancamentos(Request $request): View
+    public function lancamentos(Request $request): View|Response|StreamedResponse|BinaryFileResponse
     {
         $filtros = $request->validate([
             'modo' => ['nullable', 'in:lista,dia,semana,mes,ano'],
@@ -53,6 +56,7 @@ class FinanceiroController extends Controller
             'de' => ['nullable', 'date'],
             'ate' => ['nullable', 'date', 'after_or_equal:de'],
             'tipo' => ['nullable', Rule::enum(TipoLancamento::class)],
+            'formato' => ['nullable', 'in:'.implode(',', Exportacao::FORMATOS)],
             'situacao' => ['nullable', 'array'],
             'situacao.*' => ['in:pago,a_pagar,vencido'],
             'caixa' => ['nullable', 'array'],
@@ -80,9 +84,23 @@ class FinanceiroController extends Controller
             ->when(filled($filtros['caixa'] ?? null), fn ($consulta) => $consulta->whereIn('caixa_id', $filtros['caixa']))
             ->when(mb_strlen(trim($filtros['q'] ?? '')) >= 2, fn ($consulta) => $consulta->where('descricao', 'like', '%'.trim($filtros['q']).'%'))
             ->orderByDesc('data_competencia')
-            ->orderByDesc('id')
-            ->paginate(50)
-            ->withQueryString();
+            ->orderByDesc('id');
+
+        if (($formato = Exportacao::formato($request)) !== null) {
+            $linhas = $lancamentos->get()->map(fn (Lancamento $lancamento): array => [
+                $lancamento->data_competencia?->format('d/m/Y'),
+                $lancamento->descricao,
+                $lancamento->tipo->rotulo(),
+                $lancamento->contato?->nome,
+                $lancamento->processo?->numeroCnjFormatado() ?? $lancamento->processo?->codigo_pasta,
+                $lancamento->situacao->rotulo(),
+                (float) $lancamento->valor,
+            ])->all();
+
+            return Exportacao::responder($formato, 'lancamentos-'.now()->format('Y-m-d-His'), 'Lançamentos', ['Competência', 'Descrição', 'Tipo', 'Contato', 'Processo', 'Situação', 'Valor'], $linhas);
+        }
+
+        $lancamentos = $lancamentos->paginate(50)->withQueryString();
 
         $totais = Lancamento::query()
             ->whereBetween('data_competencia', [$periodo['de']->copy()->startOfDay(), $periodo['ate']->copy()->endOfDay()])
@@ -321,7 +339,7 @@ class FinanceiroController extends Controller
      * Livro caixa: todos os lançamentos, em ordem de data, com busca por qualquer campo relevante
      * (texto, nome e CPF/CNPJ do contato, número CNJ, pasta, caso, valor e datas).
      */
-    public function livroCaixa(Request $request): View|StreamedResponse
+    public function livroCaixa(Request $request): View|Response|StreamedResponse|BinaryFileResponse
     {
         $filtros = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
@@ -330,7 +348,7 @@ class FinanceiroController extends Controller
             'tipo' => ['nullable', 'in:receita,despesa'],
             'situacao' => ['nullable', 'in:'.collect(SituacaoLancamento::cases())->pluck('value')->implode(',')],
             'por_pagina' => ['nullable', 'in:10,25,50,100'],
-            'formato' => ['nullable', 'in:csv'],
+            'formato' => ['nullable', 'in:'.implode(',', Exportacao::FORMATOS)],
         ]);
 
         $termo = trim((string) ($filtros['q'] ?? ''));
@@ -371,26 +389,20 @@ class FinanceiroController extends Controller
         $pagos = (clone $consulta)->where('situacao', SituacaoLancamento::Pago);
 
         // Exportação com os mesmos filtros e a mesma ordem, sem paginação.
-        if (($filtros['formato'] ?? null) === 'csv') {
-            return response()->streamDownload(function () use ($consulta): void {
-                $saida = fopen('php://output', 'w');
-                fwrite($saida, "\xEF\xBB\xBF");
-                fputcsv($saida, ['Data', 'Descrição', 'Tipo', 'Contato', 'CPF/CNPJ', 'Processo', 'Caso', 'Situação', 'Valor'], ';');
+        if (Exportacao::formato($request) !== null) {
+            $linhas = $consulta->get()->map(fn (Lancamento $lancamento): array => [
+                ($lancamento->data_pagamento ?? $lancamento->data_vencimento ?? $lancamento->data_competencia)?->format('d/m/Y'),
+                $lancamento->descricao,
+                $lancamento->tipo->rotulo(),
+                $lancamento->contato?->nome,
+                $lancamento->contato?->cpfCnpjFormatado(),
+                $lancamento->processo?->numeroCnjFormatado() ?? $lancamento->processo?->codigo_pasta,
+                $lancamento->caso?->descricao,
+                $lancamento->situacao->rotulo(),
+                (float) $lancamento->valor,
+            ])->all();
 
-                foreach ($consulta->get() as $lancamento) {
-                    fputcsv($saida, [
-                        ($lancamento->data_pagamento ?? $lancamento->data_vencimento ?? $lancamento->data_competencia)?->format('d/m/Y'),
-                        $lancamento->descricao,
-                        $lancamento->tipo->rotulo(),
-                        $lancamento->contato?->nome,
-                        $lancamento->contato?->cpfCnpjFormatado(),
-                        $lancamento->processo?->numeroCnjFormatado() ?? $lancamento->processo?->codigo_pasta,
-                        $lancamento->caso?->descricao,
-                        $lancamento->situacao->rotulo(),
-                        number_format((float) $lancamento->valor, 2, ',', ''),
-                    ], ';');
-                }
-            }, 'livro-caixa-'.now()->format('Y-m-d-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+            return Exportacao::responder(Exportacao::formato($request), 'livro-caixa-'.now()->format('Y-m-d-His'), 'Livro caixa', ['Data', 'Descrição', 'Tipo', 'Contato', 'CPF/CNPJ', 'Processo', 'Caso', 'Situação', 'Valor'], $linhas);
         }
 
         return view('financeiro.livro-caixa', [

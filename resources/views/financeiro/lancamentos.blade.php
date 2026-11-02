@@ -1,6 +1,7 @@
 @php $real = fn ($valor): string => 'R$ '.number_format((float) $valor, 2, ',', '.'); @endphp
 
 <x-layouts.app titulo="Lançamentos">
+    <div class="mb-4 flex justify-end"><x-exportar /></div>
     <div class="mb-4 flex flex-wrap items-end gap-3">
         <form method="GET" action="{{ route('financeiro.lancamentos') }}" class="flex flex-wrap items-end gap-3" x-data>
             @foreach (['modo', 'data', 'de', 'ate'] as $campo)

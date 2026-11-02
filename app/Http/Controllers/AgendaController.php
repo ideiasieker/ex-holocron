@@ -6,10 +6,14 @@ use App\Models\Equipe;
 use App\Models\Etiqueta;
 use App\Models\User;
 use App\Services\Agenda;
+use App\Support\Exportacao;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Agenda em lista, dia, semana e mês, com filtros de tipo, pessoa ou equipe
@@ -17,10 +21,11 @@ use Illuminate\View\View;
  */
 class AgendaController extends Controller
 {
-    public function __invoke(Request $request, Agenda $agenda): View
+    public function __invoke(Request $request, Agenda $agenda): View|Response|StreamedResponse|BinaryFileResponse
     {
         $filtros = $request->validate([
             'modo' => ['nullable', 'in:lista,dia,semana,mes,ano,periodo'],
+            'formato' => ['nullable', 'in:'.implode(',', Exportacao::FORMATOS)],
             'data' => ['nullable', 'date'],
             // Período escolhido: até um ano.
             'de' => ['nullable', 'date'],
@@ -82,6 +87,18 @@ class AgendaController extends Controller
         $agenda->comEtiqueta(isset($filtros['etiqueta']) ? (int) $filtros['etiqueta'] : null);
         $agenda->criadoPor(isset($filtros['criado_por']) ? (int) $filtros['criado_por'] : null);
         $itens = $agenda->itens($usuario, $de, $ate, $tipos, $pessoas, (string) ($filtros['q'] ?? ''), $status);
+
+        if (($formato = Exportacao::formato($request)) !== null) {
+            $linhas = $itens->map(fn (array $item): array => [
+                $item['inicio']->format('d/m/Y H:i'),
+                Agenda::TIPOS[$item['tipo']] ?? $item['tipo'],
+                $item['titulo'],
+                $item['detalhe'] ?? '',
+                $item['situacao'] ?? '',
+            ])->values()->all();
+
+            return Exportacao::responder($formato, 'agenda-'.$de->format('Y-m-d').'-a-'.$ate->format('Y-m-d'), 'Agenda', ['Data e hora', 'Tipo', 'Título', 'Detalhe', 'Situação'], $linhas, 'Período: '.$de->format('d/m/Y').' a '.$ate->format('d/m/Y'));
+        }
 
         return view('agenda.index', [
             'modo' => $modo,

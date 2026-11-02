@@ -3,6 +3,7 @@
 @endphp
 
 <x-layouts.app titulo="Casos">
+    <div class="mb-4 flex justify-end"><x-exportar /></div>
     <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
         <p class="max-w-2xl text-texto-secundario">
             Trabalho jurídico antes do processo. Nasce do aceite de uma proposta no atendimento ou é aberto direto, e pode virar processo.

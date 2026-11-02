@@ -5,13 +5,17 @@ namespace App\Http\Controllers;
 use App\Enums\Perfil;
 use App\Models\User;
 use App\Services\FichaDoUsuario;
+use App\Support\Exportacao;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password as RegraSenha;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Configurações › Usuários (E1). O administrador cria, edita, ativa e
@@ -25,27 +29,40 @@ class UsuarioController extends Controller
     /**
      * Lista em ordem alfabética, com busca por nome ou e-mail, função e situação do 2FA.
      */
-    public function index(Request $request): View
+    public function index(Request $request): View|Response|StreamedResponse|BinaryFileResponse
     {
         $filtros = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'perfil' => ['nullable', Rule::enum(Perfil::class)],
             'dois_fatores' => ['nullable', 'in:ativo,pendente,dispensado'],
+            'formato' => ['nullable', 'in:'.implode(',', Exportacao::FORMATOS)],
         ]);
 
         $termo = trim((string) ($filtros['q'] ?? ''));
         $like = '%'.addcslashes($termo, '%_\\').'%';
 
-        $usuarios = User::query()
+        $consulta = User::query()
             ->when(mb_strlen($termo) >= 2, fn ($consulta) => $consulta->where(fn ($busca) => $busca->pesquisar($termo)->orWhere('email', 'like', $like)))
             ->when(filled($filtros['perfil'] ?? null), fn ($consulta) => $consulta->where('perfil', $filtros['perfil']))
             ->when(($filtros['dois_fatores'] ?? null) === 'dispensado', fn ($consulta) => $consulta->where('dois_fatores_dispensado', true))
             ->when(($filtros['dois_fatores'] ?? null) === 'ativo', fn ($consulta) => $consulta->where('dois_fatores_dispensado', false)->whereNotNull('dois_fatores_confirmado_em'))
             ->when(($filtros['dois_fatores'] ?? null) === 'pendente', fn ($consulta) => $consulta->where('dois_fatores_dispensado', false)->whereNull('dois_fatores_confirmado_em'))
             ->orderBy('name')
-            ->orderBy('id')
-            ->paginate(50)
-            ->withQueryString();
+            ->orderBy('id');
+
+        if (($formato = Exportacao::formato($request)) !== null) {
+            $linhas = $consulta->get()->map(fn (User $usuario): array => [
+                $usuario->name,
+                $usuario->email,
+                $usuario->dois_fatores_dispensado ? 'Dispensado' : ($usuario->dois_fatores_confirmado_em ? 'Ativo' : 'Pendente'),
+                $usuario->perfil?->rotulo(),
+                $usuario->ativo ? 'Ativo' : 'Inativo',
+            ])->all();
+
+            return Exportacao::responder($formato, 'usuarios-'.now()->format('Y-m-d-His'), 'Usuários', ['Nome', 'E-mail', '2FA', 'Função', 'Situação'], $linhas);
+        }
+
+        $usuarios = $consulta->paginate(50)->withQueryString();
 
         return view('usuarios.index', [
             'usuarios' => $usuarios,

@@ -10,12 +10,16 @@ use App\Models\ModeloDocumento;
 use App\Models\Processo;
 use App\Services\Contratos;
 use App\Services\GeracaoDocumento;
+use App\Support\Exportacao;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use LogicException;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Contratos e procurações: cadastro do plano de pagamento e registro da assinatura, que gera os lançamentos.
@@ -24,10 +28,24 @@ class ContratoController extends Controller
 {
     public function __construct(private Contratos $contratos) {}
 
-    public function index(): View
+    public function index(Request $request): View|Response|StreamedResponse|BinaryFileResponse
     {
+        $consulta = Contrato::query()->with('contato:id,nome')->latest('id');
+
+        if (($formato = Exportacao::formato($request)) !== null) {
+            $linhas = $consulta->get()->map(fn (Contrato $contrato): array => [
+                $contrato->contato?->nome,
+                $contrato->tipo === 'procuracao' ? 'Procuração' : 'Contrato',
+                $contrato->valor_inicial !== null ? (float) $contrato->valor_inicial : null,
+                $contrato->quantidade_parcelas ? $contrato->quantidade_parcelas.'x de R$ '.number_format((float) $contrato->valor_parcela, 2, ',', '.') : null,
+                $contrato->situacao === 'assinado' ? 'Assinado em '.$contrato->data_assinatura?->format('d/m/Y') : 'Aguardando assinatura',
+            ])->all();
+
+            return Exportacao::responder($formato, 'contratos-'.now()->format('Y-m-d-His'), 'Contratos e procurações', ['Cliente', 'Tipo', 'Valor inicial', 'Parcelas', 'Situação'], $linhas);
+        }
+
         return view('contratos.index', [
-            'contratos' => Contrato::query()->with('contato:id,nome')->latest('id')->paginate(30),
+            'contratos' => $consulta->paginate(30),
             'modelos' => ModeloDocumento::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome', 'tipo']),
         ]);
     }

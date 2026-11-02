@@ -27,15 +27,18 @@ use App\Services\ConflitosDeInteresse;
 use App\Services\Processos;
 use App\Services\RegistrosAcesso;
 use App\Support\CpfCnpj;
+use App\Support\Exportacao;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -56,7 +59,7 @@ class ProcessoController extends Controller
 
     public function __construct(private Processos $processos) {}
 
-    public function index(Request $request, Auditoria $auditoria): View|StreamedResponse
+    public function index(Request $request, Auditoria $auditoria): View|Response|StreamedResponse|BinaryFileResponse
     {
         $filtros = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
@@ -74,7 +77,7 @@ class ProcessoController extends Controller
             'etiqueta' => ['nullable', 'integer'],
             'ordem' => ['nullable', 'in:numero,acao,area,tribunal,tipo,situacao'],
             'direcao' => ['nullable', 'in:asc,desc'],
-            'formato' => ['nullable', 'in:csv'],
+            'formato' => ['nullable', 'in:'.implode(',', Exportacao::FORMATOS)],
         ]);
 
         $usuario = $request->user();
@@ -104,10 +107,10 @@ class ProcessoController extends Controller
             ->tap(fn (Builder $ordenavel) => $this->ordenar($ordenavel, $filtros['ordem'] ?? null, $filtros['direcao'] ?? 'asc'));
 
         // Exportação com os mesmos filtros e ordem, sem paginação (D-109). Fica na auditoria.
-        if (($filtros['formato'] ?? null) === 'csv') {
+        if (Exportacao::formato($request) !== null) {
             $auditoria->registrar(acao: AcaoAuditoria::Exportar, entidade: 'processos', dadosDepois: ['filtros' => $filtros]);
 
-            return $this->exportar($consulta->get());
+            return $this->exportar(Exportacao::formato($request), $consulta->get());
         }
 
         $processos = $consulta->paginate(25)->withQueryString();
@@ -384,29 +387,25 @@ class ProcessoController extends Controller
     }
 
     /**
-     * Exporta a lista atual em CSV (separador ponto e vírgula, como os demais relatórios).
+     * Exporta a lista atual no formato pedido (CSV, Excel, PDF, Word ou impressão).
      */
-    private function exportar(Collection $processos): StreamedResponse
+    private function exportar(string $formato, Collection $processos): Response|StreamedResponse|BinaryFileResponse
     {
-        return response()->streamDownload(function () use ($processos): void {
-            $saida = fopen('php://output', 'w');
-            fwrite($saida, "\xEF\xBB\xBF");
-            fputcsv($saida, ['Número CNJ', 'Cliente', 'Ação', 'Tribunal', 'Área', 'Responsáveis', 'Tipo', 'Situação'], ';');
+        $linhas = $processos->map(function (Processo $processo): array {
+            $cliente = $processo->contatos->firstWhere('pivot.principal', true) ?? $processo->contatos->first();
 
-            foreach ($processos as $processo) {
-                $cliente = $processo->contatos->firstWhere('pivot.principal', true) ?? $processo->contatos->first();
+            return [
+                $processo->numeroCnjFormatado() ?? 'Extrajudicial',
+                $cliente?->nome,
+                $processo->tipo_acao,
+                $processo->tribunal,
+                $processo->area?->nome,
+                $processo->responsaveis->pluck('name')->implode(', '),
+                $processo->tipo?->rotulo(),
+                $processo->situacao->rotulo(),
+            ];
+        })->all();
 
-                fputcsv($saida, [
-                    $processo->numeroCnjFormatado() ?? 'Extrajudicial',
-                    $cliente?->nome,
-                    $processo->tipo_acao,
-                    $processo->tribunal,
-                    $processo->area?->nome,
-                    $processo->responsaveis->pluck('name')->implode(', '),
-                    $processo->tipo?->rotulo(),
-                    $processo->situacao->rotulo(),
-                ], ';');
-            }
-        }, 'processos-'.now()->format('Y-m-d-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        return Exportacao::responder($formato, 'processos-'.now()->format('Y-m-d-His'), 'Processos', ['Número CNJ', 'Cliente', 'Ação', 'Tribunal', 'Área', 'Responsáveis', 'Tipo', 'Situação'], $linhas);
     }
 }

@@ -13,9 +13,13 @@ use App\Models\Prazo;
 use App\Models\SolicitacaoRemarcacao;
 use App\Models\User;
 use App\Support\CpfCnpj;
+use App\Support\Exportacao;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Prazos e Audiências: página única com prazos, audiências e pedidos de
@@ -24,7 +28,7 @@ use Illuminate\View\View;
  */
 class PrazoAudienciaController extends Controller
 {
-    public function __invoke(Request $request): View
+    public function __invoke(Request $request): View|Response|StreamedResponse|BinaryFileResponse
     {
         $filtros = $request->validate([
             'aba' => ['nullable', 'in:prazos,audiencias,remarcacoes'],
@@ -35,6 +39,7 @@ class PrazoAudienciaController extends Controller
             'estado' => ['nullable', 'string', 'max:20'],
             'situacao' => ['nullable', 'in:'.collect(SituacaoAudiencia::cases())->pluck('value')->implode(',').',todas'],
             'etiqueta' => ['nullable', 'integer'],
+            'formato' => ['nullable', 'in:'.implode(',', Exportacao::FORMATOS)],
         ]);
 
         $usuario = $request->user();
@@ -91,6 +96,31 @@ class PrazoAudienciaController extends Controller
             ->values();
 
         $hoje = today();
+
+        if (($formato = Exportacao::formato($request)) !== null && $aba !== 'remarcacoes') {
+            if ($aba === 'audiencias') {
+                $linhas = $audiencias->get()->map(fn (Audiencia $audiencia): array => [
+                    $audiencia->data_hora?->format('d/m/Y H:i'),
+                    $audiencia->tipo?->rotulo(),
+                    $audiencia->processo?->numeroCnjFormatado() ?? $audiencia->caso?->descricao,
+                    $audiencia->local,
+                    $audiencia->responsaveis->pluck('name')->implode(', '),
+                    $audiencia->situacao->rotulo(),
+                ])->all();
+
+                return Exportacao::responder($formato, 'audiencias-'.now()->format('Y-m-d-His'), 'Audiências', ['Data e hora', 'Tipo', 'Processo ou caso', 'Local', 'Responsáveis', 'Situação'], $linhas);
+            }
+
+            $linhas = $prazos->get()->map(fn (Prazo $prazo): array => [
+                $prazo->data_fim?->format('d/m/Y'),
+                $prazo->descricao,
+                $prazo->processo?->numeroCnjFormatado(),
+                $prazo->responsavel?->name,
+                $prazo->estado?->nome,
+            ])->all();
+
+            return Exportacao::responder($formato, 'prazos-'.now()->format('Y-m-d-His'), 'Prazos', ['Vencimento', 'Descrição', 'Processo', 'Responsável', 'Estado'], $linhas);
+        }
 
         return view('prazos-audiencias.index', [
             'aba' => $aba,

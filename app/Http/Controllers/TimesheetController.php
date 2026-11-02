@@ -8,13 +8,17 @@ use App\Models\Tarefa;
 use App\Models\Timesheet;
 use App\Models\User;
 use App\Services\Cronometro;
+use App\Support\Exportacao;
 use App\Support\Periodo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use LogicException;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Timesheet (especificação 7.5): cada usuário lança só as próprias horas,
@@ -23,7 +27,7 @@ use LogicException;
  */
 class TimesheetController extends Controller
 {
-    public function index(Request $request, Cronometro $cronometro): View
+    public function index(Request $request, Cronometro $cronometro): View|Response|StreamedResponse|BinaryFileResponse
     {
         $filtros = $request->validate([
             'modo' => ['nullable', 'in:lista,dia,semana,mes,ano'],
@@ -31,6 +35,7 @@ class TimesheetController extends Controller
             'de' => ['nullable', 'date'],
             'ate' => ['nullable', 'date', 'after_or_equal:de'],
             'usuario' => ['nullable', 'integer', 'exists:users,id'],
+            'formato' => ['nullable', 'in:'.implode(',', Exportacao::FORMATOS)],
         ]);
 
         $modo = $filtros['modo'] ?? 'semana';
@@ -43,6 +48,17 @@ class TimesheetController extends Controller
             ->whereBetween('iniciado_em', [$periodo['de']->copy()->startOfDay(), $periodo['ate']->copy()->endOfDay()])
             ->orderByDesc('iniciado_em')
             ->get();
+
+        if (($formato = Exportacao::formato($request)) !== null) {
+            $linhas = $registros->map(fn (Timesheet $registro): array => [
+                $registro->iniciado_em?->format('d/m/Y H:i'),
+                $registro->atividade ?: ($registro->tarefa?->descricao ?? $registro->caso?->descricao ?? $registro->processo?->numeroCnjFormatado() ?? 'Atividade'),
+                $registro->processo?->numeroCnjFormatado() ?? $registro->caso?->descricao,
+                sprintf('%d:%02d', intdiv((int) $registro->minutos, 60), (int) $registro->minutos % 60),
+            ])->all();
+
+            return Exportacao::responder($formato, 'timesheet-'.$periodo['de']->format('Y-m-d').'-a-'.$periodo['ate']->format('Y-m-d'), 'Timesheet', ['Início', 'Atividade', 'Processo ou caso', 'Tempo'], $linhas, 'Período: '.$periodo['de']->format('d/m/Y').' a '.$periodo['ate']->format('d/m/Y'));
+        }
 
         return view('timesheet.index', [
             'registros' => $registros,

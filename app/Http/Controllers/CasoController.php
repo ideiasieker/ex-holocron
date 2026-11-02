@@ -19,13 +19,17 @@ use App\Models\RegraRateio;
 use App\Models\User;
 use App\Services\Casos;
 use App\Services\RegistrosAcesso;
+use App\Support\Exportacao;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Casos: lista com o filtro Convertidos, abertura direta, ficha e edição
@@ -35,12 +39,13 @@ class CasoController extends Controller
 {
     public function __construct(private Casos $casos) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|Response|BinaryFileResponse|StreamedResponse
     {
         $filtros = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'situacao' => ['nullable', 'in:'.collect(SituacaoCaso::cases())->pluck('value')->implode(',')],
             'convertidos' => ['nullable', 'in:sim,nao'],
+            'formato' => ['nullable', 'in:'.implode(',', Exportacao::FORMATOS)],
             'responsavel' => ['nullable', 'integer'],
             'area' => ['nullable', 'integer'],
             'etiqueta' => ['nullable', 'integer'],
@@ -63,9 +68,22 @@ class CasoController extends Controller
             ->when($filtros['responsavel'] ?? null, fn (Builder $consulta, $usuario) => $consulta->whereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereKey((int) $usuario)))
             ->when($filtros['area'] ?? null, fn (Builder $consulta, $area) => $consulta->where('area_id', (int) $area))
             ->when($filtros['criado_por'] ?? null, fn (Builder $consulta, $autor) => $consulta->where('criado_por', (int) $autor))
-            ->latest('id')
-            ->paginate(25)
-            ->withQueryString();
+            ->latest('id');
+
+        if (($formato = Exportacao::formato($request)) !== null) {
+            $linhas = $casos->get()->map(fn (Caso $caso): array => [
+                $caso->descricao,
+                $caso->contatos->firstWhere('pivot.principal', true)?->nome ?? $caso->contatos->first()?->nome,
+                $caso->area?->nome,
+                $caso->situacao->rotulo(),
+                $caso->processo?->numeroCnjFormatado() ?? ($caso->processo ? 'Processo sem número' : 'Não convertido'),
+                $caso->responsaveis->pluck('name')->implode(', '),
+            ])->all();
+
+            return Exportacao::responder($formato, 'casos-'.now()->format('Y-m-d-His'), 'Casos', ['Descrição', 'Cliente', 'Área', 'Situação', 'Processo', 'Responsáveis'], $linhas);
+        }
+
+        $casos = $casos->paginate(25)->withQueryString();
 
         return view('casos.index', [
             'casos' => $casos,

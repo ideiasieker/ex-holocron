@@ -139,7 +139,7 @@
 
         {{-- Exportar e imprimir com os filtros aplicados (D-109). --}}
         <div class="ml-auto flex gap-2">
-            <a href="{{ route('publicacoes.index', [...request()->query(), 'formato' => 'csv']) }}" class="rounded-pill bg-superficie px-4 py-2 text-sm hover:bg-acento-suave">Exportar CSV</a>
+            <x-exportar :imprimir="false" />
             <button type="button" onclick="window.print()" class="rounded-pill bg-superficie px-4 py-2 text-sm hover:bg-acento-suave">Imprimir</button>
         </div>
     </div>

@@ -4,10 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\LembreteEnviado;
 use App\Services\LembretesClientes;
+use App\Support\Exportacao;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Avisos do próprio usuário (sino da topbar e página Notificações).
@@ -15,12 +19,13 @@ use Illuminate\View\View;
  */
 class NotificacaoController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|Response|StreamedResponse|BinaryFileResponse
     {
         $filtros = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'estado' => ['nullable', 'in:nao_lidas,lidas'],
             'aba' => ['nullable', 'in:caixa,arquivadas'],
+            'formato' => ['nullable', 'in:'.implode(',', Exportacao::FORMATOS)],
         ]);
 
         $aba = $filtros['aba'] ?? 'caixa';
@@ -30,9 +35,20 @@ class NotificacaoController extends Controller
             ->when(($filtros['estado'] ?? null) === 'nao_lidas', fn ($consulta) => $consulta->whereNull('read_at'))
             ->when(($filtros['estado'] ?? null) === 'lidas', fn ($consulta) => $consulta->whereNotNull('read_at'))
             ->when(filled($filtros['q'] ?? null), fn ($consulta) => $consulta->where('data', 'like', '%'.addcslashes(trim($filtros['q']), '%_\\').'%'))
-            ->latest()
-            ->paginate(30)
-            ->withQueryString();
+            ->latest();
+
+        if (($formato = Exportacao::formato($request)) !== null) {
+            $linhas = $notificacoes->get()->map(fn ($notificacao): array => [
+                $notificacao->created_at?->format('d/m/Y H:i'),
+                $notificacao->data['titulo'] ?? 'Aviso',
+                $notificacao->data['mensagem'] ?? '',
+                $notificacao->read_at ? 'Lida' : 'Não lida',
+            ])->all();
+
+            return Exportacao::responder($formato, 'notificacoes-'.now()->format('Y-m-d-His'), 'Notificações', ['Data', 'Aviso', 'Mensagem', 'Estado'], $linhas);
+        }
+
+        $notificacoes = $notificacoes->paginate(30)->withQueryString();
 
         return view('notificacoes.index', [
             'notificacoes' => $notificacoes,

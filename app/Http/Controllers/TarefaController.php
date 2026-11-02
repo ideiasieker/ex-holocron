@@ -17,17 +17,20 @@ use App\Models\User;
 use App\Services\Auditoria;
 use App\Services\Tarefas;
 use App\Support\CpfCnpj;
+use App\Support\Exportacao;
 use App\Support\Periodo;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use LogicException;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -38,7 +41,7 @@ class TarefaController extends Controller
 {
     public function __construct(private Tarefas $tarefas) {}
 
-    public function index(Request $request): View|StreamedResponse
+    public function index(Request $request): View|Response|StreamedResponse|BinaryFileResponse
     {
         $filtros = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
@@ -48,7 +51,7 @@ class TarefaController extends Controller
             'criado_por' => ['nullable', 'array'],
             'criado_por.*' => ['integer'],
             'lista' => ['nullable', 'integer'],
-            'formato' => ['nullable', 'in:csv'],
+            'formato' => ['nullable', 'in:'.implode(',', Exportacao::FORMATOS)],
             'por_pagina' => ['nullable', 'in:10,25,50,100'],
             'status' => ['nullable', 'array'],
             'status.*' => ['in:'.collect(SituacaoTarefa::cases())->pluck('value')->implode(',')],
@@ -98,26 +101,20 @@ class TarefaController extends Controller
             ->orderByRaw("case prioridade when 'urgente' then 0 when 'alta' then 1 when 'media' then 2 else 3 end");
 
         // Exportação da lista com os filtros atuais, sem paginação. Fica na auditoria.
-        if (($filtros['formato'] ?? null) === 'csv' && $exibir !== 'kanban') {
+        if (Exportacao::formato($request) !== null && $exibir !== 'kanban') {
             app(Auditoria::class)->registrar(acao: AcaoAuditoria::Exportar, entidade: 'tarefas', dadosDepois: ['filtros' => $filtros]);
 
-            return response()->streamDownload(function () use ($consulta): void {
-                $saida = fopen('php://output', 'w');
-                fwrite($saida, "\xEF\xBB\xBF");
-                fputcsv($saida, ['Tarefa', 'Status', 'Prioridade', 'Data', 'Responsáveis', 'Processo ou caso', 'Lista'], ';');
+            $linhas = $consulta->get()->map(fn (Tarefa $tarefa): array => [
+                $tarefa->descricao,
+                $tarefa->situacao->rotulo(),
+                $tarefa->prioridade?->rotulo(),
+                $tarefa->data?->format('d/m/Y'),
+                $tarefa->responsaveis->pluck('name')->implode(', '),
+                $tarefa->processo?->numeroCnjFormatado() ?? $tarefa->caso?->descricao,
+                $tarefa->lista?->nome,
+            ])->all();
 
-                foreach ($consulta->get() as $tarefa) {
-                    fputcsv($saida, [
-                        $tarefa->descricao,
-                        $tarefa->situacao->rotulo(),
-                        $tarefa->prioridade?->rotulo(),
-                        $tarefa->data?->format('d/m/Y'),
-                        $tarefa->responsaveis->pluck('name')->implode(', '),
-                        $tarefa->processo?->numeroCnjFormatado() ?? $tarefa->caso?->descricao,
-                        $tarefa->lista?->nome,
-                    ], ';');
-                }
-            }, 'tarefas-'.now()->format('Y-m-d-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+            return Exportacao::responder(Exportacao::formato($request), 'tarefas-'.now()->format('Y-m-d-His'), 'Tarefas', ['Tarefa', 'Status', 'Prioridade', 'Data', 'Responsáveis', 'Processo ou caso', 'Lista'], $linhas);
         }
 
         return view('tarefas.index', [
