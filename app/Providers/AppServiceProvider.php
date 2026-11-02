@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Enums\AcaoAuditoria;
 use App\Enums\AcaoPermissao;
 use App\Enums\Modulo;
 use App\Enums\Perfil;
@@ -19,15 +20,20 @@ use App\Models\Processo;
 use App\Models\Publicacao;
 use App\Models\Tarefa;
 use App\Models\User;
+use App\Services\Auditoria;
+use App\Services\Email\EmailTransacional;
 use App\Services\Permissoes;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Mail\Events\MessageSent;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use LogicException;
+use Symfony\Component\Mime\Email;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -46,6 +52,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registrarMacrosDeMigracao();
+        $this->registrarEnviosDeEmail();
         $this->registrarDiscoOneDrive();
         $this->definirRegraDeSenha();
         $this->definirPermissoes();
@@ -179,6 +186,30 @@ class AppServiceProvider extends ServiceProvider
      * Registra o driver "onedrive". Falha de forma explícita se faltarem
      * credenciais; o upload real pelo Microsoft Graph entra na Fase 4.
      */
+    /**
+     * Registra na auditoria cada e-mail enviado pelo mailer transacional: remetente, destinatários e assunto.
+     */
+    private function registrarEnviosDeEmail(): void
+    {
+        Event::listen(MessageSent::class, function (MessageSent $evento): void {
+            if (($evento->data['mailer'] ?? null) !== EmailTransacional::MAILER) {
+                return;
+            }
+
+            $mensagem = $evento->sent->getOriginalMessage();
+
+            if (! $mensagem instanceof Email) {
+                return;
+            }
+
+            app(Auditoria::class)->registrar(AcaoAuditoria::EnviarEmail, 'email_transacional', null, null, null, [
+                'assunto' => $mensagem->getSubject(),
+                'remetente' => collect($mensagem->getFrom())->map->getAddress()->implode(', '),
+                'destinatarios' => collect($mensagem->getTo())->map->getAddress()->values()->all(),
+            ]);
+        });
+    }
+
     private function registrarDiscoOneDrive(): void
     {
         Storage::extend('onedrive', function ($app, array $config): never {

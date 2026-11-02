@@ -20,4 +20,5 @@ enum AcaoAuditoria: string
     case TentativaFalha = 'tentativa_falha';
     case Aprovar = 'aprovar';
     case LiberarBloqueio = 'liberar_bloqueio';
+    case EnviarEmail = 'enviar_email';
 }

@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AcaoAuditoria;
 use App\Enums\Perfil;
+use App\Jobs\GravarLogAuditoria;
 use App\Mail\ResumoDiario;
 use App\Models\Audiencia;
 use App\Models\ConfiguracaoEmail;
@@ -16,7 +18,13 @@ use App\Notifications\RedefinicaoSenha;
 use App\Notifications\TarefaAguardandoConferencia;
 use App\Services\Email\EmailTransacional;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\Events\MessageSent;
+use Illuminate\Mail\SentMessage;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
+use Symfony\Component\Mailer\Envelope;
+use Symfony\Component\Mailer\SentMessage as SymfonySentMessage;
+use Symfony\Component\Mime\Email;
 use Tests\TestCase;
 
 class ConfiguracaoEmailTransacionalTest extends TestCase
@@ -98,6 +106,31 @@ class ConfiguracaoEmailTransacionalTest extends TestCase
 
         $this->assertSame(EmailTransacional::MAILER, $mensagem->mailer);
         $this->assertSame('avisos@djuricadvocacia.com.br', $mensagem->from[0]);
+    }
+
+    public function test_envio_pelo_transacional_fica_registrado_na_auditoria(): void
+    {
+        Queue::fake();
+        $email = (new Email)->from('contato@djuricadvocacia.com')->to('ana@gmail.test')->subject('Assunto de teste')->text('Corpo');
+        $enviado = new SentMessage(new SymfonySentMessage($email, Envelope::create($email)));
+
+        event(new MessageSent($enviado, ['mailer' => EmailTransacional::MAILER]));
+
+        Queue::assertPushed(GravarLogAuditoria::class, fn (GravarLogAuditoria $job): bool => $job->dados['acao'] === AcaoAuditoria::EnviarEmail->value
+            && $job->dados['dados_depois']['assunto'] === 'Assunto de teste'
+            && $job->dados['dados_depois']['remetente'] === 'contato@djuricadvocacia.com'
+            && $job->dados['dados_depois']['destinatarios'] === ['ana@gmail.test']);
+    }
+
+    public function test_envio_de_outro_mailer_nao_entra_na_auditoria_do_transacional(): void
+    {
+        Queue::fake();
+        $email = (new Email)->from('caixa@djuricadvocacia.com')->to('ana@gmail.test')->subject('Outro')->text('Corpo');
+        $enviado = new SentMessage(new SymfonySentMessage($email, Envelope::create($email)));
+
+        event(new MessageSent($enviado, ['mailer' => 'caixa_1']));
+
+        Queue::assertNothingPushed();
     }
 
     public function test_avisos_internos_nao_geram_email_para_usuarios(): void
