@@ -3,7 +3,11 @@
         <div><label for="de" class="mb-1 block text-xs text-texto-secundario">De</label><input id="de" type="date" name="de" value="{{ $de->format('Y-m-d') }}" class="rounded-pill bg-superficie px-3 py-2 text-sm outline-none"></div>
         <div><label for="ate" class="mb-1 block text-xs text-texto-secundario">Até</label><input id="ate" type="date" name="ate" value="{{ $ate->format('Y-m-d') }}" class="rounded-pill bg-superficie px-3 py-2 text-sm outline-none"></div>
         <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Ver</button>
-        <a href="{{ route('relatorios.show', [$chave, 'de' => $de->format('Y-m-d'), 'ate' => $ate->format('Y-m-d'), 'formato' => 'csv']) }}" class="ml-auto rounded-pill bg-superficie px-4 py-2 text-sm ring-1 ring-acento hover:bg-acento-suave">Exportar CSV</a>
+        <div class="ml-auto flex flex-wrap gap-2">
+            @foreach (['csv' => 'CSV', 'xlsx' => 'Excel', 'pdf' => 'PDF', 'docx' => 'Word', 'imprimir' => 'Imprimir'] as $formato => $rotulo)
+                <a href="{{ route('relatorios.show', [$chave, 'de' => $de->format('Y-m-d'), 'ate' => $ate->format('Y-m-d'), 'formato' => $formato]) }}" @if ($formato === 'imprimir') target="_blank" @endif class="rounded-pill bg-superficie px-4 py-2 text-sm ring-1 ring-acento hover:bg-acento-suave">{{ $formato === 'imprimir' ? 'Imprimir' : 'Exportar '.$rotulo }}</a>
+            @endforeach
+        </div>
     </form>
 
     <div class="overflow-x-auto rounded-card bg-superficie p-4 shadow-suave">

@@ -18,11 +18,18 @@ use App\Models\Processo;
 use App\Models\Tarefa;
 use App\Models\Timesheet;
 use App\Models\User;
+use Dompdf\Dompdf;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use PhpOffice\PhpWord\IOFactory;
+use PhpOffice\PhpWord\PhpWord;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -47,7 +54,7 @@ class RelatorioController extends Controller
         'atendimentos' => ['titulo' => 'Atendimentos', 'financeiro' => false],
     ];
 
-    public function show(Request $request, string $relatorio): View|StreamedResponse
+    public function show(Request $request, string $relatorio): View|Response|StreamedResponse|BinaryFileResponse
     {
         abort_unless(isset(self::RELATORIOS[$relatorio]), 404);
         Gate::authorize(self::RELATORIOS[$relatorio]['financeiro'] ? 'relatorios_financeiros.acessar' : 'relatorios.acessar');
@@ -57,6 +64,64 @@ class RelatorioController extends Controller
         $ate = Carbon::parse($filtros['ate'] ?? today()->endOfMonth())->endOfDay();
 
         [$colunas, $linhas] = $this->{$relatorio}($de, $ate);
+        $nomeArquivo = "relatorio-{$relatorio}-{$de->format('Y-m-d')}-a-{$ate->format('Y-m-d')}";
+        $titulo = self::RELATORIOS[$relatorio]['titulo'];
+
+        if (in_array($request->query('formato'), ['pdf', 'imprimir'], true)) {
+            $html = view('relatorios.impressao', [
+                'titulo' => $titulo,
+                'colunas' => $colunas,
+                'linhas' => $linhas,
+                'de' => $de,
+                'ate' => $ate,
+                'imprimirAoAbrir' => $request->query('formato') === 'imprimir',
+            ])->render();
+
+            if ($request->query('formato') === 'imprimir') {
+                return response($html);
+            }
+
+            $pdf = new Dompdf(['defaultFont' => 'DejaVu Sans']);
+            $pdf->loadHtml($html, 'UTF-8');
+            $pdf->setPaper('A4', 'landscape');
+            $pdf->render();
+
+            return response($pdf->output(), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename="'.$nomeArquivo.'.pdf"']);
+        }
+
+        if ($request->query('formato') === 'xlsx') {
+            $planilha = new Spreadsheet;
+            $aba = $planilha->getActiveSheet();
+            $aba->fromArray($colunas, null, 'A1');
+            $aba->fromArray($linhas, null, 'A2');
+
+            return response()->streamDownload(function () use ($planilha): void {
+                (new Xlsx($planilha))->save('php://output');
+            }, $nomeArquivo.'.xlsx', ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
+        }
+
+        if ($request->query('formato') === 'docx') {
+            $documento = new PhpWord;
+            $secao = $documento->addSection();
+            $secao->addTitle($titulo, 1);
+            $secao->addText('Período: '.$de->format('d/m/Y').' a '.$ate->format('d/m/Y'));
+            $tabela = $secao->addTable(['borderSize' => 6, 'borderColor' => 'BBBBBB', 'width' => 100 * 50, 'unit' => 'pct']);
+            $tabela->addRow();
+            foreach ($colunas as $coluna) {
+                $tabela->addCell()->addText($coluna, ['bold' => true]);
+            }
+            foreach ($linhas as $linha) {
+                $tabela->addRow();
+                foreach ($linha as $valor) {
+                    $tabela->addCell()->addText(is_float($valor) ? number_format($valor, 2, ',', '.') : (string) $valor);
+                }
+            }
+
+            $arquivo = tempnam(sys_get_temp_dir(), 'relatorio');
+            IOFactory::createWriter($documento, 'Word2007')->save($arquivo);
+
+            return response()->download($arquivo, $nomeArquivo.'.docx')->deleteFileAfterSend();
+        }
 
         if ($request->query('formato') === 'csv') {
             return response()->streamDownload(function () use ($colunas, $linhas): void {
