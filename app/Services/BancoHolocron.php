@@ -35,6 +35,12 @@ class BancoHolocron
     ];
 
     /**
+     * Contas que a limpeza nunca apaga, além da conta de quem executa. O importador
+     * do Astrea reconhece essas contas pelo e-mail e não as recria.
+     */
+    public const USUARIOS_PROTEGIDOS = ['tomas@djuricadvocacia.com'];
+
+    /**
      * Todas as tabelas do Holocron que entram na exportação.
      *
      * @return list<string>
@@ -139,8 +145,17 @@ class BancoHolocron
 
         // Com as tabelas de dados vazias, apagar os usuários faz as ligações de
         // configurações (conectado_por, criado_por, user_id) seguirem a regra da chave.
-        $contagens['users'] = DB::table('users')->where('id', '!=', $manter->id)->count();
-        DB::table('users')->where('id', '!=', $manter->id)->delete();
+        $manterIds = DB::table('users')
+            ->whereIn(DB::raw('lower(email)'), array_map('mb_strtolower', self::USUARIOS_PROTEGIDOS))
+            ->pluck('id')
+            ->push($manter->id)
+            ->unique()
+            ->values()
+            ->all();
+
+        $apagar = DB::table('users')->whereNotIn('id', $manterIds);
+        $contagens['users'] = $apagar->count();
+        $apagar->delete();
 
         return $contagens;
     }

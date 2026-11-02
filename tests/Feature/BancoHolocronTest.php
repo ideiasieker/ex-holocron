@@ -93,6 +93,20 @@ class BancoHolocronTest extends TestCase
         $this->assertTrue(DB::getSchemaBuilder()->hasTable('migrations'));
     }
 
+    public function test_conta_protegida_nunca_e_apagada_mesmo_quando_outro_administrador_limpa(): void
+    {
+        $protegida = User::factory()->semDoisFatores()->create(['email' => 'tomas@djuricadvocacia.com']);
+        $executor = User::factory()->administrador()->semDoisFatores()->create();
+        $outro = User::factory()->semDoisFatores()->create();
+
+        $this->actingAs($executor)->post(route('configuracoes.importacao-astrea.banco.limpar'), [
+            'confirmacao' => 'LIMPAR BANCO', 'backup' => '1',
+        ])->assertRedirect();
+
+        $this->assertEqualsCanonicalizing([$executor->id, $protegida->id], User::query()->pluck('id')->all());
+        $this->assertFalse(User::query()->whereKey($outro->id)->exists());
+    }
+
     public function test_importacao_do_astrea_enfileira_e_bloqueia_nova_enquanto_roda(): void
     {
         Queue::fake();
