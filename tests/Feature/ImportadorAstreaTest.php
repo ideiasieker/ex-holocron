@@ -27,6 +27,8 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
+use ReflectionMethod;
+use ReflectionProperty;
 use Tests\TestCase;
 
 /**
@@ -216,6 +218,17 @@ class ImportadorAstreaTest extends TestCase
     private function cnj(string $sequencial, string $resto): string
     {
         return $sequencial.NumeroCnj::digitoVerificador($sequencial.'00'.$resto).$resto;
+    }
+
+    public function test_tipo_de_acao_e_o_titulo_do_processo_e_o_codigo_so_entra_sem_titulo(): void
+    {
+        $importador = app(ImportadorAstrea::class);
+        $acoes = new ReflectionProperty($importador, 'acoes');
+        $acoes->setValue($importador, ['4566954415947776' => 'RECURSO INOMINADO']);
+        $metodo = new ReflectionMethod($importador, 'tipoDeAcao');
+
+        $this->assertSame('Danos Materiais e Morais', $metodo->invoke($importador, ['Titulo' => 'Danos Materiais e Morais', 'Tipo de ação' => '4566954415947776']));
+        $this->assertSame('RECURSO INOMINADO', $metodo->invoke($importador, ['Titulo' => '  ', 'Tipo de ação' => '4566954415947776']));
     }
 
     public function test_importa_o_backup_e_o_diferencial_sem_duplicar(): void

@@ -477,6 +477,19 @@ class ImportadorAstrea
         return strlen($numero) === 20 && str_ends_with($numero, '0000');
     }
 
+    /**
+     * Tipo de ação é o Título do processo no Astrea. O código de "Tipo de ação" só entra
+     * quando o título vem vazio (o catálogo do Astrea não bate com a tela em alguns casos).
+     *
+     * @param  array<string, string>  $linha
+     */
+    private function tipoDeAcao(array $linha): ?string
+    {
+        $titulo = trim((string) ($linha['Titulo'] ?? ''));
+
+        return $titulo !== '' ? $titulo : ($this->acoes[$linha['Tipo de ação']] ?? null);
+    }
+
     private function processo(array $linha): ?Processo
     {
         $numero = NumeroCnj::normalizar($linha['Número do processo']);
@@ -522,7 +535,7 @@ class ImportadorAstrea
                 default => null,
             },
             'area_id' => $this->area($linha, $numero),
-            'tipo_acao' => $this->texto($this->acoes[$linha['Tipo de ação']] ?? null, 255),
+            'tipo_acao' => $this->texto($this->tipoDeAcao($linha), 255),
             'objeto' => $objeto !== '' ? $objeto : null,
             'valor_causa' => $this->valor($linha['Valor']),
             'situacao' => $linha['Status'] === 'Inativo' ? SituacaoProcesso::Arquivado : SituacaoProcesso::Ativo,
