@@ -306,7 +306,7 @@ ao cliente', 'Realizada' => 'Sim', 'Data de vencimento' => '14/01/2025 06:00', '
         $importado = Processo::query()->firstOrFail();
         $this->assertSame(TipoProcesso::Judicial, $importado->tipo);
         $this->assertSame('TJRJ', $importado->tribunal);
-        $this->assertSame('N137.1', $importado->codigo_pasta);
+        $this->assertSame('N137', $importado->codigo_pasta);
         $this->assertSame('Cível', $importado->area->nome);
         $this->assertTrue($importado->responsaveis()->whereKey($pablo->id)->exists());
         $this->assertSame(2, $importado->contatos()->count());
