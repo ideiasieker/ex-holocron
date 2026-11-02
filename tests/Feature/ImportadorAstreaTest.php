@@ -13,6 +13,7 @@ use App\Models\Contato;
 use App\Models\Evento;
 use App\Models\ImportacaoExterna;
 use App\Models\Processo;
+use App\Models\ProcessoVinculo;
 use App\Models\Publicacao;
 use App\Models\Tarefa;
 use App\Models\User;
@@ -73,6 +74,32 @@ class ImportadorAstreaTest extends TestCase
         }
 
         return $pasta;
+    }
+
+    public function test_recurso_e_incidente_viram_vinculo_do_tipo_correto(): void
+    {
+        Queue::fake();
+        $base = [
+            'Titulo' => 'Cobrança', 'Clientes' => '', 'Qualificações dos clientes' => '', 'Cliente principal' => '', 'Responsável' => '',
+            'Pasta' => 'N1', 'Tipo' => 'Processo', 'Status' => 'Ativo', 'Valor' => '', 'Instância' => '1', 'Contatos das partes' => '',
+            'Qualificações das partes' => '', 'Parte principal' => '', 'Usuários' => '', 'Acesso' => 'Público', 'Quem criou' => '',
+            'Tipo de ação' => '', 'Número do processo' => '', 'Nome da Vara' => '', 'Data de distribuição' => '', 'Data de criação' => '',
+            'Etiquetas' => '', 'Descrição' => '', 'Observação' => '', 'Decisão da Ficha do Processo' => '', 'Apenso à' => '', 'Processo Pai Id' => '',
+        ];
+        $cnjPrincipal = $this->cnj('0001234', '20248190068');
+
+        $total = $this->backup('BACKUP_TOTAL_2_2026-10-27', ['Processos.csv' => [
+            [...$base, 'Código' => 'P1', 'Número do processo' => NumeroCnj::formatar($cnjPrincipal)],
+            [...$base, 'Código' => 'P2', 'Tipo' => 'Recurso', 'Número do processo' => NumeroCnj::formatar($this->cnj('0005678', '20248190068')), 'Processo Pai Id' => 'P1'],
+            [...$base, 'Código' => 'P3', 'Tipo' => 'Incidente', 'Número do processo' => NumeroCnj::formatar($this->cnj('0009999', '20248190068')), 'Processo Pai Id' => 'P1'],
+        ]]);
+
+        app(ImportadorAstrea::class)->importar([$total]);
+
+        $principal = Processo::query()->where('numero_cnj', $cnjPrincipal)->firstOrFail();
+        $tipos = ProcessoVinculo::query()->where('processo_principal_id', $principal->id)->orderBy('id')->get()->map(fn ($vinculo): string => $vinculo->tipo->value)->all();
+
+        $this->assertSame(['recurso', 'desdobramento'], $tipos);
     }
 
     private function cnj(string $sequencial, string $resto): string

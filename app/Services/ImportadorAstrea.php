@@ -408,7 +408,10 @@ class ImportadorAstrea
 
                 $this->pessoasDoRegistro($registro, $linha);
 
-                foreach (['Processo Pai Id' => TipoVinculoProcesso::Desdobramento, 'Apenso à' => TipoVinculoProcesso::Apenso] as $coluna => $tipo) {
+                // O tipo do Astrea (Recurso, Incidente, Processo) define o vínculo; Incidente e demais pais viram desdobramento.
+                $tipoPai = $linha['Tipo'] === 'Recurso' ? TipoVinculoProcesso::Recurso : TipoVinculoProcesso::Desdobramento;
+
+                foreach (['Processo Pai Id' => $tipoPai, 'Apenso à' => TipoVinculoProcesso::Apenso] as $coluna => $tipo) {
                     if (filled($linha[$coluna]) && $linha[$coluna] !== $linha['Código'] && $registro instanceof Processo) {
                         $vinculos[] = [$linha[$coluna], $registro, $tipo];
                     }
