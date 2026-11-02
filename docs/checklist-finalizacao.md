@@ -44,7 +44,7 @@ Legenda: [x] concluído e verificado · [ ] pendente · [?] existe no código, f
 30. [x] Botão "+" leva às telas de criação (evento, tarefa, audiência etc.) e os resultados da busca levam às fichas reais (divergências 92 e 93), verificado no código em 02/11/2026.
 31. [x] Modelos de documentos: mantido o Word no OneDrive (decisão). Campos agrupados por Escritório, Cliente, Processo, Caso, Contrato e Data. Grupo Escritório preenchido em Configurações › Escritório (nome, endereço, telefone, e-mail, OAB, advogado responsável, banco e Pix). Os dados ainda precisam ser preenchidos pelo administrador.
 32. [x] Fichas verificadas: contato, caso e tarefa com as abas da especificação; processo com aba Financeiro, status do monitoramento DataJud e favoritos (commit de favoritos, 02/11/2026).
-33. [ ] Processo: pasta no OneDrive criada automaticamente (verificado). Envolvidos pelo DataJud: pesquisa pública indica que a API pública não traz as partes (fontes: judit.io e artigo técnico); confirmar na wiki oficial datajud-wiki.cnj.jus.br antes de descartar.
+33. [x] Processo: pasta no OneDrive criada automaticamente. Envolvidos pelo DataJud: fora do escopo. Consulta real em 02/11/2026 (processo de teste, só nomes de campos, sem valores): a resposta da API pública traz classe, sistema, formato, tribunal, grau, movimentos, órgão julgador, assuntos e nível de sigilo, e nenhum campo de partes ou polo. Os envolvidos continuam sendo cadastrados manualmente.
 
 ## D. Fase 4: integrações e cobrança
 
