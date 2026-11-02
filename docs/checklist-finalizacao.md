@@ -37,7 +37,7 @@ Legenda: [x] concluído e verificado · [ ] pendente · [?] existe no código, f
 23. [x] Usuários: cada usuário tem uma ficha de cadastro vinculada (contato), com as mesmas abas da ficha de contato. Commit 8999852. Verificar visualmente as abas antes de publicar.
 24. [?] Permissões: edição da matriz (E2). Verificar se a tela grava as alterações.
 25. [→ pós-produção] WhatsApp Business: cadastros de Atendentes, Tratamentos e Respostas. Fica para depois da produção; falta definir se o atendimento será manual ou por agentes de IA.
-26. [x] Relatórios: exportação em Excel, PDF, Word e impressão, além do CSV (commit 3b3080c). [ ] Exportação nos demais módulos (listas), conforme a especificação. Confirmar que cada um dos 10 relatórios tem dados.
+26. [x] Relatórios: exportação em Excel, PDF, Word e impressão, além do CSV (commit 3b3080c). [x] Exportação nas listas dos demais módulos (commits 83dd68a e 64b4e9c): CSV, Excel, PDF, Word e impressão. E-mails exportam só cabeçalhos e ficam na auditoria. Confirmar que cada um dos 10 relatórios tem dados.
 27. [?] Financeiro: caixas múltiplas com transferências, centros de custo, faturamento por advogado, extrato de estagiário, extrato mensal em PDF/Excel no OneDrive. Verificar cada um.
 28. [?] Financeiro: o campo financeiro do atendimento alimenta a geração do contrato (divergência 17).
 29. [?] Agenda: alertas D-15, D-7, D-3 e D-1, "Vence hoje" e "Atrasado"; sincronização com o Google Calendar.
