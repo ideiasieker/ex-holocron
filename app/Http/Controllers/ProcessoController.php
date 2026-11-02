@@ -29,6 +29,7 @@ use App\Services\Processos;
 use App\Services\RegistrosAcesso;
 use App\Support\CpfCnpj;
 use App\Support\Exportacao;
+use App\Support\NumeroCnj;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -158,6 +159,14 @@ class ProcessoController extends Controller
             $origem = null;
             $tipoVinculo = null;
         }
+
+        // Dados vindos da consulta nos tribunais: só preenchem o formulário. Vale quando a pessoa salvar.
+        $processo->fill(array_filter([
+            'numero_cnj' => NumeroCnj::normalizar((string) $request->query('numero_cnj')),
+            'tribunal' => Str::limit(trim((string) $request->query('tribunal')), 30, ''),
+            'orgao_julgador' => Str::limit(trim((string) $request->query('orgao_julgador')), 255, ''),
+            'tipo_acao' => Str::limit(trim((string) $request->query('tipo_acao')), 255, ''),
+        ], fn ($valor): bool => filled($valor)));
 
         return view('processos.form', [
             ...$this->dadosDoFormulario($processo, $responsaveis, $cliente),

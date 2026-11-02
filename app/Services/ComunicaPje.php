@@ -38,6 +38,16 @@ class ComunicaPje
     }
 
     /**
+     * Todas as comunicações de um número CNJ, em qualquer tribunal, sem janela de datas.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    public function comunicacoesDoProcesso(string $numeroCnj): Collection
+    {
+        return $this->coletar(['numeroProcesso' => preg_replace('/\D/', '', $numeroCnj)]);
+    }
+
+    /**
      * @param  array<string, string>  $filtros
      * @return Collection<int, array<string, mixed>>
      */

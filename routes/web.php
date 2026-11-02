@@ -28,6 +28,7 @@ use App\Http\Controllers\Configuracoes\ModeloDocumentoController;
 use App\Http\Controllers\Configuracoes\OabMonitoradaController;
 use App\Http\Controllers\Configuracoes\OneDriveController;
 use App\Http\Controllers\Configuracoes\SistemaController;
+use App\Http\Controllers\ConsultaProcessualController;
 use App\Http\Controllers\ContatoController;
 use App\Http\Controllers\ContratoController;
 use App\Http\Controllers\CronometroController;
@@ -282,6 +283,7 @@ Route::middleware('auth')->group(function () {
     // Processos (Fase 3, bloco B3).
     Route::middleware('can:processos.acessar')->group(function () {
         Route::get('/processos/buscar', [ProcessoController::class, 'buscar'])->middleware('throttle:120,1')->name('processos.buscar');
+        Route::get('/processos/consulta', [ConsultaProcessualController::class, 'index'])->middleware('throttle:60,1')->name('processos.consulta');
         Route::resource('processos', ProcessoController::class);
 
         Route::prefix('/processos/{processo}')->name('processos.')->controller(ProcessoFichaController::class)->scopeBindings()->group(function () {

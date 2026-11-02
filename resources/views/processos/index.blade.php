@@ -11,9 +11,12 @@
             Processos judiciais, com número CNJ, e extrajudiciais. Nascem da conversão de um caso ou são cadastrados direto.
         </p>
 
-        @can('processos.criar')
-            <a href="{{ route('processos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Novo processo</a>
-        @endcan
+        <div class="flex gap-2">
+            <a href="{{ route('processos.consulta') }}" class="rounded-pill bg-areia-clara px-4 py-2 text-sm font-semibold text-titulo hover:bg-superficie">Consultar nos tribunais</a>
+            @can('processos.criar')
+                <a href="{{ route('processos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Novo processo</a>
+            @endcan
+        </div>
     </div>
 
     {{-- Busca contínua (especificação 8.8): recarrega a página 300 ms depois da última tecla, a partir do 2º caractere. --}}

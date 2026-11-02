@@ -183,6 +183,9 @@
             {{-- Recursos, desdobramentos e apensos. Processo que a pessoa não pode ver não aparece (D-66). --}}
             <section class="rounded-card bg-superficie p-6 shadow-suave lg:col-span-2">
                 <h2 class="mb-4 font-semibold text-titulo">Recursos, desdobramentos e apensos</h2>
+                @if ($podeEditar && auth()->user()->can('processos.criar'))
+                    <a href="{{ route('processos.consulta', ['principal' => $processo->codigo_publico]) }}" class="-mt-2 mb-4 inline-block text-xs text-acento-forte hover:underline">Buscar recursos e outros processos nos tribunais</a>
+                @endif
 
                 @php($origem = $processo->vinculoDeOrigem)
                 @if ($origem && $origem->principal && $origem->principal->visivelPara(auth()->user()))
