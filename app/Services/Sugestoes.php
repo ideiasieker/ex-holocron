@@ -2,14 +2,20 @@
 
 namespace App\Services;
 
+use App\Enums\InstanciaProcesso;
 use App\Enums\OrigemSugestao;
+use App\Enums\SituacaoProcesso;
 use App\Enums\SituacaoSugestao;
+use App\Enums\TipoProcesso;
 use App\Enums\TipoSugestao;
+use App\Enums\TipoVinculoProcesso;
 use App\Models\Processo;
+use App\Models\ProcessoVinculo;
 use App\Models\Publicacao;
 use App\Models\SugestaoIa;
 use App\Models\User;
 use App\Support\DiasUteis;
+use App\Support\NumeroCnj;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +39,7 @@ class Sugestoes
     public function __construct(
         private Prazos $prazos,
         private Tarefas $tarefas,
+        private Processos $processos,
     ) {}
 
     /**
@@ -116,6 +123,7 @@ class Sugestoes
                     $dados['responsaveis'] ?? [$revisor->id],
                     $revisor,
                 ),
+                TipoSugestao::Vinculo => $this->criarProcessoVinculado($sugestao, $dados, $revisor),
                 default => null,
             };
 
@@ -129,6 +137,67 @@ class Sugestoes
 
             return $sugestao;
         });
+    }
+
+    /**
+     * Sugestão de recurso ou desdobramento do processo principal, com os dados do DataJud.
+     * Só é chamada pela sugestão confirmada por uma pessoa (D15).
+     *
+     * @param  array<string, mixed>  $dadosDataJud
+     */
+    public function registrarVinculo(Processo $principal, array $dadosDataJud, TipoVinculoProcesso $tipo, string $conteudo, OrigemSugestao $origem = OrigemSugestao::Workflow): SugestaoIa
+    {
+        return $this->registrar($principal, TipoSugestao::Vinculo, $origem, $conteudo, [...$dadosDataJud, 'vinculo' => $tipo->value]);
+    }
+
+    /**
+     * Cria o processo sugerido (recurso ou desdobramento) com os dados confirmados e liga ao principal.
+     * Herda sigilo, nível de acesso, equipe e área do principal.
+     *
+     * @param  array<string, mixed>  $dados
+     */
+    private function criarProcessoVinculado(SugestaoIa $sugestao, array $dados, User $revisor): ProcessoVinculo
+    {
+        $principal = $sugestao->referencia;
+
+        if (! $principal instanceof Processo) {
+            throw new LogicException('A sugestão de vínculo precisa de um processo principal.');
+        }
+
+        $numero = NumeroCnj::normalizar($dados['numero_cnj'] ?? null);
+
+        if ($numero === null || ! NumeroCnj::valido($numero)) {
+            throw new LogicException('O número CNJ da sugestão é inválido.');
+        }
+
+        if (Processo::withTrashed()->where('numero_cnj', $numero)->exists()) {
+            throw new LogicException('Já existe um processo com este número CNJ.');
+        }
+
+        $vinculado = new Processo([
+            'tipo' => TipoProcesso::Judicial,
+            'numero_cnj' => $numero,
+            'tribunal' => $dados['tribunal'] ?? null,
+            'orgao_julgador' => $dados['orgao_julgador'] ?? null,
+            'instancia' => InstanciaProcesso::tryFrom((string) ($dados['instancia'] ?? '')),
+            'area_id' => $principal->area_id,
+            'tipo_acao' => $dados['classe'] ?? null,
+            'situacao' => SituacaoProcesso::Ativo,
+            'data_distribuicao' => filled($dados['data_ajuizamento'] ?? null) ? Carbon::parse($dados['data_ajuizamento'])->toDateString() : null,
+            'nivel_acesso' => $principal->nivel_acesso,
+            'segredo_justica' => $principal->segredo_justica,
+            'equipe_id' => $principal->equipe_id,
+            'criado_por' => $revisor->id,
+        ]);
+        $vinculado->save();
+
+        return $this->processos->vincularProcessos(
+            $principal,
+            $vinculado,
+            TipoVinculoProcesso::from($dados['vinculo'] ?? 'recurso'),
+            $dados['observacao'] ?? 'Confirmado a partir de sugestão do DataJud',
+            $revisor,
+        );
     }
 
     public function rejeitar(SugestaoIa $sugestao, User $revisor, ?string $observacao = null): SugestaoIa
