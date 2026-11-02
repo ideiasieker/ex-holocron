@@ -14,6 +14,7 @@ final class PainelInicial
     public const BLOCOS = [
         'indicadores' => 'Indicadores',
         'atividades' => 'Minhas atividades',
+        'atividades_escritorio' => 'Atividades (minhas ou do escritório)',
         'atalhos' => 'Atalhos',
         'proximos' => 'Próximos 7 dias',
         'atrasados' => 'Atrasados',

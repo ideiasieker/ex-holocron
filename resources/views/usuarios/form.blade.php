@@ -36,4 +36,11 @@
             <a href="{{ route('usuarios.pastas', $usuario) }}" class="ml-3 text-sm text-acento-forte hover:underline">Pastas em Arquivos</a>
         @endif
     </form>
+    @if ($usuario && isset($ficha))
+        <section class="mt-6 max-w-2xl rounded-card bg-superficie p-6 shadow-suave">
+            <h2 class="mb-1 font-semibold text-titulo">Ficha de cadastro</h2>
+            <p class="mb-3 text-sm text-texto-secundario">Informações pessoais, complementares e documentação, com as mesmas abas da ficha de contato.</p>
+            <a href="{{ route('contatos.edit', $ficha) }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Abrir ficha</a>
+        </section>
+    @endif
 </x-layouts.app>

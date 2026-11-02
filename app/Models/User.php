@@ -12,12 +12,13 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'oab_numero', 'oab_uf', 'perfil', 'password', 'ativo'])]
+#[Fillable(['name', 'email', 'oab_numero', 'oab_uf', 'perfil', 'password', 'ativo', 'contato_id'])]
 #[Hidden(['password', 'remember_token', 'agenda_chave_hash', 'dois_fatores_segredo', 'dois_fatores_codigos_recuperacao', 'dois_fatores_ultimo_passo'])]
 class User extends Authenticatable
 {
@@ -111,5 +112,15 @@ class User extends Authenticatable
     public function emailsAdicionais(): HasMany
     {
         return $this->hasMany(UsuarioEmail::class, 'usuario_id');
+    }
+
+    /**
+     * Ficha de cadastro do usuário (mesmas abas da ficha de contato).
+     *
+     * @return BelongsTo<Contato, $this>
+     */
+    public function contato(): BelongsTo
+    {
+        return $this->belongsTo(Contato::class);
     }
 }

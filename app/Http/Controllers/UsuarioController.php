@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\Perfil;
 use App\Models\User;
+use App\Services\FichaDoUsuario;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
@@ -66,6 +67,7 @@ class UsuarioController extends Controller
         )['password'] ?? null;
 
         $usuario = User::create([...$dados, 'password' => $senha ?? Str::password(40), 'ativo' => true]);
+        app(FichaDoUsuario::class)->garantir($usuario);
 
         if ($senha !== null) {
             return redirect()->route('usuarios.index')->with('status', "{$usuario->name} cadastrado com a senha definida. Na primeira entrada, cadastra o autenticador (2FA).");
@@ -78,7 +80,7 @@ class UsuarioController extends Controller
 
     public function edit(User $usuario): View
     {
-        return view('usuarios.form', ['usuario' => $usuario]);
+        return view('usuarios.form', ['usuario' => $usuario, 'ficha' => app(FichaDoUsuario::class)->garantir($usuario)]);
     }
 
     public function update(Request $request, User $usuario): RedirectResponse

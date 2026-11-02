@@ -123,6 +123,43 @@
                 </section>
                 @break
 
+            @case('atividades_escritorio')
+                <section class="rounded-card bg-superficie p-6 shadow-suave" x-data>
+                    <div class="mb-4 flex flex-wrap items-center gap-2">
+                        <h2 class="flex-1 text-xs font-medium uppercase tracking-wide text-texto-secundario">Atividades da semana</h2>
+                        <form method="GET" action="{{ route('inicio') }}" class="flex flex-wrap items-center gap-2 text-sm">
+                            <select name="atividades" @change="$root.submit()" class="rounded-pill bg-areia-clara px-3 py-1 outline-none">
+                                <option value="meus" @selected($escopoAtividades === 'meus')>Minhas</option>
+                                <option value="todos" @selected($escopoAtividades === 'todos')>Do escritório</option>
+                            </select>
+                            @if ($escopoAtividades === 'todos')
+                                <select name="atividades_usuario" @change="$root.submit()" class="rounded-pill bg-areia-clara px-3 py-1 outline-none">
+                                    <option value="">Todos os usuários</option>
+                                    @foreach ($usuariosAtivos as $pessoa)
+                                        <option value="{{ $pessoa->id }}" @selected($usuarioAtividades === $pessoa->id)>{{ $pessoa->name }}</option>
+                                    @endforeach
+                                </select>
+                            @endif
+                        </form>
+                    </div>
+                    <p class="mb-3 text-sm text-texto-secundario">Total no período: <span class="font-semibold text-titulo tabular-nums">{{ intdiv($minutosDaSemana, 60) }}h{{ str_pad((string) ($minutosDaSemana % 60), 2, '0', STR_PAD_LEFT) }}</span></p>
+                    <ul class="space-y-1 text-sm">
+                        @forelse ($atividades as $atividade)
+                            <li class="flex gap-3 rounded-pill px-3 py-2 hover:bg-areia-clara">
+                                <span class="w-24 shrink-0 text-texto-secundario">{{ $atividade->iniciado_em->format('d/m H:i') }}</span>
+                                <span class="flex-1">
+                                    @if ($escopoAtividades === 'todos')<span class="font-medium text-titulo">{{ $atividade->usuario?->name }}:</span> @endif
+                                    {{ $atividade->atividade ?: ($atividade->tarefa?->descricao ?? ($atividade->processo?->numero_cnj ? 'Processo '.$atividade->processo->numero_cnj : 'Atividade')) }}
+                                </span>
+                                <span class="shrink-0 tabular-nums text-texto-secundario">{{ intdiv((int) $atividade->minutos, 60) }}h{{ str_pad((string) ($atividade->minutos % 60), 2, '0', STR_PAD_LEFT) }}</span>
+                            </li>
+                        @empty
+                            <li class="px-3 py-2 text-texto-suave">Nenhuma atividade registrada nesta semana.</li>
+                        @endforelse
+                    </ul>
+                </section>
+                @break
+
             @case('movimentacoes')
                 <section class="rounded-card bg-superficie p-6 shadow-suave">
                     <h2 class="mb-4 text-xs font-medium uppercase tracking-wide text-texto-secundario">Movimentações recentes</h2>
