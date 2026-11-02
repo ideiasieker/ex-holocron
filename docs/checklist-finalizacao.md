@@ -59,7 +59,7 @@ Legenda: [x] concluído e verificado · [ ] pendente · [?] existe no código, f
 ## E. Decisões em aberto
 
 41. [x] D-17: o alerta de conflito marca só o contato (decidido em 02/11/2026). Não lista mais processos nem casos.
-42. [ ] D-22: validação da gravação automática e das legendas do Meet no teste. Decidido testar no teste: depende de uma reunião real com a conta Workspace do escritório.
+42. [~] D-22: Meet automático e busca da gravação implementados e publicados no teste (busca 24 horas após a data agendada, até 14 dias). Teste completo com gravação real adiado pelo administrador para depois. Pré-requisitos já feitos: API Google Meet ativada e conta reconectada (02/11/2026).
 43. [x] D-23 conferido no código em 02/11/2026: filtro Convertidos em Casos; atendimento virtual com link do Meet; Google (Meet e Agenda) em Atendimento e Agenda; envio por alias em Mensagens (conta por usuário). Confirmado pelo administrador como "conferir no sistema".
 44. [x] Cor da sidebar: areia (D36) por padrão, podendo mudar pela Aparência (decidido em 02/11/2026).
 45. [x] Backup externo: Google Drive (decidido em 02/11/2026). A especificação 8.2 diz OneDrive; esta decisão a substitui.
