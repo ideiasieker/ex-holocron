@@ -1,10 +1,11 @@
 /**
- * Busca global da topbar (tarefa D2): consulta a partir do 2º caractere,
- * 300 ms depois da última tecla, sem precisar de Enter.
+ * Busca global da topbar: sugestões a partir do 2º caractere, 300 ms depois
+ * da última tecla. Cada sugestão aparece como "Tipo - Título - Cliente".
+ * Enter abre a tela de resultados com o termo pesquisado.
  */
-export default (url) => ({
+export default (url, urlResultados) => ({
     termo: '',
-    grupos: [],
+    itens: [],
     aberta: false,
     carregando: false,
     ultimaConsulta: 0,
@@ -13,7 +14,7 @@ export default (url) => ({
         const termo = this.termo.trim();
 
         if (termo.length < 2) {
-            this.grupos = [];
+            this.itens = [];
             this.aberta = false;
 
             return;
@@ -30,7 +31,7 @@ export default (url) => ({
 
             // Ignora respostas atrasadas de buscas anteriores.
             if (consulta === this.ultimaConsulta) {
-                this.grupos = dados.grupos ?? [];
+                this.itens = dados.itens ?? [];
                 this.aberta = true;
             }
         } finally {
@@ -40,21 +41,14 @@ export default (url) => ({
         }
     },
 
-    async abrirPrimeiro() {
-        if (this.termo.trim().length < 2) {
+    verTodos() {
+        const termo = this.termo.trim();
+
+        if (termo.length < 2) {
             return;
         }
 
-        // Se a consulta ainda não chegou (300 ms de espera), faz agora.
-        if (this.grupos.length === 0) {
-            await this.buscar();
-        }
-
-        const primeiro = this.grupos.flatMap((grupo) => grupo.itens ?? [])[0];
-
-        if (primeiro?.url) {
-            window.location.href = primeiro.url;
-        }
+        window.location.href = `${urlResultados}?q=${encodeURIComponent(termo)}`;
     },
 
     fechar() {

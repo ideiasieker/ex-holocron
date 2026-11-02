@@ -12,7 +12,7 @@
     </button>
 
     {{-- Busca global --}}
-    <div class="relative max-w-xl flex-1" x-data="buscaGlobal(@js(route('busca')))" @click.outside="fechar()" @keydown.escape="fechar()">
+    <div class="relative max-w-xl flex-1" x-data="buscaGlobal(@js(route('busca')), @js(route('busca.resultados')))" @click.outside="fechar()" @keydown.escape="fechar()">
         <label for="busca-global" class="sr-only">Buscar</label>
         <div class="flex items-center gap-2 rounded-pill bg-superficie px-3 py-2 shadow-suave">
             <x-icone nome="lupa" class="size-4 text-texto-suave" />
@@ -20,31 +20,33 @@
                 id="busca-global"
                 type="search"
                 autocomplete="off"
-                placeholder="Buscar contatos, processos, casos, tarefas…"
+                placeholder="Buscar contatos, processos, tarefas, prazos, pastas…"
                 class="w-full bg-transparent text-sm outline-none placeholder:text-texto-suave"
                 x-model="termo"
                 x-on:input.debounce.300ms="buscar()"
                 @focus="termo.trim().length >= 2 && (aberta = true)"
-                @keydown.enter.prevent="abrirPrimeiro()"
+                @keydown.enter.prevent="verTodos()"
             >
             <span x-cloak x-show="carregando" class="text-xs text-texto-suave">…</span>
         </div>
 
         <div x-cloak x-show="aberta" x-transition.opacity class="absolute left-0 right-0 mt-2 max-h-[70vh] overflow-y-auto rounded-card bg-superficie p-2 shadow-suave">
-            <template x-if="grupos.length === 0">
+            <template x-if="itens.length === 0">
                 <p class="px-3 py-2 text-sm text-texto-secundario">Nada encontrado.</p>
             </template>
 
-            <template x-for="grupo in grupos" :key="grupo.nome">
-                <div class="mb-2">
-                    <p class="px-3 pt-2 text-xs font-semibold uppercase tracking-wide text-texto-suave" x-text="grupo.nome"></p>
-                    <template x-for="(item, indice) in grupo.itens" :key="grupo.nome + indice">
-                        <a :href="item.url" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">
-                            <span class="block text-sm font-medium text-titulo" x-text="item.titulo"></span>
-                            <span class="block text-xs text-texto-secundario" x-text="item.detalhe"></span>
-                        </a>
-                    </template>
-                </div>
+            <template x-for="(item, indice) in itens" :key="indice">
+                <a :href="item.url" class="block truncate rounded-pill px-3 py-2 text-sm hover:bg-areia-clara">
+                    <span class="font-medium text-titulo" x-text="item.tipo"></span>
+                    <span class="text-texto-secundario"> - </span>
+                    <span class="text-titulo" x-text="item.titulo"></span>
+                    <span class="text-texto-secundario"> - </span>
+                    <span class="text-texto-secundario" x-text="item.cliente"></span>
+                </a>
+            </template>
+
+            <template x-if="itens.length > 0">
+                <p class="px-3 pb-1 pt-2 text-xs text-texto-suave">Enter: ver todos os resultados</p>
             </template>
         </div>
     </div>

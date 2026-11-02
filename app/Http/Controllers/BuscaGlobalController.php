@@ -2,106 +2,80 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\Modulo;
-use App\Models\Caso;
-use App\Models\Contato;
-use App\Models\Processo;
-use App\Models\Tarefa;
-use App\Support\NormalizadorBusca;
-use Illuminate\Database\Eloquent\Builder;
+use App\Services\BuscaGlobal;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Str;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
- * Busca global da topbar (tarefa D2): a partir do 2º caractere, ignorando
- * acentos e maiúsculas. Respeita os três eixos de permissão: só busca nos
- * módulos que o usuário acessa e só mostra os registros que ele pode ver.
+ * Busca global: sugestões da topbar (JSON, a partir do 2º caractere) e a
+ * tela de resultados, com abas e tabela (tarefas D2).
  */
 class BuscaGlobalController extends Controller
 {
-    private const POR_GRUPO = 5;
-
+    /**
+     * Sugestões da topbar, enquanto o usuário digita.
+     */
     public function __invoke(Request $request): JsonResponse
     {
         $termo = trim((string) $request->query('q', ''));
-        $usuario = $request->user();
 
         if (mb_strlen($termo) < 2) {
-            return response()->json(['grupos' => []]);
+            return response()->json(['termo' => $termo, 'itens' => []]);
         }
 
-        $digitos = preg_replace('/\D/', '', $termo);
-        $grupos = [];
+        $itens = (new BuscaGlobal($request->user()))
+            ->buscar($termo, BuscaGlobal::LIMITE_SUGESTOES)
+            ->map(fn (array $linha): array => [
+                'tipo' => $linha['tipo'],
+                'titulo' => $linha['titulo'],
+                'cliente' => $linha['cliente'],
+                'url' => $linha['url'],
+            ])
+            ->values();
 
-        if (Gate::forUser($usuario)->allows(Modulo::Contatos->value.'.acessar')) {
-            $grupos[] = $this->grupo('Contatos', Contato::query()->pesquisar($termo)
-                ->when(strlen($digitos) >= 3, fn (Builder $consulta) => $consulta->orWhere('cpf_cnpj', 'like', "%{$digitos}%"))
-                ->orderBy('nome')->limit(self::POR_GRUPO)->get()
-                ->map(fn (Contato $contato): array => [
-                    'titulo' => $contato->nome,
-                    'detalhe' => $contato->perfil->rotulo(),
-                    'url' => route('contatos.show', $contato),
-                ]));
-        }
-
-        if (Gate::forUser($usuario)->allows(Modulo::Processos->value.'.acessar')) {
-            $grupos[] = $this->grupo('Processos', Processo::query()
-                ->visiveisPara($usuario)
-                ->where(function (Builder $consulta) use ($termo, $digitos): void {
-                    $consulta->pesquisar($termo)
-                        ->orWhereHas('contatos', fn (Builder $contatos) => $contatos->pesquisar($termo));
-
-                    if (strlen($digitos) >= 3) {
-                        $consulta->orWhere('numero_cnj', 'like', "%{$digitos}%");
-                    }
-                })
-                ->latest('id')->limit(self::POR_GRUPO)->get()
-                ->map(fn (Processo $processo): array => [
-                    'titulo' => $processo->numeroCnjFormatado() ?? 'Extrajudicial · '.Str::limit((string) $processo->objeto, 40),
-                    'detalhe' => $processo->tipo_acao ?? $processo->tipo->rotulo(),
-                    'url' => route('processos.show', $processo),
-                ]));
-        }
-
-        if (Gate::forUser($usuario)->allows(Modulo::Casos->value.'.acessar')) {
-            $grupos[] = $this->grupo('Casos', Caso::query()
-                ->visiveisPara($usuario)
-                ->where(function (Builder $consulta) use ($termo): void {
-                    $consulta->whereHas('contatos', fn (Builder $contatos) => $contatos->pesquisar($termo))
-                        ->orWhere(fn (Builder $descricao) => $descricao->pesquisar($termo));
-                })
-                ->latest('id')->limit(self::POR_GRUPO)->get()
-                ->map(fn (Caso $caso): array => [
-                    'titulo' => Str::limit($caso->descricao, 60),
-                    'detalhe' => $caso->situacao->rotulo(),
-                    'url' => route('casos.show', $caso),
-                ]));
-        }
-
-        if (Gate::forUser($usuario)->allows(Modulo::Tarefas->value.'.acessar')) {
-            $grupos[] = $this->grupo('Tarefas', Tarefa::query()->visiveisPara($usuario)->pesquisar($termo)
-                ->orderBy('data')->limit(self::POR_GRUPO)->get()
-                ->map(fn (Tarefa $tarefa): array => [
-                    'titulo' => $tarefa->descricao,
-                    'detalhe' => $tarefa->situacao->rotulo().' · '.$tarefa->data->format('d/m/Y'),
-                    'url' => route('tarefas.show', $tarefa),
-                ]));
-        }
-
-        return response()->json([
-            'termo' => NormalizadorBusca::normalizar($termo),
-            'grupos' => array_values(array_filter($grupos, fn (array $grupo): bool => $grupo['itens'] !== [])),
-        ]);
+        return response()->json(['termo' => $termo, 'itens' => $itens]);
     }
 
     /**
-     * @param  iterable<array{titulo: string, detalhe: string, url: string}>  $itens
-     * @return array{nome: string, itens: list<array{titulo: string, detalhe: string, url: string}>}
+     * Tela de resultados: o termo, as abas com contagem e a tabela paginada.
      */
-    private function grupo(string $nome, iterable $itens): array
+    public function resultados(Request $request): View
     {
-        return ['nome' => $nome, 'itens' => collect($itens)->values()->all()];
+        $filtros = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'aba' => ['nullable', 'in:'.implode(',', array_keys(BuscaGlobal::ABAS))],
+            'por_pagina' => ['nullable', 'in:'.implode(',', BuscaGlobal::OPCOES_POR_PAGINA)],
+        ]);
+
+        $termo = trim((string) ($filtros['q'] ?? ''));
+        $abaAtual = $filtros['aba'] ?? 'todos';
+        $porPagina = (int) ($filtros['por_pagina'] ?? 0);
+
+        $linhas = (new BuscaGlobal($request->user()))->buscar($termo);
+        $daAba = BuscaGlobal::daAba($linhas, $abaAtual);
+
+        // "Todos" (0) mostra tudo em uma página; os demais valores paginam.
+        $tamanho = $porPagina > 0 ? $porPagina : max($daAba->count(), 1);
+        $pagina = LengthAwarePaginator::resolveCurrentPage();
+
+        $paginador = new LengthAwarePaginator(
+            $daAba->forPage($pagina, $tamanho)->values(),
+            $daAba->count(),
+            $tamanho,
+            $pagina,
+            ['path' => $request->url()],
+        );
+
+        return view('busca.resultados', [
+            'termo' => $termo,
+            'abaAtual' => $abaAtual,
+            'abas' => BuscaGlobal::ABAS,
+            'contagens' => BuscaGlobal::contagens($linhas),
+            'porPagina' => $porPagina,
+            'opcoesPorPagina' => BuscaGlobal::OPCOES_POR_PAGINA,
+            'linhas' => $paginador->withQueryString(),
+        ]);
     }
 }

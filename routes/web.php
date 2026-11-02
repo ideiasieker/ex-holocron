@@ -103,6 +103,7 @@ Route::middleware('auth')->group(function () {
 
     // Topbar (tarefa D2): busca global, notificações e cronômetro.
     Route::get('/busca', BuscaGlobalController::class)->middleware('throttle:120,1')->name('busca');
+    Route::get('/busca/resultados', [BuscaGlobalController::class, 'resultados'])->middleware('throttle:120,1')->name('busca.resultados');
     Route::get('/notificacoes', [NotificacaoController::class, 'index'])->name('notificacoes.index');
     Route::post('/notificacoes/lidas', [NotificacaoController::class, 'marcarTodasComoLidas'])->name('notificacoes.lidas');
     Route::post('/notificacoes/{notificacao}/lida', [NotificacaoController::class, 'lida'])->name('notificacoes.lida');
