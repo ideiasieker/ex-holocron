@@ -17,7 +17,8 @@ class TarefaListaExportacaoTest extends TestCase
 
         $this->actingAs($usuario)->get(route('tarefas.index', ['exibir' => 'lista']))
             ->assertOk()
-            ->assertSee('Exportar CSV')
+            ->assertSee('aria-label="Exportar em CSV"', false)
+            ->assertDontSee('>Exportar CSV<', false)
             ->assertSee('Prioridade');
 
         $resposta = $this->actingAs($usuario)->get(route('tarefas.index', ['exibir' => 'lista', 'formato' => 'csv']));

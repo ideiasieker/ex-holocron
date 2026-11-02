@@ -120,7 +120,7 @@
                             {{ $telefone->numeroFormatado() }}
                             @if ($telefone->descricao) <span class="text-texto-secundario">· {{ $telefone->descricao }}</span> @endif
                             @if ($telefone->whatsapp)
-                                <a href="https://wa.me/55{{ $telefone->numero }}" target="_blank" rel="noopener" class="ml-1 text-acento-forte hover:underline">WhatsApp</a>
+                                <a href="https://wa.me/55{{ $telefone->numero }}" target="_blank" rel="noopener" title="Abrir no WhatsApp" aria-label="Abrir no WhatsApp" class="ml-1 inline-flex align-middle text-[#25D366] hover:opacity-80"><x-icone nome="whatsapp-marca" /></a>
                             @endif
                             @if ($telefone->principal) <span class="ml-1 rounded-pill bg-acento-suave px-2 text-xs text-acento-forte">principal</span> @endif
                         </li>

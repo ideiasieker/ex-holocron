@@ -1,6 +1,8 @@
 @props(['titulo'])
 
 @php
+    // Modo embed: a tela aparece dentro do widget de mensagens, sem menu nem topbar.
+    $embed = request()->boolean('embed');
     $grupos = \App\Support\Menu::paraUsuario(auth()->user());
     $estadoInicial = collect($grupos)
         ->reject(fn (array $grupo): bool => $grupo['estado'] === 'unico' || $grupo['coluna_secundaria'])
@@ -39,7 +41,8 @@
         {{-- Fundo escuro do menu no celular --}}
         <div x-cloak x-show="menuMovel" x-transition.opacity class="fixed inset-0 z-30 bg-areia/70 backdrop-blur-sm lg:hidden" @click="menuMovel = false"></div>
 
-        {{-- Sidebar preta fixa --}}
+        {{-- Sidebar preta fixa (fora do modo embed, usado no widget de mensagens) --}}
+        @unless ($embed)
         <aside
             class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-sidebar transition-transform print:hidden lg:translate-x-0"
             :class="menuMovel && 'translate-x-0'"
@@ -182,12 +185,17 @@
                 </ul>
             </section>
         @endforeach
+        @endunless
 
-        <div class="lg:pl-64 print:pl-0">
-            <x-topbar />
+        <div @class(['print:pl-0', 'lg:pl-64' => ! $embed])>
+            @unless ($embed)
+                <x-topbar />
+            @endunless
 
             <main class="px-6 pb-10">
-                <h1 class="mb-6 text-2xl font-semibold text-titulo">{{ $titulo }}</h1>
+                @unless ($embed || request()->routeIs('inicio'))
+                    <h1 class="mb-6 text-2xl font-semibold text-titulo">{{ $titulo }}</h1>
+                @endunless
 
                 @if (session('status'))
                     <p class="mb-6 rounded-pill bg-acento-suave px-4 py-3 text-sm text-acento-forte" role="status">
@@ -204,5 +212,8 @@
                 {{ $slot }}
             </main>
         </div>
+        @unless ($embed)
+            <x-mensagens-flutuante />
+        @endunless
     </body>
 </html>
