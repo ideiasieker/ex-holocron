@@ -49,6 +49,8 @@ return [
         'escopos' => 'offline_access User.Read Files.ReadWrite',
         // Dev: lê as pastas reais, mas não cria pasta nem envia arquivo (D58).
         'somente_leitura' => (bool) env('ONEDRIVE_SOMENTE_LEITURA', false),
+        // Dev only: permite apagar o arquivo de teste HOLOCRON-TESTE-* criado pelo próprio teste.
+        'permitir_exclusao_teste' => (bool) env('ONEDRIVE_PERMITIR_EXCLUSAO_TESTE', false),
     ],
 
     'resend' => [

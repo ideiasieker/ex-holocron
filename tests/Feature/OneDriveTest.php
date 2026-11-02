@@ -224,9 +224,10 @@ class OneDriveTest extends TestCase
             // O único delete do serviço desativa um compartilhamento (permissão), nunca um arquivo.
             preg_match_all('/->delete((.*))/', file_get_contents(app_path('Services/OneDrive.php')), $deletes);
             $this->assertNotEmpty($deletes[1]);
-            foreach ($deletes[1] as $chamada) {
-                $this->assertStringContainsString('/permissions/', $chamada);
-            }
+            $exclusoesDeArquivo = array_filter($deletes[1], fn (string $chamada): bool => ! str_contains($chamada, '/permissions/'));
+            // Única exclusão de arquivo permitida: o arquivo de teste HOLOCRON-TESTE-*, com a guarda do nome.
+            $this->assertCount(1, $exclusoesDeArquivo);
+            $this->assertStringContainsString("str_starts_with(\$nome, 'HOLOCRON-TESTE-')", file_get_contents(app_path('Services/OneDrive.php')));
             Http::assertNothingSent();
         }
     }
@@ -253,6 +254,52 @@ class OneDriveTest extends TestCase
             && $pedido['values'] === [['N400', '0009999-00.2026.8.26.0001']]);
         Http::assertSent(fn (Request $pedido): bool => $pedido->method() === 'PATCH' && str_contains($pedido->url(), "range(address='B2%3AB2')")
             && $pedido['values'] === [['feita']]);
+    }
+
+    public function test_valores_da_aba_informam_a_linha_inicial_da_area_usada(): void
+    {
+        $this->conectado();
+        Http::fake([
+            'graph.microsoft.com/v1.0/drives/DRIVE/items/PLANILHA/workbook/worksheets/*' => Http::response([
+                'address' => "'(N) Novos'!B6:D8", 'values' => [['SITUAÇÃO', 'RESPONSÁVEL', 'TIPO'], ['N001', 'PABLO', 'ELETRÔNICO'], ['N001.1', 'NARA', 'ELETRÔNICO']],
+            ]),
+        ]);
+
+        $resultado = app(OneDrive::class)->valoresDaAba('PLANILHA', '(N) Novos');
+
+        $this->assertSame(6, $resultado['linhaInicial']);
+        $this->assertCount(3, $resultado['valores']);
+    }
+
+    public function test_exclui_so_arquivo_de_teste_e_so_no_dev_que_permite(): void
+    {
+        $this->conectado();
+        Http::fake([
+            'graph.microsoft.com/v1.0/drives/DRIVE/items/TESTE*' => Http::response(['id' => 'TESTE', 'name' => 'HOLOCRON-TESTE-1.xlsx']),
+            'graph.microsoft.com/v1.0/drives/DRIVE/items/REAL*' => Http::response(['id' => 'REAL', 'name' => 'NOVO - CONTROLE.xlsx']),
+            'graph.microsoft.com/v1.0/drives/DRIVE/items/*' => Http::response(null, 204),
+        ]);
+        $servico = app(OneDrive::class);
+
+        config(['services.microsoft.permitir_exclusao_teste' => false]);
+        try {
+            $servico->excluirArquivoDeTeste('TESTE');
+            $this->fail('Deveria recusar com a exclusão desligada.');
+        } catch (OneDriveException $e) {
+            $this->assertStringContainsString('desligada', $e->getMessage());
+        }
+
+        config(['services.microsoft.permitir_exclusao_teste' => true]);
+        try {
+            $servico->excluirArquivoDeTeste('REAL');
+            $this->fail('Deveria recusar arquivo sem o prefixo de teste.');
+        } catch (OneDriveException $e) {
+            $this->assertStringContainsString('HOLOCRON-TESTE-', $e->getMessage());
+        }
+        Http::assertNotSent(fn (Request $pedido): bool => $pedido->method() === 'DELETE');
+
+        $servico->excluirArquivoDeTeste('TESTE');
+        Http::assertSent(fn (Request $pedido): bool => $pedido->method() === 'DELETE' && str_ends_with($pedido->url(), '/items/TESTE'));
     }
 
     public function test_planilha_nao_grava_no_dev_somente_leitura(): void

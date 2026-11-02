@@ -496,6 +496,38 @@ class OneDrive
     }
 
     /**
+     * Área usada de uma aba: a linha da planilha onde começa a matriz de valores (linhaInicial)
+     * e os valores (valores). A linha real de valores[i] é linhaInicial + i.
+     *
+     * @return array{linhaInicial: int, valores: list<list<mixed>>}
+     */
+    public function valoresDaAba(string $itemId, string $aba): array
+    {
+        $resposta = $this->verificar($this->graph()->get($this->item($itemId, '/workbook/worksheets/'.rawurlencode($aba).'/usedRange(valuesOnly=true)')));
+        preg_match('/!?[A-Z]+(\d+):/', (string) ($resposta['address'] ?? ''), $inicio);
+
+        return ['linhaInicial' => (int) ($inicio[1] ?? 1), 'valores' => $resposta['values'] ?? []];
+    }
+
+    /**
+     * Exclui um arquivo de teste. Só funciona no dev (ONEDRIVE_PERMITIR_EXCLUSAO_TESTE) e só
+     * para arquivo cujo nome começa com HOLOCRON-TESTE-. Qualquer outro arquivo é recusado.
+     */
+    public function excluirArquivoDeTeste(string $itemId): void
+    {
+        if (! config('services.microsoft.permitir_exclusao_teste')) {
+            throw new OneDriveException('Exclusão de arquivo de teste está desligada neste ambiente.');
+        }
+
+        $nome = (string) ($this->dados($itemId)['name'] ?? '');
+        if (! str_starts_with($nome, 'HOLOCRON-TESTE-')) {
+            throw new OneDriveException('Só é apagado arquivo de teste com nome HOLOCRON-TESTE-.');
+        }
+
+        $this->verificar($this->graph()->delete($this->item($itemId)));
+    }
+
+    /**
      * Grava valores num intervalo de uma aba. A matriz precisa ter o mesmo tamanho do intervalo.
      *
      * @param  list<list<mixed>>  $valores
