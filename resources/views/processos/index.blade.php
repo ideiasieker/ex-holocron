@@ -55,6 +55,16 @@
 
         <x-filtro-multiplo rotulo="Área" nome="area" :opcoes="$areas->mapWithKeys(fn ($a) => [(string) $a->id => $a->nome])->all()" :selecionadas="array_map('strval', $filtros['area'] ?? [])" />
 
+        <div>
+            <label for="vinculo" class="mb-1 block text-sm font-medium">Vínculo</label>
+            <select id="vinculo" name="vinculo" onchange="this.form.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none">
+                <option value="">Todos</option>
+                @foreach (\App\Enums\TipoVinculoProcesso::cases() as $tipoVinculo)
+                    <option value="{{ $tipoVinculo->value }}" @selected(($filtros['vinculo'] ?? null) === $tipoVinculo->value)>Com {{ mb_strtolower($tipoVinculo->rotulo()) }}</option>
+                @endforeach
+            </select>
+        </div>
+
         <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" />
 
         {{-- Só meus importantes: a mesma estrela amarela da lista. --}}
@@ -136,6 +146,14 @@
                                 @if ($processo->vinculoDeOrigem)
                                     <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $processo->vinculoDeOrigem->tipo->rotulo() }}</span>
                                 @endif
+                                {{-- Vinculados visíveis para quem está vendo (D-66): quantos recursos, desdobramentos e apensos o processo tem. --}}
+                                @php($vinculadosVisiveis = $processo->vinculados->filter(fn ($vinculo) => $vinculo->processo && $vinculo->processo->visivelPara(auth()->user())))
+                                @foreach (\App\Enums\TipoVinculoProcesso::cases() as $tipoVinculo)
+                                    @php($quantos = $vinculadosVisiveis->where('tipo', $tipoVinculo)->count())
+                                    @if ($quantos > 0)
+                                        <span class="rounded-pill bg-acento-suave px-3 py-1 text-xs">{{ $tipoVinculo === \App\Enums\TipoVinculoProcesso::Apenso ? 'Apensos' : $tipoVinculo->rotulo().'s' }}: {{ $quantos }}</span>
+                                    @endif
+                                @endforeach
                                 @if ($processo->segredo_justica)
                                     <span class="rounded-pill bg-areia px-3 py-1 text-xs">Segredo de justiça</span>
                                 @elseif ($processo->acessoRestrito())

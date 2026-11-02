@@ -76,6 +76,7 @@ class ProcessoController extends Controller
             'importantes' => ['nullable', 'in:1'],
             'favoritos' => ['nullable', 'in:1'],
             'apensos' => ['nullable', 'in:1'],
+            'vinculo' => ['nullable', 'in:recurso,desdobramento,apenso'],
             'etiqueta' => ['nullable', 'integer'],
             'ordem' => ['nullable', 'in:numero,acao,area,tribunal,tipo,situacao'],
             'direcao' => ['nullable', 'in:asc,desc'],
@@ -88,8 +89,12 @@ class ProcessoController extends Controller
 
         $consulta = Processo::query()
             ->visiveisPara($usuario)
-            ->with(['contatos', 'responsaveis', 'area', 'vinculoDeOrigem', 'etiquetas'])
+            ->with(['contatos', 'responsaveis', 'area', 'vinculoDeOrigem', 'vinculados.processo', 'etiquetas'])
             ->when($filtros['etiqueta'] ?? null, fn (Builder $consulta, $etiqueta) => $consulta->comEtiqueta((int) $etiqueta))
+            // Processo que tem recurso, desdobramento ou apenso, como principal ou como vinculado.
+            ->when(filled($filtros['vinculo'] ?? null), fn (Builder $consulta) => $consulta->where(fn (Builder $vinculos) => $vinculos
+                ->whereHas('vinculados', fn (Builder $ligados) => $ligados->where('tipo', $filtros['vinculo']))
+                ->orWhereHas('vinculoDeOrigem', fn (Builder $ligados) => $ligados->where('tipo', $filtros['vinculo']))))
             ->withExists(['marcadoComoImportantePor as importante' => fn (Builder $marcacoes) => $marcacoes->whereKey($usuario->id)])
             ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->where(function (Builder $busca) use ($termo, $digitos): void {
                 $busca->pesquisar($termo)
