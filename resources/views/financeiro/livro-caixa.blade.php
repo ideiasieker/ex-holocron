@@ -1,4 +1,7 @@
 <x-layouts.app titulo="Livro Caixa">
+    <div class="mb-4 flex justify-end gap-3 text-sm">
+        <a href="{{ route('financeiro.transferencias.index') }}" class="text-acento-forte hover:underline">Transferências entre caixas</a>
+    </div>
     @php
         $real = fn ($valor): string => 'R$ '.number_format((float) $valor, 2, ',', '.');
         $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none';

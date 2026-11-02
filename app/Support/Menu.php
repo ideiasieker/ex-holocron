@@ -273,6 +273,7 @@ class Menu
                             ['rotulo' => 'Cliente', 'icone' => 'pessoa'],
                         ],
                     ],
+                    ['rotulo' => 'Financeiro', 'icone' => 'financeiro', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.financeiro.index'],
                     ['rotulo' => 'Aparência', 'icone' => 'aparencia', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.aparencia'],
                     ['rotulo' => 'Importação do Astrea', 'icone' => 'importacao', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.importacao-astrea.index'],
                 ],

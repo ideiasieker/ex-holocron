@@ -28,6 +28,8 @@ class ConexaoOneDrive extends Model
         'raiz_caminho',
         'modelos_item_id',
         'modelos_caminho',
+        'financeiro_item_id',
+        'financeiro_caminho',
         'access_token',
         'refresh_token',
         'expira_em',

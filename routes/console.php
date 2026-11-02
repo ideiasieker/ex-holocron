@@ -44,6 +44,13 @@ Schedule::command('emails:resumo fim-do-dia')
     ->withoutOverlapping()
     ->onOneServer();
 
+// Extratos por caixa e lançamentos do mês anterior, arquivados no OneDrive no dia 1º às 06h.
+Schedule::command('financeiro:extratos')
+    ->monthlyOn(1, '06:00')
+    ->timezone('America/Sao_Paulo')
+    ->withoutOverlapping()
+    ->onOneServer();
+
 // Lembretes de 24h a clientes externos: a cada 15 minutos, envia o que entrou na janela e ainda não foi enviado.
 Schedule::command('clientes:lembretes')
     ->everyFifteenMinutes()

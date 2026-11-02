@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\EscopoRegraRateio;
+use App\Enums\Perfil;
 use App\Enums\SituacaoLancamento;
 use App\Enums\TipoBeneficiario;
 use App\Enums\TipoLancamento;
@@ -111,6 +112,7 @@ class FinanceiroController extends Controller
 
         return view('financeiro.lancamentos', [
             'caixas' => Caixa::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
+            'estagiarios' => User::query()->where('perfil', Perfil::Estagiario)->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'categorias' => CategoriaLancamento::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome', 'eh_salario']),
             'lancamentos' => $lancamentos,
             'periodo' => $periodo,
@@ -127,6 +129,7 @@ class FinanceiroController extends Controller
         return view('financeiro.lancamento-form', [
             'areas' => Area::query()->orderBy('nome')->get(['id', 'nome']),
             'caixas' => Caixa::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
+            'estagiarios' => User::query()->where('perfil', Perfil::Estagiario)->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'categorias' => CategoriaLancamento::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome', 'eh_salario']),
             'regras' => RegraRateio::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
             'escolheRegra' => Gate::allows('administrar-financeiro'),
@@ -152,6 +155,7 @@ class FinanceiroController extends Controller
             'caixa_id' => ['nullable', 'integer', 'exists:caixas,id'],
             'regra_rateio_id' => ['nullable', 'integer', 'exists:regras_rateio,id'],
             'parcelas' => ['nullable', 'integer', 'min:1', 'max:24'],
+            'estagiario_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where('perfil', Perfil::Estagiario->value)],
         ]);
 
         $valor = Dinheiro::paraDecimal($dados['valor']);
@@ -274,6 +278,7 @@ class FinanceiroController extends Controller
             'regra' => $regra?->load('itens'),
             'areas' => Area::query()->orderBy('nome')->get(['id', 'nome']),
             'caixas' => Caixa::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
+            'estagiarios' => User::query()->where('perfil', Perfil::Estagiario)->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'categorias' => CategoriaLancamento::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome', 'eh_salario']),
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
         ]);

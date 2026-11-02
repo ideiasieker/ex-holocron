@@ -19,6 +19,7 @@ use App\Http\Controllers\Configuracoes\CaixaEmailController;
 use App\Http\Controllers\Configuracoes\ConfiguracaoEmailController;
 use App\Http\Controllers\Configuracoes\CorrecoesAstreaController;
 use App\Http\Controllers\Configuracoes\DisparosEmailController;
+use App\Http\Controllers\Configuracoes\FinanceiroConfiguracaoController;
 use App\Http\Controllers\Configuracoes\GoogleConexaoController;
 use App\Http\Controllers\Configuracoes\ImportacaoAstreaController;
 use App\Http\Controllers\Configuracoes\ListaAuxiliarController;
@@ -33,6 +34,8 @@ use App\Http\Controllers\DocumentoController;
 use App\Http\Controllers\EmConstrucaoController;
 use App\Http\Controllers\EventoController;
 use App\Http\Controllers\FinanceiroController;
+use App\Http\Controllers\FinanceiroEstagiarioController;
+use App\Http\Controllers\FinanceiroTransferenciaController;
 use App\Http\Controllers\HonorarioExitoController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\MensagemController;
@@ -152,8 +155,17 @@ Route::middleware('auth')->group(function () {
         Route::get('/regras/{regra}/editar', 'editarRegra')->name('regras.editar');
         Route::put('/regras/{regra}', 'salvarRegra')->name('regras.update');
         Route::get('/livro-caixa', 'livroCaixa')->name('livro-caixa');
+        Route::get('/estagiarios', [FinanceiroEstagiarioController::class, 'index'])->name('estagiarios');
         Route::post('/bloqueios/{bloqueio}/liberar', 'liberarBloqueio')->name('bloqueios.liberar');
     });
+    // Transferências entre caixas: quem acessa o financeiro solicita; o administrador aprova ou recusa.
+    Route::middleware('can:financeiro.acessar')->prefix('/financeiro/transferencias')->name('financeiro.transferencias.')
+        ->controller(FinanceiroTransferenciaController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::post('/{transferencia}/aprovar', 'aprovar')->name('aprovar');
+            Route::post('/{transferencia}/recusar', 'recusar')->name('recusar');
+        });
     Route::post('/timesheet', [TimesheetController::class, 'store'])->name('timesheet.store');
     Route::delete('/timesheet/{timesheet}', [TimesheetController::class, 'destroy'])->name('timesheet.destroy');
 
@@ -346,6 +358,10 @@ Route::middleware('auth')->group(function () {
         });
 
     // Revisão da importação do Astrea (só administrador; o controller confere).
+    // Configurações › Financeiro: pasta dos extratos e lançamentos (só administradores).
+    Route::middleware('can:configuracoes.editar')->get('/configuracoes/financeiro', [FinanceiroConfiguracaoController::class, 'index'])->name('configuracoes.financeiro.index');
+    Route::middleware('can:configuracoes.editar')->post('/configuracoes/financeiro/arquivar', [FinanceiroConfiguracaoController::class, 'arquivar'])->name('configuracoes.financeiro.arquivar');
+
     Route::middleware('can:configuracoes.editar')->prefix('/configuracoes/importacao-astrea')->name('configuracoes.importacao-astrea.')
         ->controller(ImportacaoAstreaController::class)->group(function () {
             Route::get('/', 'index')->name('index');
@@ -425,6 +441,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/retorno', 'retorno')->name('retorno');
             Route::post('/raiz', 'raiz')->name('raiz');
             Route::post('/modelos', 'modelos')->name('modelos');
+            Route::post('/financeiro', 'financeiro')->name('financeiro');
             Route::put('/areas', 'areas')->name('areas');
             Route::put('/sequencias', 'sequencias')->name('sequencias');
             Route::get('/vincular', 'vincular')->name('vincular');

@@ -41,6 +41,7 @@ class Lancamento extends Model
         'area_id',
         'caixa_id',
         'contrato_id',
+        'estagiario_id',
         'contato_id',
         'regra_rateio_id',
         'origem',
@@ -72,6 +73,16 @@ class Lancamento extends Model
             'pagamento_informado_em' => 'datetime',
             'pagamento_aprovado_em' => 'datetime',
         ];
+    }
+
+    /**
+     * Estagiário a quem se refere o salário lançado. Nulo nos demais lançamentos.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function estagiario(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'estagiario_id');
     }
 
     /**

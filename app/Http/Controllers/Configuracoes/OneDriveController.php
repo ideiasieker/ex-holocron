@@ -34,6 +34,7 @@ class OneDriveController extends Controller
         // O navegador escolhe a raiz ou a pasta de modelos; a de modelos começa na raiz.
         $alvo = match ((string) $request->query('escolher')) {
             'modelos' => 'modelos',
+            'financeiro' => 'financeiro',
             '1', 'raiz' => 'raiz',
             default => null,
         };
@@ -130,6 +131,22 @@ class OneDriveController extends Controller
         $this->onedrive->conexao()->update(['modelos_item_id' => $item['id'], 'modelos_caminho' => $item['caminho']]);
 
         return redirect()->route('configuracoes.onedrive.index')->with('status', "Pasta de modelos: {$item['caminho']}.");
+    }
+
+    /**
+     * Pasta dos extratos e lançamentos do financeiro (Configurações › Financeiro).
+     */
+    public function financeiro(Request $request): RedirectResponse
+    {
+        $item = $this->pastaEscolhida($request);
+
+        if ($item instanceof RedirectResponse) {
+            return $item;
+        }
+
+        $this->onedrive->conexao()->update(['financeiro_item_id' => $item['id'], 'financeiro_caminho' => $item['caminho']]);
+
+        return redirect()->route('configuracoes.financeiro.index')->with('status', "Pasta do financeiro: {$item['caminho']}.");
     }
 
     /**

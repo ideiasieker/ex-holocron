@@ -44,6 +44,114 @@ final class Exportacao
     }
 
     /**
+     * Conteúdo do arquivo em bytes (para guardar, ex.: no OneDrive). Formatos: csv, xlsx, pdf, docx.
+     *
+     * @param  list<string>  $colunas
+     * @param  list<list<mixed>>  $linhas
+     */
+    public static function arquivo(string $formato, string $titulo, array $colunas, array $linhas, ?string $periodo = null): string
+    {
+        return match ($formato) {
+            'csv' => "\xEF\xBB\xBF".implode('', array_map(fn (array $linha): string => self::linhaCsv($linha), [$colunas, ...array_map(fn (array $linha): array => array_map(fn ($valor): string => is_float($valor) ? number_format($valor, 2, ',', '') : (string) $valor, $linha), $linhas)])),
+            'xlsx' => self::bytesDoExcel($colunas, $linhas),
+            'pdf' => self::bytesDoPdf($titulo, $colunas, $linhas, $periodo),
+            'docx' => self::bytesDoWord($titulo, $colunas, $linhas, $periodo),
+            default => throw new \InvalidArgumentException("Formato sem gravação: {$formato}"),
+        };
+    }
+
+    /**
+     * @param  list<mixed>  $linha
+     */
+    private static function linhaCsv(array $linha): string
+    {
+        $memoria = fopen('php://temp', 'r+');
+        fputcsv($memoria, $linha, ';');
+        rewind($memoria);
+
+        return (string) stream_get_contents($memoria);
+    }
+
+    /**
+     * @param  list<string>  $colunas
+     * @param  list<list<mixed>>  $linhas
+     */
+    private static function bytesDoExcel(array $colunas, array $linhas): string
+    {
+        $planilha = new Spreadsheet;
+        $aba = $planilha->getActiveSheet();
+        $aba->fromArray($colunas, null, 'A1');
+        $aba->fromArray($linhas, null, 'A2');
+
+        ob_start();
+        (new Xlsx($planilha))->save('php://output');
+
+        return (string) ob_get_clean();
+    }
+
+    /**
+     * @param  list<string>  $colunas
+     * @param  list<list<mixed>>  $linhas
+     */
+    private static function bytesDoPdf(string $titulo, array $colunas, array $linhas, ?string $periodo): string
+    {
+        $pdf = new Dompdf(['defaultFont' => 'DejaVu Sans']);
+        $pdf->loadHtml(self::html($titulo, $colunas, $linhas, $periodo, false), 'UTF-8');
+        $pdf->setPaper('A4', 'landscape');
+        $pdf->render();
+
+        return $pdf->output();
+    }
+
+    /**
+     * @param  list<string>  $colunas
+     * @param  list<list<mixed>>  $linhas
+     */
+    private static function bytesDoWord(string $titulo, array $colunas, array $linhas, ?string $periodo): string
+    {
+        $arquivo = self::gerarWord($titulo, $colunas, $linhas, $periodo);
+        $conteudo = (string) file_get_contents($arquivo);
+        @unlink($arquivo);
+
+        return $conteudo;
+    }
+
+    /**
+     * @param  list<string>  $colunas
+     * @param  list<list<mixed>>  $linhas
+     */
+    private static function gerarWord(string $titulo, array $colunas, array $linhas, ?string $periodo): string
+    {
+        $documento = new PhpWord;
+        $secao = $documento->addSection();
+        $secao->addTitle($titulo, 1);
+
+        if ($periodo !== null) {
+            $secao->addText($periodo);
+        }
+
+        $tabela = $secao->addTable(['borderSize' => 6, 'borderColor' => 'BBBBBB', 'width' => 5000, 'unit' => 'pct']);
+        $tabela->addRow();
+
+        foreach ($colunas as $coluna) {
+            $tabela->addCell()->addText($coluna, ['bold' => true]);
+        }
+
+        foreach ($linhas as $linha) {
+            $tabela->addRow();
+
+            foreach ($linha as $valor) {
+                $tabela->addCell()->addText(is_float($valor) ? number_format($valor, 2, ',', '.') : (string) $valor);
+            }
+        }
+
+        $arquivo = tempnam(sys_get_temp_dir(), 'exportacao');
+        IOFactory::createWriter($documento, 'Word2007')->save($arquivo);
+
+        return $arquivo;
+    }
+
+    /**
      * @param  list<string>  $colunas
      * @param  list<list<mixed>>  $linhas
      */
@@ -98,33 +206,7 @@ final class Exportacao
      */
     private static function word(string $nome, string $titulo, array $colunas, array $linhas, ?string $periodo): BinaryFileResponse
     {
-        $documento = new PhpWord;
-        $secao = $documento->addSection();
-        $secao->addTitle($titulo, 1);
-
-        if ($periodo !== null) {
-            $secao->addText($periodo);
-        }
-
-        $tabela = $secao->addTable(['borderSize' => 6, 'borderColor' => 'BBBBBB', 'width' => 5000, 'unit' => 'pct']);
-        $tabela->addRow();
-
-        foreach ($colunas as $coluna) {
-            $tabela->addCell()->addText($coluna, ['bold' => true]);
-        }
-
-        foreach ($linhas as $linha) {
-            $tabela->addRow();
-
-            foreach ($linha as $valor) {
-                $tabela->addCell()->addText(is_float($valor) ? number_format($valor, 2, ',', '.') : (string) $valor);
-            }
-        }
-
-        $arquivo = tempnam(sys_get_temp_dir(), 'exportacao');
-        IOFactory::createWriter($documento, 'Word2007')->save($arquivo);
-
-        return response()->download($arquivo, $nome.'.docx')->deleteFileAfterSend();
+        return response()->download(self::gerarWord($titulo, $colunas, $linhas, $periodo), $nome.'.docx')->deleteFileAfterSend();
     }
 
     /**

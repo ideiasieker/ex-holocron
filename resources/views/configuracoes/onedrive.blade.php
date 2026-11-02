@@ -47,7 +47,10 @@
     {{-- Navegador para escolher a raiz ou a pasta de modelos. --}}
     @if ($escolhendo && $conectado)
         <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
-            @if ($escolhendo === 'modelos')
+            @if ($escolhendo === 'financeiro')
+                <h2 class="mb-1 font-semibold text-titulo">Escolher a pasta do financeiro</h2>
+                <p class="mb-4 text-xs text-texto-secundario">Entre na pasta onde devem ficar os extratos mensais e os lançamentos do financeiro, e clique em "Usar esta pasta".</p>
+            @elseif ($escolhendo === 'modelos')
                 <h2 class="mb-1 font-semibold text-titulo">Escolher a pasta de modelos</h2>
                 <p class="mb-4 text-xs text-texto-secundario">Entre na pasta onde ficam os modelos de documentos (.docx) do escritório e clique em "Usar esta pasta". Ela aparece em Documentos › Modelos.</p>
             @else
@@ -61,7 +64,7 @@
                     <p class="font-medium">{{ $atual['name'] }}</p>
                     @if ($atual['id'] !== 'root')
                         <a href="{{ route('configuracoes.onedrive.index', ['escolher' => $escolhendo, 'pasta' => $atual['parentReference']['id'] ?? 'root']) }}" class="text-sm text-acento-forte hover:underline">‹ Voltar uma pasta</a>
-                        <form method="POST" action="{{ route($escolhendo === 'modelos' ? 'configuracoes.onedrive.modelos' : 'configuracoes.onedrive.raiz') }}" class="ml-auto">
+                        <form method="POST" action="{{ route(match ($escolhendo) { 'modelos' => 'configuracoes.onedrive.modelos', 'financeiro' => 'configuracoes.onedrive.financeiro', default => 'configuracoes.onedrive.raiz' }) }}" class="ml-auto">
                             @csrf
                             <input type="hidden" name="item_id" value="{{ $atual['id'] }}">
                             <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Usar esta pasta</button>
