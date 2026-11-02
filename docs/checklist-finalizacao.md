@@ -35,22 +35,22 @@ Legenda: [x] concluído e verificado · [ ] pendente · [?] existe no código, f
 21. [→ pós-produção] Documentos › Criador de Peças, Jurisprudência e Inteligência Artificial: páginas provisórias. Ficam para depois da produção (decisão de 02/11/2026).
 22. [x] Área de Trabalho. Painel de atrasos conta só tarefas em aberto com data passada (D-54, commit 412076c). Bloco de atividades com filtro "Minhas" ou "Do escritório", por usuário (commit 8999852). Tarefas sem data não existem (D-42).
 23. [x] Usuários: cada usuário tem uma ficha de cadastro vinculada (contato), com as mesmas abas da ficha de contato. Commit 8999852. Verificar visualmente as abas antes de publicar.
-24. [?] Permissões: edição da matriz (E2). Verificar se a tela grava as alterações.
+24. [x] Permissões: a matriz grava e vale na verificação de acesso (teste ConfiguracoesSistemaTest::test_matriz_de_permissoes_salva_e_vale, verificado em 02/11/2026).
 25. [→ pós-produção] WhatsApp Business: cadastros de Atendentes, Tratamentos e Respostas. Fica para depois da produção; falta definir se o atendimento será manual ou por agentes de IA.
 26. [x] Relatórios: exportação em Excel, PDF, Word e impressão, além do CSV (commit 3b3080c). [x] Exportação nas listas dos demais módulos (commits 83dd68a e 64b4e9c): CSV, Excel, PDF, Word e impressão. E-mails exportam só cabeçalhos e ficam na auditoria. Confirmar que cada um dos 10 relatórios tem dados.
-27. [?] Financeiro: caixas múltiplas com transferências, centros de custo, faturamento por advogado, extrato de estagiário, extrato mensal em PDF/Excel no OneDrive. Verificar cada um.
-28. [?] Financeiro: o campo financeiro do atendimento alimenta a geração do contrato (divergência 17).
-29. [?] Agenda: alertas D-15, D-7, D-3 e D-1, "Vence hoje" e "Atrasado"; sincronização com o Google Calendar.
+27. [ ] Financeiro, faltando (decidir): transferências entre caixas, centros de custo, faturamento individual por advogado, extrato de estagiário e extrato mensal por caixa em PDF/Excel arquivado no OneDrive.
+28. [x] Dados financeiros da proposta alimentam a geração do contrato (valor inicial, parcelas) pelos campos do modelo (TagsDocumento). Verificado em 02/11/2026.
+29. [x] Alertas da agenda: rótulos "Faltam N dias", "Vence hoje" e "Atrasado" conforme o D55, aviso ao responsável dois dias úteis antes do prazo (comando diário). Os avisos D-15/D-7/D-3/D-1 foram substituídos pelo D55. Sincronização com Google: item 36.
 30. [x] Botão "+" leva às telas de criação (evento, tarefa, audiência etc.) e os resultados da busca levam às fichas reais (divergências 92 e 93), verificado no código em 02/11/2026.
-31. [?] Modelos de documentos: editor com timbrado oficial e campos dinâmicos (Escritório, Cliente, Processo).
-32. [?] Fichas de contato, processo, caso e tarefa: abas completas, conforme a especificação 8.1.
-33. [ ] Processo: envolvidos vindos da consulta pública pelo DataJud (divergência 19); pasta no OneDrive criada com o processo (divergência 27).
+31. [ ] Modelos de documentos: hoje são arquivos Word no OneDrive (editados no Word Online), com campos agrupados por Cliente, Processo, Caso, Contrato e Data (feito). Falta decidir: editor rico dentro do sistema com timbrado (especificação) ou manter o Word, e de onde vêm os dados do escritório (grupo Escritório).
+32. [ ] Fichas: contato (abas pessoais, complementares, documentação, atendimentos, casos, processos, documentos, notificações), caso e tarefa conferem. Processo: aba Financeiro e status do monitoramento DataJud incluídos (02/11/2026). Falta: favoritos (não existem; precisam de tabela nova, pedir autorização).
+33. [ ] Processo: pasta no OneDrive é criada automaticamente (verificado). Envolvidos pelo DataJud: a capa do DataJud não traz as partes no que a integração recebe; falta confirmar se a API pública traz partes antes de decidir.
 
 ## D. Fase 4: integrações e cobrança
 
 34. [→ pós-produção] Mercado Pago: link de pagamento, preço dinâmico, webhook e baixa automática. Fica para depois da produção (decisão de 02/11/2026; sem chaves ainda). Hoje a cobrança por e-mail já existe, sem link de pagamento.
 35. [→ pós-produção] WhatsApp Business (API): disparos automáticos. Fica para depois da produção. Envio manual pelo wa.me já funciona.
-36. [ ] Google Calendar: hoje só cria a reunião com link do Meet para atendimentos. Não há sincronização da agenda com o Google (nos dois sentidos). Falta decidir direção e escopo.
+36. [x] Google Agenda conforme D57: botão "Adicionar ao Google Agenda" em evento, audiência e prazo, e assinatura iCalendar por usuário (verificado em 02/11/2026). Sincronização por API não foi escolhida.
 37. [→ pós-produção] Integração Inteligência Artificial em Configurações. Fica para depois da produção.
 38. [x] OABs monitoradas: cadastro na tela (usuário do escritório, externo ou sociedade, com destinatários) e coleta pelo Comunica PJe, verificados no código em 02/11/2026.
 39. [x] DataJud: capa do processo, andamentos e atualização automática pela publicação.

@@ -65,13 +65,22 @@
 
         <section class="rounded-card bg-superficie p-6 shadow-suave">
             <h2 class="mb-4 font-semibold text-titulo">Campos disponíveis</h2>
-            <ul class="space-y-2 text-sm">
-                @foreach ($campos as $campoTag => $descricao)
-                    <li>
-                        <span class="block font-mono text-xs text-acento-forte">{{ '${'.$campoTag.'}' }}</span>
-                        <span class="text-texto-secundario">{{ $descricao }}</span>
-                    </li>
-                @endforeach
+            @php
+                $rotulosGrupos = ['cliente' => 'Cliente', 'processo' => 'Processo', 'caso' => 'Caso', 'contrato' => 'Contrato', 'data' => 'Data'];
+                $grupos = collect($campos)->groupBy(fn ($descricao, $campoTag) => explode('.', $campoTag)[0]);
+            @endphp
+            @foreach ($grupos as $grupo => $itensDoGrupo)
+                <h3 class="mb-2 mt-4 text-xs font-medium uppercase tracking-wide text-texto-secundario first:mt-0">{{ $rotulosGrupos[$grupo] ?? ucfirst($grupo) }}</h3>
+                <ul class="space-y-2 text-sm">
+                    @foreach ($itensDoGrupo as $campoTag => $descricao)
+                        <li>
+                            <span class="block font-mono text-xs text-acento-forte">{{ '${'.$campoTag.'}' }}</span>
+                            <span class="text-texto-secundario">{{ $descricao }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            @endforeach
+            <ul class="mt-4 space-y-2 text-sm">
                 <li>
                     <span class="block font-mono text-xs text-acento-forte">{{ '${parc_numero}' }} · {{ '${parc_descricao}' }} · {{ '${parc_valor}' }}</span>
                     <span class="text-texto-secundario">Linha da tabela de pagamento (repetida para cada parcela)</span>

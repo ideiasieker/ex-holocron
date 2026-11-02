@@ -15,6 +15,7 @@
         'andamentos' => 'Linha do tempo ('.$linhaDoTempo->count().')',
         'agenda' => 'Prazos e audiências ('.($processo->prazos->count() + $processo->audiencias->count()).')',
         'tarefas' => 'Tarefas ('.$processo->tarefas->count().')',
+        ...($lancamentos !== null ? ['financeiro' => 'Financeiro ('.$lancamentos->count().')'] : []),
     ];
 
     $abaComErro = match (true) {
@@ -104,6 +105,20 @@
 
         {{-- Informações --}}
         <div x-show="aba === 'informacoes'" class="grid gap-6 lg:grid-cols-2">
+            <section class="rounded-card bg-superficie p-6 shadow-suave lg:col-span-2">
+                <h2 class="mb-2 font-semibold text-titulo">Monitoramento</h2>
+                @if ($monitoramento)
+                    <p class="text-sm text-texto-secundario">
+                        {{ $monitoramento->ativo ? 'Monitorado no DataJud' : 'Monitoramento pausado' }}
+                        · última consulta: {{ $monitoramento->ultima_consulta_em?->format('d/m/Y H:i') ?? 'ainda não consultado' }}
+                        @if ($monitoramento->ultimo_erro)
+                            · <span class="text-red-700">erro na última consulta: {{ $monitoramento->ultimo_erro }}</span>
+                        @endif
+                    </p>
+                @else
+                    <p class="text-sm text-texto-secundario">Sem monitoramento automático: só processos judiciais com número CNJ válido entram no DataJud.</p>
+                @endif
+            </section>
             <section class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Dados do processo</h2>
                 <dl class="grid gap-4 sm:grid-cols-2">
@@ -432,6 +447,27 @@
                 <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nada na linha do tempo ainda.</p>
             @endforelse
         </div>
+
+        {{-- Financeiro do processo: lançamentos do processo (só para quem acessa o financeiro) --}}
+        @if ($lancamentos !== null)
+            <div x-show="aba === 'financeiro'" x-cloak>
+                <section class="rounded-card bg-superficie p-6 shadow-suave">
+                    <h2 class="mb-4 font-semibold text-titulo">Lançamentos do processo</h2>
+                    <ul class="space-y-1 text-sm">
+                        @forelse ($lancamentos as $lancamento)
+                            <li class="flex flex-wrap gap-3 rounded-pill px-3 py-2 hover:bg-areia-clara">
+                                <span class="w-24 shrink-0 text-texto-secundario">{{ $lancamento->data_competencia?->format('d/m/Y') }}</span>
+                                <span class="flex-1">{{ $lancamento->descricao }}</span>
+                                <span class="text-texto-secundario">{{ $lancamento->situacao->rotulo() }}</span>
+                                <span class="tabular-nums">R$ {{ number_format((float) $lancamento->valor, 2, ',', '.') }}</span>
+                            </li>
+                        @empty
+                            <li class="px-3 py-2 text-texto-suave">Nenhum lançamento neste processo.</li>
+                        @endforelse
+                    </ul>
+                </section>
+            </div>
+        @endif
 
         {{-- Prazos e audiências do processo --}}
         <div x-show="aba === 'agenda'" x-cloak class="grid gap-6 lg:grid-cols-2">

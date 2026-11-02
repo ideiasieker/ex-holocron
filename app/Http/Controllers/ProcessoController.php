@@ -17,6 +17,7 @@ use App\Models\ClasseProcessual;
 use App\Models\Contato;
 use App\Models\Equipe;
 use App\Models\Etiqueta;
+use App\Models\Lancamento;
 use App\Models\Processo;
 use App\Models\Publicacao;
 use App\Models\Qualificacao;
@@ -278,6 +279,10 @@ class ProcessoController extends Controller
             'lados' => LadoAdvogado::cases(),
             'tiposVinculo' => TipoVinculoProcesso::cases(),
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
+            'monitoramento' => $processo->monitoramento,
+            'lancamentos' => Gate::allows('financeiro.acessar')
+                ? Lancamento::query()->where('processo_id', $processo->id)->orderByDesc('data_competencia')->orderByDesc('id')->limit(50)->get()
+                : null,
         ]);
     }
 
