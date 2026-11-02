@@ -118,7 +118,7 @@
                         @if ($processo->caso->atendimento->link_gravacao)
                             · <a href="{{ $processo->caso->atendimento->link_gravacao }}" target="_blank" rel="noopener" class="text-acento-forte hover:underline">Gravação da reunião</a>
                         @elseif ($processo->caso->atendimento->link_meet)
-                            · gravação ainda não encontrada no Google
+                            · gravação ainda não encontrada no Google (pode levar até 24 horas)
                         @endif
                     </p>
                 </section>
