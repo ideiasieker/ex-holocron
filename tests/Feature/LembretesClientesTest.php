@@ -202,4 +202,55 @@ class LembretesClientesTest extends TestCase
         $this->assertDatabaseHas('lembretes_enviados', ['contato_id' => $cliente->id, 'situacao' => LembreteEnviado::FALHOU]);
         Notification::assertSentTo($responsavel, Aviso::class, fn (Aviso $aviso): bool => str_contains($aviso->mensagem, 'SMTP recusou'));
     }
+
+    public function test_administrador_reenvia_lembrete_sem_email_depois_do_cadastro(): void
+    {
+        Mail::fake();
+        Notification::fake();
+        $this->configurarTransacional();
+        $administrador = User::factory()->administrador()->semDoisFatores()->create();
+        $cliente = Contato::factory()->cliente()->create(['nome' => 'Ana Lima']);
+        $processo = Processo::factory()->create();
+        $processo->contatos()->attach($cliente->id, ['principal' => true, 'qualificacao_id' => Qualificacao::factory()->create()->id]);
+        Audiencia::factory()->create(['processo_id' => $processo->id, 'data_hora' => now()->addHours(10)]);
+        app(LembretesClientes::class)->enviar();
+        $lembrete = LembreteEnviado::query()->where('contato_id', $cliente->id)->firstOrFail();
+        ContatoEmail::query()->create(['contato_id' => $cliente->id, 'email' => 'ana@exemplo.test', 'principal' => true]);
+
+        $this->actingAs($administrador)->post(route('notificacoes.lembretes.reenviar', $lembrete))->assertRedirect();
+
+        $this->assertSame(LembreteEnviado::ENVIADO, $lembrete->fresh()->situacao);
+        $this->assertNull($lembrete->fresh()->motivo);
+        Mail::assertSent(CopiaNotificacao::class, fn (CopiaNotificacao $mensagem): bool => $mensagem->hasTo('ana@exemplo.test'));
+    }
+
+    public function test_reenvio_e_restrito_ao_administrador(): void
+    {
+        $cliente = Contato::factory()->cliente()->create();
+        $processo = Processo::factory()->create();
+        $processo->contatos()->attach($cliente->id, ['principal' => true, 'qualificacao_id' => Qualificacao::factory()->create()->id]);
+        $lembrete = LembreteEnviado::query()->create([
+            'tipo' => 'audiencia', 'registro_id' => 1, 'contato_id' => $cliente->id, 'inicio_registro' => now()->addHours(5),
+            'situacao' => LembreteEnviado::SEM_CANAL, 'motivo' => 'Cliente sem e-mail cadastrado.',
+        ]);
+        $advogado = User::factory()->semDoisFatores()->create();
+
+        $this->actingAs($advogado)->post(route('notificacoes.lembretes.reenviar', $lembrete))->assertForbidden();
+    }
+
+    public function test_tela_de_notificacoes_mostra_o_motivo_da_falha_ao_administrador(): void
+    {
+        $administrador = User::factory()->administrador()->semDoisFatores()->create();
+        $cliente = Contato::factory()->cliente()->create(['nome' => 'Ana Lima']);
+        LembreteEnviado::query()->create([
+            'tipo' => 'audiencia', 'registro_id' => 1, 'contato_id' => $cliente->id, 'inicio_registro' => now()->addHours(5),
+            'situacao' => LembreteEnviado::SEM_CANAL, 'motivo' => 'Cliente sem e-mail cadastrado.',
+        ]);
+
+        $this->actingAs($administrador)->get(route('notificacoes.index'))
+            ->assertOk()
+            ->assertSee('Lembretes a clientes não enviados')
+            ->assertSee('Cliente sem e-mail cadastrado.')
+            ->assertSee('Reenviar');
+    }
 }

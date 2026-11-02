@@ -1,4 +1,42 @@
 <x-layouts.app titulo="Notificações">
+    @if ($lembretesComFalha->isNotEmpty())
+        <section class="mb-6 rounded-card bg-superficie p-4 shadow-suave">
+            <h2 class="mb-1 font-semibold text-titulo">Lembretes a clientes não enviados</h2>
+            <p class="mb-3 text-sm text-texto-secundario">Corrija o e-mail do cliente, se for o caso, e reenvie. O motivo aparece em cada linha.</p>
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[48rem] text-left text-sm">
+                    <thead class="text-xs uppercase tracking-wide text-texto-secundario">
+                        <tr>
+                            <th scope="col" class="px-3 py-2 font-medium">Compromisso</th>
+                            <th scope="col" class="px-3 py-2 font-medium">Cliente</th>
+                            <th scope="col" class="px-3 py-2 font-medium">Situação</th>
+                            <th scope="col" class="px-3 py-2 font-medium">Motivo</th>
+                            <th scope="col" class="px-3 py-2 font-medium">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($lembretesComFalha as $lembrete)
+                            <tr class="border-t border-borda hover:bg-areia-clara">
+                                <td class="whitespace-nowrap px-3 py-2">{{ ucfirst($lembrete->tipo) }} · {{ $lembrete->inicio_registro->format('d/m/Y H:i') }}</td>
+                                <td class="px-3 py-2">{{ $lembrete->contato?->nome ?? 'Cliente removido' }}</td>
+                                <td class="px-3 py-2">
+                                    <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs font-medium">{{ $lembrete->situacao === \App\Models\LembreteEnviado::SEM_CANAL ? 'Sem e-mail' : 'Falhou' }}</span>
+                                </td>
+                                <td class="px-3 py-2 text-texto-secundario">{{ $lembrete->motivo }}</td>
+                                <td class="px-3 py-2">
+                                    <form method="POST" action="{{ route('notificacoes.lembretes.reenviar', $lembrete->id) }}">
+                                        @csrf
+                                        <button type="submit" class="rounded-pill bg-acento px-3 py-1 text-xs font-semibold text-titulo hover:bg-acento-texto">Reenviar</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    @endif
+
     <div class="mb-4 flex flex-wrap items-center gap-2 text-sm">
         <a href="{{ route('notificacoes.index', ['aba' => 'caixa']) }}" @class(['rounded-pill px-4 py-2', 'bg-acento font-medium text-titulo' => $aba === 'caixa', 'bg-superficie hover:bg-acento-suave' => $aba !== 'caixa'])>
             Caixa de entrada <span class="text-xs">({{ $naoLidas }} não lidas)</span>

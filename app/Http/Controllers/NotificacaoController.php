@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LembreteEnviado;
+use App\Services\LembretesClientes;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 /**
@@ -37,7 +40,42 @@ class NotificacaoController extends Controller
             'aba' => $aba,
             'naoLidas' => $request->user()->unreadNotifications()->count(),
             'arquivadas' => $request->user()->notifications()->whereNotNull('arquivada_em')->count(),
+            'lembretesComFalha' => $this->lembretesComFalha($request),
         ]);
+    }
+
+    /**
+     * Lembretes a clientes que não foram enviados. Só administradores veem e reenviam.
+     *
+     * @return Collection<int, LembreteEnviado>
+     */
+    private function lembretesComFalha(Request $request): Collection
+    {
+        if (! $request->user()?->eAdministrador()) {
+            return collect();
+        }
+
+        return LembreteEnviado::query()
+            ->with('contato')
+            ->whereIn('situacao', [LembreteEnviado::FALHOU, LembreteEnviado::SEM_CANAL])
+            ->latest()
+            ->limit(100)
+            ->get();
+    }
+
+    public function reenviarLembrete(Request $request, LembreteEnviado $lembrete, LembretesClientes $lembretes): RedirectResponse
+    {
+        abort_unless($request->user()?->eAdministrador(), 403, 'Só o administrador reenvia lembretes.');
+
+        $situacao = $lembretes->reenviar($lembrete);
+
+        $mensagem = match ($situacao) {
+            LembreteEnviado::ENVIADO => 'Lembrete reenviado ao cliente.',
+            LembreteEnviado::SEM_CANAL => 'O cliente continua sem e-mail cadastrado.',
+            default => 'O reenvio falhou de novo. Veja o motivo na lista.',
+        };
+
+        return back()->with('status', $mensagem);
     }
 
     public function marcarTodasComoLidas(Request $request): RedirectResponse

@@ -103,6 +103,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/notificacoes/{notificacao}/lida', [NotificacaoController::class, 'lida'])->name('notificacoes.lida');
     Route::post('/notificacoes/{notificacao}/nao-lida', [NotificacaoController::class, 'naoLida'])->name('notificacoes.nao_lida');
     Route::post('/notificacoes/{notificacao}/arquivar', [NotificacaoController::class, 'arquivar'])->name('notificacoes.arquivar');
+    Route::post('/notificacoes/lembretes/{lembrete}/reenviar', [NotificacaoController::class, 'reenviarLembrete'])->name('notificacoes.lembretes.reenviar');
     Route::post('/notificacoes/{notificacao}/desarquivar', [NotificacaoController::class, 'desarquivar'])->name('notificacoes.desarquivar');
     Route::post('/cronometro/parar', [CronometroController::class, 'parar'])->name('cronometro.parar');
     Route::post('/cronometro/iniciar', [TimesheetController::class, 'iniciar'])->name('cronometro.iniciar');
