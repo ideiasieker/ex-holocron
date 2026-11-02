@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Enums\SituacaoPrazo;
 use App\Models\User;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -39,6 +41,60 @@ class BancoHolocron
      * do Astrea reconhece essas contas pelo e-mail e não as recria.
      */
     public const USUARIOS_PROTEGIDOS = ['tomas@djuricadvocacia.com'];
+
+    /**
+     * Tabelas com registros do sistema (criados pelas migrações) e a coluna que os marca.
+     * Esses registros nunca são apagados: a exportação os deixa de fora e a limpeza os mantém.
+     */
+    public const DADOS_DO_SISTEMA = ['estados_prazo' => 'codigo'];
+
+    /**
+     * Consulta só dos registros de dados da tabela (sem os registros do sistema).
+     */
+    public static function consultaDeDados(string $tabela): Builder
+    {
+        $consulta = DB::table($tabela);
+
+        if (isset(self::DADOS_DO_SISTEMA[$tabela])) {
+            $consulta->whereNull(self::DADOS_DO_SISTEMA[$tabela]);
+        }
+
+        return $consulta;
+    }
+
+    /**
+     * Apaga os registros de dados da tabela. Registros do sistema ficam.
+     */
+    public static function esvaziar(string $tabela): void
+    {
+        if (isset(self::DADOS_DO_SISTEMA[$tabela])) {
+            self::consultaDeDados($tabela)->delete();
+
+            return;
+        }
+
+        DB::table($tabela)->truncate();
+    }
+
+    /**
+     * Garante os estados de prazo do sistema (Aberto, Cumprido...). A agenda e os
+     * prazos dependem deles; se faltarem, a tela inicial dá erro.
+     */
+    public static function restaurarDadosDoSistema(): void
+    {
+        $agora = now();
+
+        foreach (SituacaoPrazo::cases() as $situacao) {
+            DB::table('estados_prazo')->insertOrIgnore([
+                'codigo' => $situacao->value,
+                'nome' => $situacao->rotulo(),
+                'nome_busca' => $situacao->value,
+                'ativo' => true,
+                'created_at' => $agora,
+                'updated_at' => $agora,
+            ]);
+        }
+    }
 
     /**
      * Todas as tabelas do Holocron que entram na exportação.
@@ -89,7 +145,7 @@ class BancoHolocron
             $handle = fopen($arquivo, 'w');
             $total = 0;
 
-            foreach (DB::table($tabela)->cursor() as $linha) {
+            foreach (self::consultaDeDados($tabela)->cursor() as $linha) {
                 fwrite($handle, json_encode((array) $linha, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)."\n");
                 $total++;
             }
@@ -136,12 +192,14 @@ class BancoHolocron
 
         try {
             foreach ($this->tabelasLimpaveis() as $tabela) {
-                $contagens[$tabela] = DB::table($tabela)->count();
-                DB::table($tabela)->truncate();
+                $contagens[$tabela] = self::consultaDeDados($tabela)->count();
+                self::esvaziar($tabela);
             }
         } finally {
             Schema::enableForeignKeyConstraints();
         }
+
+        self::restaurarDadosDoSistema();
 
         // Com as tabelas de dados vazias, apagar os usuários faz as ligações de
         // configurações (conectado_por, criado_por, user_id) seguirem a regra da chave.

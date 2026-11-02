@@ -125,6 +125,15 @@ class AreasHolocronTest extends TestCase
         app(AreasHolocron::class)->limpar('contatos');
     }
 
+    public function test_limpar_area_mantem_os_estados_de_prazo_do_sistema(): void
+    {
+        Processo::factory()->create();
+
+        app(AreasHolocron::class)->limpar('processos');
+
+        $this->assertSame(5, DB::table('estados_prazo')->whereNotNull('codigo')->count());
+    }
+
     public function test_so_administrador_limpa_uma_area(): void
     {
         $advogado = User::factory()->semDoisFatores()->create();

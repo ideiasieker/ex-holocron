@@ -76,7 +76,7 @@ class AreasHolocron
      */
     public function registros(string $area): int
     {
-        return collect(self::tabelasDaArea($area))->sum(fn (string $tabela): int => DB::table($tabela)->count());
+        return collect(self::tabelasDaArea($area))->sum(fn (string $tabela): int => BancoHolocron::consultaDeDados($tabela)->count());
     }
 
     /**
@@ -112,7 +112,7 @@ class AreasHolocron
 
         $contagens = [];
         foreach ($tabelas as $tabela) {
-            $contagens[$tabela] = DB::table($tabela)->count();
+            $contagens[$tabela] = BancoHolocron::consultaDeDados($tabela)->count();
         }
 
         DB::transaction(function () use ($anular, $cascata): void {
@@ -132,11 +132,13 @@ class AreasHolocron
         Schema::disableForeignKeyConstraints();
         try {
             foreach ($tabelas as $tabela) {
-                DB::table($tabela)->truncate();
+                BancoHolocron::esvaziar($tabela);
             }
         } finally {
             Schema::enableForeignKeyConstraints();
         }
+
+        BancoHolocron::restaurarDadosDoSistema();
 
         return $contagens;
     }
