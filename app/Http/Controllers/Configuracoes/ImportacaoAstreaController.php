@@ -112,7 +112,9 @@ class ImportacaoAstreaController extends Controller
     }
 
     /**
-     * Cria a revisão pendente de cada registro importado que ainda não tem uma.
+     * Cria a revisão de cada registro importado que ainda não tem uma.
+     * Registro já ligado a um cadastro do Holocron entra aprovado (ligação automática);
+     * sem ligação, fica pendente para o administrador decidir.
      */
     private function criarRevisoesPendentes(): void
     {
@@ -124,7 +126,9 @@ class ImportacaoAstreaController extends Controller
                 $agora = now();
                 RevisaoImportacao::query()->insert($importacoes->map(fn (ImportacaoExterna $importacao): array => [
                     'importacao_externa_id' => $importacao->id,
-                    'status' => RevisaoImportacao::PENDENTE,
+                    'status' => $importacao->referencia_id === null ? RevisaoImportacao::PENDENTE : RevisaoImportacao::APROVADO,
+                    'observacao' => $importacao->referencia_id === null ? null : 'Ligado automaticamente na importação.',
+                    'aprovado_em' => $importacao->referencia_id === null ? null : $agora,
                     'created_at' => $agora,
                     'updated_at' => $agora,
                 ])->all());
