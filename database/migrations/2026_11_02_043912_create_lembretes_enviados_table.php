@@ -18,8 +18,10 @@ return new class extends Migration
             $table->unsignedBigInteger('registro_id');
             $table->foreignId('contato_id')->constrained('contatos');
             $table->dateTime('inicio_registro');
-            $table->string('email', 255);
-            $table->dateTime('enviado_em');
+            $table->string('email', 255)->nullable();
+            $table->string('situacao', 20)->default('enviado');
+            $table->string('motivo', 255)->nullable();
+            $table->dateTime('enviado_em')->nullable();
             $table->timestamps();
             $table->camposExclusao();
             $table->unique(['tipo', 'registro_id', 'contato_id', 'inicio_registro'], 'lembretes_enviados_unico');

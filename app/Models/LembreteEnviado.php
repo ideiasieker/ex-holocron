@@ -19,7 +19,16 @@ class LembreteEnviado extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['tipo', 'registro_id', 'contato_id', 'inicio_registro', 'email', 'enviado_em'];
+    /**
+     * Situações: enviado, falhou (erro no envio) e sem_canal (cliente sem e-mail cadastrado).
+     */
+    public const ENVIADO = 'enviado';
+
+    public const FALHOU = 'falhou';
+
+    public const SEM_CANAL = 'sem_canal';
+
+    protected $fillable = ['tipo', 'registro_id', 'contato_id', 'inicio_registro', 'email', 'situacao', 'motivo', 'enviado_em'];
 
     /**
      * @return array<string, string>

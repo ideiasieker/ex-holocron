@@ -12,9 +12,12 @@ use App\Models\Evento;
 use App\Models\LembreteEnviado;
 use App\Models\Processo;
 use App\Models\Qualificacao;
+use App\Models\User;
+use App\Notifications\Aviso;
 use App\Services\LembretesClientes;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class LembretesClientesTest extends TestCase
@@ -142,5 +145,61 @@ class LembretesClientesTest extends TestCase
 
         Mail::assertSent(CopiaNotificacao::class, fn (CopiaNotificacao $mensagem): bool => $mensagem->hasTo('jose@exemplo.test')
             && str_contains($mensagem->titulo, 'atendimento'));
+    }
+
+    public function test_prospect_de_atendimento_nao_recebe_lembrete(): void
+    {
+        Mail::fake();
+        $this->configurarTransacional();
+        $prospect = Contato::factory()->create();
+        ContatoEmail::query()->create(['contato_id' => $prospect->id, 'email' => 'prospect@exemplo.test', 'principal' => true]);
+        $atendimento = Atendimento::factory()->create();
+        $atendimento->contatos()->attach($prospect->id, ['principal' => true]);
+        Evento::query()->create([
+            'titulo' => 'Triagem', 'inicio' => now()->addHours(8), 'fim' => now()->addHours(9),
+            'situacao' => 'agendado', 'atendimento_id' => $atendimento->id,
+        ]);
+
+        $this->assertSame(0, app(LembretesClientes::class)->enviar());
+
+        Mail::assertNothingSent();
+        $this->assertSame(0, LembreteEnviado::query()->count());
+    }
+
+    public function test_cliente_sem_email_gera_registro_e_avisa_responsavel_e_administrador(): void
+    {
+        Notification::fake();
+        $this->configurarTransacional();
+        $responsavel = User::factory()->semDoisFatores()->create();
+        $administrador = User::factory()->administrador()->semDoisFatores()->create();
+        $cliente = Contato::factory()->cliente()->create(['nome' => 'Ana Lima']);
+        $processo = Processo::factory()->create();
+        $processo->contatos()->attach($cliente->id, ['principal' => true, 'qualificacao_id' => Qualificacao::factory()->create()->id]);
+        $audiencia = Audiencia::factory()->create(['processo_id' => $processo->id, 'data_hora' => now()->addHours(10)]);
+        $audiencia->responsaveis()->attach($responsavel->id);
+
+        app(LembretesClientes::class)->enviar();
+
+        $this->assertDatabaseHas('lembretes_enviados', ['contato_id' => $cliente->id, 'situacao' => LembreteEnviado::SEM_CANAL]);
+        Notification::assertSentTo($responsavel, Aviso::class, fn (Aviso $aviso): bool => $aviso->tipo === LembretesClientes::AVISO_FALHA);
+        Notification::assertSentTo($administrador, Aviso::class, fn (Aviso $aviso): bool => $aviso->tipo === LembretesClientes::AVISO_FALHA);
+    }
+
+    public function test_erro_no_envio_gera_registro_falhou_e_avisa(): void
+    {
+        Notification::fake();
+        $this->configurarTransacional();
+        $responsavel = User::factory()->semDoisFatores()->create();
+        $cliente = $this->clienteComEmail('Maria Souza', 'maria@exemplo.test');
+        $processo = Processo::factory()->create();
+        $processo->contatos()->attach($cliente->id, ['principal' => true, 'qualificacao_id' => Qualificacao::factory()->create()->id]);
+        $audiencia = Audiencia::factory()->create(['processo_id' => $processo->id, 'data_hora' => now()->addHours(10)]);
+        $audiencia->responsaveis()->attach($responsavel->id);
+        Mail::shouldReceive('mailer')->andThrow(new \RuntimeException('SMTP recusou a conexão'));
+
+        app(LembretesClientes::class)->enviar();
+
+        $this->assertDatabaseHas('lembretes_enviados', ['contato_id' => $cliente->id, 'situacao' => LembreteEnviado::FALHOU]);
+        Notification::assertSentTo($responsavel, Aviso::class, fn (Aviso $aviso): bool => str_contains($aviso->mensagem, 'SMTP recusou'));
     }
 }
