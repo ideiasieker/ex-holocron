@@ -25,7 +25,7 @@ class ResumoDiario extends Mailable
     {
         return new Envelope(
             from: $this->remetenteEndereco ? new Address($this->remetenteEndereco, $this->remetenteNome ?: 'Holocron') : null,
-            subject: '[Holocron] '.$this->assunto,
+            subject: $this->assunto,
         );
     }
 
