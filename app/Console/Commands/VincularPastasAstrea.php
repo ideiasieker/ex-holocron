@@ -47,7 +47,7 @@ class VincularPastasAstrea extends Command
                     continue;
                 }
 
-                $candidatas = $porCodigo[mb_strtoupper($processo->codigo_pasta)] ?? [];
+                $candidatas = $porCodigo[mb_strtoupper(preg_replace('/\.\d+$/', '', $processo->codigo_pasta))] ?? [];
 
                 if ($candidatas === []) {
                     $semPasta[] = $processo->codigo_pasta;

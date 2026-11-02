@@ -42,6 +42,19 @@ class VincularPastasAstreaTest extends TestCase
         $this->artisan('astrea:vincular-pastas')->assertSuccessful();
     }
 
+    public function test_processo_com_sufixo_liga_na_pasta_raiz(): void
+    {
+        $processo = Processo::factory()->create(['codigo_pasta' => 'N700.3']);
+
+        $this->mock(PastasOneDrive::class, function ($mock) use ($processo): void {
+            $mock->shouldReceive('pronto')->andReturnTrue();
+            $mock->shouldReceive('pastasComCodigo')->andReturn(['N700' => [['id' => 'raiz-n700', 'nome' => 'N700 - CLIENTE', 'onde' => '']]]);
+            $mock->shouldReceive('associar')->once()->withArgs(fn ($alvo, $itemId, $atual): bool => $alvo->is($processo) && $itemId === 'raiz-n700' && $atual === true);
+        });
+
+        $this->artisan('astrea:vincular-pastas')->assertSuccessful();
+    }
+
     public function test_processo_que_ja_tem_pasta_principal_nao_muda(): void
     {
         $processo = Processo::factory()->create(['codigo_pasta' => 'N100']);
