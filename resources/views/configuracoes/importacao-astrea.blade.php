@@ -57,7 +57,7 @@
             @error('total')<p class="mb-3 text-sm text-red-700">{{ $message }}</p>@enderror
             @error('diferenciais.*')<p class="mb-3 text-sm text-red-700">{{ $message }}</p>@enderror
 
-            <form method="POST" action="{{ route('configuracoes.importacao-astrea.astrea.importar') }}" enctype="multipart/form-data" class="space-y-3">
+            <form method="POST" action="{{ route('configuracoes.importacao-astrea.astrea.importar') }}" enctype="multipart/form-data" class="space-y-3" x-data="{ criar: false }">
                 @csrf
                 <div>
                     <label for="total" class="mb-1 block text-sm font-medium">Backup total (.zip)</label>
@@ -66,6 +66,22 @@
                 <div>
                     <label for="diferenciais" class="mb-1 block text-sm font-medium">Diferenciais (.zip, opcional)</label>
                     <input id="diferenciais" name="diferenciais[]" type="file" accept=".zip" multiple @disabled($emAndamento) class="block w-full text-sm">
+                </div>
+                <div>
+                    <label class="flex items-start gap-2 text-sm">
+                        <input type="checkbox" name="criar_usuarios" value="1" x-model="criar" @disabled($emAndamento) class="mt-1">
+                        <span>Criar os usuários do Astrea antes de importar (quem já existe não muda)</span>
+                    </label>
+                </div>
+                <div x-show="criar" x-cloak class="space-y-2 rounded-card bg-areia-clara p-3">
+                    <p class="text-xs text-texto-secundario">A senha padrão vale só para os usuários novos. Cada um cadastra o 2FA no primeiro acesso.</p>
+                    @error('criar_usuarios')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
+                    @error('senha_padrao')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
+                    @error('senha_padrao_confirmacao')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
+                    <input name="senha_padrao" type="password" autocomplete="new-password" placeholder="Senha padrão" @disabled($emAndamento)
+                        class="block w-full rounded-pill bg-superficie px-3 py-2 text-sm outline-none">
+                    <input name="senha_padrao_confirmacao" type="password" autocomplete="new-password" placeholder="Repita a senha padrão" @disabled($emAndamento)
+                        class="block w-full rounded-pill bg-superficie px-3 py-2 text-sm outline-none">
                 </div>
                 <button type="submit" @disabled($emAndamento) class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto disabled:opacity-50"
                     onclick="return confirm('Importar os backups do Astrea? Registros já importados são atualizados, não duplicados.')">Enviar e importar</button>

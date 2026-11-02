@@ -120,6 +120,47 @@ class BancoHolocronTest extends TestCase
         $this->assertFalse(User::query()->whereKey($outro->id)->exists());
     }
 
+    public function test_envio_com_criar_usuarios_cria_os_novos_antes_de_enfileirar(): void
+    {
+        Queue::fake();
+        $admin = User::factory()->administrador()->semDoisFatores()->create();
+
+        $caminho = sys_get_temp_dir().'/backup-total-'.uniqid().'.zip';
+        $zip = new ZipArchive;
+        $zip->open($caminho, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+        $zip->addFromString('BACKUP_TOTAL/Usuário.csv', "Login,Apelido,Contato,Perfil,Tipo,Status,Administrador\npessoa@exemplo.test,Pessoa,C9,Advogado com autonomia,Usuário,Ativo,Não\n");
+        $zip->addFromString('BACKUP_TOTAL/Contatos.csv', "Código,Nome\nC9,Pessoa Teste\n");
+        $zip->close();
+
+        $this->actingAs($admin)->post(route('configuracoes.importacao-astrea.astrea.importar'), [
+            'total' => new UploadedFile($caminho, 'BACKUP_TOTAL.zip', 'application/zip', null, true),
+            'criar_usuarios' => '1',
+            'senha_padrao' => 'Senha-forte-123',
+            'senha_padrao_confirmacao' => 'Senha-forte-123',
+        ])->assertRedirect(route('configuracoes.importacao-astrea.index'));
+
+        $this->assertTrue(User::query()->where('email', 'pessoa@exemplo.test')->exists());
+        Queue::assertPushed(ImportarAstreaJob::class);
+
+        @unlink($caminho);
+        Storage::disk('local')->deleteDirectory('importacoes-astrea');
+    }
+
+    public function test_criar_usuarios_exige_senha_e_confirmacao_iguais(): void
+    {
+        Queue::fake();
+        $admin = User::factory()->administrador()->semDoisFatores()->create();
+
+        $this->actingAs($admin)->post(route('configuracoes.importacao-astrea.astrea.importar'), [
+            'total' => UploadedFile::fake()->create('BACKUP_TOTAL.zip', 10, 'application/zip'),
+            'criar_usuarios' => '1',
+            'senha_padrao' => 'Senha-forte-123',
+            'senha_padrao_confirmacao' => 'outra',
+        ])->assertSessionHasErrors('senha_padrao_confirmacao');
+
+        Queue::assertNotPushed(AppJobsImportarAstreaJob::class);
+    }
+
     public function test_importacao_do_astrea_enfileira_e_bloqueia_nova_enquanto_roda(): void
     {
         Queue::fake();

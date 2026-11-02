@@ -11,13 +11,17 @@ use App\Services\AreasHolocron;
 use App\Services\Auditoria;
 use App\Services\BancoHolocron;
 use App\Services\EstadoImportacaoAstrea;
+use App\Services\UsuariosDoAstrea;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -174,7 +178,20 @@ class ImportacaoAstreaController extends Controller
             'total' => ['required', 'file', 'extensions:zip', 'max:512000'],
             'diferenciais' => ['nullable', 'array'],
             'diferenciais.*' => ['file', 'extensions:zip', 'max:512000'],
+            'criar_usuarios' => ['nullable', 'boolean'],
+            'senha_padrao' => ['required_if:criar_usuarios,1', 'nullable', 'string', Password::defaults()],
+            'senha_padrao_confirmacao' => ['required_with:senha_padrao', 'same:senha_padrao'],
+        ], [
+            'senha_padrao.required_if' => 'Informe a senha padrão para os novos usuários.',
+            'senha_padrao_confirmacao.same' => 'As senhas não conferem.',
         ]);
+
+        // Antes de gravar os zips: se os usuários falharem, nada fica para trás.
+        $mensagemUsuarios = '';
+        if ($request->boolean('criar_usuarios')) {
+            $criados = $this->criarUsuariosDoTotal($dados['total'], $dados['senha_padrao'], app(UsuariosDoAstrea::class));
+            $mensagemUsuarios = " Usuários criados: {$criados}.";
+        }
 
         $pasta = 'importacoes-astrea/'.Str::uuid();
         $disco = Storage::disk('local');
@@ -199,7 +216,7 @@ class ImportacaoAstreaController extends Controller
         ImportarAstreaJob::dispatch($disco->path($pasta));
 
         return redirect()->route('configuracoes.importacao-astrea.index')
-            ->with('status', 'Backups enviados. A importação entrou na fila; a situação aparece nesta tela.');
+            ->with('status', 'Backups enviados.'.$mensagemUsuarios.' A importação entrou na fila; a situação aparece nesta tela.');
     }
 
     private function marcar(RevisaoImportacao $revisao, string $status, Request $request, ?string $observacao = null): void
@@ -234,6 +251,28 @@ class ImportacaoAstreaController extends Controller
                     'updated_at' => $agora,
                 ])->all());
             });
+    }
+
+    /**
+     * Cria os usuários do Astrea a partir do zip total, com a senha padrão. A pasta temporária
+     * (com os CSVs) é apagada ao final.
+     */
+    private function criarUsuariosDoTotal(UploadedFile $total, string $senha, UsuariosDoAstrea $usuarios): int
+    {
+        $destino = Storage::disk('local')->path('importacoes-astrea/usuarios-'.Str::uuid());
+        mkdir($destino, 0700, true);
+
+        try {
+            $pasta = $usuarios->extrairDoZip($total->getRealPath(), $destino);
+
+            if ($pasta === null) {
+                throw ValidationException::withMessages(['criar_usuarios' => 'Não achei Usuário.csv no backup total.']);
+            }
+
+            return $usuarios->criar($usuarios->planejar($pasta)['novos'], $senha);
+        } finally {
+            File::deleteDirectory($destino);
+        }
     }
 
     /**
