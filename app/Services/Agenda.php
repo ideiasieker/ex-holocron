@@ -182,7 +182,8 @@ class Agenda
         }
 
         if (in_array('tarefa', $tipos, true)) {
-            $itens = $itens->concat($this->tarefas($usuario, $inicio, $ontem, $pessoas, ''));
+            // D-54: o painel de atrasos conta só tarefas em aberto (pendente ou em andamento) com data passada.
+            $itens = $itens->concat($this->tarefas($usuario, $inicio, $ontem, $pessoas, '')->filter(fn (array $item): bool => $item['alerta'] === 'Atrasada'));
         }
 
         return $itens->sortBy(fn (array $item): string => $item['inicio']->format('Y-m-d'))->values();
