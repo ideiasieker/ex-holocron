@@ -26,6 +26,7 @@ class LembretesClientesTest extends TestCase
 
     private function configurarTransacional(): void
     {
+        config(['services.lembretes_clientes.ativo' => true]);
         ConfiguracaoEmail::query()->create([
             'servidor' => 'smtp.hostinger.com', 'porta' => 465, 'criptografia' => 'ssl', 'usuario' => 'contato@djuricadvocacia.com',
             'senha' => 'senha-de-teste', 'remetente_endereco' => 'contato@djuricadvocacia.com', 'remetente_nome' => 'Djuric Advocacia', 'ativo' => true,
@@ -84,6 +85,22 @@ class LembretesClientesTest extends TestCase
         $this->assertSame(0, app(LembretesClientes::class)->enviar());
 
         Mail::assertNothingSent();
+    }
+
+    public function test_desligado_no_ambiente_nada_e_enviado_nem_registrado(): void
+    {
+        Mail::fake();
+        $this->configurarTransacional();
+        config(['services.lembretes_clientes.ativo' => false]);
+        $cliente = $this->clienteComEmail('Maria Souza', 'maria@exemplo.test');
+        $processo = Processo::factory()->create();
+        $processo->contatos()->attach($cliente->id, ['principal' => true, 'qualificacao_id' => Qualificacao::factory()->create()->id]);
+        Audiencia::factory()->create(['processo_id' => $processo->id, 'data_hora' => now()->addHours(10)]);
+
+        $this->assertSame(0, app(LembretesClientes::class)->enviar());
+
+        Mail::assertNothingSent();
+        $this->assertSame(0, LembreteEnviado::query()->count());
     }
 
     public function test_nao_envia_fora_da_janela_de_24_horas(): void

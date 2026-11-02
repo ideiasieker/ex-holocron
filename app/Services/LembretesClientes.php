@@ -35,11 +35,19 @@ class LembretesClientes
     public function __construct(private EmailTransacional $transacional) {}
 
     /**
+     * Interruptor do envio (LEMBRETES_CLIENTES_ATIVO). Desligado, nada sai por agendamento nem por reenvio.
+     */
+    public function ativo(): bool
+    {
+        return (bool) config('services.lembretes_clientes.ativo');
+    }
+
+    /**
      * @return int quantidade de lembretes enviados nesta execução
      */
     public function enviar(): int
     {
-        if (! $this->transacional->configurado()) {
+        if (! $this->ativo() || ! $this->transacional->configurado()) {
             return 0;
         }
 
@@ -74,7 +82,7 @@ class LembretesClientes
         $compromisso = $this->compromissoDe($lembrete->tipo, $lembrete->registro_id);
         $contato = $lembrete->contato;
 
-        if ($compromisso === null || $contato === null || ! $this->transacional->configurado()) {
+        if (! $this->ativo() || $compromisso === null || $contato === null || ! $this->transacional->configurado()) {
             return $lembrete->situacao;
         }
 
