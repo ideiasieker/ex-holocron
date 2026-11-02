@@ -16,7 +16,6 @@ use App\Models\Lancamento;
 use App\Models\LancamentoRateio;
 use App\Models\Processo;
 use App\Models\Tarefa;
-use App\Models\Timesheet;
 use App\Models\User;
 use App\Support\Exportacao;
 use Illuminate\Http\Request;
@@ -132,11 +131,10 @@ class RelatorioController extends Controller
                 $estagiario->name,
                 (clone $tarefas)->count(),
                 (clone $tarefas)->whereIn('situacao', [SituacaoTarefa::Feita, SituacaoTarefa::Concluida])->count(),
-                round(Timesheet::query()->where('usuario_id', $estagiario->id)->whereBetween('iniciado_em', [$de, $ate])->sum('minutos') / 60, 1),
             ];
         })->all();
 
-        return [['Estagiário', 'Tarefas no período', 'Feitas ou concluídas', 'Horas lançadas'], $linhas];
+        return [['Estagiário', 'Tarefas no período', 'Feitas ou concluídas'], $linhas];
     }
 
     private function honorarios(Carbon $de, Carbon $ate): array

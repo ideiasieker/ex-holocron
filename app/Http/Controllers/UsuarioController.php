@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AcaoAuditoria;
 use App\Enums\Perfil;
 use App\Models\User;
+use App\Services\Auditoria;
 use App\Services\FichaDoUsuario;
 use App\Support\Exportacao;
 use Illuminate\Http\RedirectResponse;
@@ -108,9 +110,28 @@ class UsuarioController extends Controller
             return back()->withErrors(['perfil' => 'Você não pode tirar o seu próprio acesso de administrador.']);
         }
 
-        $usuario->update([...$dados, 'ativo' => $request->boolean('ativo')]);
+        $senha = $request->validate(
+            ['password' => ['nullable', 'confirmed', RegraSenha::defaults()]],
+            ['password.confirmed' => 'A confirmação não confere com a senha.'],
+        )['password'] ?? null;
 
-        return redirect()->route('usuarios.index')->with('status', "{$usuario->name} atualizado.");
+        $usuario->update([
+            ...$dados,
+            'ativo' => $request->boolean('ativo'),
+            ...($senha !== null ? ['password' => $senha] : []),
+        ]);
+
+        if ($senha !== null) {
+            app(Auditoria::class)->registrar(
+                acao: AcaoAuditoria::Editar,
+                entidade: 'users',
+                entidadeId: $usuario->id,
+                entidadeCodigoPublico: $usuario->codigo_publico,
+                dadosDepois: ['senha' => 'definida pelo administrador'],
+            );
+        }
+
+        return redirect()->route('usuarios.index')->with('status', "{$usuario->name} atualizado.".($senha !== null ? ' Senha definida.' : ''));
     }
 
     /**

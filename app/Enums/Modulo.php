@@ -22,7 +22,6 @@ enum Modulo: string
     case Publicacoes = 'publicacoes';
     case PrazosAudiencias = 'prazos_audiencias';
     case BuscaProcessual = 'busca_processual';
-    case Timesheet = 'timesheet';
     case Financeiro = 'financeiro';
     case Documentos = 'documentos';
     case Relatorios = 'relatorios';
@@ -60,7 +59,6 @@ enum Modulo: string
             self::Publicacoes => 'Publicações',
             self::PrazosAudiencias => 'Prazos e Audiências',
             self::BuscaProcessual => 'Busca Processual',
-            self::Timesheet => 'Timesheet',
             self::Financeiro => 'Financeiro',
             self::Documentos => 'Documentos',
             self::Relatorios => 'Relatórios',

@@ -24,6 +24,11 @@
         </div>
         @if ($usuario)
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="ativo" value="1" @checked(old('ativo', $usuario->ativo)) class="accent-acento-forte"> Ativo (desativado não entra no sistema)</label>
+            <div class="grid gap-3 sm:grid-cols-2">
+                <div><label for="password" class="mb-1 block text-sm font-medium">Nova senha</label><input id="password" name="password" type="password" autocomplete="new-password" class="{{ $campo }}"></div>
+                <div><label for="password_confirmation" class="mb-1 block text-sm font-medium">Confirmar a nova senha</label><input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" class="{{ $campo }}"></div>
+            </div>
+            <p class="text-xs text-texto-secundario">Em branco, a senha não muda. Ao definir uma senha aqui, o usuário não precisa informar o código do 2FA. Mínimo de 8 caracteres, com uma letra maiúscula e um caractere especial.</p>
         @else
             <div class="grid gap-3 sm:grid-cols-2">
                 <div><label for="password" class="mb-1 block text-sm font-medium">Senha</label><input id="password" name="password" type="password" autocomplete="new-password" class="{{ $campo }}"></div>

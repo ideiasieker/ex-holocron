@@ -2,10 +2,9 @@
     $usuario = auth()->user();
     $naoLidas = $usuario->unreadNotifications()->whereNull('arquivada_em')->count();
     $ultimasNotificacoes = $usuario->notifications()->whereNull('arquivada_em')->limit(8)->get();
-    $cronometroAtivo = app(\App\Services\Cronometro::class)->ativo($usuario);
 @endphp
 
-{{-- Topbar (tarefa D2): busca global, atalho "+", cronômetro, tamanho da fonte, notificações e usuário. --}}
+{{-- Topbar (tarefa D2): busca global, atalho "+", tamanho da fonte, notificações e usuário. --}}
 <header class="sticky top-0 z-20 flex h-16 items-center gap-2 bg-superficie/90 px-4 backdrop-blur print:hidden md:gap-3 md:px-6">
     <button type="button" class="rounded-pill p-2 text-titulo hover:bg-areia lg:hidden" @click="menuMovel = true" aria-label="Abrir menu">
         <x-icone nome="menu" />
@@ -61,7 +60,6 @@
 
         <div x-cloak x-show="aberto" x-transition.opacity class="absolute right-0 mt-2 w-60 rounded-card bg-superficie p-2 text-sm shadow-suave">
             <a href="{{ route('processos.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Processo manual</a>
-            <span class="block cursor-not-allowed rounded-pill px-3 py-2 text-texto-suave" aria-disabled="true">Processo por busca automática <span class="text-xs">(em breve)</span></span>
             <a href="{{ route('casos.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Caso</a>
             <a href="{{ route('atendimentos.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Atendimento</a>
 
@@ -76,27 +74,6 @@
             <a href="{{ route('contatos.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Contato</a>
         </div>
     </div>
-
-    {{-- Cronômetro do timesheet --}}
-    @if ($cronometroAtivo)
-        <div
-            class="flex items-center gap-2 rounded-pill bg-superficie px-3 py-1.5 text-sm shadow-suave"
-            x-data="{ inicio: {{ $cronometroAtivo->iniciado_em->getTimestamp() }}, agora: Math.floor(Date.now() / 1000) }"
-            x-init="setInterval(() => agora = Math.floor(Date.now() / 1000), 1000)"
-            title="{{ $cronometroAtivo->atividade }}"
-        >
-            <x-icone nome="relogio" class="size-4 text-acento-forte" />
-            <span class="font-mono tabular-nums text-titulo" x-text="new Date(Math.max(0, agora - inicio) * 1000).toISOString().substring(11, 19)"></span>
-            <form method="POST" action="{{ route('cronometro.parar') }}">
-                @csrf
-                <button type="submit" class="rounded-pill px-2 text-xs font-semibold text-acento-forte hover:bg-acento-suave">Parar</button>
-            </form>
-        </div>
-    @else
-        <a href="{{ route('timesheet.index') }}" class="rounded-pill p-2 text-texto-secundario hover:bg-areia" title="Timesheet: lançar horas ou iniciar o cronômetro" aria-label="Cronômetro">
-            <x-icone nome="relogio" />
-        </a>
-    @endif
 
     {{-- Tamanho da fonte, sem limite --}}
     <div class="hidden items-center rounded-pill bg-superficie shadow-suave sm:flex" x-data="tamanhoFonte()" aria-label="Tamanho da fonte">
@@ -146,9 +123,13 @@
     {{-- Usuário --}}
     <div class="relative" x-data="{ aberto: false }" @click.outside="aberto = false">
         <button type="button" @click="aberto = ! aberto" class="flex items-center gap-3 rounded-pill px-2 py-1.5 hover:bg-areia" :aria-expanded="aberto">
-            <span class="flex size-8 items-center justify-center rounded-full bg-acento text-sm font-semibold text-titulo">
-                {{ mb_strtoupper(mb_substr($usuario->name, 0, 1)) }}
-            </span>
+            @if ($usuario->foto_caminho)
+                <img src="{{ route('perfil.foto.show', $usuario) }}" alt="" class="size-8 rounded-full object-cover">
+            @else
+                <span class="flex size-8 items-center justify-center rounded-full bg-acento text-sm font-semibold text-titulo">
+                    {{ mb_strtoupper(mb_substr($usuario->name, 0, 1)) }}
+                </span>
+            @endif
             <span class="hidden text-left text-sm xl:block">
                 <span class="block font-medium text-titulo">{{ $usuario->name }}</span>
                 <span class="block text-texto-secundario">{{ $usuario->perfil->rotulo() }}</span>
@@ -165,6 +146,7 @@
                 </span>
             </div>
             <a href="{{ route('configuracoes.aparencia') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Aparência</a>
+            <a href="{{ route('perfil.dados') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Meus dados</a>
             <a href="{{ route('seguranca') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Segurança da conta</a>
             <a href="{{ route('perfil.emails.index') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Meus e-mails</a>
             <form method="POST" action="{{ route('logout') }}">

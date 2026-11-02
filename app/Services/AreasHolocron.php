@@ -30,7 +30,7 @@ class AreasHolocron
         'atendimentos' => ['Atendimentos', ['atendimentos', 'atendimento_contato', 'atendimento_documentos', 'atendimento_propostas', 'atendimento_registros', 'atendimento_usuario']],
         'agenda' => ['Agenda e equipes', [
             'tarefas', 'tarefa_comentarios', 'tarefa_usuario', 'listas_tarefas', 'eventos', 'evento_usuario',
-            'audiencias', 'audiencia_usuario', 'lembretes_enviados', 'timesheets', 'equipes', 'equipe_usuario',
+            'audiencias', 'audiencia_usuario', 'lembretes_enviados', 'equipes', 'equipe_usuario',
         ]],
         'publicacoes' => ['Publicações', ['publicacoes', 'publicacao_oab', 'oabs_monitoradas', 'oab_monitorada_usuario', 'usuario_oabs']],
         'financeiro' => ['Financeiro', [

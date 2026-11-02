@@ -20,7 +20,6 @@ use App\Models\Processo;
 use App\Models\Tarefa;
 use App\Models\User;
 use App\Notifications\TarefaAguardandoConferencia;
-use App\Services\Cronometro;
 use App\Services\FluxoJuridico;
 use App\Services\Remarcacoes;
 use App\Services\Tarefas;
@@ -32,7 +31,7 @@ use InvalidArgumentException;
 use LogicException;
 use Tests\TestCase;
 
-class TarefasAudienciasTimesheetTest extends TestCase
+class TarefasAudienciasTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -246,36 +245,5 @@ class TarefasAudienciasTimesheetTest extends TestCase
         $this->assertSame(SituacaoAudiencia::Designada, $nova->situacao);
         $this->assertNotSame($audiencia->codigo_publico, $nova->codigo_publico);
         $this->assertTrue($nova->responsaveis()->get()->contains($this->responsavel));
-    }
-
-    public function test_um_cronometro_ativo_por_usuario_e_horas_com_processo_ou_caso(): void
-    {
-        $cronometro = app(Cronometro::class);
-        $tarefa = $this->novaTarefa();
-
-        $registro = $cronometro->iniciar($this->responsavel, '', $tarefa);
-        $this->assertSame($tarefa->processo_id, $registro->processo_id);
-        $this->assertSame('Elaborar contestação', $registro->atividade);
-        $this->assertTrue($cronometro->ativo($this->responsavel)->is($registro));
-
-        try {
-            $cronometro->iniciar($this->responsavel, 'Outra atividade', processo: Processo::factory()->create());
-            $this->fail('Dois cronômetros ativos.');
-        } catch (LogicException) {
-        }
-
-        $this->travel(25)->minutes();
-        $parado = $cronometro->parar($this->responsavel);
-
-        $this->assertSame(25, $parado->minutos);
-        $this->assertNull($cronometro->ativo($this->responsavel));
-
-        // Outro usuário tem o próprio cronômetro.
-        $cronometro->iniciar($this->principal, 'Reunião', processo: Processo::factory()->create());
-        $this->assertNotNull($cronometro->ativo($this->principal));
-
-        $this->expectException(LogicException::class);
-
-        $cronometro->lancar($this->responsavel, now()->subHour(), now(), 'Pesquisa sem referência');
     }
 }

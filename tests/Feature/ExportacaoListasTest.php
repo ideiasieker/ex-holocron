@@ -33,7 +33,6 @@ class ExportacaoListasTest extends TestCase
             'usuários' => ['usuários', 'usuarios.index'],
             'notificações' => ['notificações', 'notificacoes.index'],
             'agenda' => ['agenda', 'agenda.index'],
-            'timesheet' => ['timesheet', 'timesheet.index'],
         ];
     }
 

@@ -32,7 +32,6 @@ use App\Http\Controllers\Configuracoes\SistemaController;
 use App\Http\Controllers\ConsultaProcessualController;
 use App\Http\Controllers\ContatoController;
 use App\Http\Controllers\ContratoController;
-use App\Http\Controllers\CronometroController;
 use App\Http\Controllers\DocumentoController;
 use App\Http\Controllers\EmConstrucaoController;
 use App\Http\Controllers\EventoController;
@@ -43,6 +42,7 @@ use App\Http\Controllers\HonorarioExitoController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\MensagemController;
 use App\Http\Controllers\NotificacaoController;
+use App\Http\Controllers\PerfilDadosController;
 use App\Http\Controllers\PerfilEmailsController;
 use App\Http\Controllers\PrazoAudienciaController;
 use App\Http\Controllers\PrazoController;
@@ -53,7 +53,6 @@ use App\Http\Controllers\RelatorioController;
 use App\Http\Controllers\RemarcacaoController;
 use App\Http\Controllers\TarefaAcaoController;
 use App\Http\Controllers\TarefaController;
-use App\Http\Controllers\TimesheetController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\UsuarioDoisFatoresController;
 use App\Http\Controllers\UsuarioPastasController;
@@ -90,6 +89,16 @@ Route::middleware('auth')->group(function () {
         Route::post('/{email}/copia', 'alternarCopia')->whereNumber('email')->name('copia');
         Route::post('/{email}/excluir', 'excluir')->whereNumber('email')->name('excluir');
     });
+
+    // Meus dados: cadastro, foto e senha do próprio usuário.
+    Route::prefix('/perfil')->name('perfil.')->controller(PerfilDadosController::class)->group(function () {
+        Route::get('/dados', 'edit')->name('dados');
+        Route::put('/dados', 'update')->name('dados.update');
+        Route::post('/foto', 'salvarFoto')->name('foto.store');
+        Route::delete('/foto', 'removerFoto')->name('foto.destroy');
+        Route::get('/foto/{usuario}', 'foto')->name('foto.show');
+    });
+
     Route::post('/sair', [LoginController::class, 'destroy'])->name('logout');
 
     // Verificação em duas etapas: liberadas pelo middleware ExigirDoisFatores.
@@ -104,7 +113,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/', InicioController::class)->name('inicio');
     Route::get('/em-construcao/{item}', EmConstrucaoController::class)->name('em-construcao');
 
-    // Topbar (tarefa D2): busca global, notificações e cronômetro.
+    // Topbar (tarefa D2): busca global e notificações.
     Route::get('/busca', BuscaGlobalController::class)->middleware('throttle:120,1')->name('busca');
     Route::get('/busca/resultados', [BuscaGlobalController::class, 'resultados'])->middleware('throttle:120,1')->name('busca.resultados');
     Route::get('/notificacoes', [NotificacaoController::class, 'index'])->name('notificacoes.index');
@@ -114,9 +123,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/notificacoes/{notificacao}/arquivar', [NotificacaoController::class, 'arquivar'])->name('notificacoes.arquivar');
     Route::post('/notificacoes/lembretes/{lembrete}/reenviar', [NotificacaoController::class, 'reenviarLembrete'])->name('notificacoes.lembretes.reenviar');
     Route::post('/notificacoes/{notificacao}/desarquivar', [NotificacaoController::class, 'desarquivar'])->name('notificacoes.desarquivar');
-    Route::post('/cronometro/parar', [CronometroController::class, 'parar'])->name('cronometro.parar');
-    Route::post('/cronometro/iniciar', [TimesheetController::class, 'iniciar'])->name('cronometro.iniciar');
-    Route::get('/timesheet', [TimesheetController::class, 'index'])->name('timesheet.index');
 
     // Mensagens internas (bloco G)
     Route::prefix('/mensagens')->name('mensagens.')->controller(MensagemController::class)->group(function () {
@@ -171,8 +177,6 @@ Route::middleware('auth')->group(function () {
             Route::post('/{transferencia}/aprovar', 'aprovar')->name('aprovar');
             Route::post('/{transferencia}/recusar', 'recusar')->name('recusar');
         });
-    Route::post('/timesheet', [TimesheetController::class, 'store'])->name('timesheet.store');
-    Route::delete('/timesheet/{timesheet}', [TimesheetController::class, 'destroy'])->name('timesheet.destroy');
 
     // Contatos e Clientes (Fase 3, bloco A). Módulo aberto: todos os perfis entram (D35).
     Route::middleware('can:contatos.acessar')->group(function () {

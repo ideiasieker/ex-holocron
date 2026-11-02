@@ -2,9 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\Processo;
 use App\Notifications\Aviso;
-use App\Services\Cronometro;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -12,7 +10,7 @@ class TopbarTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_topbar_tem_busca_mais_fonte_notificacoes_e_cronometro(): void
+    public function test_topbar_tem_busca_mais_fonte_e_notificacoes(): void
     {
         $this->entrarComDoisFatores();
 
@@ -21,7 +19,7 @@ class TopbarTest extends TestCase
             ->assertSee('id="busca-global"', false)
             ->assertSee('buscaGlobal(', false)
             ->assertSee('Processo manual')
-            ->assertSee('Processo por busca automática')
+            ->assertDontSee('Processo por busca automática')
             ->assertSee('Caso')
             ->assertSee('Atendimento')
             ->assertSee('Tarefa')
@@ -30,8 +28,7 @@ class TopbarTest extends TestCase
             ->assertSee('Contato')
             ->assertSee('Aumentar a fonte')
             ->assertSee('Diminuir a fonte')
-            ->assertSee('Notificações')
-            ->assertSee('Cronômetro');
+            ->assertSee('Notificações');
     }
 
     public function test_atalhos_do_mais_abrem_as_paginas_de_criacao(): void
@@ -55,18 +52,5 @@ class TopbarTest extends TestCase
 
         $this->assertSame(0, $usuario->unreadNotifications()->count());
         $this->get('/')->assertDontSee('não lidas');
-    }
-
-    public function test_cronometro_ativo_aparece_e_pode_ser_parado(): void
-    {
-        $usuario = $this->entrarComDoisFatores();
-        app(Cronometro::class)->iniciar($usuario, 'Reunião com cliente', processo: Processo::factory()->create());
-
-        $this->get('/')->assertSee('Reunião com cliente')->assertSee(route('cronometro.parar'));
-
-        $this->travel(10)->minutes();
-        $this->post(route('cronometro.parar'))->assertSessionHas('status');
-
-        $this->assertNull(app(Cronometro::class)->ativo($usuario));
     }
 }
