@@ -20,4 +20,19 @@ class NormalizadorBusca
 
         return Str::of($semAcentos)->lower()->squish()->value();
     }
+
+    /**
+     * Dígitos do termo para buscar por CPF, CNPJ ou número CNJ. Só vale quando o termo é numérico
+     * (com pontuação): "N100" não é número, então não procura "100" nos documentos.
+     */
+    public static function digitosDoNumero(?string $termo): string
+    {
+        $termo = trim((string) $termo);
+
+        if ($termo === '' || preg_match('/^[\d\s.\-\/()]+$/', $termo) !== 1) {
+            return '';
+        }
+
+        return preg_replace('/\D/', '', $termo);
+    }
 }

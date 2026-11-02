@@ -27,8 +27,8 @@ use App\Services\Auditoria;
 use App\Services\ConflitosDeInteresse;
 use App\Services\Processos;
 use App\Services\RegistrosAcesso;
-use App\Support\CpfCnpj;
 use App\Support\Exportacao;
+use App\Support\NormalizadorBusca;
 use App\Support\NumeroCnj;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -86,7 +86,7 @@ class ProcessoController extends Controller
 
         $usuario = $request->user();
         $termo = trim((string) ($filtros['q'] ?? ''));
-        $digitos = CpfCnpj::digitos($termo);
+        $digitos = NormalizadorBusca::digitosDoNumero($termo);
 
         $consulta = Processo::query()
             ->visiveisPara($usuario)
@@ -214,7 +214,7 @@ class ProcessoController extends Controller
             return response()->json(['resultados' => []]);
         }
 
-        $digitos = CpfCnpj::digitos($termo);
+        $digitos = NormalizadorBusca::digitosDoNumero($termo);
 
         $processos = Processo::query()
             ->visiveisPara($request->user())

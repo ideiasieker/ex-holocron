@@ -14,6 +14,7 @@ use App\Models\Prazo;
 use App\Models\Processo;
 use App\Models\Tarefa;
 use App\Models\User;
+use App\Support\NormalizadorBusca;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Collection;
@@ -136,7 +137,7 @@ class BuscaGlobal
             return collect();
         }
 
-        $digitos = preg_replace('/\D/', '', $termo);
+        $digitos = NormalizadorBusca::digitosDoNumero($termo);
 
         return Contato::query()->pesquisar($termo)
             ->when(strlen($digitos) >= 3, fn (Builder $consulta) => $consulta->orWhere('cpf_cnpj', 'like', "%{$digitos}%"))
@@ -214,7 +215,7 @@ class BuscaGlobal
             return collect();
         }
 
-        $digitos = preg_replace('/\D/', '', $termo);
+        $digitos = NormalizadorBusca::digitosDoNumero($termo);
 
         return Processo::query()->visiveisPara($this->usuario)
             ->where(function (Builder $consulta) use ($termo, $digitos): void {
@@ -290,9 +291,25 @@ class BuscaGlobal
                         ? $referencia->nome
                         : $this->nomesDosContatos($referencia instanceof Processo ? $referencia->contatos : null),
                     detalhe: $pasta->tipo === PastaOneDrive::PRINCIPAL ? 'Atual' : 'Anterior',
-                    url: $pasta->web_url ?? '#',
+                    url: $this->urlDaPastaEmArquivos($pasta, $referencia),
                 );
             });
+    }
+
+    /**
+     * Abre a pasta dentro do Holocron (Arquivos), selecionada, sem sair para o OneDrive.
+     */
+    private function urlDaPastaEmArquivos(PastaOneDrive $pasta, mixed $referencia): string
+    {
+        if ($referencia instanceof Contato) {
+            return route('arquivos.index', ['contato' => $referencia->codigo_publico, 'pasta' => $pasta->item_id]);
+        }
+
+        if ($referencia instanceof Processo) {
+            return route('arquivos.index', ['processo' => $referencia->codigo_publico, 'pasta' => $pasta->item_id]);
+        }
+
+        return '#';
     }
 
     /**
@@ -333,7 +350,7 @@ class BuscaGlobal
         }
 
         $padrao = $this->padraoLike($termo);
-        $digitos = preg_replace('/\D/', '', $termo);
+        $digitos = NormalizadorBusca::digitosDoNumero($termo);
 
         return Audiencia::query()->visiveisPara($this->usuario)
             ->where(function (Builder $consulta) use ($padrao, $termo, $digitos): void {

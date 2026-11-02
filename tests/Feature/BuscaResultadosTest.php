@@ -33,6 +33,16 @@ class BuscaResultadosTest extends TestCase
         $this->assertSame(['tipo' => 'Contato', 'titulo' => 'João Ávila', 'cliente' => '—', 'url' => route('contatos.show', Contato::query()->first())], $itens[0]);
     }
 
+    public function test_termo_com_letras_nao_casa_contato_pelos_digitos_do_cpf_cnpj(): void
+    {
+        $this->entrarComDoisFatores();
+        Contato::factory()->create(['nome' => 'Booking Brasil', 'cpf_cnpj' => '12.100.000/0001-00']);
+
+        $itens = $this->getJson(route('busca', ['q' => 'N100']))->json('itens');
+
+        $this->assertSame([], array_values(array_filter($itens, fn (array $i): bool => $i['tipo'] === 'Contato')));
+    }
+
     public function test_processo_mostra_acao_e_todos_os_clientes(): void
     {
         $this->entrarComDoisFatores();
@@ -104,7 +114,7 @@ class BuscaResultadosTest extends TestCase
         $pastas = $this->getJson(route('busca', ['q' => 'n101']))->json('itens');
         $porCliente = $this->getJson(route('busca', ['q' => 'ieker']))->json('itens');
 
-        $this->assertSame([['tipo' => 'Pasta', 'titulo' => 'N101 - TOMÁS IEKER COSTA', 'cliente' => 'Tomás Ieker Costa', 'url' => '#']], array_values(array_filter($pastas, fn (array $item): bool => $item['tipo'] === 'Pasta')));
+        $this->assertSame([['tipo' => 'Pasta', 'titulo' => 'N101 - TOMÁS IEKER COSTA', 'cliente' => 'Tomás Ieker Costa', 'url' => route('arquivos.index', ['contato' => $cliente->codigo_publico, 'pasta' => 'i1'])]], array_values(array_filter($pastas, fn (array $item): bool => $item['tipo'] === 'Pasta')));
         $this->assertNotContains('Documentos', array_column($porCliente, 'titulo'));
     }
 

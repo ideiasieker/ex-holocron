@@ -16,8 +16,8 @@ use App\Models\User;
 use App\Services\Auditoria;
 use App\Services\CadastroContatos;
 use App\Services\ConflitosDeInteresse;
-use App\Support\CpfCnpj;
 use App\Support\Exportacao;
+use App\Support\NormalizadorBusca;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -244,7 +244,7 @@ class ContatoController extends Controller
             return $consulta;
         }
 
-        $digitos = CpfCnpj::digitos($termo);
+        $digitos = NormalizadorBusca::digitosDoNumero($termo);
 
         return $consulta->where(function (Builder $busca) use ($termo, $digitos): void {
             $busca->pesquisar($termo)
