@@ -7,12 +7,14 @@ use App\Services\ImportadorAstrea;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 /**
  * Importa o backup do Astrea (pastas com os CSVs extraídos), em ordem: o
  * total e depois os diferenciais. Pode rodar de novo: atualiza sem duplicar.
  */
-#[Signature('astrea:importar {pastas* : Pastas com os CSVs, em ordem (total, depois diferenciais)} {--usuario-padrao= : E-mail do usuário usado quando um usuário do Astrea não existe no Holocron} {--avisos= : Arquivo para gravar a lista de avisos}')]
+#[Signature('astrea:importar {pastas* : Pastas com os CSVs, em ordem (total, depois diferenciais)} {--usuario-padrao= : E-mail do usuário usado quando um usuário do Astrea não existe no Holocron} {--avisos= : Arquivo para gravar a lista de avisos} {--simular : Roda a importação inteira e desfaz no fim: mostra contagens e avisos sem gravar nada}')]
 #[Description('Importa o backup do Astrea (contatos, processos, tarefas, agenda, publicações e históricos)')]
 class ImportarAstrea extends Command
 {
@@ -39,7 +41,24 @@ class ImportarAstrea extends Command
         }
 
         $inicio = microtime(true);
-        $resultado = $importador->importar($this->argument('pastas'), $padrao, fn (string $texto) => $this->line($texto));
+        if ($this->option('simular')) {
+            $this->warn('Modo simulação: nada será gravado. (A auditoria vai para o banco de auditoria e não é desfeita.)');
+            $resultado = null;
+
+            try {
+                DB::transaction(function () use ($importador, $padrao, &$resultado): void {
+                    $resultado = $importador->importar($this->argument('pastas'), $padrao, fn (string $texto) => $this->line($texto));
+
+                    throw new RuntimeException('simulacao');
+                });
+            } catch (RuntimeException $erro) {
+                if ($erro->getMessage() !== 'simulacao') {
+                    throw $erro;
+                }
+            }
+        } else {
+            $resultado = $importador->importar($this->argument('pastas'), $padrao, fn (string $texto) => $this->line($texto));
+        }
 
         $this->newLine();
         $this->table(['Item', 'Quantidade'], collect($resultado['contagem'])->map(fn (int $total, string $item): array => [$item, $total])->values()->all());

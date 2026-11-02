@@ -23,6 +23,7 @@ use App\Support\NumeroCnj;
 use Database\Seeders\AreasSeeder;
 use Database\Seeders\QualificacoesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
@@ -191,6 +192,25 @@ class ImportadorAstreaTest extends TestCase
 
         $this->assertSame(1, Processo::query()->count());
         $this->assertSame('N101', Processo::query()->firstOrFail()->codigo_pasta);
+    }
+
+    public function test_simulacao_nao_grava_nada(): void
+    {
+        Queue::fake();
+        $base = [
+            'Titulo' => 'Cobrança', 'Clientes' => '', 'Qualificações dos clientes' => '', 'Cliente principal' => '', 'Responsável' => '',
+            'Pasta' => 'N1', 'Tipo' => 'Processo', 'Status' => 'Ativo', 'Valor' => '', 'Instância' => '1', 'Contatos das partes' => '',
+            'Qualificações das partes' => '', 'Parte principal' => '', 'Usuários' => '', 'Acesso' => 'Público', 'Quem criou' => '',
+            'Tipo de ação' => '', 'Número do processo' => '', 'Nome da Vara' => '', 'Data de distribuição' => '', 'Data de criação' => '',
+            'Etiquetas' => '', 'Descrição' => '', 'Observação' => '', 'Decisão da Ficha do Processo' => '', 'Apenso à' => '', 'Processo Pai Id' => '',
+        ];
+        $total = $this->backup('BACKUP_TOTAL_6_2026-10-27', ['Processos.csv' => [
+            [...$base, 'Código' => 'P1', 'Número do processo' => NumeroCnj::formatar($this->cnj('0001234', '20248190068'))],
+        ]]);
+
+        Artisan::call('astrea:importar', ['pastas' => [$total], '--simular' => true]);
+
+        $this->assertSame(0, Processo::query()->count());
     }
 
     private function cnj(string $sequencial, string $resto): string
