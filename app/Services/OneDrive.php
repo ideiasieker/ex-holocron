@@ -452,6 +452,67 @@ class OneDrive
             ->put($this->item($pastaId, ':/'.rawurlencode($nome).':/content?@microsoft.graph.conflictBehavior=replace')));
     }
 
+    /**
+     * Linhas de uma tabela do Excel (ListObject) como [index, values] (Graph workbook).
+     *
+     * @return list<array{index: int, valores: list<mixed>}>
+     */
+    public function linhasDaTabela(string $itemId, string $tabela): array
+    {
+        $resposta = $this->verificar($this->graph()->get($this->item($itemId, '/workbook/tables/'.rawurlencode($tabela).'/rows')));
+
+        return collect($resposta['value'] ?? [])
+            ->map(fn (array $linha): array => ['index' => (int) $linha['index'], 'valores' => $linha['values'][0] ?? []])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Acrescenta uma linha ao fim da tabela do Excel. A linha vai como lista de valores na ordem das colunas.
+     *
+     * @param  list<mixed>  $valores
+     * @return array<string, mixed>
+     */
+    public function inserirLinhaNaTabela(string $itemId, string $tabela, array $valores): array
+    {
+        $this->exigirGravacao();
+
+        return $this->verificar($this->graph()->post($this->item($itemId, '/workbook/tables/'.rawurlencode($tabela).'/rows/add'), [
+            'index' => null,
+            'values' => [$valores],
+        ]));
+    }
+
+    /**
+     * Lê um intervalo de uma aba (ex.: "A2:D2"). Devolve a matriz de valores.
+     *
+     * @return list<list<mixed>>
+     */
+    public function lerIntervalo(string $itemId, string $aba, string $intervalo): array
+    {
+        $resposta = $this->verificar($this->graph()->get($this->intervalo($itemId, $aba, $intervalo)));
+
+        return $resposta['values'] ?? [];
+    }
+
+    /**
+     * Grava valores num intervalo de uma aba. A matriz precisa ter o mesmo tamanho do intervalo.
+     *
+     * @param  list<list<mixed>>  $valores
+     * @return array<string, mixed>
+     */
+    public function gravarIntervalo(string $itemId, string $aba, string $intervalo, array $valores): array
+    {
+        $this->exigirGravacao();
+
+        return $this->verificar($this->graph()->patch($this->intervalo($itemId, $aba, $intervalo), ['values' => $valores]));
+    }
+
+    private function intervalo(string $itemId, string $aba, string $intervalo): string
+    {
+        return $this->item($itemId, '/workbook/worksheets/'.rawurlencode($aba)."/range(address='".rawurlencode($intervalo)."')");
+    }
+
     private function graph(): PendingRequest
     {
         return Http::withToken($this->token())->acceptJson()->timeout(30)->retry(2, 500, throw: false);

@@ -231,6 +231,45 @@ class OneDriveTest extends TestCase
         }
     }
 
+    public function test_planilha_le_tabela_insere_linha_e_grava_celulas_pela_api_do_excel(): void
+    {
+        $this->conectado();
+        Http::fake([
+            'graph.microsoft.com/v1.0/drives/DRIVE/items/PLANILHA/workbook/tables/Processos/rows' => Http::response(['value' => [
+                ['index' => 0, 'values' => [['CR001', '0001234-56.2026.8.26.0001']]],
+            ]]),
+            'graph.microsoft.com/v1.0/drives/DRIVE/items/PLANILHA/workbook/tables/Processos/rows/add' => Http::response(['index' => 1]),
+            'graph.microsoft.com/v1.0/drives/DRIVE/items/PLANILHA/workbook/worksheets/*' => Http::response(['values' => [['x']], 'address' => 'Novos!A2:A2']),
+        ]);
+
+        $servico = app(OneDrive::class);
+        $linhas = $servico->linhasDaTabela('PLANILHA', 'Processos');
+        $servico->inserirLinhaNaTabela('PLANILHA', 'Processos', ['N400', '0009999-00.2026.8.26.0001']);
+        $servico->lerIntervalo('PLANILHA', 'Novos', 'A2:A2');
+        $servico->gravarIntervalo('PLANILHA', 'Novos', 'B2:B2', [['feita']]);
+
+        $this->assertSame([['index' => 0, 'valores' => ['CR001', '0001234-56.2026.8.26.0001']]], $linhas);
+        Http::assertSent(fn (Request $pedido): bool => $pedido->method() === 'POST' && str_ends_with($pedido->url(), '/rows/add')
+            && $pedido['values'] === [['N400', '0009999-00.2026.8.26.0001']]);
+        Http::assertSent(fn (Request $pedido): bool => $pedido->method() === 'PATCH' && str_contains($pedido->url(), "range(address='B2%3AB2')")
+            && $pedido['values'] === [['feita']]);
+    }
+
+    public function test_planilha_nao_grava_no_dev_somente_leitura(): void
+    {
+        config(['services.microsoft.somente_leitura' => true]);
+        $this->conectado();
+        Http::fake();
+
+        $this->expectException(OneDriveException::class);
+
+        try {
+            app(OneDrive::class)->inserirLinhaNaTabela('PLANILHA', 'Processos', ['N400']);
+        } finally {
+            Http::assertNothingSent();
+        }
+    }
+
     public function test_tela_de_configuracao(): void
     {
         $this->actingAs($this->administrador)->get(route('configuracoes.integracoes.index'))->assertOk()->assertSee('OneDrive');
