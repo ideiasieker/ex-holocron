@@ -60,8 +60,7 @@
     @if ($conflito)
         <div class="mb-6 rounded-card bg-amber-100 p-4 text-sm text-amber-900" role="alert">
             <p class="font-semibold">Possível conflito de interesse</p>
-            <p>Cliente em: {{ $conflito['cliente'] }}.</p>
-            <p>Parte contrária em: {{ $conflito['contraria'] }}.</p>
+            <p>Este contato aparece como cliente e como parte contrária em registros do escritório visíveis para você.</p>
         </div>
     @endif
 

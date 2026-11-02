@@ -58,11 +58,11 @@ Legenda: [x] concluído e verificado · [ ] pendente · [?] existe no código, f
 
 ## E. Decisões em aberto
 
-41. [ ] D-17: o alerta de conflito marca só o contato, ou também lista os processos?
+41. [x] D-17: o alerta de conflito marca só o contato (decidido em 02/11/2026). Não lista mais processos nem casos.
 42. [ ] D-22: validação técnica da gravação automática e das legendas do Meet.
 43. [ ] D-23: confirmar o menu (Atendimento com agenda virtual, Casos com filtro Convertidos, identidade de envio por alias em Mensagens, Google em Atendimento e Agenda).
-44. [ ] Cor da sidebar: `contexto-v0.2` diz preta (#000000); `CLAUDE.md` diz areia (#E5E5DF), pela decisão D36 de 31/10/2026. Confirmar.
-45. [ ] Backup externo mensal: a especificação (8.2) diz OneDrive; a implementação usa o Google Drive. Confirmar.
+44. [x] Cor da sidebar: areia (D36) por padrão, podendo mudar pela Aparência (decidido em 02/11/2026).
+45. [x] Backup externo: Google Drive (decidido em 02/11/2026). A especificação 8.2 diz OneDrive; esta decisão a substitui.
 46. [ ] Armazenamento: a especificação v0.1 diz "disco local"; o contexto v0.2 diz só OneDrive. Vale o contexto v0.2.
 47. [ ] Nome da entidade de notificação, se for separada das notificações de tela (modelo 1.1, item 8).
 48. [→ pós-produção] Sugestões de IA para publicações (divergência 35). Fica para depois da produção.

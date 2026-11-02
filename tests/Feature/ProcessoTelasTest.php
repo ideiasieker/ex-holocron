@@ -240,7 +240,7 @@ class ProcessoTelasTest extends TestCase
 
         // Quem vê os dois lados recebe o alerta completo.
         $this->actingAs($this->administrador)->get(route('processos.show', $publico))
-            ->assertOk()->assertSee('Possível conflito de interesse')->assertSee('Assunto sigiloso');
+            ->assertOk()->assertSee('Possível conflito de interesse')->assertDontSee('Assunto sigiloso');
     }
 
     public function test_partes_entram_e_saem_mas_o_cliente_fica(): void

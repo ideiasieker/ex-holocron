@@ -133,8 +133,7 @@ class ConflitosDeInteresse
         }
 
         return [
-            'cliente' => $cliente->map(fn (Model $registro): string => $this->nome($registro))->implode('; '),
-            'contraria' => $contraria->map(fn (Model $registro): string => $this->nome($registro))->implode('; '),
+            'marcado' => true,
         ];
     }
 
@@ -185,7 +184,7 @@ class ConflitosDeInteresse
             $usuario->notify(new Aviso(
                 self::AVISO,
                 'Possível conflito de interesse',
-                "{$contato->nome} aparece como cliente ({$alerta['cliente']}) e como parte contrária ({$alerta['contraria']}). Analise. O vínculo foi mantido.",
+                "{$contato->nome} aparece como cliente e como parte contrária em registros do escritório. Analise. O vínculo foi mantido.",
                 [
                     'contato_id' => $contato->id,
                     $registro instanceof Processo ? 'processo_id' : 'caso_id' => $registro->id,

@@ -92,8 +92,7 @@
     @foreach ($alertas as $alerta)
         <div class="mb-4 rounded-card bg-amber-100 p-4 text-sm text-amber-900" role="alert">
             <p class="font-semibold">Possível conflito de interesse: {{ $alerta['contato']->nome }}</p>
-            <p>Cliente em: {{ $alerta['cliente'] }}.</p>
-            <p>Parte contrária em: {{ $alerta['contraria'] }}.</p>
+            <p>Este contato aparece como cliente e como parte contrária em registros do escritório visíveis para você.</p>
         </div>
     @endforeach
 
