@@ -59,12 +59,12 @@ Legenda: [x] concluído e verificado · [ ] pendente · [?] existe no código, f
 ## E. Decisões em aberto
 
 41. [x] D-17: o alerta de conflito marca só o contato (decidido em 02/11/2026). Não lista mais processos nem casos.
-42. [ ] D-22: validação técnica da gravação automática e das legendas do Meet.
-43. [ ] D-23: confirmar o menu (Atendimento com agenda virtual, Casos com filtro Convertidos, identidade de envio por alias em Mensagens, Google em Atendimento e Agenda).
+42. [ ] D-22: validação da gravação automática e das legendas do Meet no teste. Decidido testar no teste: depende de uma reunião real com a conta Workspace do escritório.
+43. [x] D-23 conferido no código em 02/11/2026: filtro Convertidos em Casos; atendimento virtual com link do Meet; Google (Meet e Agenda) em Atendimento e Agenda; envio por alias em Mensagens (conta por usuário). Confirmado pelo administrador como "conferir no sistema".
 44. [x] Cor da sidebar: areia (D36) por padrão, podendo mudar pela Aparência (decidido em 02/11/2026).
 45. [x] Backup externo: Google Drive (decidido em 02/11/2026). A especificação 8.2 diz OneDrive; esta decisão a substitui.
-46. [ ] Armazenamento: a especificação v0.1 diz "disco local"; o contexto v0.2 diz só OneDrive. Vale o contexto v0.2.
-47. [ ] Nome da entidade de notificação, se for separada das notificações de tela (modelo 1.1, item 8).
+46. [x] Armazenamento: vale só o OneDrive (decidido em 02/11/2026).
+47. [x] Notificações de tela e e-mail não são entidades separadas (decidido em 02/11/2026).
 48. [→ pós-produção] Sugestões de IA para publicações (divergência 35). Fica para depois da produção.
 
 ## F. Ajustes finos (pedido do administrador, antes da publicação)
@@ -85,4 +85,4 @@ Legenda: [x] concluído e verificado · [ ] pendente · [?] existe no código, f
 - Coleta de publicações pelo Comunica PJe (DJEN).
 - Pastas do OneDrive, com numeração e correção de duplicidades.
 - 2FA, auditoria e migrações no teste (73 rodadas, 0 pendentes).
-- Suíte de testes: 516 passando, em 02/11/2026.
+- Suíte de testes: 590 passando, em 02/11/2026.
