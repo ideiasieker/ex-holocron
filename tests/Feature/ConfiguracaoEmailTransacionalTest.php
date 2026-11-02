@@ -12,7 +12,9 @@ use App\Models\User;
 use App\Models\UsuarioEmail;
 use App\Notifications\Aviso;
 use App\Notifications\PublicacaoSemProcesso;
+use App\Notifications\RedefinicaoSenha;
 use App\Notifications\TarefaAguardandoConferencia;
+use App\Services\Email\EmailTransacional;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
@@ -85,6 +87,17 @@ class ConfiguracaoEmailTransacionalTest extends TestCase
         $this->artisan('emails:resumo fim-do-dia')->assertSuccessful();
 
         Mail::assertSent(ResumoDiario::class, fn (ResumoDiario $m) => $m->hasTo('ana@djuricadvocacia.test') && $m->hasTo('ana@gmail.test') && count($m->to) === 2);
+    }
+
+    public function test_redefinicao_de_senha_usa_a_configuracao_da_tela(): void
+    {
+        ConfiguracaoEmail::query()->create([...$this->dados(), 'ativo' => true]);
+        $usuario = User::factory()->semDoisFatores()->create();
+
+        $mensagem = (new RedefinicaoSenha('token-de-teste'))->toMail($usuario);
+
+        $this->assertSame(EmailTransacional::MAILER, $mensagem->mailer);
+        $this->assertSame('avisos@djuricadvocacia.com.br', $mensagem->from[0]);
     }
 
     public function test_avisos_internos_nao_geram_email_para_usuarios(): void
