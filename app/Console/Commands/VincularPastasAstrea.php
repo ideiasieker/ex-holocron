@@ -11,15 +11,21 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 /**
- * Pasta raiz do cliente no OneDrive (N100 → "N100 - NOME DO CLIENTE"). A pasta é ligada ao
- * cliente (um vínculo por cliente); os processos usam a pasta raiz pelo código, sem vínculo próprio.
- * O código de pasta do processo é gravado como raiz (N100.27 vira N100). Nada é criado no OneDrive.
+ * Pasta raiz do cliente no OneDrive (N100 → "N100 - NOME DO CLIENTE"). A ligação é por cliente:
+ * um vínculo por cliente. O processo mantém a pasta que foi gravada (ex.: N100.27) e usa a raiz
+ * pelo código. Nada é criado no OneDrive.
  */
 #[Signature('astrea:vincular-pastas {--simular : Mostra o que seria ligado, sem gravar}')]
 #[Description('Liga a pasta raiz de cada cliente do Astrea no OneDrive, pelo código dos processos')]
 class VincularPastasAstrea extends Command
 {
-    private const PADRAO_SUFIXO = '/\.\d+$/';
+    /**
+     * Pasta raiz do código do processo: N100.27 vira N100.
+     */
+    public static function raizDoCodigo(string $codigo): string
+    {
+        return preg_replace('/\.\d+$/', '', $codigo);
+    }
 
     public function handle(PastasOneDrive $pastas): int
     {
@@ -29,19 +35,14 @@ class VincularPastasAstrea extends Command
             return self::FAILURE;
         }
 
-        // Processo guarda a pasta principal, não a subpasta.
-        Processo::query()->where('codigo_pasta', 'like', '%.%')->orderBy('id')->each(function (Processo $processo): void {
-            $processo->forceFill(['codigo_pasta' => preg_replace(self::PADRAO_SUFIXO, '', $processo->codigo_pasta)])->saveQuietly();
-        });
-
         $porCodigo = $pastas->pastasComCodigo(true);
 
-        // Um cliente por código de pasta: o primeiro processo com cliente define a raiz.
+        // Um código de raiz por cliente: o primeiro processo com cliente define a raiz.
         $raizDoCliente = [];
         Processo::query()->whereNotNull('codigo_pasta')->orderBy('id')->each(function (Processo $processo) use (&$raizDoCliente, $pastas): void {
             $cliente = $pastas->clienteDoProcesso($processo);
             if ($cliente !== null && ! isset($raizDoCliente[$cliente->id])) {
-                $raizDoCliente[$cliente->id] = $processo->codigo_pasta;
+                $raizDoCliente[$cliente->id] = self::raizDoCodigo($processo->codigo_pasta);
             }
         });
 

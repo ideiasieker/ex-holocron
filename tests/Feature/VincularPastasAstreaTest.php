@@ -2,13 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Console\Commands\VincularPastasAstrea;
 use App\Models\Contato;
 use App\Models\PastaOneDrive;
 use App\Models\Processo;
-use App\Services\ImportadorAstrea;
 use App\Services\PastasOneDrive;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use ReflectionMethod;
 use Tests\TestCase;
 
 class VincularPastasAstreaTest extends TestCase
@@ -17,12 +16,8 @@ class VincularPastasAstreaTest extends TestCase
 
     public function test_codigo_da_pasta_do_processo_e_a_raiz(): void
     {
-        $importador = app(ImportadorAstrea::class);
-        $metodo = new ReflectionMethod($importador, 'codigoDaPastaRaiz');
-
-        $this->assertSame('N090', $metodo->invoke($importador, 'N090.1'));
-        $this->assertSame('N101', $metodo->invoke($importador, 'N101'));
-        $this->assertNull($metodo->invoke($importador, ''));
+        $this->assertSame('N090', VincularPastasAstrea::raizDoCodigo('N090.1'));
+        $this->assertSame('N101', VincularPastasAstrea::raizDoCodigo('N101'));
     }
 
     public function test_liga_a_pasta_raiz_ao_cliente_e_grava_a_raiz_no_processo(): void
@@ -40,7 +35,7 @@ class VincularPastasAstreaTest extends TestCase
 
         $this->artisan('astrea:vincular-pastas')->assertSuccessful();
 
-        $this->assertSame('N100', $processo->fresh()->codigo_pasta);
+        $this->assertSame('N100.2', $processo->fresh()->codigo_pasta);
         $this->assertSame('N100', $cliente->fresh()->codigo_pasta);
     }
 

@@ -483,17 +483,6 @@ class ImportadorAstrea
      *
      * @param  array<string, string>  $linha
      */
-    /**
-     * O processo usa sempre a pasta raiz do cliente: "N090.1" vira "N090" (a pasta do processo
-     * é a subpasta; o código da raiz é o que vem antes do ponto).
-     */
-    private function codigoDaPastaRaiz(?string $pasta): ?string
-    {
-        $pasta = trim((string) $pasta);
-
-        return $pasta === '' ? null : preg_replace('/\.\d+$/', '', $pasta);
-    }
-
     private function tipoDeAcao(array $linha): ?string
     {
         $titulo = trim((string) ($linha['Titulo'] ?? ''));
@@ -552,7 +541,7 @@ class ImportadorAstrea
             'situacao' => $linha['Status'] === 'Inativo' ? SituacaoProcesso::Arquivado : SituacaoProcesso::Ativo,
             'data_distribuicao' => $this->data($linha['Data de distribuição'])?->toDateString(),
             'nivel_acesso' => $linha['Acesso'] === 'Equipe' ? NivelAcesso::Privado : NivelAcesso::Publico,
-            'codigo_pasta' => $this->texto($this->codigoDaPastaRaiz($linha['Pasta']), 30),
+            'codigo_pasta' => $this->texto($linha['Pasta'], 30),
         ];
 
         if ($existente instanceof Processo) {
