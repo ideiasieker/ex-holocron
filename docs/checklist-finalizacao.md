@@ -32,8 +32,8 @@ Legenda: [x] concluído e verificado · [ ] pendente · [?] existe no código, f
 
 ## C. Fase 3: páginas do menu
 
-21. [ ] Documentos › Criador de Peças, Jurisprudência e Inteligência Artificial: páginas provisórias.
-22. [ ] Área de Trabalho: painel de atrasos (D-54) e painel lateral de atividades e tarefas sem data (divergência 62).
+21. [→ pós-produção] Documentos › Criador de Peças, Jurisprudência e Inteligência Artificial: páginas provisórias. Ficam para depois da produção (decisão de 02/11/2026).
+22. [~] Área de Trabalho. [x] Painel de atrasos conta só tarefas em aberto com data passada (D-54, commit 412076c). [ ] Painel lateral de atividades e tarefas sem data (divergência 62): aguarda decisão do administrador; tarefas sem data não existem (D-42).
 23. [ ] Usuários: cadastro completo, substituindo a tela provisória (E1).
 24. [?] Permissões: edição da matriz (E2). Verificar se a tela grava as alterações.
 25. [ ] WhatsApp Business: cadastros de Atendentes, Tratamentos e Respostas. Hoje são só textos.
@@ -41,17 +41,17 @@ Legenda: [x] concluído e verificado · [ ] pendente · [?] existe no código, f
 27. [?] Financeiro: caixas múltiplas com transferências, centros de custo, faturamento por advogado, extrato de estagiário, extrato mensal em PDF/Excel no OneDrive. Verificar cada um.
 28. [?] Financeiro: o campo financeiro do atendimento alimenta a geração do contrato (divergência 17).
 29. [?] Agenda: alertas D-15, D-7, D-3 e D-1, "Vence hoje" e "Atrasado"; sincronização com o Google Calendar.
-30. [ ] Botão "+" para novo evento (divergência 92) e resultados da busca levando às fichas (divergência 93).
+30. [x] Botão "+" leva às telas de criação (evento, tarefa, audiência etc.) e os resultados da busca levam às fichas reais (divergências 92 e 93), verificado no código em 02/11/2026.
 31. [?] Modelos de documentos: editor com timbrado oficial e campos dinâmicos (Escritório, Cliente, Processo).
 32. [?] Fichas de contato, processo, caso e tarefa: abas completas, conforme a especificação 8.1.
 33. [ ] Processo: envolvidos vindos da consulta pública pelo DataJud (divergência 19); pasta no OneDrive criada com o processo (divergência 27).
 
 ## D. Fase 4: integrações e cobrança
 
-34. [ ] Mercado Pago: link de pagamento (Pix e cartão), boleto só com taxa zero, preço dinâmico por forma e parcelas, webhook com validação de assinatura, baixa automática e comprovante na pasta do cliente. Está na 0.1 (D03). Não há código além de um valor de enum.
+34. [→ pós-produção] Mercado Pago: link de pagamento, preço dinâmico, webhook e baixa automática. Fica para depois da produção (decisão de 02/11/2026; sem chaves ainda). Hoje a cobrança por e-mail já existe, sem link de pagamento.
 35. [ ] WhatsApp Business (API): disparos automáticos. Envio manual pelo wa.me já funciona.
 36. [?] Google Calendar e Meet: criação de evento com link já existe; confirmar a sincronização completa.
-37. [?] Integração Inteligência Artificial em Configurações: não encontrei implementação.
+37. [→ pós-produção] Integração Inteligência Artificial em Configurações. Fica para depois da produção.
 38. [?] OABs monitoradas: coleta do Comunica PJe existe; confirmar o cadastro de OABs na tela.
 39. [x] DataJud: capa do processo, andamentos e atualização automática pela publicação.
 40. [x] Webmail: sincronização IMAP e aba de e-mails em Mensagens.
@@ -65,11 +65,17 @@ Legenda: [x] concluído e verificado · [ ] pendente · [?] existe no código, f
 45. [ ] Backup externo mensal: a especificação (8.2) diz OneDrive; a implementação usa o Google Drive. Confirmar.
 46. [ ] Armazenamento: a especificação v0.1 diz "disco local"; o contexto v0.2 diz só OneDrive. Vale o contexto v0.2.
 47. [ ] Nome da entidade de notificação, se for separada das notificações de tela (modelo 1.1, item 8).
-48. [ ] Sugestões de IA para publicações (divergência 35): fase posterior à 0.1.
+48. [→ pós-produção] Sugestões de IA para publicações (divergência 35). Fica para depois da produção.
 
 ## F. Ajustes finos (pedido do administrador, antes da publicação)
 
 49. [ ] Ajustes de exibição e estética.
+
+## G. Pós-produção (fora da publicação inicial)
+
+- Documentos: Criador de Peças, Jurisprudência e Inteligência Artificial (item 21).
+- Integração de Inteligência Artificial em Configurações (item 37) e sugestões de IA para publicações (item 48).
+- Mercado Pago: link de pagamento, preço dinâmico, webhook e baixa automática (item 34).
 
 ## Concluído (referência)
 
