@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Exceptions\OneDriveException;
 use App\Models\Contato;
 use App\Models\Processo;
+use App\Models\Qualificacao;
 use App\Services\PastasOneDrive;
 use App\Support\NormalizadorBusca;
 use Illuminate\Console\Attributes\Description;
@@ -41,9 +42,9 @@ class VincularPastasAstrea extends Command
 
         // Clientes de cada raiz (um processo com cliente define a raiz desse cliente).
         $clientesDaRaiz = [];
-        Processo::query()->whereNotNull('codigo_pasta')->orderBy('id')->each(function (Processo $processo) use (&$clientesDaRaiz, $pastas): void {
-            $cliente = $pastas->clienteDoProcesso($processo);
-            if ($cliente !== null) {
+        $idsDeCliente = Qualificacao::withTrashed()->where('representa_cliente', true)->pluck('id')->all();
+        Processo::query()->whereNotNull('codigo_pasta')->orderBy('id')->each(function (Processo $processo) use (&$clientesDaRaiz, $idsDeCliente): void {
+            foreach ($processo->contatos()->wherePivotIn('qualificacao_id', $idsDeCliente)->get() as $cliente) {
                 $clientesDaRaiz[self::raizDoCodigo($processo->codigo_pasta)][$cliente->id] = true;
             }
         });
