@@ -33,11 +33,11 @@ Legenda: [x] concluído e verificado · [ ] pendente · [?] existe no código, f
 ## C. Fase 3: páginas do menu
 
 21. [→ pós-produção] Documentos › Criador de Peças, Jurisprudência e Inteligência Artificial: páginas provisórias. Ficam para depois da produção (decisão de 02/11/2026).
-22. [~] Área de Trabalho. [x] Painel de atrasos conta só tarefas em aberto com data passada (D-54, commit 412076c). [ ] Painel lateral de atividades e tarefas sem data (divergência 62): aguarda decisão do administrador; tarefas sem data não existem (D-42).
-23. [ ] Usuários: cadastro completo, substituindo a tela provisória (E1).
+22. [x] Área de Trabalho. Painel de atrasos conta só tarefas em aberto com data passada (D-54, commit 412076c). Bloco de atividades com filtro "Minhas" ou "Do escritório", por usuário (commit 8999852). Tarefas sem data não existem (D-42).
+23. [x] Usuários: cada usuário tem uma ficha de cadastro vinculada (contato), com as mesmas abas da ficha de contato. Commit 8999852. Verificar visualmente as abas antes de publicar.
 24. [?] Permissões: edição da matriz (E2). Verificar se a tela grava as alterações.
-25. [ ] WhatsApp Business: cadastros de Atendentes, Tratamentos e Respostas. Hoje são só textos.
-26. [ ] Relatórios: exportação em Excel e PDF, além do CSV. Confirmar que cada um dos 10 relatórios tem dados.
+25. [→ pós-produção] WhatsApp Business: cadastros de Atendentes, Tratamentos e Respostas. Fica para depois da produção; falta definir se o atendimento será manual ou por agentes de IA.
+26. [x] Relatórios: exportação em Excel, PDF, Word e impressão, além do CSV (commit 3b3080c). [ ] Exportação nos demais módulos (listas), conforme a especificação. Confirmar que cada um dos 10 relatórios tem dados.
 27. [?] Financeiro: caixas múltiplas com transferências, centros de custo, faturamento por advogado, extrato de estagiário, extrato mensal em PDF/Excel no OneDrive. Verificar cada um.
 28. [?] Financeiro: o campo financeiro do atendimento alimenta a geração do contrato (divergência 17).
 29. [?] Agenda: alertas D-15, D-7, D-3 e D-1, "Vence hoje" e "Atrasado"; sincronização com o Google Calendar.
@@ -74,6 +74,7 @@ Legenda: [x] concluído e verificado · [ ] pendente · [?] existe no código, f
 ## G. Pós-produção (fora da publicação inicial)
 
 - Documentos: Criador de Peças, Jurisprudência e Inteligência Artificial (item 21).
+- WhatsApp Business: cadastros e definição entre atendimento manual ou por agentes de IA (item 25).
 - Integração de Inteligência Artificial em Configurações (item 37) e sugestões de IA para publicações (item 48).
 - Mercado Pago: link de pagamento, preço dinâmico, webhook e baixa automática (item 34).
 
