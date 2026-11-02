@@ -292,6 +292,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/datajud', 'sincronizarDataJud')->name('datajud');
             Route::post('/datajud/pendencias/{pendencia}', 'decidirPendenciaDataJud')->name('datajud.pendencia');
             Route::post('/importante', 'alternarImportante')->name('importante');
+            Route::post('/favorito', 'alternarFavorito')->name('favorito');
             Route::post('/vinculos', 'vincularProcesso')->name('vinculos.store');
             Route::delete('/vinculos/{vinculo}', 'desfazerVinculo')->whereNumber('vinculo')->name('vinculos.destroy');
         });

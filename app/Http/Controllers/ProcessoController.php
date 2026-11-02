@@ -74,6 +74,7 @@ class ProcessoController extends Controller
             'area.*' => ['integer'],
             'criado_por' => ['nullable', 'integer'],
             'importantes' => ['nullable', 'in:1'],
+            'favoritos' => ['nullable', 'in:1'],
             'apensos' => ['nullable', 'in:1'],
             'etiqueta' => ['nullable', 'integer'],
             'ordem' => ['nullable', 'in:numero,acao,area,tribunal,tipo,situacao'],
@@ -105,6 +106,7 @@ class ProcessoController extends Controller
             ->when(filled($filtros['area'] ?? null), fn (Builder $consulta) => $consulta->whereIn('area_id', $filtros['area']))
             ->when(filled($filtros['criado_por'] ?? null), fn (Builder $consulta) => $consulta->where('criado_por', (int) $filtros['criado_por']))
             ->when($filtros['importantes'] ?? null, fn (Builder $consulta) => $consulta->whereHas('marcadoComoImportantePor', fn (Builder $marcacoes) => $marcacoes->whereKey($usuario->id)))
+            ->when($filtros['favoritos'] ?? null, fn (Builder $consulta) => $consulta->whereHas('favoritadoPor', fn (Builder $favoritos) => $favoritos->whereKey($usuario->id)))
             ->tap(fn (Builder $ordenavel) => $this->ordenar($ordenavel, $filtros['ordem'] ?? null, $filtros['direcao'] ?? 'asc'));
 
         // Exportação com os mesmos filtros e ordem, sem paginação (D-109). Fica na auditoria.
@@ -274,6 +276,7 @@ class ProcessoController extends Controller
             'linhaDoTempo' => $linhaDoTempo,
             'alertas' => $alertas,
             'importante' => $processo->marcadoComoImportantePor()->whereKey($usuario->id)->exists(),
+            'favorito' => $processo->favoritadoPor()->whereKey($usuario->id)->exists(),
             'qualificacoes' => Qualificacao::withTrashed()->orderBy('nome')->get(),
             'polos' => Polo::cases(),
             'lados' => LadoAdvogado::cases(),

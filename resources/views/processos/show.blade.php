@@ -60,6 +60,12 @@
                     {{ $importante ? '★ Importante' : '☆ Marcar como importante' }}
                 </button>
             </form>
+            <form method="POST" action="{{ route('processos.favorito', $processo) }}">
+                @csrf
+                <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-sm hover:bg-acento-suave" title="Favorito só seu">
+                    {{ $favorito ? '♥ Favorito' : '♡ Favoritar' }}
+                </button>
+            </form>
             @if ($podeEditar)
                 <a href="{{ route('processos.edit', $processo) }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Editar</a>
             @endif

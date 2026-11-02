@@ -64,6 +64,12 @@
             <span>Só meus importantes</span>
         </label>
 
+        <label class="flex cursor-pointer items-center gap-2 pb-2 text-sm" title="Só meus favoritos">
+            <input type="checkbox" name="favoritos" value="1" @checked($filtros['favoritos'] ?? false) @change="$root.submit()" class="peer sr-only">
+            <span class="text-lg leading-none text-texto-suave peer-checked:text-red-600" aria-hidden="true">♥</span>
+            <span>Só meus favoritos</span>
+        </label>
+
         @if ($ordemAtual)
             <input type="hidden" name="ordem" value="{{ $ordemAtual }}">
             <input type="hidden" name="direcao" value="{{ $direcaoAtual }}">

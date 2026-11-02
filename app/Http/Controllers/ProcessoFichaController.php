@@ -223,6 +223,16 @@ class ProcessoFichaController extends Controller
         return back()->with('status', $marcado ? 'Processo marcado como importante.' : 'Marcação de importante retirada.');
     }
 
+    public function alternarFavorito(Request $request, Processo $processo): RedirectResponse
+    {
+        Gate::authorize('ver-registro', $processo);
+
+        $resultado = $processo->favoritadoPor()->toggle($request->user()->id);
+        $favoritado = $resultado['attached'] !== [];
+
+        return back()->with('status', $favoritado ? 'Processo favoritado.' : 'Processo removido dos favoritos.');
+    }
+
     private function exigirEdicao(Processo $processo): void
     {
         Gate::authorize('processos.editar');

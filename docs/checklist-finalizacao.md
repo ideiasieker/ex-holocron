@@ -42,9 +42,9 @@ Legenda: [x] concluído e verificado · [ ] pendente · [?] existe no código, f
 28. [x] Dados financeiros da proposta alimentam a geração do contrato (valor inicial, parcelas) pelos campos do modelo (TagsDocumento). Verificado em 02/11/2026.
 29. [x] Alertas da agenda: rótulos "Faltam N dias", "Vence hoje" e "Atrasado" conforme o D55, aviso ao responsável dois dias úteis antes do prazo (comando diário). Os avisos D-15/D-7/D-3/D-1 foram substituídos pelo D55. Sincronização com Google: item 36.
 30. [x] Botão "+" leva às telas de criação (evento, tarefa, audiência etc.) e os resultados da busca levam às fichas reais (divergências 92 e 93), verificado no código em 02/11/2026.
-31. [ ] Modelos de documentos: hoje são arquivos Word no OneDrive (editados no Word Online), com campos agrupados por Cliente, Processo, Caso, Contrato e Data (feito). Falta decidir: editor rico dentro do sistema com timbrado (especificação) ou manter o Word, e de onde vêm os dados do escritório (grupo Escritório).
-32. [ ] Fichas: contato (abas pessoais, complementares, documentação, atendimentos, casos, processos, documentos, notificações), caso e tarefa conferem. Processo: aba Financeiro e status do monitoramento DataJud incluídos (02/11/2026). Falta: favoritos (não existem; precisam de tabela nova, pedir autorização).
-33. [ ] Processo: pasta no OneDrive é criada automaticamente (verificado). Envolvidos pelo DataJud: a capa do DataJud não traz as partes no que a integração recebe; falta confirmar se a API pública traz partes antes de decidir.
+31. [ ] Modelos de documentos: decidido manter o Word no OneDrive (editado no Word Online), com campos agrupados por Cliente, Processo, Caso, Contrato e Data (feito). Grupo Escritório pendente: campos nome, endereço e contatos, OAB e advogado responsável, dados bancários e Pix. Falta a tabela de dados do escritório (pedir autorização) e os valores.
+32. [x] Fichas verificadas: contato, caso e tarefa com as abas da especificação; processo com aba Financeiro, status do monitoramento DataJud e favoritos (commit de favoritos, 02/11/2026).
+33. [ ] Processo: pasta no OneDrive criada automaticamente (verificado). Envolvidos pelo DataJud: pesquisa pública indica que a API pública não traz as partes (fontes: judit.io e artigo técnico); confirmar na wiki oficial datajud-wiki.cnj.jus.br antes de descartar.
 
 ## D. Fase 4: integrações e cobrança
 

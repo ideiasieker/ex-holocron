@@ -262,6 +262,16 @@ class Processo extends Model
     }
 
     /**
+     * Usuários que favoritaram o processo.
+     *
+     * @return BelongsToMany<User, $this>
+     */
+    public function favoritadoPor(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'processo_favorito', 'processo_id', 'usuario_id')->withTimestamps();
+    }
+
+    /**
      * @return HasMany<Andamento, $this>
      */
     public function andamentos(): HasMany
