@@ -1,0 +1,146 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Mail\CopiaNotificacao;
+use App\Models\Atendimento;
+use App\Models\Audiencia;
+use App\Models\ConfiguracaoEmail;
+use App\Models\Contato;
+use App\Models\ContatoEmail;
+use App\Models\Evento;
+use App\Models\LembreteEnviado;
+use App\Models\Processo;
+use App\Models\Qualificacao;
+use App\Services\LembretesClientes;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
+use Tests\TestCase;
+
+class LembretesClientesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function configurarTransacional(): void
+    {
+        ConfiguracaoEmail::query()->create([
+            'servidor' => 'smtp.hostinger.com', 'porta' => 465, 'criptografia' => 'ssl', 'usuario' => 'contato@djuricadvocacia.com',
+            'senha' => 'senha-de-teste', 'remetente_endereco' => 'contato@djuricadvocacia.com', 'remetente_nome' => 'Djuric Advocacia', 'ativo' => true,
+        ]);
+    }
+
+    private function clienteComEmail(string $nome, string $email): Contato
+    {
+        $contato = Contato::factory()->cliente()->create(['nome' => $nome]);
+        ContatoEmail::query()->create(['contato_id' => $contato->id, 'email' => $email, 'principal' => true]);
+
+        return $contato;
+    }
+
+    public function test_envia_lembrete_de_audiencia_ao_cliente_com_email_dentro_de_24_horas(): void
+    {
+        Mail::fake();
+        $this->configurarTransacional();
+        $cliente = $this->clienteComEmail('Maria Souza', 'maria@exemplo.test');
+        $processo = Processo::factory()->create();
+        $processo->contatos()->attach($cliente->id, ['principal' => true, 'qualificacao_id' => Qualificacao::factory()->create()->id]);
+        Audiencia::factory()->create(['processo_id' => $processo->id, 'data_hora' => now()->addHours(10)]);
+
+        $this->assertSame(1, app(LembretesClientes::class)->enviar());
+
+        Mail::assertSent(CopiaNotificacao::class, fn (CopiaNotificacao $mensagem): bool => $mensagem->hasTo('maria@exemplo.test')
+            && str_contains($mensagem->titulo, 'Lembrete: audiência'));
+        $this->assertSame(1, LembreteEnviado::query()->count());
+    }
+
+    public function test_nao_reenvia_o_mesmo_lembrete(): void
+    {
+        Mail::fake();
+        $this->configurarTransacional();
+        $cliente = $this->clienteComEmail('Maria Souza', 'maria@exemplo.test');
+        $processo = Processo::factory()->create();
+        $processo->contatos()->attach($cliente->id, ['principal' => true, 'qualificacao_id' => Qualificacao::factory()->create()->id]);
+        Audiencia::factory()->create(['processo_id' => $processo->id, 'data_hora' => now()->addHours(10)]);
+
+        app(LembretesClientes::class)->enviar();
+        $this->assertSame(0, app(LembretesClientes::class)->enviar());
+
+        Mail::assertSentCount(1);
+    }
+
+    public function test_nao_envia_para_contato_que_nao_e_cliente(): void
+    {
+        Mail::fake();
+        $this->configurarTransacional();
+        $contato = Contato::factory()->create(['perfil' => 'contato']);
+        ContatoEmail::query()->create(['contato_id' => $contato->id, 'email' => 'outro@exemplo.test', 'principal' => true]);
+        $processo = Processo::factory()->create();
+        $processo->contatos()->attach($contato->id, ['principal' => true, 'qualificacao_id' => Qualificacao::factory()->create()->id]);
+        Audiencia::factory()->create(['processo_id' => $processo->id, 'data_hora' => now()->addHours(10)]);
+
+        $this->assertSame(0, app(LembretesClientes::class)->enviar());
+
+        Mail::assertNothingSent();
+    }
+
+    public function test_nao_envia_fora_da_janela_de_24_horas(): void
+    {
+        Mail::fake();
+        $this->configurarTransacional();
+        $cliente = $this->clienteComEmail('Maria Souza', 'maria@exemplo.test');
+        $processo = Processo::factory()->create();
+        $processo->contatos()->attach($cliente->id, ['principal' => true, 'qualificacao_id' => Qualificacao::factory()->create()->id]);
+        Audiencia::factory()->create(['processo_id' => $processo->id, 'data_hora' => now()->addDays(3)]);
+
+        $this->assertSame(0, app(LembretesClientes::class)->enviar());
+
+        Mail::assertNothingSent();
+    }
+
+    public function test_remarcacao_para_outro_horario_gera_novo_lembrete(): void
+    {
+        Mail::fake();
+        $this->configurarTransacional();
+        $cliente = $this->clienteComEmail('Maria Souza', 'maria@exemplo.test');
+        $processo = Processo::factory()->create();
+        $processo->contatos()->attach($cliente->id, ['principal' => true, 'qualificacao_id' => Qualificacao::factory()->create()->id]);
+        $audiencia = Audiencia::factory()->create(['processo_id' => $processo->id, 'data_hora' => now()->addHours(10)]);
+        app(LembretesClientes::class)->enviar();
+
+        $audiencia->update(['data_hora' => now()->addHours(15)]);
+
+        $this->assertSame(1, app(LembretesClientes::class)->enviar());
+        Mail::assertSentCount(2);
+    }
+
+    public function test_sem_transacional_configurado_nada_e_enviado(): void
+    {
+        Mail::fake();
+        $cliente = $this->clienteComEmail('Maria Souza', 'maria@exemplo.test');
+        $processo = Processo::factory()->create();
+        $processo->contatos()->attach($cliente->id, ['principal' => true, 'qualificacao_id' => Qualificacao::factory()->create()->id]);
+        Audiencia::factory()->create(['processo_id' => $processo->id, 'data_hora' => now()->addHours(10)]);
+
+        $this->assertSame(0, app(LembretesClientes::class)->enviar());
+
+        Mail::assertNothingSent();
+    }
+
+    public function test_atendimento_envia_ao_contato_principal(): void
+    {
+        Mail::fake();
+        $this->configurarTransacional();
+        $cliente = $this->clienteComEmail('José Lima', 'jose@exemplo.test');
+        $atendimento = Atendimento::factory()->create();
+        $atendimento->contatos()->attach($cliente->id, ['principal' => true]);
+        Evento::query()->create([
+            'titulo' => 'Atendimento inicial', 'inicio' => now()->addHours(8), 'fim' => now()->addHours(9),
+            'situacao' => 'agendado', 'atendimento_id' => $atendimento->id,
+        ]);
+
+        $this->assertSame(1, app(LembretesClientes::class)->enviar());
+
+        Mail::assertSent(CopiaNotificacao::class, fn (CopiaNotificacao $mensagem): bool => $mensagem->hasTo('jose@exemplo.test')
+            && str_contains($mensagem->titulo, 'atendimento'));
+    }
+}

@@ -44,6 +44,12 @@ Schedule::command('emails:resumo fim-do-dia')
     ->withoutOverlapping()
     ->onOneServer();
 
+// Lembretes de 24h a clientes externos: a cada 15 minutos, envia o que entrou na janela e ainda não foi enviado.
+Schedule::command('clientes:lembretes')
+    ->everyFifteenMinutes()
+    ->withoutOverlapping()
+    ->onOneServer();
+
 // Resumo por e-mail às 07h: tarefas designadas depois das 18h e as publicações do dia.
 Schedule::command('emails:resumo manha')
     ->dailyAt('07:00')
