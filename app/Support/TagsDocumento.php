@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Contrato;
+use App\Models\EscritorioDados;
 
 /**
  * Catálogo de campos (tags) dos modelos de documento, com o valor de cada um para um contrato.
@@ -26,6 +27,14 @@ final class TagsDocumento
             'contrato.valor_inicial' => 'Valor da inicial',
             'contrato.quantidade_parcelas' => 'Quantidade de parcelas',
             'contrato.valor_parcela' => 'Valor de cada parcela',
+            'escritorio.nome' => 'Nome do escritório',
+            'escritorio.endereco' => 'Endereço do escritório',
+            'escritorio.telefone' => 'Telefone do escritório',
+            'escritorio.email' => 'E-mail do escritório',
+            'escritorio.oab' => 'OAB do escritório',
+            'escritorio.advogado_responsavel' => 'Advogado responsável',
+            'escritorio.banco' => 'Banco do escritório',
+            'escritorio.pix' => 'Chave Pix do escritório',
             'data.hoje' => 'Data de hoje',
         ];
     }
@@ -51,6 +60,14 @@ final class TagsDocumento
             'contrato.valor_inicial' => self::dinheiro($contrato->valor_inicial),
             'contrato.quantidade_parcelas' => (string) $contrato->quantidade_parcelas,
             'contrato.valor_parcela' => self::dinheiro($contrato->valor_parcela),
+            'escritorio.nome' => (string) EscritorioDados::atual()->nome,
+            'escritorio.endereco' => (string) EscritorioDados::atual()->endereco,
+            'escritorio.telefone' => (string) EscritorioDados::atual()->telefone,
+            'escritorio.email' => (string) EscritorioDados::atual()->email,
+            'escritorio.oab' => (string) EscritorioDados::atual()->oab,
+            'escritorio.advogado_responsavel' => (string) EscritorioDados::atual()->advogado_responsavel,
+            'escritorio.banco' => (string) EscritorioDados::atual()->banco,
+            'escritorio.pix' => (string) EscritorioDados::atual()->pix,
             'data.hoje' => now()->format('d/m/Y'),
         ];
     }

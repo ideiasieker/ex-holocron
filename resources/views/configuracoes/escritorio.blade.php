@@ -1,0 +1,34 @@
+<x-layouts.app titulo="Escritório">
+    @php $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto'; @endphp
+
+    @if (session('status'))
+        <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-sm text-acento-forte" role="status">{{ session('status') }}</p>
+    @endif
+    @if ($errors->any())
+        <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $errors->first() }}</p>
+    @endif
+
+    <form method="POST" action="{{ route('configuracoes.escritorio.salvar') }}" class="max-w-3xl space-y-4 rounded-card bg-superficie p-6 shadow-suave">
+        @csrf
+        <p class="text-sm text-texto-secundario">Estes dados entram nos modelos de documento como campos do grupo Escritório (por exemplo, ${escritorio.nome}).</p>
+        <div class="grid gap-4 md:grid-cols-2">
+            <label class="text-sm"><span class="mb-1 block font-medium">Nome do escritório</span>
+                <input name="nome" value="{{ old('nome', $dados->nome) }}" class="{{ $campo }}"></label>
+            <label class="text-sm"><span class="mb-1 block font-medium">Endereço</span>
+                <input name="endereco" value="{{ old('endereco', $dados->endereco) }}" class="{{ $campo }}"></label>
+            <label class="text-sm"><span class="mb-1 block font-medium">Telefone</span>
+                <input name="telefone" value="{{ old('telefone', $dados->telefone) }}" class="{{ $campo }}"></label>
+            <label class="text-sm"><span class="mb-1 block font-medium">E-mail</span>
+                <input name="email" type="email" value="{{ old('email', $dados->email) }}" class="{{ $campo }}"></label>
+            <label class="text-sm"><span class="mb-1 block font-medium">OAB do escritório</span>
+                <input name="oab" value="{{ old('oab', $dados->oab) }}" class="{{ $campo }}"></label>
+            <label class="text-sm"><span class="mb-1 block font-medium">Advogado responsável</span>
+                <input name="advogado_responsavel" value="{{ old('advogado_responsavel', $dados->advogado_responsavel) }}" class="{{ $campo }}"></label>
+            <label class="text-sm"><span class="mb-1 block font-medium">Banco</span>
+                <input name="banco" value="{{ old('banco', $dados->banco) }}" class="{{ $campo }}"></label>
+            <label class="text-sm"><span class="mb-1 block font-medium">Chave Pix</span>
+                <input name="pix" value="{{ old('pix', $dados->pix) }}" class="{{ $campo }}"></label>
+        </div>
+        <button type="submit" class="rounded-pill bg-acento px-5 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Salvar</button>
+    </form>
+</x-layouts.app>

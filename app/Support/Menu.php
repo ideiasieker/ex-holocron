@@ -274,6 +274,7 @@ class Menu
                         ],
                     ],
                     ['rotulo' => 'Financeiro', 'icone' => 'financeiro', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.financeiro.index'],
+                    ['rotulo' => 'Escritório', 'icone' => 'aparencia', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.escritorio.index'],
                     ['rotulo' => 'Aparência', 'icone' => 'aparencia', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.aparencia'],
                     ['rotulo' => 'Importação do Astrea', 'icone' => 'importacao', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.importacao-astrea.index'],
                 ],

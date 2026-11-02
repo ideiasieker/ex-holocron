@@ -66,7 +66,7 @@
         <section class="rounded-card bg-superficie p-6 shadow-suave">
             <h2 class="mb-4 font-semibold text-titulo">Campos disponíveis</h2>
             @php
-                $rotulosGrupos = ['cliente' => 'Cliente', 'processo' => 'Processo', 'caso' => 'Caso', 'contrato' => 'Contrato', 'data' => 'Data'];
+                $rotulosGrupos = ['escritorio' => 'Escritório', 'cliente' => 'Cliente', 'processo' => 'Processo', 'caso' => 'Caso', 'contrato' => 'Contrato', 'data' => 'Data'];
                 $grupos = collect($campos)->groupBy(fn ($descricao, $campoTag) => explode('.', $campoTag)[0]);
             @endphp
             @foreach ($grupos as $grupo => $itensDoGrupo)

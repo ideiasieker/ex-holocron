@@ -19,6 +19,7 @@ use App\Http\Controllers\Configuracoes\CaixaEmailController;
 use App\Http\Controllers\Configuracoes\ConfiguracaoEmailController;
 use App\Http\Controllers\Configuracoes\CorrecoesAstreaController;
 use App\Http\Controllers\Configuracoes\DisparosEmailController;
+use App\Http\Controllers\Configuracoes\EscritorioConfiguracaoController;
 use App\Http\Controllers\Configuracoes\FinanceiroConfiguracaoController;
 use App\Http\Controllers\Configuracoes\GoogleConexaoController;
 use App\Http\Controllers\Configuracoes\ImportacaoAstreaController;
@@ -362,6 +363,13 @@ Route::middleware('auth')->group(function () {
     // Configurações › Financeiro: pasta dos extratos e lançamentos (só administradores).
     Route::middleware('can:configuracoes.editar')->get('/configuracoes/financeiro', [FinanceiroConfiguracaoController::class, 'index'])->name('configuracoes.financeiro.index');
     Route::middleware('can:configuracoes.editar')->post('/configuracoes/financeiro/arquivar', [FinanceiroConfiguracaoController::class, 'arquivar'])->name('configuracoes.financeiro.arquivar');
+
+    // Configurações › Escritório: dados usados como campos nos modelos de documento (só administradores).
+    Route::middleware('can:configuracoes.editar')->prefix('/configuracoes/escritorio')->name('configuracoes.escritorio.')
+        ->controller(EscritorioConfiguracaoController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'salvar')->name('salvar');
+        });
 
     Route::middleware('can:configuracoes.editar')->prefix('/configuracoes/importacao-astrea')->name('configuracoes.importacao-astrea.')
         ->controller(ImportacaoAstreaController::class)->group(function () {
