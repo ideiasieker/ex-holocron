@@ -22,50 +22,49 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Lembretes de 24h a clientes externos: audiências, eventos e atendimentos que começam nas próximas 24 horas.
- * Cada lembrete é tratado uma única vez por cliente e por horário do compromisso. Falhas (cliente sem e-mail
- * ou erro de envio) ficam registradas, geram aviso ao responsável e aos administradores, e podem ser reenviadas.
+ * Lembretes a clientes externos: audiências, eventos e atendimentos. Ligado, antecedência e textos vêm da
+ * configuração de disparos (tela Configurações › Integrações › Disparos de e-mail). Cada lembrete é tratado uma
+ * única vez por cliente e por horário. Falhas geram aviso (responsável e/ou administradores) e podem ser reenviadas.
  */
 class LembretesClientes
 {
-    public const JANELA_HORAS = 24;
-
     public const AVISO_FALHA = 'lembrete_cliente_falhou';
 
-    public function __construct(private EmailTransacional $transacional) {}
+    /** Janela máxima olhada a cada execução; cada tipo filtra pela própria antecedência. */
+    private const JANELA_MAXIMA_HORAS = 168;
 
-    /**
-     * Interruptor do envio (LEMBRETES_CLIENTES_ATIVO). Desligado, nada sai por agendamento nem por reenvio.
-     */
-    public function ativo(): bool
-    {
-        return (bool) config('services.lembretes_clientes.ativo');
-    }
+    public function __construct(private EmailTransacional $transacional) {}
 
     /**
      * @return int quantidade de lembretes enviados nesta execução
      */
     public function enviar(): int
     {
-        if (! $this->ativo() || ! $this->transacional->configurado()) {
+        if (! $this->transacional->configurado()) {
             return 0;
         }
 
         $enviados = 0;
 
-        foreach ($this->compromissos(now(), now()->addHours(self::JANELA_HORAS)) as $compromisso) {
+        foreach ($this->compromissos(now(), now()->addHours(self::JANELA_MAXIMA_HORAS)) as $compromisso) {
+            $configuracao = Disparos::configuracao($compromisso['disparo']);
+
+            if (! $configuracao['ativo'] || $compromisso['inicio']->gt(now()->addHours((int) $configuracao['antecedencia_horas']))) {
+                continue;
+            }
+
             foreach ($compromisso['contatos'] as $contato) {
                 if ($this->jaRegistrado($compromisso, $contato)) {
                     continue;
                 }
 
-                $resultado = $this->tentarEnviar($compromisso, $contato);
+                $resultado = $this->tentarEnviar($compromisso, $contato, $configuracao);
 
                 if ($resultado === LembreteEnviado::ENVIADO) {
                     $enviados++;
                 }
 
-                $this->registrar($compromisso, $contato, $resultado, $this->motivoDe($resultado));
+                $this->registrar($compromisso, $contato, $resultado, $this->motivoDe($resultado), $configuracao);
             }
         }
 
@@ -82,11 +81,17 @@ class LembretesClientes
         $compromisso = $this->compromissoDe($lembrete->tipo, $lembrete->registro_id);
         $contato = $lembrete->contato;
 
-        if (! $this->ativo() || $compromisso === null || $contato === null || ! $this->transacional->configurado()) {
+        if (! $this->transacional->configurado() || $compromisso === null || $contato === null) {
             return $lembrete->situacao;
         }
 
-        $resultado = $this->tentarEnviar($compromisso, $contato);
+        $configuracao = Disparos::configuracao($compromisso['disparo']);
+
+        if (! $configuracao['ativo']) {
+            return $lembrete->situacao;
+        }
+
+        $resultado = $this->tentarEnviar($compromisso, $contato, $configuracao);
         $situacao = Str::before($resultado, '|');
 
         $lembrete->update([
@@ -102,9 +107,9 @@ class LembretesClientes
     /**
      * Tenta enviar. Devolve "enviado", "sem_canal" ou "falhou|mensagem de erro".
      *
-     * @param  array{tipo: string, registro_id: int, inicio: Carbon, contatos: Collection<int, Contato>, responsaveis: Collection<int, User>, rotulo: string, detalhe: string, link: ?string}  $compromisso
+     * @param  array<string, mixed>  $configuracao
      */
-    private function tentarEnviar(array $compromisso, Contato $contato): string
+    private function tentarEnviar(array $compromisso, Contato $contato, array $configuracao): string
     {
         $email = $contato->emailPrincipal();
 
@@ -113,11 +118,12 @@ class LembretesClientes
         }
 
         [$endereco, $nome] = $this->transacional->remetente();
+        $variaveis = $this->variaveis($compromisso, $contato);
 
         try {
             Mail::mailer($this->transacional->preparar())->to($email)->send(new CopiaNotificacao(
-                $this->titulo($compromisso),
-                $this->mensagem($compromisso, $contato),
+                Disparos::renderizar($configuracao['assunto'], $variaveis),
+                Disparos::renderizar($configuracao['corpo'], $variaveis),
                 $compromisso['link'],
                 $endereco,
                 $nome,
@@ -147,19 +153,18 @@ class LembretesClientes
     }
 
     /**
-     * @param  array{tipo: string, registro_id: int, inicio: Carbon, contatos: Collection<int, Contato>, responsaveis: Collection<int, User>, rotulo: string, detalhe: string, link: ?string}  $compromisso
+     * @param  array<string, mixed>  $configuracao
      */
-    private function registrar(array $compromisso, Contato $contato, string $resultado, ?string $motivo): void
+    private function registrar(array $compromisso, Contato $contato, string $resultado, ?string $motivo, array $configuracao): void
     {
         $situacao = Str::before($resultado, '|');
-        $email = $contato->emailPrincipal();
 
         LembreteEnviado::query()->create([
             'tipo' => $compromisso['tipo'],
             'registro_id' => $compromisso['registro_id'],
             'contato_id' => $contato->id,
             'inicio_registro' => $compromisso['inicio'],
-            'email' => $email,
+            'email' => $contato->emailPrincipal(),
             'situacao' => $situacao,
             'motivo' => $motivo,
             'enviado_em' => $situacao === LembreteEnviado::ENVIADO ? now() : null,
@@ -171,7 +176,59 @@ class LembretesClientes
     }
 
     /**
-     * @return Collection<int, array{tipo: string, registro_id: int, inicio: Carbon, contatos: Collection<int, Contato>, responsaveis: Collection<int, User>, rotulo: string, detalhe: string, link: ?string}>
+     * Aviso de falha aos destinatários configurados (responsável e/ou administradores), se o aviso estiver ligado.
+     */
+    private function avisarFalha(array $compromisso, Contato $contato, ?string $motivo): void
+    {
+        $configuracao = Disparos::configuracao(Disparos::AVISO_FALHA_LEMBRETE);
+
+        if (! $configuracao['ativo']) {
+            return;
+        }
+
+        $destinatarios = collect();
+
+        if (in_array('responsavel', $configuracao['destinatarios'], true)) {
+            $destinatarios = $destinatarios->merge($compromisso['responsaveis']);
+        }
+
+        if (in_array('administrador', $configuracao['destinatarios'], true)) {
+            $destinatarios = $destinatarios->merge(User::query()->where('ativo', true)->where('perfil', Perfil::Administrador)->get());
+        }
+
+        $destinatarios = $destinatarios->unique('id')->values();
+
+        if ($destinatarios->isEmpty()) {
+            return;
+        }
+
+        $variaveis = array_merge($this->variaveis($compromisso, $contato), ['motivo' => (string) $motivo]);
+
+        Notification::send($destinatarios, new Aviso(
+            self::AVISO_FALHA,
+            Disparos::renderizar($configuracao['assunto'], $variaveis),
+            Disparos::renderizar($configuracao['corpo'], $variaveis),
+            ['tipo' => $compromisso['tipo'], 'registro_id' => $compromisso['registro_id'], 'contato_id' => $contato->id],
+        ));
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function variaveis(array $compromisso, Contato $contato): array
+    {
+        return [
+            'nome' => (string) $contato->nome,
+            'tipo' => $compromisso['rotulo'],
+            'data' => $compromisso['inicio']->format('d/m/Y'),
+            'hora' => $compromisso['inicio']->format('H:i'),
+            'detalhe' => $compromisso['detalhe'],
+            'motivo' => '',
+        ];
+    }
+
+    /**
+     * @return Collection<int, array<string, mixed>>
      */
     private function compromissos(Carbon $inicio, Carbon $fim): Collection
     {
@@ -197,7 +254,7 @@ class LembretesClientes
     }
 
     /**
-     * @return array{tipo: string, registro_id: int, inicio: Carbon, contatos: Collection<int, Contato>, responsaveis: Collection<int, User>, rotulo: string, detalhe: string, link: ?string}|null
+     * @return array<string, mixed>|null
      */
     private function compromissoDe(string $tipo, int $registroId): ?array
     {
@@ -213,7 +270,7 @@ class LembretesClientes
     }
 
     /**
-     * @return array{tipo: string, registro_id: int, inicio: Carbon, contatos: Collection<int, Contato>, responsaveis: Collection<int, User>, rotulo: string, detalhe: string, link: ?string}
+     * @return array<string, mixed>
      */
     private function montarAudiencia(Audiencia $audiencia): array
     {
@@ -222,6 +279,7 @@ class LembretesClientes
 
         return [
             'tipo' => 'audiencia',
+            'disparo' => Disparos::LEMBRETE_AUDIENCIA,
             'registro_id' => $audiencia->id,
             'inicio' => $audiencia->data_hora,
             'contatos' => $this->clientes(collect([$audiencia->processo, $audiencia->caso])),
@@ -233,7 +291,7 @@ class LembretesClientes
     }
 
     /**
-     * @return array{tipo: string, registro_id: int, inicio: Carbon, contatos: Collection<int, Contato>, responsaveis: Collection<int, User>, rotulo: string, detalhe: string, link: ?string}
+     * @return array<string, mixed>
      */
     private function montarEvento(Evento $evento): array
     {
@@ -242,6 +300,7 @@ class LembretesClientes
 
         return [
             'tipo' => $doAtendimento ? 'atendimento' : 'evento',
+            'disparo' => $doAtendimento ? Disparos::LEMBRETE_ATENDIMENTO : Disparos::LEMBRETE_EVENTO,
             'registro_id' => $evento->id,
             'inicio' => $evento->inicio,
             'contatos' => $doAtendimento
@@ -270,9 +329,6 @@ class LembretesClientes
             ->values();
     }
 
-    /**
-     * @param  array{tipo: string, registro_id: int, inicio: Carbon}  $compromisso
-     */
     private function jaRegistrado(array $compromisso, Contato $contato): bool
     {
         return LembreteEnviado::query()
@@ -282,53 +338,5 @@ class LembretesClientes
             ->where('contato_id', $contato->id)
             ->where('inicio_registro', $compromisso['inicio'])
             ->exists();
-    }
-
-    /**
-     * Aviso de falha para os responsáveis do compromisso e para os administradores.
-     *
-     * @param  array{tipo: string, registro_id: int, inicio: Carbon, responsaveis: Collection<int, User>, rotulo: string}  $compromisso
-     */
-    private function avisarFalha(array $compromisso, Contato $contato, ?string $motivo): void
-    {
-        $destinatarios = $compromisso['responsaveis']
-            ->merge(User::query()->where('ativo', true)->where('perfil', Perfil::Administrador)->get())
-            ->unique('id')
-            ->values();
-
-        if ($destinatarios->isEmpty()) {
-            return;
-        }
-
-        Notification::send($destinatarios, new Aviso(
-            self::AVISO_FALHA,
-            'Lembrete não enviado a '.$contato->nome,
-            'O lembrete de '.$compromisso['rotulo'].' em '.$this->quando($compromisso['inicio']).' não foi enviado. '.$motivo,
-            ['tipo' => $compromisso['tipo'], 'registro_id' => $compromisso['registro_id'], 'contato_id' => $contato->id],
-        ));
-    }
-
-    /**
-     * @param  array{inicio: Carbon, rotulo: string}  $compromisso
-     */
-    private function titulo(array $compromisso): string
-    {
-        return 'Lembrete: '.$compromisso['rotulo'].' em '.$this->quando($compromisso['inicio']);
-    }
-
-    /**
-     * @param  array{inicio: Carbon, rotulo: string, detalhe: string}  $compromisso
-     */
-    private function mensagem(array $compromisso, Contato $contato): string
-    {
-        return 'Olá, '.$contato->nome.'.'."\n\n"
-            .'Lembramos que você tem '.$compromisso['rotulo'].' marcado para '.$this->quando($compromisso['inicio']).'.'
-            .($compromisso['detalhe'] !== '' ? ' '.$compromisso['detalhe'] : '')
-            ."\n\nEm caso de dúvida, responda ao escritório.";
-    }
-
-    private function quando(Carbon $inicio): string
-    {
-        return $inicio->format('d/m/Y').' às '.$inicio->format('H:i');
     }
 }

@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Mail\ResumoDiario;
 use App\Models\User;
+use App\Services\Disparos;
 use App\Services\Email\EmailTransacional;
 use App\Support\ResumoEmail;
 use Illuminate\Console\Attributes\Description;
@@ -35,7 +36,15 @@ class EnviarResumoEmail extends Command
             return self::SUCCESS;
         }
 
-        $assunto = $periodo === ResumoEmail::FIM_DO_DIA ? 'Resumo de amanhã' : 'Resumo da manhã';
+        $tipo = $periodo === ResumoEmail::FIM_DO_DIA ? Disparos::RESUMO_FIM_DO_DIA : Disparos::RESUMO_MANHA;
+
+        if (! Disparos::ativo($tipo)) {
+            $this->warn('Resumo desligado nas configurações de disparos: nada enviado.');
+
+            return self::SUCCESS;
+        }
+
+        $assunto = Disparos::configuracao($tipo)['assunto'];
         [$endereco, $nome] = $transacional->remetente();
         $enviados = 0;
 

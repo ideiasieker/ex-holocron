@@ -16,6 +16,10 @@
             <h2 class="mb-1 font-semibold text-titulo">E-mail transacional</h2>
             <p class="text-sm text-texto-secundario">Servidor de envio do escritório, para as cópias das notificações. Só administradores.</p>
         </a>
+        <a href="{{ route('configuracoes.disparos.index') }}" class="rounded-card bg-superficie p-6 shadow-suave hover:bg-acento-suave">
+            <h2 class="mb-1 font-semibold text-titulo">Disparos de e-mail</h2>
+            <p class="text-sm text-texto-secundario">Ligado, destinatários, antecedência e textos de cada tipo de e-mail automático. Só administradores.</p>
+        </a>
         <a href="{{ route('configuracoes.correcoes-astrea.index') }}" class="rounded-card bg-superficie p-6 shadow-suave hover:bg-acento-suave">
             <h2 class="mb-1 font-semibold text-titulo">Correções do Astrea</h2>
             <p class="text-sm text-texto-secundario">Envie o plano de correções, veja a prévia e aplique só o aprovado. Só administradores.</p>

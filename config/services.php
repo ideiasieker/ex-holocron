@@ -56,12 +56,6 @@ return [
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],
-
-    // Lembretes de 24h a clientes externos. Desligado por padrão; ligar só em ambiente de teste validado ou produção.
-    'lembretes_clientes' => [
-        'ativo' => (bool) env('LEMBRETES_CLIENTES_ATIVO', false),
-    ],
-
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),

@@ -8,12 +8,14 @@ use App\Models\Audiencia;
 use App\Models\ConfiguracaoEmail;
 use App\Models\Contato;
 use App\Models\ContatoEmail;
+use App\Models\DisparoConfiguracao;
 use App\Models\Evento;
 use App\Models\LembreteEnviado;
 use App\Models\Processo;
 use App\Models\Qualificacao;
 use App\Models\User;
 use App\Notifications\Aviso;
+use App\Services\Disparos;
 use App\Services\LembretesClientes;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -26,7 +28,9 @@ class LembretesClientesTest extends TestCase
 
     private function configurarTransacional(): void
     {
-        config(['services.lembretes_clientes.ativo' => true]);
+        foreach ([Disparos::LEMBRETE_AUDIENCIA, Disparos::LEMBRETE_EVENTO, Disparos::LEMBRETE_ATENDIMENTO] as $tipo) {
+            DisparoConfiguracao::query()->create(['tipo' => $tipo, 'ativo' => true]);
+        }
         ConfiguracaoEmail::query()->create([
             'servidor' => 'smtp.hostinger.com', 'porta' => 465, 'criptografia' => 'ssl', 'usuario' => 'contato@djuricadvocacia.com',
             'senha' => 'senha-de-teste', 'remetente_endereco' => 'contato@djuricadvocacia.com', 'remetente_nome' => 'Djuric Advocacia', 'ativo' => true,
@@ -91,7 +95,7 @@ class LembretesClientesTest extends TestCase
     {
         Mail::fake();
         $this->configurarTransacional();
-        config(['services.lembretes_clientes.ativo' => false]);
+        DisparoConfiguracao::query()->where('tipo', Disparos::LEMBRETE_AUDIENCIA)->update(['ativo' => false]);
         $cliente = $this->clienteComEmail('Maria Souza', 'maria@exemplo.test');
         $processo = Processo::factory()->create();
         $processo->contatos()->attach($cliente->id, ['principal' => true, 'qualificacao_id' => Qualificacao::factory()->create()->id]);

@@ -18,6 +18,7 @@ use App\Http\Controllers\CasoFichaController;
 use App\Http\Controllers\Configuracoes\CaixaEmailController;
 use App\Http\Controllers\Configuracoes\ConfiguracaoEmailController;
 use App\Http\Controllers\Configuracoes\CorrecoesAstreaController;
+use App\Http\Controllers\Configuracoes\DisparosEmailController;
 use App\Http\Controllers\Configuracoes\GoogleConexaoController;
 use App\Http\Controllers\Configuracoes\ImportacaoAstreaController;
 use App\Http\Controllers\Configuracoes\ListaAuxiliarController;
@@ -388,6 +389,13 @@ Route::middleware('auth')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::post('/', 'salvar')->name('salvar');
             Route::post('/testar', 'testar')->name('testar');
+        });
+
+    // Disparos de e-mail: ligado, destinatários, antecedência e textos de cada tipo automático (só administradores).
+    Route::middleware('can:configuracoes.editar')->prefix('configuracoes/integracoes/disparos-email')->name('configuracoes.disparos.')
+        ->controller(DisparosEmailController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/{tipo}', 'salvar')->name('salvar');
         });
 
     // Configurações › Integrações › E-mail: caixas reais e aliases (D28).
