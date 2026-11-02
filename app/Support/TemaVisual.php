@@ -28,13 +28,107 @@ final class TemaVisual
         'acento-suave' => ['rotulo' => 'Destaque suave (fundo)', 'padrao' => '#EFEEE3'],
     ];
 
-    /** Tema de teste: verde-água, para comparar com o atual. */
-    public const TESTE = [
-        'areia' => '#DCE6E3', 'areia-clara' => '#F2F6F5', 'superficie' => '#FFFFFF', 'sidebar' => '#F2F6F5',
-        'borda' => '#D9E3E0', 'texto' => '#3D4A48', 'texto-secundario' => '#6B7A78', 'texto-suave' => '#9AA8A5',
-        'titulo' => '#000000', 'acento' => '#7FB8B3', 'acento-texto' => '#3F7A74', 'acento-forte' => '#2E5F5A',
-        'acento-suave' => '#E4F1EF',
+    /**
+     * Temas prontos. Cada um guarda o conjunto completo de cores. "atual" volta aos padrões.
+     * Todos têm sidebar clara: o menu usa textos escuros.
+     *
+     * @var array<string, array{rotulo: string, descricao: string, cores: array<string, string>}>
+     */
+    public const TEMAS = [
+        'atual' => [
+            'rotulo' => 'Atual (areia e oliva)',
+            'descricao' => 'O padrão do Holocron, definido na decisão D36.',
+            'cores' => [],
+        ],
+        'verde-agua' => [
+            'rotulo' => 'Verde-água',
+            'descricao' => 'Tons frescos de verde-água, com links em verde escuro.',
+            'cores' => [
+                'areia' => '#DCE6E3', 'areia-clara' => '#F2F6F5', 'superficie' => '#FFFFFF', 'sidebar' => '#F2F6F5',
+                'borda' => '#D9E3E0', 'texto' => '#3D4A48', 'texto-secundario' => '#6B7A78', 'texto-suave' => '#7C8B88',
+                'titulo' => '#000000', 'acento' => '#7FB8B3', 'acento-texto' => '#3F7A74', 'acento-forte' => '#2E5F5A',
+                'acento-suave' => '#E4F1EF',
+            ],
+        ],
+        'azul-ouro' => [
+            'rotulo' => 'Azul e ouro',
+            'descricao' => 'Fundo gelado, destaque dourado e links em azul.',
+            'cores' => [
+                'areia' => '#DCE4EF', 'areia-clara' => '#F1F5FA', 'superficie' => '#FFFFFF', 'sidebar' => '#F4F7FB',
+                'borda' => '#D8E0EC', 'texto' => '#1F2A44', 'texto-secundario' => '#5B6785', 'texto-suave' => '#6F7A92',
+                'titulo' => '#0B1426', 'acento' => '#E0B144', 'acento-texto' => '#9A6F12', 'acento-forte' => '#2E5C8A',
+                'acento-suave' => '#FBF3DC',
+            ],
+        ],
+        'terracota' => [
+            'rotulo' => 'Terracota e grafite',
+            'descricao' => 'Tons quentes de creme e terracota, com contraste forte.',
+            'cores' => [
+                'areia' => '#EDE4DA', 'areia-clara' => '#F8F3EE', 'superficie' => '#FFFFFF', 'sidebar' => '#FBF7F2',
+                'borda' => '#E8DED3', 'texto' => '#3D3F45', 'texto-secundario' => '#6E6A63', 'texto-suave' => '#7A766F',
+                'titulo' => '#22242A', 'acento' => '#E07A5F', 'acento-texto' => '#B5523B', 'acento-forte' => '#A4432D',
+                'acento-suave' => '#FBE9E3',
+            ],
+        ],
+        'floresta' => [
+            'rotulo' => 'Verde-floresta e ouro',
+            'descricao' => 'Verde profundo nos textos, com destaque em ouro.',
+            'cores' => [
+                'areia' => '#DDE7E1', 'areia-clara' => '#F1F6F3', 'superficie' => '#FFFFFF', 'sidebar' => '#F6F8F5',
+                'borda' => '#D7E2DC', 'texto' => '#1F3A32', 'texto-secundario' => '#557167', 'texto-suave' => '#5F7A70',
+                'titulo' => '#13251F', 'acento' => '#C9A227', 'acento-texto' => '#8F7414', 'acento-forte' => '#2F5D4E',
+                'acento-suave' => '#F7F0D6',
+            ],
+        ],
     ];
+
+    /**
+     * Chave do tema que corresponde às cores do usuário, ou "personalizado" quando não bate com nenhum.
+     */
+    public static function temaDoUsuario(?User $usuario): string
+    {
+        $cores = self::doUsuario($usuario);
+
+        if ($cores === []) {
+            return 'atual';
+        }
+
+        foreach (self::TEMAS as $chave => $tema) {
+            if ($tema['cores'] !== [] && self::mesmasCores($tema['cores'], $cores)) {
+                return $chave;
+            }
+        }
+
+        return 'personalizado';
+    }
+
+    /**
+     * Cores a guardar para um tema: só as que diferem do padrão, como nas cores personalizadas.
+     *
+     * @return array<string, string>|null
+     */
+    public static function coresDoTema(string $chave): ?array
+    {
+        $cores = collect(self::TEMAS[$chave]['cores'] ?? [])
+            ->map(fn (string $valor): string => strtoupper($valor))
+            ->filter(fn (string $valor, string $cor): bool => $valor !== strtoupper(self::CORES[$cor]['padrao']))
+            ->all();
+
+        return $cores ?: null;
+    }
+
+    /**
+     * @param  array<string, string>  $esperadas
+     * @param  array<string, string>  $atuais
+     */
+    private static function mesmasCores(array $esperadas, array $atuais): bool
+    {
+        $efetivas = fn (array $sobre): array => collect(self::CORES)
+            ->mapWithKeys(fn (array $cor, string $chave): array => [$chave => strtoupper($sobre[$chave] ?? $cor['padrao'])])
+            ->all();
+
+        return $efetivas($esperadas) === $efetivas($atuais);
+    }
 
     /**
      * Cores que o usuário personalizou (só as válidas, só as conhecidas).

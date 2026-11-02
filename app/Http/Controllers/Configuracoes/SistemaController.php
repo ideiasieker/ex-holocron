@@ -203,7 +203,8 @@ class SistemaController extends Controller
             'cores' => TemaVisual::CORES,
             'valores' => collect(TemaVisual::CORES)->mapWithKeys(fn (array $cor, string $chave): array => [$chave => $personalizadas[$chave] ?? $cor['padrao']])->all(),
             'personalizado' => $personalizadas !== [],
-            'teste' => TemaVisual::TESTE,
+            'temas' => TemaVisual::TEMAS,
+            'temaAtivo' => TemaVisual::temaDoUsuario($usuario),
             'painel' => PainelInicial::ordem($usuario),
         ]);
     }
@@ -263,10 +264,15 @@ class SistemaController extends Controller
         return redirect()->route('configuracoes.aparencia')->with('status', 'Tela inicial salva.');
     }
 
-    public function temaDeTeste(Request $request): RedirectResponse
+    /**
+     * Aplica um dos temas prontos ao usuário. O tema "atual" limpa as cores personalizadas.
+     */
+    public function aplicarTema(Request $request, string $tema): RedirectResponse
     {
-        PreferenciaVisual::query()->updateOrCreate(['user_id' => $request->user()->id], ['cores' => TemaVisual::TESTE]);
+        abort_unless(array_key_exists($tema, TemaVisual::TEMAS), 404);
 
-        return redirect()->route('configuracoes.aparencia')->with('status', 'Tema de teste aplicado.');
+        PreferenciaVisual::query()->updateOrCreate(['user_id' => $request->user()->id], ['cores' => TemaVisual::coresDoTema($tema)]);
+
+        return redirect()->route('configuracoes.aparencia')->with('status', 'Tema "'.TemaVisual::TEMAS[$tema]['rotulo'].'" aplicado para o seu usuário.');
     }
 }

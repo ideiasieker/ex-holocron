@@ -13,10 +13,10 @@
 @endphp
 
 <div>
-    <span class="mb-1 block text-sm font-medium">{{ $rotulo }}</span>
+    <span class="mb-1 block text-base font-medium">{{ $rotulo }}</span>
     <details class="relative">
-        <summary class="cursor-pointer list-none rounded-pill bg-areia-clara px-3 py-2 text-sm">{{ $rotulo }}: {{ $resumo }}</summary>
-        <div class="absolute z-10 mt-2 w-60 space-y-2 rounded-card bg-superficie p-3 text-sm shadow-suave">
+        <summary class="cursor-pointer list-none rounded-pill bg-areia-clara px-3 py-2 text-base">{{ $rotulo }}: {{ $resumo }}</summary>
+        <div class="absolute z-10 mt-2 w-60 space-y-2 rounded-card bg-superficie p-3 text-base shadow-suave">
             @foreach ($opcoes as $valor => $texto)
                 <label class="flex items-center gap-2">
                     <input type="checkbox" name="{{ $nome }}[]" value="{{ $valor }}" @checked(in_array((string) $valor, array_map('strval', $selecionadas), true)) @change="$root.submit()" class="accent-acento-forte">

@@ -8,7 +8,7 @@
         <x-campo nome="password" rotulo="Nova senha" tipo="password" required autofocus autocomplete="new-password" />
         <x-campo nome="password_confirmation" rotulo="Repita a nova senha" tipo="password" required autocomplete="new-password" />
 
-        <p class="mb-4 text-xs text-texto-secundario">No mínimo 8 caracteres, com pelo menos uma letra maiúscula e um caractere especial.</p>
+        <p class="mb-4 text-base text-texto-secundario">No mínimo 8 caracteres, com pelo menos uma letra maiúscula e um caractere especial.</p>
 
         <x-botao>Salvar nova senha</x-botao>
     </form>

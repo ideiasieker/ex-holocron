@@ -5,7 +5,7 @@
     <form method="POST" action="{{ $acao }}">
         @csrf
         @method('PATCH')
-        <select name="polo" onchange="this.form.submit()" aria-label="Polo" class="rounded-pill bg-areia-clara px-3 py-1 text-xs outline-none">
+        <select name="polo" onchange="this.form.submit()" aria-label="Polo" class="rounded-pill bg-areia-clara px-3 py-1 text-base outline-none">
             <option value="">Sem polo</option>
             @foreach (\App\Enums\Polo::cases() as $opcao)
                 <option value="{{ $opcao->value }}" @selected($polo === $opcao->value)>Polo {{ mb_strtolower($opcao->rotulo()) }}</option>

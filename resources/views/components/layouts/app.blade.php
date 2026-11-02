@@ -52,7 +52,7 @@
             </a>
 
 
-            <nav class="flex-1 overflow-y-auto px-3 pb-6 text-[0.9375rem]" aria-label="Menu principal">
+            <nav class="flex-1 overflow-y-auto px-3 pb-6 text-base" aria-label="Menu principal">
                 <a
                     href="{{ route('inicio') }}"
                     @class([
@@ -154,7 +154,7 @@
                     </button>
                 </div>
 
-                <ul class="space-y-1 text-[0.9375rem]">
+                <ul class="space-y-1 text-base">
                     @foreach ($grupo['itens'] as $item)
                         <li>
                             <a
@@ -170,7 +170,7 @@
                                     {{ $item['rotulo'] }}
                                 </span>
                                 @if ($item['filhos'] !== [])
-                                    <ul class="mt-1 space-y-0.5 pl-6 text-sm text-texto-suave">
+                                    <ul class="mt-1 space-y-0.5 pl-6 text-base text-texto-suave">
                                         @foreach ($item['filhos'] as $filho)
                                             <li class="flex items-center gap-2">
                                                 <x-icone :nome="$filho['icone']" class="size-3.5" />
@@ -198,13 +198,13 @@
                 @endunless
 
                 @if (session('status'))
-                    <p class="mb-6 rounded-pill bg-acento-suave px-4 py-3 text-sm text-acento-forte" role="status">
+                    <p class="mb-6 rounded-pill bg-acento-suave px-4 py-3 text-base text-acento-forte" role="status">
                         {{ session('status') }}
                     </p>
                 @endif
 
                 @if (session('erro_meet'))
-                    <p class="mb-6 rounded-pill bg-superficie px-4 py-3 text-sm text-red-700 ring-1 ring-red-200" role="alert">
+                    <p class="mb-6 rounded-pill bg-superficie px-4 py-3 text-base text-red-700 ring-1 ring-red-200" role="alert">
                         Atendimento salvo, mas o link do Meet não foi criado: {{ session('erro_meet') }}
                     </p>
                 @endif

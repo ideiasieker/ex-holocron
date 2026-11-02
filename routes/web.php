@@ -405,7 +405,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/configuracoes/aparencia', 'aparencia')->name('configuracoes.aparencia');
         Route::put('/configuracoes/aparencia', 'salvarAparencia')->name('configuracoes.aparencia.salvar');
         Route::delete('/configuracoes/aparencia', 'restaurarAparencia')->name('configuracoes.aparencia.restaurar');
-        Route::post('/configuracoes/aparencia/teste', 'temaDeTeste')->name('configuracoes.aparencia.teste');
+        Route::post('/configuracoes/aparencia/tema/{tema}', 'aplicarTema')->where('tema', '[a-z-]+')->name('configuracoes.aparencia.tema');
         Route::put('/configuracoes/aparencia/painel', 'salvarPainel')->name('configuracoes.aparencia.painel');
     });
 

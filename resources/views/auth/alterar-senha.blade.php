@@ -9,13 +9,13 @@
             <x-campo nome="password_confirmation" rotulo="Repita a nova senha" tipo="password" required autocomplete="new-password" />
             <x-campo nome="codigo" rotulo="Código do aplicativo autenticador" autocomplete="one-time-code" required />
 
-            <p class="mb-4 text-xs text-texto-secundario">No mínimo 8 caracteres, com pelo menos uma letra maiúscula e um caractere especial.</p>
+            <p class="mb-4 text-base text-texto-secundario">No mínimo 8 caracteres, com pelo menos uma letra maiúscula e um caractere especial.</p>
 
             <x-botao>Salvar nova senha</x-botao>
         </form>
 
-        <p class="mt-6 text-center text-sm">
-            <a href="{{ route('seguranca') }}" class="text-acento-forte hover:underline">Voltar</a>
+        <p class="mt-6 text-center text-base">
+            <a href="{{ route('seguranca') }}" class="text-acento-forte hover:underline"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar</a>
         </p>
     </div>
 </x-layouts.app>

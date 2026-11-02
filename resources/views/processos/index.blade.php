@@ -1,5 +1,5 @@
 @php
-    $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none';
+    $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-base outline-none';
     $colunasOrdenaveis = ['numero' => 'Número CNJ', 'acao' => 'Ação', 'area' => 'Área', 'tribunal' => 'Tribunal', 'tipo' => 'Tipo', 'situacao' => 'Situação'];
     $ordemAtual = $filtros['ordem'] ?? null;
     $direcaoAtual = $filtros['direcao'] ?? 'asc';
@@ -12,9 +12,9 @@
         </p>
 
         <div class="flex gap-2">
-            <a href="{{ route('processos.consulta') }}" class="rounded-pill bg-areia-clara px-4 py-2 text-sm font-semibold text-titulo hover:bg-superficie">Consultar nos tribunais</a>
+            <a href="{{ route('processos.consulta') }}" class="rounded-pill bg-areia-clara px-4 py-2 text-base font-semibold text-titulo hover:bg-superficie">Consultar nos tribunais</a>
             @can('processos.criar')
-                <a href="{{ route('processos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Novo processo</a>
+                <a href="{{ route('processos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo processo</a>
             @endcan
         </div>
     </div>
@@ -27,7 +27,7 @@
         x-data="{ enviar() { const termo = this.$refs.termo.value.trim(); if (termo.length === 0 || termo.length >= 2) { this.$root.submit(); } } }"
     >
         <div class="min-w-64 flex-1">
-            <label for="q" class="mb-1 block text-sm font-medium">Buscar</label>
+            <label for="q" class="mb-1 block text-base font-medium">Buscar</label>
             <input
                 id="q"
                 name="q"
@@ -37,7 +37,7 @@
                 autocomplete="off"
                 @if (filled($filtros['q'] ?? null)) autofocus onfocus="this.setSelectionRange(this.value.length, this.value.length)" @endif
                 @input.debounce.300ms="enviar()"
-                class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto"
+                class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto"
             >
         </div>
 
@@ -46,8 +46,8 @@
         <x-filtro-multiplo rotulo="Situação" nome="situacao" :opcoes="collect($situacoes)->mapWithKeys(fn ($s) => [$s->value => $s->rotulo()])->all()" :selecionadas="$filtros['situacao'] ?? []" />
 
         <div>
-            <label for="criado_por" class="mb-1 block text-sm font-medium">Criado por</label>
-            <select id="criado_por" name="criado_por" onchange="this.form.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none">
+            <label for="criado_por" class="mb-1 block text-base font-medium">Criado por</label>
+            <select id="criado_por" name="criado_por" onchange="this.form.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
                 <option value="">Todos</option>
                 @foreach ($usuarios as $usuario)
                     <option value="{{ $usuario->id }}" @selected((int) ($filtros['criado_por'] ?? 0) === $usuario->id)>{{ $usuario->name }}</option>
@@ -59,8 +59,8 @@
         <x-filtro-multiplo rotulo="Área" nome="area" :opcoes="$areas->mapWithKeys(fn ($a) => [(string) $a->id => $a->nome])->all()" :selecionadas="array_map('strval', $filtros['area'] ?? [])" />
 
         <div>
-            <label for="vinculo" class="mb-1 block text-sm font-medium">Vínculo</label>
-            <select id="vinculo" name="vinculo" onchange="this.form.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none">
+            <label for="vinculo" class="mb-1 block text-base font-medium">Vínculo</label>
+            <select id="vinculo" name="vinculo" onchange="this.form.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
                 <option value="">Todos</option>
                 @foreach (\App\Enums\TipoVinculoProcesso::cases() as $tipoVinculo)
                     <option value="{{ $tipoVinculo->value }}" @selected(($filtros['vinculo'] ?? null) === $tipoVinculo->value)>Com {{ mb_strtolower($tipoVinculo->rotulo()) }}</option>
@@ -71,13 +71,13 @@
         <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" />
 
         {{-- Só meus importantes: a mesma estrela amarela da lista. --}}
-        <label class="flex cursor-pointer items-center gap-2 pb-2 text-sm" title="Só meus importantes">
+        <label class="flex cursor-pointer items-center gap-2 pb-2 text-base" title="Só meus importantes">
             <input type="checkbox" name="importantes" value="1" @checked($filtros['importantes'] ?? false) @change="$root.submit()" class="peer sr-only">
             <span class="text-lg leading-none text-texto-suave peer-checked:text-yellow-400" aria-hidden="true">★</span>
             <span>Só meus importantes</span>
         </label>
 
-        <label class="flex cursor-pointer items-center gap-2 pb-2 text-sm" title="Só meus favoritos">
+        <label class="flex cursor-pointer items-center gap-2 pb-2 text-base" title="Só meus favoritos">
             <input type="checkbox" name="favoritos" value="1" @checked($filtros['favoritos'] ?? false) @change="$root.submit()" class="peer sr-only">
             <span class="text-lg leading-none text-texto-suave peer-checked:text-red-600" aria-hidden="true">♥</span>
             <span>Só meus favoritos</span>
@@ -88,23 +88,23 @@
             <input type="hidden" name="direcao" value="{{ $direcaoAtual }}">
         @endif
 
-        <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold">Buscar</button></noscript>
+        <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
     </form>
 
     <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <p class="text-sm text-texto-secundario">
+        <p class="text-base text-texto-secundario">
             {{ $processos->total() }} {{ $processos->total() === 1 ? 'processo' : 'processos' }}
         </p>
 
-        <div class="flex items-center gap-2 text-sm print:hidden" x-data>
+        <div class="flex items-center gap-2 text-base print:hidden" x-data>
             <x-exportar :imprimir="false" />
-            <button type="button" @click="window.print()" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave">Imprimir</button>
+            <button type="button" @click="window.print()" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" pequeno class="inline align-[-0.15em]" /> Imprimir</button>
         </div>
     </div>
 
     <div class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
-        <table class="w-full min-w-[60rem] text-left text-sm">
-            <thead class="text-xs uppercase tracking-wide text-texto-secundario">
+        <table class="w-full min-w-[60rem] text-left text-base">
+            <thead class="text-base uppercase tracking-wide text-texto-secundario">
                 <tr>
                     <th scope="col" class="w-10 px-3 py-3"><span class="sr-only">Importante</span></th>
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'numero', 'rotulo' => 'Número CNJ'])
@@ -147,20 +147,20 @@
                         <td class="px-3 py-3">
                             <div class="flex flex-wrap gap-2">
                                 @if ($processo->vinculoDeOrigem)
-                                    <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $processo->vinculoDeOrigem->tipo->rotulo() }}</span>
+                                    <span class="rounded-pill bg-areia-clara px-3 py-1 text-base">{{ $processo->vinculoDeOrigem->tipo->rotulo() }}</span>
                                 @endif
                                 {{-- Vinculados visíveis para quem está vendo (D-66): quantos recursos, desdobramentos e apensos o processo tem. --}}
                                 @php($vinculadosVisiveis = $processo->vinculados->filter(fn ($vinculo) => $vinculo->processo && $vinculo->processo->visivelPara(auth()->user())))
                                 @foreach (\App\Enums\TipoVinculoProcesso::cases() as $tipoVinculo)
                                     @php($quantos = $vinculadosVisiveis->where('tipo', $tipoVinculo)->count())
                                     @if ($quantos > 0)
-                                        <span class="rounded-pill bg-acento-suave px-3 py-1 text-xs">{{ $tipoVinculo === \App\Enums\TipoVinculoProcesso::Apenso ? 'Apensos' : $tipoVinculo->rotulo().'s' }}: {{ $quantos }}</span>
+                                        <span class="rounded-pill bg-acento-suave px-3 py-1 text-base">{{ $tipoVinculo === \App\Enums\TipoVinculoProcesso::Apenso ? 'Apensos' : $tipoVinculo->rotulo().'s' }}: {{ $quantos }}</span>
                                     @endif
                                 @endforeach
                                 @if ($processo->segredo_justica)
-                                    <span class="rounded-pill bg-areia px-3 py-1 text-xs">Segredo de justiça</span>
+                                    <span class="rounded-pill bg-areia px-3 py-1 text-base">Segredo de justiça</span>
                                 @elseif ($processo->acessoRestrito())
-                                    <span class="rounded-pill bg-areia px-3 py-1 text-xs">{{ $processo->nivel_acesso->rotulo() }}</span>
+                                    <span class="rounded-pill bg-areia px-3 py-1 text-base">{{ $processo->nivel_acesso->rotulo() }}</span>
                                 @endif
                             </div>
                         </td>

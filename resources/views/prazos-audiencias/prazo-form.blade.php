@@ -1,12 +1,12 @@
 @php
-    $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto';
-    $rotulo = 'mb-1 block text-sm font-medium';
+    $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto';
+    $rotulo = 'mb-1 block text-base font-medium';
     $processoAtual = $processo ? (object) ['id' => $processo->id, 'nome' => \App\Http\Controllers\TarefaController::nomeDoVinculo($processo)] : null;
 @endphp
 
 <x-layouts.app titulo="Novo prazo">
     @if ($errors->any())
-        <div class="mb-6 rounded-card bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+        <div class="mb-6 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">
             <ul class="list-inside list-disc">
                 @foreach ($errors->all() as $erro)
                     <li>{{ $erro }}</li>
@@ -40,8 +40,8 @@
         </section>
 
         <div class="flex flex-wrap items-center gap-3">
-            <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Cadastrar prazo</button>
-            <a href="{{ route('prazos-audiencias.index') }}" class="rounded-pill px-4 py-2 text-sm hover:bg-acento-suave">Cancelar</a>
+            <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Cadastrar prazo</button>
+            <a href="{{ route('prazos-audiencias.index') }}" class="rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
         </div>
     </form>
 </x-layouts.app>

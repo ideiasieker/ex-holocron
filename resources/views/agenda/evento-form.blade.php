@@ -1,7 +1,7 @@
 @php
     $editando = $evento->exists;
-    $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto';
-    $rotulo = 'mb-1 block text-sm font-medium';
+    $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto';
+    $rotulo = 'mb-1 block text-base font-medium';
     $vinculoAtual = $vinculo ? (object) $vinculo : null;
     $tiposVinculo = [
         'processo' => ['rotulo' => 'Processo', 'url' => route('processos.buscar'), 'vazio' => 'Nenhum processo encontrado.'],
@@ -13,7 +13,7 @@
 
 <x-layouts.app :titulo="$editando ? 'Editar evento' : 'Novo evento'">
     @if ($errors->any())
-        <div class="mb-6 rounded-card bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+        <div class="mb-6 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">
             <ul class="list-inside list-disc">
                 @foreach ($errors->all() as $erro)
                     <li>{{ $erro }}</li>
@@ -35,7 +35,7 @@
                     <label for="titulo" class="{{ $rotulo }}">Título</label>
                     <input id="titulo" name="titulo" required maxlength="255" value="{{ old('titulo', $evento->titulo) }}" placeholder="Ex.: reunião com o cliente" class="{{ $campo }}">
                 </div>
-                <label class="flex items-center gap-2 text-sm sm:col-span-4">
+                <label class="flex items-center gap-2 text-base sm:col-span-4">
                     <input type="hidden" name="dia_inteiro" value="0">
                     <input type="checkbox" name="dia_inteiro" value="1" x-model="diaInteiro" class="accent-acento-forte">
                     Dia inteiro
@@ -57,14 +57,14 @@
                 {{-- Botão do Meet para qualquer usuário (D-23d). O link automático vem com a integração Google (Fase 4). --}}
                 <div class="sm:col-span-2">
                     <div class="mb-1 flex items-center justify-between">
-                        <label for="link_meet" class="text-sm font-medium">Link do Google Meet</label>
-                        <a href="https://meet.google.com/new" target="_blank" rel="noopener" class="text-xs text-acento-forte hover:underline">Criar reunião no Meet</a>
+                        <label for="link_meet" class="text-base font-medium">Link do Google Meet</label>
+                        <a href="https://meet.google.com/new" target="_blank" rel="noopener" class="text-base text-acento-forte hover:underline"><x-icone nome="video" pequeno class="inline align-[-0.15em]" /> Criar reunião no Meet</a>
                     </div>
                     <input id="link_meet" name="link_meet" type="url" maxlength="255" value="{{ old('link_meet', $evento->link_meet) }}" placeholder="https://meet.google.com/..." class="{{ $campo }}">
                 </div>
                 <div class="sm:col-span-4">
                     <label for="descricao" class="{{ $rotulo }}">Descrição</label>
-                    <textarea id="descricao" name="descricao" rows="3" maxlength="10000" class="block w-full rounded-card bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto">{{ old('descricao', $evento->descricao) }}</textarea>
+                    <textarea id="descricao" name="descricao" rows="3" maxlength="10000" class="block w-full rounded-card bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">{{ old('descricao', $evento->descricao) }}</textarea>
                 </div>
             </div>
         </section>
@@ -72,7 +72,7 @@
         <div class="grid gap-6 lg:grid-cols-2">
             <section class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Vínculo</h2>
-                <div class="mb-4 flex flex-wrap gap-4 text-sm">
+                <div class="mb-4 flex flex-wrap gap-4 text-base">
                     <label class="flex items-center gap-2"><input type="radio" name="vinculo_tipo" value="nenhum" x-model="vinculo" class="accent-acento-forte"> Sem vínculo</label>
                     @foreach ($tiposVinculo as $tipo => $config)
                         <label class="flex items-center gap-2"><input type="radio" name="vinculo_tipo" value="{{ $tipo }}" x-model="vinculo" class="accent-acento-forte"> {{ $config['rotulo'] }}</label>
@@ -89,7 +89,7 @@
                 <h2 class="mb-4 font-semibold text-titulo">Responsáveis</h2>
                 <div class="grid gap-1 sm:grid-cols-2">
                     @foreach ($usuarios as $usuario)
-                        <label class="flex items-center gap-2 text-sm">
+                        <label class="flex items-center gap-2 text-base">
                             <input type="checkbox" name="responsaveis[]" value="{{ $usuario->id }}" @checked(in_array($usuario->id, $responsaveis, true)) class="accent-acento-forte">
                             {{ $usuario->name }}
                         </label>
@@ -103,8 +103,8 @@
         </section>
 
         <div class="flex flex-wrap items-center gap-3">
-            <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">{{ $editando ? 'Salvar' : 'Agendar' }}</button>
-            <a href="{{ $editando ? route('eventos.show', $evento) : route('agenda.index') }}" class="rounded-pill px-4 py-2 text-sm hover:bg-acento-suave">Cancelar</a>
+            <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">{{ $editando ? 'Salvar' : 'Agendar' }}</button>
+            <a href="{{ $editando ? route('eventos.show', $evento) : route('agenda.index') }}" class="rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
         </div>
     </form>
 </x-layouts.app>

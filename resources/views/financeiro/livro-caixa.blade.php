@@ -1,34 +1,34 @@
 <x-layouts.app titulo="Livro Caixa">
-    <div class="mb-4 flex justify-end gap-3 text-sm">
+    <div class="mb-4 flex justify-end gap-3 text-base">
         <a href="{{ route('financeiro.transferencias.index') }}" class="text-acento-forte hover:underline">Transferências entre caixas</a>
     </div>
     @php
         $real = fn ($valor): string => 'R$ '.number_format((float) $valor, 2, ',', '.');
-        $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none';
+        $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-base outline-none';
     @endphp
 
     @if ($errors->any())
-        <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $errors->first() }}</p>
+        <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->first() }}</p>
     @endif
 
     <form method="GET" action="{{ route('financeiro.livro-caixa') }}" class="mb-6 flex flex-wrap items-end gap-3 rounded-card bg-superficie p-4 shadow-suave print:hidden"
         x-data="{ enviar() { const termo = this.$refs.termo.value.trim(); if (termo.length === 0 || termo.length >= 2) { this.$root.submit(); } } }">
         <div class="min-w-64 flex-1">
-            <label for="q" class="mb-1 block text-sm font-medium">Buscar</label>
+            <label for="q" class="mb-1 block text-base font-medium">Buscar</label>
             <input id="q" name="q" x-ref="termo" value="{{ $filtros['q'] ?? '' }}" autocomplete="off"
                 placeholder="Descrição, nome, CPF/CNPJ, processo, pasta, valor ou data (dd/mm/aaaa)"
-                @input.debounce.300ms="enviar()" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto">
+                @input.debounce.300ms="enviar()" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
         </div>
         <div>
-            <label for="de" class="mb-1 block text-sm font-medium">De</label>
+            <label for="de" class="mb-1 block text-base font-medium">De</label>
             <input id="de" type="date" name="de" value="{{ $filtros['de'] ?? '' }}" @change="$root.submit()" class="{{ $seletor }}">
         </div>
         <div>
-            <label for="ate" class="mb-1 block text-sm font-medium">Até</label>
+            <label for="ate" class="mb-1 block text-base font-medium">Até</label>
             <input id="ate" type="date" name="ate" value="{{ $filtros['ate'] ?? '' }}" @change="$root.submit()" class="{{ $seletor }}">
         </div>
         <div>
-            <label for="tipo" class="mb-1 block text-sm font-medium">Tipo</label>
+            <label for="tipo" class="mb-1 block text-base font-medium">Tipo</label>
             <select id="tipo" name="tipo" @change="$root.submit()" class="{{ $seletor }}">
                 <option value="">Todos</option>
                 <option value="receita" @selected(($filtros['tipo'] ?? '') === 'receita')>Entrada</option>
@@ -36,7 +36,7 @@
             </select>
         </div>
         <div>
-            <label for="situacao" class="mb-1 block text-sm font-medium">Situação</label>
+            <label for="situacao" class="mb-1 block text-base font-medium">Situação</label>
             <select id="situacao" name="situacao" @change="$root.submit()" class="{{ $seletor }}">
                 <option value="">Todas</option>
                 @foreach (\App\Enums\SituacaoLancamento::cases() as $situacao)
@@ -45,32 +45,32 @@
             </select>
         </div>
         <div>
-            <label for="por_pagina" class="mb-1 block text-sm font-medium">Por página</label>
+            <label for="por_pagina" class="mb-1 block text-base font-medium">Por página</label>
             <select id="por_pagina" name="por_pagina" @change="$root.submit()" class="{{ $seletor }}">
                 @foreach ([10, 25, 50, 100] as $opcao)
                     <option value="{{ $opcao }}" @selected((int) ($filtros['por_pagina'] ?? 25) === $opcao)>{{ $opcao }}</option>
                 @endforeach
             </select>
         </div>
-        <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold">Buscar</button></noscript>
+        <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
     </form>
 
     <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <p class="text-sm text-texto-secundario">
+        <p class="text-base text-texto-secundario">
             {{ $lancamentos->total() }} {{ $lancamentos->total() === 1 ? 'lançamento' : 'lançamentos' }}
             · Entradas pagas: <span class="font-semibold text-titulo">{{ $real($totalReceitas) }}</span>
             · Saídas pagas: <span class="font-semibold text-red-700">{{ $real($totalDespesas) }}</span>
             · Saldo: <span class="font-semibold text-titulo">{{ $real($totalReceitas - $totalDespesas) }}</span>
         </p>
-        <div class="flex items-center gap-2 text-sm print:hidden">
+        <div class="flex items-center gap-2 text-base print:hidden">
             <x-exportar :imprimir="false" />
-            <button type="button" onclick="window.print()" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave">Imprimir</button>
+            <button type="button" onclick="window.print()" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" pequeno class="inline align-[-0.15em]" /> Imprimir</button>
         </div>
     </div>
 
     <div class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
-        <table class="w-full min-w-[60rem] text-left text-sm">
-            <thead class="text-xs uppercase tracking-wide text-texto-secundario">
+        <table class="w-full min-w-[60rem] text-left text-base">
+            <thead class="text-base uppercase tracking-wide text-texto-secundario">
                 <tr>
                     <th scope="col" class="whitespace-nowrap px-4 py-3 font-medium">Data</th>
                     <th scope="col" class="px-4 py-3 font-medium">Descrição</th>
@@ -92,13 +92,13 @@
                         <td class="px-4 py-3">
                             <a href="{{ route('financeiro.lancamentos.show', $lancamento) }}" class="font-semibold text-titulo hover:underline">{{ $lancamento->descricao }}</a>
                             @if ($lancamento->categoria)
-                                <p class="text-xs text-texto-secundario">{{ $lancamento->categoria }}</p>
+                                <p class="text-base text-texto-secundario">{{ $lancamento->categoria }}</p>
                             @endif
                         </td>
                         <td class="px-4 py-3">
                             {{ $lancamento->contato?->nome ?? '—' }}
                             @if ($lancamento->contato?->cpf_cnpj)
-                                <p class="text-xs text-texto-secundario">{{ $lancamento->contato->cpfCnpjFormatado() }}</p>
+                                <p class="text-base text-texto-secundario">{{ $lancamento->contato->cpfCnpjFormatado() }}</p>
                             @endif
                         </td>
                         <td class="px-4 py-3">
@@ -129,16 +129,16 @@
         {{-- Bloqueios de honorários (D20 a D25, D46) --}}
         <section class="mt-8 rounded-card bg-superficie p-6 shadow-suave print:hidden">
             <h2 class="mb-1 font-semibold text-titulo">Honorários bloqueados por atraso</h2>
-            <p class="mb-4 text-xs text-texto-secundario">Tarefa ou prazo atrasado retém só os honorários daquele processo. Salário não é afetado. Ao liberar, os valores retidos voltam a ser pagos.</p>
-            <ul class="space-y-2 text-sm">
+            <p class="mb-4 text-base text-texto-secundario">Tarefa ou prazo atrasado retém só os honorários daquele processo. Salário não é afetado. Ao liberar, os valores retidos voltam a ser pagos.</p>
+            <ul class="space-y-2 text-base">
                 @forelse ($bloqueios as $bloqueio)
                     <li class="flex flex-wrap items-center gap-3">
                         <span class="w-40 font-medium">{{ $bloqueio->usuario->name }}</span>
                         <span class="flex-1">{{ $bloqueio->motivo->rotulo() }} · {{ $bloqueio->processo ? ($bloqueio->processo->numeroCnjFormatado() ?? $bloqueio->processo->objeto) : 'caso' }}</span>
                         <form method="POST" action="{{ route('financeiro.bloqueios.liberar', $bloqueio) }}" class="flex gap-2">
                             @csrf
-                            <input name="observacao" maxlength="500" placeholder="Observação (opcional)" aria-label="Observação" class="rounded-pill bg-areia-clara px-3 py-1 text-sm outline-none">
-                            <button class="rounded-pill bg-acento px-3 py-1 text-xs font-semibold text-titulo">Liberar</button>
+                            <input name="observacao" maxlength="500" placeholder="Observação (opcional)" aria-label="Observação" class="rounded-pill bg-areia-clara px-3 py-1 text-base outline-none">
+                            <button class="rounded-pill bg-acento px-3 py-1 text-base font-semibold text-titulo"><x-icone nome="liberar" pequeno class="inline align-[-0.15em]" /> Liberar</button>
                         </form>
                     </li>
                 @empty

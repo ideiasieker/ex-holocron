@@ -1,5 +1,5 @@
 @php
-    $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none';
+    $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-base outline-none';
     $modos = ['lista' => 'Lista', 'dia' => 'Dia', 'semana' => 'Semana', 'mes' => 'Mês', 'ano' => 'Ano'];
     $base = array_filter(['modo' => $modo, 'tipos' => $filtros['tipos'] ?? null, 'status' => $filtros['status'] ?? null, 'pessoa' => $filtros['pessoa'] ?? null, 'q' => $filtros['q'] ?? null, 'etiqueta' => $filtros['etiqueta'] ?? null, 'criado_por' => $filtros['criado_por'] ?? null]);
     $link = fn (array $extra) => route('agenda.index', [...$base, ...$extra]);
@@ -16,14 +16,14 @@
     <div class="mb-4 flex flex-wrap items-center gap-3">
         <nav class="flex flex-wrap gap-2" aria-label="Exibição">
             @foreach ($modos as $chave => $rotulo)
-                <a href="{{ route('agenda.index', [...$base, 'modo' => $chave, 'data' => $data->format('Y-m-d')]) }}" @class(['rounded-pill px-4 py-2 text-sm', 'bg-acento font-medium text-titulo' => $modo === $chave, 'bg-superficie hover:bg-acento-suave' => $modo !== $chave])>{{ $rotulo }}</a>
+                <a href="{{ route('agenda.index', [...$base, 'modo' => $chave, 'data' => $data->format('Y-m-d')]) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-acento font-medium text-titulo' => $modo === $chave, 'bg-superficie hover:bg-acento-suave' => $modo !== $chave])>{{ $rotulo }}</a>
             @endforeach
         </nav>
 
         <div class="flex items-center gap-2">
-            <a href="{{ $navegar($anterior) }}" class="rounded-pill bg-superficie px-3 py-2 text-sm hover:bg-acento-suave" aria-label="Anterior">‹</a>
-            <a href="{{ $navegar(today()) }}" class="rounded-pill bg-superficie px-3 py-2 text-sm hover:bg-acento-suave">Hoje</a>
-            <a href="{{ $navegar($proxima) }}" class="rounded-pill bg-superficie px-3 py-2 text-sm hover:bg-acento-suave" aria-label="Próximo">›</a>
+            <a href="{{ $navegar($anterior) }}" class="rounded-pill bg-superficie px-3 py-2 text-base hover:bg-acento-suave" aria-label="Anterior">‹</a>
+            <a href="{{ $navegar(today()) }}" class="rounded-pill bg-superficie px-3 py-2 text-base hover:bg-acento-suave">Hoje</a>
+            <a href="{{ $navegar($proxima) }}" class="rounded-pill bg-superficie px-3 py-2 text-base hover:bg-acento-suave" aria-label="Próximo">›</a>
             <h2 class="ml-2 font-semibold text-titulo first-letter:uppercase">{{ $titulo }}</h2>
         </div>
 
@@ -36,7 +36,7 @@
                         title="Copiar endereço .ics do Google Agenda" aria-label="Copiar endereço .ics"
                         class="relative flex size-9 items-center justify-center rounded-pill bg-areia-clara text-acento-forte hover:bg-acento-suave">
                         <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
-                        <span x-cloak x-show="copiado" class="absolute -bottom-6 whitespace-nowrap text-xs text-texto-secundario">Copiado</span>
+                        <span x-cloak x-show="copiado" class="absolute -bottom-6 whitespace-nowrap text-base text-texto-secundario">Copiado</span>
                     </button>
                 @else
                     <form method="POST" action="{{ route('agenda.assinatura.gerar') }}">
@@ -61,7 +61,7 @@
             @endif
 
             @can('agenda.criar')
-                <a href="{{ route('eventos.create', ['data' => $data->format('Y-m-d')]) }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Novo evento</a>
+                <a href="{{ route('eventos.create', ['data' => $data->format('Y-m-d')]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Novo evento</a>
             @endcan
         </div>
     </div>
@@ -74,7 +74,7 @@
         @if ($modo === 'lista')
             {{-- Lista: período rápido ou, em "Definir período", início e fim escolhidos pelo usuário (até um ano). --}}
             <div>
-                <label for="periodo_rapido" class="mb-1 block text-sm font-medium">Período</label>
+                <label for="periodo_rapido" class="mb-1 block text-base font-medium">Período</label>
                 <select id="periodo_rapido" name="periodo_rapido" @change="$root.submit()" class="{{ $seletor }}">
                     <option value="" @selected(blank($filtros['periodo_rapido'] ?? null))>Próximos 30 dias</option>
                     <optgroup label="Próximos">
@@ -93,24 +93,24 @@
                 </select>
             </div>
             <div>
-                <label for="periodo-de" class="mb-1 block text-sm font-medium">De</label>
+                <label for="periodo-de" class="mb-1 block text-base font-medium">De</label>
                 <input id="periodo-de" name="de" type="date" value="{{ $de->format('Y-m-d') }}" @change="$root.submit()" class="{{ $seletor }}">
             </div>
             <div>
-                <label for="periodo-ate" class="mb-1 block text-sm font-medium">Até</label>
+                <label for="periodo-ate" class="mb-1 block text-base font-medium">Até</label>
                 <input id="periodo-ate" name="ate" type="date" value="{{ $ate->format('Y-m-d') }}" @change="$root.submit()" class="{{ $seletor }}">
             </div>
-            @error('ate') <p class="w-full text-sm text-red-700">{{ $message }}</p> @enderror
+            @error('ate') <p class="w-full text-base text-red-700">{{ $message }}</p> @enderror
         @else
             <input type="hidden" name="data" value="{{ $data->format('Y-m-d') }}">
         @endif
 
         {{-- Filtrar por tipo e por status: listas de seleção com marcação múltipla. --}}
         <div>
-            <span class="mb-1 block text-sm font-medium">Filtrar por</span>
+            <span class="mb-1 block text-base font-medium">Filtrar por</span>
             <details class="relative">
                 <summary class="{{ $seletor }} cursor-pointer list-none">Tipo: {{ count($tipos) === count(\App\Services\Agenda::TIPOS) ? 'todos' : count($tipos).' selecionado(s)' }}</summary>
-                <div class="absolute z-10 mt-2 w-56 space-y-2 rounded-card bg-superficie p-3 text-sm shadow-suave">
+                <div class="absolute z-10 mt-2 w-56 space-y-2 rounded-card bg-superficie p-3 text-base shadow-suave">
                     @foreach (\App\Services\Agenda::TIPOS as $chave => $rotulo)
                         <label class="flex items-center gap-2">
                             <input type="checkbox" name="tipos[]" value="{{ $chave }}" @checked(in_array($chave, $tipos, true)) @change="$root.submit()" class="accent-acento-forte">
@@ -122,10 +122,10 @@
         </div>
 
         <div>
-            <span class="mb-1 block text-sm font-medium">Status</span>
+            <span class="mb-1 block text-base font-medium">Status</span>
             <details class="relative">
                 <summary class="{{ $seletor }} cursor-pointer list-none">Status: {{ $status === [] ? 'todos' : count($status).' selecionado(s)' }}</summary>
-                <div class="absolute z-10 mt-2 w-56 space-y-2 rounded-card bg-superficie p-3 text-sm shadow-suave">
+                <div class="absolute z-10 mt-2 w-56 space-y-2 rounded-card bg-superficie p-3 text-base shadow-suave">
                     @foreach (\App\Services\Agenda::STATUS as $chave => $rotulo)
                         <label class="flex items-center gap-2">
                             <input type="checkbox" name="status[]" value="{{ $chave }}" @checked(in_array($chave, $status, true)) @change="$root.submit()" class="accent-acento-forte">
@@ -137,7 +137,7 @@
         </div>
 
         <div>
-            <label for="pessoa" class="mb-1 block text-sm font-medium">De quem</label>
+            <label for="pessoa" class="mb-1 block text-base font-medium">De quem</label>
             <select id="pessoa" name="pessoa" @change="$root.submit()" class="{{ $seletor }}">
                 <option value="">Todos</option>
                 @if ($equipes->isNotEmpty())
@@ -158,8 +158,8 @@
         <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" />
 
         <div>
-            <label for="criado_por" class="mb-1 block text-sm font-medium">Criado por</label>
-            <select id="criado_por" name="criado_por" onchange="this.form.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none">
+            <label for="criado_por" class="mb-1 block text-base font-medium">Criado por</label>
+            <select id="criado_por" name="criado_por" onchange="this.form.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
                 <option value="">Todos</option>
                 @foreach ($usuarios as $usuario)
                     <option value="{{ $usuario->id }}" @selected((int) ($filtros['criado_por'] ?? 0) === $usuario->id)>{{ $usuario->name }}</option>
@@ -168,12 +168,12 @@
         </div>
 
         <div class="min-w-48 flex-1">
-            <label for="q" class="mb-1 block text-sm font-medium">Buscar</label>
+            <label for="q" class="mb-1 block text-base font-medium">Buscar</label>
             <input id="q" name="q" x-ref="termo" value="{{ $filtros['q'] ?? '' }}" placeholder="Título, descrição ou local" autocomplete="off"
                 @if (filled($filtros['q'] ?? null)) autofocus onfocus="this.setSelectionRange(this.value.length, this.value.length)" @endif
-                @input.debounce.300ms="enviar()" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto">
+                @input.debounce.300ms="enviar()" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
         </div>
-        <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold">Filtrar</button></noscript>
+        <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="filtrar" pequeno class="inline align-[-0.15em]" /> Filtrar</button></noscript>
     </form>
 
     @if ($modo === 'ano')
@@ -187,11 +187,11 @@
                     $doMes = $itens->filter(fn ($item) => $item['inicio']->month === $mes)->count();
                 @endphp
                 <section class="rounded-card bg-superficie p-3 shadow-suave">
-                    <a href="{{ $link(['modo' => 'mes', 'data' => $primeiro->format('Y-m-d')]) }}" class="mb-2 flex items-center justify-between text-sm font-semibold text-titulo hover:underline">
+                    <a href="{{ $link(['modo' => 'mes', 'data' => $primeiro->format('Y-m-d')]) }}" class="mb-2 flex items-center justify-between text-base font-semibold text-titulo hover:underline">
                         <span class="first-letter:uppercase">{{ $primeiro->translatedFormat('F') }}</span>
-                        <span class="text-xs font-normal text-texto-secundario">{{ $doMes }}</span>
+                        <span class="text-base font-normal text-texto-secundario">{{ $doMes }}</span>
                     </a>
-                    <div class="grid grid-cols-7 gap-1 text-center text-xs">
+                    <div class="grid grid-cols-7 gap-1 text-center text-base">
                         @foreach ($diasDaSemana as $rotuloDia)
                             <span class="text-texto-suave">{{ mb_substr($rotuloDia, 0, 1) }}</span>
                         @endforeach
@@ -217,18 +217,18 @@
     @elseif ($modo === 'mes')
         <div class="grid grid-cols-7 gap-2">
             @foreach ($diasDaSemana as $dia)
-                <p class="px-2 text-xs font-medium text-texto-secundario">{{ $dia }}</p>
+                <p class="px-2 text-base font-medium text-texto-secundario">{{ $dia }}</p>
             @endforeach
             @for ($dia = $de->copy(); $dia->lte($ate); $dia->addDay())
                 @php $doDia = $porDia->get($dia->format('Y-m-d'), collect()); @endphp
                 <section @class(['min-h-28 rounded-card p-2', 'bg-superficie shadow-suave' => $dia->month === $data->month, 'bg-areia-clara opacity-70' => $dia->month !== $data->month, 'ring-2 ring-acento-texto' => $dia->isToday()])>
-                    <a href="{{ $link(['modo' => 'dia', 'data' => $dia->format('Y-m-d')]) }}" class="mb-1 block text-xs font-semibold text-titulo hover:underline">{{ $dia->day }}</a>
+                    <a href="{{ $link(['modo' => 'dia', 'data' => $dia->format('Y-m-d')]) }}" class="mb-1 block text-base font-semibold text-titulo hover:underline">{{ $dia->day }}</a>
                     <div class="space-y-1">
                         @foreach ($doDia->take(4) as $item)
                             @include('agenda.partes.item', ['compacto' => true])
                         @endforeach
                         @if ($doDia->count() > 4)
-                            <a href="{{ $link(['modo' => 'dia', 'data' => $dia->format('Y-m-d')]) }}" class="block px-2 text-xs text-acento-forte hover:underline">+ {{ $doDia->count() - 4 }}</a>
+                            <a href="{{ $link(['modo' => 'dia', 'data' => $dia->format('Y-m-d')]) }}" class="block px-2 text-base text-acento-forte hover:underline">+ {{ $doDia->count() - 4 }}</a>
                         @endif
                     </div>
                 </section>
@@ -248,12 +248,12 @@
         @endphp
 
         <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
-            <table class="w-full min-w-[60rem] table-fixed text-left text-xs">
+            <table class="w-full min-w-[60rem] table-fixed text-left text-base">
                 <thead class="text-texto-secundario">
                     <tr>
                         <th scope="col" class="w-14 px-2 py-2 font-medium"></th>
                         @foreach ($dias as $dia)
-                            <th scope="col" @class(['px-2 py-2 font-semibold text-sm', 'text-acento-forte' => $dia->isToday(), 'text-titulo' => ! $dia->isToday()])>
+                            <th scope="col" @class(['px-2 py-2 font-semibold text-base', 'text-acento-forte' => $dia->isToday(), 'text-titulo' => ! $dia->isToday()])>
                                 <a href="{{ $link(['modo' => 'dia', 'data' => $dia->format('Y-m-d')]) }}" class="hover:underline">{{ $diasDaSemana[$dia->dayOfWeekIso - 1] }} {{ $dia->format('d/m') }}</a>
                             </th>
                         @endforeach
@@ -302,12 +302,12 @@
 
             <section class="rounded-card bg-superficie shadow-suave">
                 <div class="flex gap-3 border-b border-borda px-4 py-3">
-                    <span class="w-14 shrink-0 text-xs font-medium text-texto-secundario">Dia</span>
+                    <span class="w-14 shrink-0 text-base font-medium text-texto-secundario">Dia</span>
                     <div class="flex-1 space-y-1">
                         @forelse ($diaInteiro as $item)
                             @include('agenda.partes.item')
                         @empty
-                            <span class="text-xs text-texto-suave">Sem compromissos de dia inteiro</span>
+                            <span class="text-base text-texto-suave">Sem compromissos de dia inteiro</span>
                         @endforelse
                     </div>
                 </div>
@@ -318,7 +318,7 @@
                         $noHorario = $comHora->get($chave, collect());
                     @endphp
                     <div class="flex gap-3 border-t border-borda px-4 py-2 hover:bg-areia-clara">
-                        <span class="w-14 shrink-0 font-mono text-xs text-texto-secundario">{{ $chave }}</span>
+                        <span class="w-14 shrink-0 font-mono text-base text-texto-secundario">{{ $chave }}</span>
                         <div class="flex-1 space-y-1">
                             @foreach ($noHorario as $item)
                                 @include('agenda.partes.item')
@@ -331,11 +331,11 @@
         {{-- Dia ou lista: agrupado por dia, com os atrasados no topo da lista de hoje. --}}
         @if ($atrasados->isNotEmpty())
             <section class="mb-6 rounded-card bg-red-50 p-4">
-                <h3 class="mb-2 text-sm font-semibold text-red-800">Atrasados</h3>
+                <h3 class="mb-2 text-base font-semibold text-red-800">Atrasados</h3>
                 <div class="space-y-1">
                     @foreach ($atrasados as $item)
                         <div class="flex items-center gap-3">
-                            <span class="w-20 text-xs text-red-800">{{ $item['inicio']->format('d/m/Y') }}</span>
+                            <span class="w-20 text-base text-red-800">{{ $item['inicio']->format('d/m/Y') }}</span>
                             <div class="flex-1">@include('agenda.partes.item')</div>
                         </div>
                     @endforeach
@@ -347,7 +347,7 @@
             @forelse ($porDia as $diaChave => $doDia)
                 @php $dia = \Illuminate\Support\Carbon::parse($diaChave); @endphp
                 <div class="rounded-card bg-superficie p-4 shadow-suave">
-                    <h3 @class(['mb-2 text-sm font-semibold first-letter:uppercase', 'text-acento-forte' => $dia->isToday(), 'text-titulo' => ! $dia->isToday()])>
+                    <h3 @class(['mb-2 text-base font-semibold first-letter:uppercase', 'text-acento-forte' => $dia->isToday(), 'text-titulo' => ! $dia->isToday()])>
                         {{ $dia->translatedFormat('l, d/m/Y') }}{{ $dia->isToday() ? ' · hoje' : '' }}
                     </h3>
                     <div class="space-y-1">

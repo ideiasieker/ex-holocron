@@ -20,22 +20,22 @@
                 type="search"
                 autocomplete="off"
                 placeholder="Buscar contatos, processos, tarefas, prazos, pastas…"
-                class="w-full bg-transparent text-sm outline-none placeholder:text-texto-suave"
+                class="w-full bg-transparent text-base outline-none placeholder:text-texto-suave"
                 x-model="termo"
                 x-on:input.debounce.300ms="buscar()"
                 @focus="termo.trim().length >= 2 && (aberta = true)"
                 @keydown.enter.prevent="verTodos()"
             >
-            <span x-cloak x-show="carregando" class="text-xs text-texto-suave">…</span>
+            <span x-cloak x-show="carregando" class="text-base text-texto-suave">…</span>
         </div>
 
         <div x-cloak x-show="aberta" x-transition.opacity class="absolute left-0 right-0 mt-2 max-h-[70vh] overflow-y-auto rounded-card bg-superficie p-2 shadow-suave">
             <template x-if="itens.length === 0">
-                <p class="px-3 py-2 text-sm text-texto-secundario">Nada encontrado.</p>
+                <p class="px-3 py-2 text-base text-texto-secundario">Nada encontrado.</p>
             </template>
 
             <template x-for="(item, indice) in itens" :key="indice">
-                <a :href="item.url" class="block truncate rounded-pill px-3 py-2 text-sm hover:bg-areia-clara">
+                <a :href="item.url" class="block truncate rounded-pill px-3 py-2 text-base hover:bg-areia-clara">
                     <span class="font-medium text-titulo" x-text="item.tipo"></span>
                     <span class="text-texto-secundario"> - </span>
                     <span class="text-titulo" x-text="item.titulo"></span>
@@ -45,7 +45,7 @@
             </template>
 
             <template x-if="itens.length > 0">
-                <p class="px-3 pb-1 pt-2 text-xs text-texto-suave">Enter: ver todos os resultados</p>
+                <p class="px-3 pb-1 pt-2 text-base text-texto-suave">Enter: ver todos os resultados</p>
             </template>
         </div>
     </div>
@@ -58,7 +58,7 @@
             <x-icone nome="mais" />
         </button>
 
-        <div x-cloak x-show="aberto" x-transition.opacity class="absolute right-0 mt-2 w-60 rounded-card bg-superficie p-2 text-sm shadow-suave">
+        <div x-cloak x-show="aberto" x-transition.opacity class="absolute right-0 mt-2 w-60 rounded-card bg-superficie p-2 text-base shadow-suave">
             <a href="{{ route('processos.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Processo manual</a>
             <a href="{{ route('casos.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Caso</a>
             <a href="{{ route('atendimentos.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Atendimento</a>
@@ -77,8 +77,8 @@
 
     {{-- Tamanho da fonte, sem limite --}}
     <div class="hidden items-center rounded-pill bg-superficie shadow-suave sm:flex" x-data="tamanhoFonte()" aria-label="Tamanho da fonte">
-        <button type="button" @click="mudar(-1)" class="rounded-l-pill px-2.5 py-1.5 text-sm text-titulo hover:bg-areia-clara" aria-label="Diminuir a fonte" title="Diminuir a fonte">A−</button>
-        <button type="button" @click="padrao()" class="px-2 py-1.5 text-xs text-texto-secundario tabular-nums hover:bg-areia-clara" title="Voltar ao tamanho normal" x-text="tamanho + 'px'">16px</button>
+        <button type="button" @click="mudar(-1)" class="rounded-l-pill px-2.5 py-1.5 text-base text-titulo hover:bg-areia-clara" aria-label="Diminuir a fonte" title="Diminuir a fonte">A−</button>
+        <button type="button" @click="padrao()" class="px-2 py-1.5 text-base text-texto-secundario tabular-nums hover:bg-areia-clara" title="Voltar ao tamanho normal" x-text="tamanho + 'px'">16px</button>
         <button type="button" @click="mudar(1)" class="rounded-r-pill px-2.5 py-1.5 text-base text-titulo hover:bg-areia-clara" aria-label="Aumentar a fonte" title="Aumentar a fonte">A+</button>
     </div>
 
@@ -87,17 +87,17 @@
         <button type="button" @click="aberto = ! aberto" class="relative rounded-pill p-2 text-titulo hover:bg-areia" :aria-expanded="aberto" aria-label="Notificações{{ $naoLidas ? ", {$naoLidas} não lidas" : '' }}">
             <x-icone nome="sino" />
             @if ($naoLidas > 0)
-                <span class="absolute -right-0.5 -top-0.5 flex min-w-5 items-center justify-center rounded-full bg-acento px-1 text-[0.6875rem] font-semibold text-titulo">{{ $naoLidas > 99 ? '99+' : $naoLidas }}</span>
+                <span class="absolute -right-0.5 -top-0.5 flex min-w-5 items-center justify-center rounded-full bg-acento px-1 text-base font-semibold text-titulo">{{ $naoLidas > 99 ? '99+' : $naoLidas }}</span>
             @endif
         </button>
 
         <div x-cloak x-show="aberto" x-transition.opacity class="absolute right-0 mt-2 w-80 rounded-card bg-superficie p-2 shadow-suave">
             <div class="flex items-center justify-between px-3 py-2">
-                <p class="text-sm font-semibold text-titulo">Notificações</p>
+                <p class="text-base font-semibold text-titulo">Notificações</p>
                 @if ($naoLidas > 0)
                     <form method="POST" action="{{ route('notificacoes.lidas') }}">
                         @csrf
-                        <button type="submit" class="text-xs text-acento-forte hover:underline">Marcar todas como lidas</button>
+                        <button type="submit" class="text-base text-acento-forte hover:underline">Marcar todas como lidas</button>
                     </form>
                 @endif
             </div>
@@ -105,18 +105,18 @@
             @forelse ($ultimasNotificacoes as $notificacao)
                 <div @class(['rounded-pill px-3 py-2', 'bg-acento-suave' => $notificacao->read_at === null])>
                     @if (! empty($notificacao->data['url']))
-                        <a href="{{ $notificacao->data['url'] }}" class="text-sm font-medium text-titulo hover:underline">{{ $notificacao->data['titulo'] ?? 'Aviso' }}</a>
+                        <a href="{{ $notificacao->data['url'] }}" class="text-base font-medium text-titulo hover:underline">{{ $notificacao->data['titulo'] ?? 'Aviso' }}</a>
                     @else
-                        <p class="text-sm font-medium text-titulo">{{ $notificacao->data['titulo'] ?? 'Aviso' }}</p>
+                        <p class="text-base font-medium text-titulo">{{ $notificacao->data['titulo'] ?? 'Aviso' }}</p>
                     @endif
-                    <p class="text-xs text-texto-secundario">{{ \Illuminate\Support\Str::limit($notificacao->data['mensagem'] ?? '', 120) }}</p>
-                    <p class="mt-0.5 text-[0.6875rem] text-texto-suave">{{ $notificacao->created_at->diffForHumans() }}</p>
+                    <p class="text-base text-texto-secundario">{{ \Illuminate\Support\Str::limit($notificacao->data['mensagem'] ?? '', 120) }}</p>
+                    <p class="mt-0.5 text-base text-texto-suave">{{ $notificacao->created_at->diffForHumans() }}</p>
                 </div>
             @empty
-                <p class="px-3 py-2 text-sm text-texto-secundario">Nenhuma notificação.</p>
+                <p class="px-3 py-2 text-base text-texto-secundario">Nenhuma notificação.</p>
             @endforelse
 
-            <a href="{{ route('notificacoes.index') }}" class="mt-1 block rounded-pill px-3 py-2 text-center text-sm text-acento-forte hover:bg-areia-clara">Ver todas</a>
+            <a href="{{ route('notificacoes.index') }}" class="mt-1 block rounded-pill px-3 py-2 text-center text-base text-acento-forte hover:bg-areia-clara"><x-icone nome="ver" pequeno class="inline align-[-0.15em]" /> Ver todas</a>
         </div>
     </div>
 
@@ -126,22 +126,22 @@
             @if ($usuario->foto_caminho)
                 <img src="{{ route('perfil.foto.show', $usuario) }}" alt="" class="size-8 rounded-full object-cover">
             @else
-                <span class="flex size-8 items-center justify-center rounded-full bg-acento text-sm font-semibold text-titulo">
+                <span class="flex size-8 items-center justify-center rounded-full bg-acento text-base font-semibold text-titulo">
                     {{ mb_strtoupper(mb_substr($usuario->name, 0, 1)) }}
                 </span>
             @endif
-            <span class="hidden text-left text-sm xl:block">
+            <span class="hidden text-left text-base xl:block">
                 <span class="block font-medium text-titulo">{{ $usuario->name }}</span>
                 <span class="block text-texto-secundario">{{ $usuario->perfil->rotulo() }}</span>
             </span>
         </button>
 
-        <div x-cloak x-show="aberto" x-transition.opacity class="absolute right-0 mt-2 w-56 rounded-card bg-superficie p-2 text-sm shadow-suave">
+        <div x-cloak x-show="aberto" x-transition.opacity class="absolute right-0 mt-2 w-56 rounded-card bg-superficie p-2 text-base shadow-suave">
             <div class="flex items-center justify-between rounded-pill px-3 py-2 sm:hidden" x-data="tamanhoFonte()">
                 <span>Fonte</span>
                 <span class="flex gap-1">
                     <button type="button" @click="mudar(-1)" class="rounded-pill px-2 hover:bg-areia-clara">A−</button>
-                    <button type="button" @click="padrao()" class="rounded-pill px-2 text-xs hover:bg-areia-clara" x-text="tamanho + 'px'"></button>
+                    <button type="button" @click="padrao()" class="rounded-pill px-2 text-base hover:bg-areia-clara" x-text="tamanho + 'px'"></button>
                     <button type="button" @click="mudar(1)" class="rounded-pill px-2 hover:bg-areia-clara">A+</button>
                 </span>
             </div>
@@ -151,7 +151,7 @@
             <a href="{{ route('perfil.emails.index') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Meus e-mails</a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit" class="block w-full rounded-pill px-3 py-2 text-left hover:bg-areia-clara">Sair</button>
+                <button type="submit" class="block w-full rounded-pill px-3 py-2 text-left hover:bg-areia-clara"><x-icone nome="sair" pequeno class="inline align-[-0.15em]" /> Sair</button>
             </form>
         </div>
     </div>

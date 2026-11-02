@@ -4,7 +4,7 @@
     $data = fn (?string $valor, string $formato = 'd/m/Y') => $valor ? \Illuminate\Support\Carbon::parse($valor)->format($formato) : null;
 @endphp
 
-<p class="mb-1 text-sm">
+<p class="mb-1 text-base">
     @if ($ePrazo)
         Novo fim: <span class="font-medium">{{ $data($proposto['data_fim'] ?? null) ?? '—' }}</span>
         · início {{ $data($proposto['data_inicio'] ?? null) ?? '—' }}

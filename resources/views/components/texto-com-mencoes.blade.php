@@ -47,7 +47,7 @@
             <li role="option" :aria-selected="posicao === ativo"
                 @mousedown.prevent="escolher(usuario)"
                 :class="posicao === ativo ? 'bg-acento-suave text-acento-forte' : ''"
-                class="cursor-pointer rounded-pill px-3 py-1.5 text-sm hover:bg-areia-clara">
+                class="cursor-pointer rounded-pill px-3 py-1.5 text-base hover:bg-areia-clara">
                 @<span x-text="usuario.nome"></span>
             </li>
         </template>

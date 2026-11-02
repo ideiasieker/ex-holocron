@@ -1,5 +1,5 @@
 @php
-    $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none';
+    $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-base outline-none';
     $abas = [
         'prazos' => 'Prazos',
         'audiencias' => 'Audiências',
@@ -13,7 +13,7 @@
     <section class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         @foreach ($indicadores as $rotulo => $quantidade)
             <div class="rounded-card bg-superficie p-4 shadow-suave">
-                <p class="text-xs text-texto-secundario">{{ $rotulo }}</p>
+                <p class="text-base text-texto-secundario">{{ $rotulo }}</p>
                 <p @class(['text-2xl font-semibold', 'text-red-700' => $rotulo === 'Prazos atrasados' && $quantidade > 0, 'text-titulo' => ! ($rotulo === 'Prazos atrasados' && $quantidade > 0)])>{{ $quantidade }}</p>
             </div>
         @endforeach
@@ -22,19 +22,19 @@
     <div class="mb-6 flex flex-wrap items-center gap-3">
         <nav class="flex flex-wrap gap-2" aria-label="Abas">
             @foreach ($abas as $chave => $rotulo)
-                <a href="{{ route('prazos-audiencias.index', ['aba' => $chave]) }}" @class(['rounded-pill px-4 py-2 text-sm', 'bg-acento font-medium text-titulo' => $aba === $chave, 'bg-superficie hover:bg-acento-suave' => $aba !== $chave])>{{ $rotulo }}</a>
+                <a href="{{ route('prazos-audiencias.index', ['aba' => $chave]) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-acento font-medium text-titulo' => $aba === $chave, 'bg-superficie hover:bg-acento-suave' => $aba !== $chave])>{{ $rotulo }}</a>
             @endforeach
         </nav>
         @can('prazos_audiencias.criar')
             <div class="ml-auto flex gap-2">
-                <a href="{{ route('prazos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Novo prazo</a>
-                <a href="{{ route('audiencias.create') }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Nova audiência</a>
+                <a href="{{ route('prazos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Novo prazo</a>
+                <a href="{{ route('audiencias.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Nova audiência</a>
             </div>
         @endcan
     </div>
 
     @error('decisao')
-        <p class="mb-4 rounded-pill bg-red-50 px-4 py-3 text-sm text-red-700">{{ $message }}</p>
+        <p class="mb-4 rounded-pill bg-red-50 px-4 py-3 text-base text-red-700">{{ $message }}</p>
     @enderror
 
     @if ($aba !== 'remarcacoes')
@@ -47,22 +47,22 @@
         >
             <input type="hidden" name="aba" value="{{ $aba }}">
             <div class="min-w-64 flex-1">
-                <label for="q" class="mb-1 block text-sm font-medium">Buscar</label>
+                <label for="q" class="mb-1 block text-base font-medium">Buscar</label>
                 <input id="q" name="q" x-ref="termo" value="{{ $filtros['q'] ?? '' }}" placeholder="{{ $aba === 'prazos' ? 'Descrição, número do processo ou parte' : 'Local, número do processo ou parte' }}" autocomplete="off"
                     @if (filled($filtros['q'] ?? null)) autofocus onfocus="this.setSelectionRange(this.value.length, this.value.length)" @endif
-                    @input.debounce.300ms="enviar()" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto">
+                    @input.debounce.300ms="enviar()" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
             </div>
             <div>
-                <label for="de" class="mb-1 block text-sm font-medium">De</label>
+                <label for="de" class="mb-1 block text-base font-medium">De</label>
                 <input id="de" name="de" type="date" value="{{ $filtros['de'] ?? '' }}" @change="$root.submit()" class="{{ $seletor }}">
             </div>
             <div>
-                <label for="ate" class="mb-1 block text-sm font-medium">Até</label>
+                <label for="ate" class="mb-1 block text-base font-medium">Até</label>
                 <input id="ate" name="ate" type="date" value="{{ $filtros['ate'] ?? '' }}" @change="$root.submit()" class="{{ $seletor }}">
             </div>
             <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" />
             <div>
-                <label for="responsavel" class="mb-1 block text-sm font-medium">Responsável</label>
+                <label for="responsavel" class="mb-1 block text-base font-medium">Responsável</label>
                 <select id="responsavel" name="responsavel" @change="$root.submit()" class="{{ $seletor }}">
                     <option value="">Todos</option>
                     @foreach ($usuarios as $usuario)
@@ -72,7 +72,7 @@
             </div>
             @if ($aba === 'prazos')
                 <div>
-                    <label for="estado" class="mb-1 block text-sm font-medium">Estado</label>
+                    <label for="estado" class="mb-1 block text-base font-medium">Estado</label>
                     <select id="estado" name="estado" @change="$root.submit()" class="{{ $seletor }}">
                         <option value="abertos" @selected(($filtros['estado'] ?? 'abertos') === 'abertos')>Abertos</option>
                         <option value="todos" @selected(($filtros['estado'] ?? '') === 'todos')>Todos</option>
@@ -83,7 +83,7 @@
                 </div>
             @else
                 <div>
-                    <label for="situacao" class="mb-1 block text-sm font-medium">Situação</label>
+                    <label for="situacao" class="mb-1 block text-base font-medium">Situação</label>
                     <select id="situacao" name="situacao" @change="$root.submit()" class="{{ $seletor }}">
                         @foreach ($situacoesAudiencia as $situacao)
                             <option value="{{ $situacao->value }}" @selected(($filtros['situacao'] ?? 'designada') === $situacao->value)>{{ $situacao->rotulo() }}</option>
@@ -92,7 +92,7 @@
                     </select>
                 </div>
             @endif
-            <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold">Buscar</button></noscript>
+            <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
         </form>
     @endif
 
@@ -106,19 +106,19 @@
                     <div class="w-28">
                         <p @class(['font-semibold', 'text-red-700' => $prazo->estaAtrasado() || $venceHoje, 'text-titulo' => ! ($prazo->estaAtrasado() || $venceHoje)])>{{ $prazo->data_fim->format('d/m/Y') }}</p>
                         @if ($prazo->estaAtrasado())
-                            <p class="text-xs font-medium text-red-700">Atrasado</p>
+                            <p class="text-base font-medium text-red-700">Atrasado</p>
                         @elseif ($venceHoje)
-                            <p class="text-xs font-medium text-red-700">Vence hoje</p>
+                            <p class="text-base font-medium text-red-700">Vence hoje</p>
                         @endif
                     </div>
                     <div class="min-w-64 flex-1">
                         <p class="font-medium">{{ $prazo->descricao }}</p>
-                        <p class="text-sm text-texto-secundario">{{ $prazo->processo?->numeroCnjFormatado() ?? 'Processo extrajudicial' }}</p>
+                        <p class="text-base text-texto-secundario">{{ $prazo->processo?->numeroCnjFormatado() ?? 'Processo extrajudicial' }}</p>
                     </div>
-                    <p class="w-40 truncate text-sm">{{ $prazo->responsavel?->name }}</p>
-                    <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $prazo->estado?->nome }}</span>
+                    <p class="w-40 truncate text-base">{{ $prazo->responsavel?->name }}</p>
+                    <span class="rounded-pill bg-areia-clara px-3 py-1 text-base">{{ $prazo->estado?->nome }}</span>
                     @if ($prazo->versao > 1)
-                        <span class="text-xs text-texto-secundario">versão {{ $prazo->versao }}</span>
+                        <span class="text-base text-texto-secundario">versão {{ $prazo->versao }}</span>
                     @endif
                 </a>
             @empty
@@ -132,17 +132,17 @@
                 <a href="{{ route('audiencias.show', $audiencia) }}" class="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
                     <div class="w-36">
                         <p class="font-semibold text-titulo">{{ $audiencia->data_hora->format('d/m/Y') }}</p>
-                        <p class="text-sm text-texto-secundario">{{ $audiencia->data_hora->format('H:i') }} · {{ $audiencia->modalidade->rotulo() }}</p>
+                        <p class="text-base text-texto-secundario">{{ $audiencia->data_hora->format('H:i') }} · {{ $audiencia->modalidade->rotulo() }}</p>
                     </div>
                     <div class="min-w-64 flex-1">
                         <p class="font-medium">{{ $audiencia->tipo->rotulo() }}</p>
-                        <p class="text-sm text-texto-secundario">
+                        <p class="text-base text-texto-secundario">
                             {{ $audiencia->processo ? ($audiencia->processo->numeroCnjFormatado() ?? 'Processo extrajudicial') : 'Caso · '.\Illuminate\Support\Str::limit((string) $audiencia->caso?->descricao, 50) }}
                             {{ $audiencia->local ? ' · '.$audiencia->local : '' }}
                         </p>
                     </div>
-                    <p class="w-40 truncate text-sm">{{ $audiencia->responsaveis->pluck('name')->implode(', ') }}</p>
-                    <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $audiencia->situacao->rotulo() }}</span>
+                    <p class="w-40 truncate text-base">{{ $audiencia->responsaveis->pluck('name')->implode(', ') }}</p>
+                    <span class="rounded-pill bg-areia-clara px-3 py-1 text-base">{{ $audiencia->situacao->rotulo() }}</span>
                     <x-etiquetas-chips :etiquetas="$audiencia->etiquetas" />
                 </a>
             @empty
@@ -162,8 +162,8 @@
                         </a>
                     </p>
                     @include('prazos-audiencias.partes.proposta', ['solicitacao' => $solicitacao, 'ePrazo' => $ePrazo, 'usuarios' => $usuarios])
-                    <p class="text-sm">Motivo: {{ $solicitacao->motivo }}</p>
-                    <p class="mt-1 text-xs text-texto-secundario">Pedido por {{ $solicitacao->solicitante?->name }} em {{ $solicitacao->created_at->format('d/m/Y H:i') }}</p>
+                    <p class="text-base">Motivo: {{ $solicitacao->motivo }}</p>
+                    <p class="mt-1 text-base text-texto-secundario">Pedido por {{ $solicitacao->solicitante?->name }} em {{ $solicitacao->created_at->format('d/m/Y H:i') }}</p>
                     @if ($decide)
                         @include('prazos-audiencias.partes.decidir', ['solicitacao' => $solicitacao])
                     @endif

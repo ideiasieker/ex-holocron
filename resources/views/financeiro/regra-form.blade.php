@@ -1,5 +1,5 @@
 @php
-    $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto';
+    $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto';
     $itens = old('itens', $regra?->itens->map(fn ($item) => [
         'usuario_id' => $item->beneficiario_tipo === \App\Enums\TipoBeneficiario::Usuario ? $item->beneficiario_id : null,
         'contato_id' => $item->beneficiario_tipo === \App\Enums\TipoBeneficiario::Contato ? $item->beneficiario_id : null,
@@ -11,7 +11,7 @@
 
 <x-layouts.app :titulo="$regra ? 'Regra: '.$regra->nome : 'Nova regra de rateio'">
     @if ($errors->any())
-        <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $errors->first() }}</p>
+        <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->first() }}</p>
     @endif
 
     <form method="POST" action="{{ $regra ? route('financeiro.regras.update', $regra) : route('financeiro.regras.store') }}" class="max-w-4xl space-y-4 rounded-card bg-superficie p-6 shadow-suave">
@@ -20,58 +20,58 @@
 
         @unless ($regra)
             <div class="grid gap-4 md:grid-cols-2">
-                <div class="md:col-span-2"><label for="nome" class="mb-1 block text-sm font-medium">Nome</label><input id="nome" name="nome" value="{{ old('nome') }}" required maxlength="255" placeholder="ex.: Criminal padrão" class="{{ $campo }}"></div>
+                <div class="md:col-span-2"><label for="nome" class="mb-1 block text-base font-medium">Nome</label><input id="nome" name="nome" value="{{ old('nome') }}" required maxlength="255" placeholder="ex.: Criminal padrão" class="{{ $campo }}"></div>
                 <div>
-                    <label for="escopo" class="mb-1 block text-sm font-medium">Escopo</label>
+                    <label for="escopo" class="mb-1 block text-base font-medium">Escopo</label>
                     <select id="escopo" name="escopo" class="{{ $campo }}">
                         @foreach (\App\Enums\EscopoRegraRateio::cases() as $escopo)<option value="{{ $escopo->value }}" @selected(old('escopo') === $escopo->value)>{{ $escopo->rotulo() }}</option>@endforeach
                     </select>
                 </div>
                 <div>
-                    <label for="area_id" class="mb-1 block text-sm font-medium">Área (escopo por área)</label>
+                    <label for="area_id" class="mb-1 block text-base font-medium">Área (escopo por área)</label>
                     <select id="area_id" name="area_id" class="{{ $campo }}">
                         <option value="">—</option>
                         @foreach ($areas as $area)<option value="{{ $area->id }}" @selected((int) old('area_id') === $area->id)>{{ $area->nome }}</option>@endforeach
                     </select>
                 </div>
-                <label class="flex items-center gap-2 text-sm md:col-span-2">
+                <label class="flex items-center gap-2 text-base md:col-span-2">
                     <input type="checkbox" name="excluir_salarios" value="1" @checked(old('excluir_salarios', $regra?->excluir_salarios ?? false)) class="size-4 accent-acento-forte">
                     Excluir salários da base de cálculo (lançamentos com categoria marcada como salário)
                 </label>
                 <div>
-                    <label for="caixa_id" class="mb-1 block text-sm font-medium">Caixa (escopo por caixa)</label>
+                    <label for="caixa_id" class="mb-1 block text-base font-medium">Caixa (escopo por caixa)</label>
                     <select id="caixa_id" name="caixa_id" class="{{ $campo }}">
                         <option value="">—</option>
                         @foreach ($caixas ?? [] as $caixa)<option value="{{ $caixa->id }}" @selected((int) old('caixa_id') === $caixa->id)>{{ $caixa->nome }}</option>@endforeach
                     </select>
                 </div>
-                <div><label for="vigencia_inicio" class="mb-1 block text-sm font-medium">Vale a partir de</label><input id="vigencia_inicio" name="vigencia_inicio" type="date" value="{{ old('vigencia_inicio', today()->format('Y-m-d')) }}" required class="{{ $campo }}"></div>
+                <div><label for="vigencia_inicio" class="mb-1 block text-base font-medium">Vale a partir de</label><input id="vigencia_inicio" name="vigencia_inicio" type="date" value="{{ old('vigencia_inicio', today()->format('Y-m-d')) }}" required class="{{ $campo }}"></div>
             </div>
         @else
-            <p class="text-sm text-texto-secundario">Mudar os beneficiários só afeta lançamentos futuros; os já congelados não mudam (D07).</p>
+            <p class="text-base text-texto-secundario">Mudar os beneficiários só afeta lançamentos futuros; os já congelados não mudam (D07).</p>
         @endunless
 
         <fieldset>
-            <legend class="mb-2 text-sm font-medium">Beneficiários (a soma precisa dar 100%)</legend>
+            <legend class="mb-2 text-base font-medium">Beneficiários (a soma precisa dar 100%)</legend>
             <div class="space-y-3">
                 @foreach ($itens as $indice => $item)
                     <div class="grid items-end gap-3 rounded-card bg-superficie shadow-suave p-3 md:grid-cols-[1fr_1fr_7rem_9rem]">
                         <div>
-                            <label for="itens-{{ $indice }}-usuario" class="mb-1 block text-xs">Usuário</label>
+                            <label for="itens-{{ $indice }}-usuario" class="mb-1 block text-base">Usuário</label>
                             <select id="itens-{{ $indice }}-usuario" name="itens[{{ $indice }}][usuario_id]" class="{{ $campo }} bg-superficie">
                                 <option value="">—</option>
                                 @foreach ($usuarios as $usuario)<option value="{{ $usuario->id }}" @selected((int) ($item['usuario_id'] ?? 0) === $usuario->id)>{{ $usuario->name }}</option>@endforeach
                             </select>
                         </div>
                         <x-seletor-contato :nome="'itens['.$indice.'][contato_id]'" rotulo="ou quem indicou (contato)" :contato="filled($item['contato_id'] ?? null) ? \App\Models\Contato::query()->find($item['contato_id']) : null" />
-                        <div><label for="itens-{{ $indice }}-percentual" class="mb-1 block text-xs">%</label><input id="itens-{{ $indice }}-percentual" name="itens[{{ $indice }}][percentual]" value="{{ $item['percentual'] ?? '' }}" inputmode="decimal" placeholder="50" class="{{ $campo }} bg-superficie"></div>
-                        <div><label for="itens-{{ $indice }}-papel" class="mb-1 block text-xs">Papel</label><input id="itens-{{ $indice }}-papel" name="itens[{{ $indice }}][papel]" value="{{ $item['papel'] ?? '' }}" maxlength="40" placeholder="responsável" class="{{ $campo }} bg-superficie"></div>
+                        <div><label for="itens-{{ $indice }}-percentual" class="mb-1 block text-base">%</label><input id="itens-{{ $indice }}-percentual" name="itens[{{ $indice }}][percentual]" value="{{ $item['percentual'] ?? '' }}" inputmode="decimal" placeholder="50" class="{{ $campo }} bg-superficie"></div>
+                        <div><label for="itens-{{ $indice }}-papel" class="mb-1 block text-base">Papel</label><input id="itens-{{ $indice }}-papel" name="itens[{{ $indice }}][papel]" value="{{ $item['papel'] ?? '' }}" maxlength="40" placeholder="responsável" class="{{ $campo }} bg-superficie"></div>
                     </div>
                 @endforeach
             </div>
         </fieldset>
 
-        <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Salvar regra</button>
-        <a href="{{ route('financeiro.honorarios') }}" class="ml-3 text-sm text-acento-forte hover:underline">Cancelar</a>
+        <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Salvar regra</button>
+        <a href="{{ route('financeiro.honorarios') }}" class="ml-3 text-base text-acento-forte hover:underline"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
     </form>
 </x-layouts.app>

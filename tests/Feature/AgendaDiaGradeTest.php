@@ -24,6 +24,6 @@ class AgendaDiaGradeTest extends TestCase
             ->assertSee('>00:00<', false)
             ->assertSee('>23:30<', false)
             ->assertSee('Audiência de teste');
-        $this->assertSame(48, substr_count($resposta->getContent(), 'font-mono text-xs text-texto-secundario'));
+        $this->assertSame(48, substr_count($resposta->getContent(), 'font-mono text-base text-texto-secundario'));
     }
 }

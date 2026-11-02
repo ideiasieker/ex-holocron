@@ -11,6 +11,7 @@ import quadroTarefas from './quadro-tarefas';
 import seletorContato from './seletor-contato';
 import seletorEmpresas from './seletor-empresas';
 import tamanhoFonte from './tamanho-fonte';
+import seletorEtiquetas from './seletor-etiquetas';
 
 window.Alpine = Alpine;
 
@@ -18,6 +19,7 @@ Alpine.plugin(mascara);
 Alpine.data('menuLateral', menuLateral);
 Alpine.data('buscaGlobal', buscaGlobal);
 Alpine.data('tamanhoFonte', tamanhoFonte);
+Alpine.data('seletorEtiquetas', seletorEtiquetas);
 Alpine.data('fichaContato', fichaContato);
 Alpine.data('seletorContato', seletorContato);
 Alpine.data('seletorEmpresas', seletorEmpresas);

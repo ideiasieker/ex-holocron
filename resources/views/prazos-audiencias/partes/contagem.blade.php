@@ -1,7 +1,7 @@
 {{-- Campos da contagem do prazo, no cadastro e na remarcação. Recebe $usuarios, $contagens e $valores (array). --}}
 @php
-    $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto';
-    $rotulo = 'mb-1 block text-sm font-medium';
+    $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto';
+    $rotulo = 'mb-1 block text-base font-medium';
     $prefixo = $prefixo ?? 'prazo';
 @endphp
 
@@ -33,4 +33,4 @@
         @endforeach
     </select>
 </div>
-<p class="text-xs text-texto-secundario sm:col-span-4">Sem o fim, o sistema conta os dias a partir do início (dias úteis pulam fins de semana e feriados cadastrados). O cálculo final é do advogado responsável.</p>
+<p class="text-base text-texto-secundario sm:col-span-4">Sem o fim, o sistema conta os dias a partir do início (dias úteis pulam fins de semana e feriados cadastrados). O cálculo final é do advogado responsável.</p>

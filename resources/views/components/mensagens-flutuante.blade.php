@@ -14,7 +14,7 @@
         class="absolute bottom-16 right-0 flex h-[min(34rem,calc(100vh-8rem))] w-[min(26rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-card bg-superficie shadow-suave ring-1 ring-borda"
     >
         <div class="flex items-center justify-between border-b border-borda px-4 py-3">
-            <p class="text-sm font-semibold text-titulo">Mensagens</p>
+            <p class="text-base font-semibold text-titulo">Mensagens</p>
             <button type="button" @click="aberto = false" class="rounded-pill p-1.5 text-texto-secundario hover:bg-areia-clara hover:text-titulo" aria-label="Fechar mensagens">
                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
             </button>

@@ -2,8 +2,6 @@
 <script>
     (function () {
         var tamanho = Number(localStorage.getItem('holocron.fonte'));
-        if (tamanho > 0) {
-            document.documentElement.style.fontSize = tamanho + 'px';
-        }
+        document.documentElement.style.fontSize = Math.max(16, tamanho || 16) + 'px';
     })();
 </script>

@@ -1,6 +1,6 @@
 @php
-    $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto';
-    $rotulo = 'mb-1 block text-sm font-medium';
+    $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto';
+    $rotulo = 'mb-1 block text-base font-medium';
     $podeEditar = $podeTratar;
     $aberta = $publicacao->situacao === \App\Enums\SituacaoPublicacao::NaoTratada;
     $processo = $publicacao->processo;
@@ -12,36 +12,36 @@
 
 <x-layouts.app titulo="Publicação">
     <div class="mb-6 flex flex-wrap items-center gap-3">
-        <span class="rounded-pill bg-acento-suave px-3 py-1 text-xs font-medium text-acento-forte">{{ $publicacao->situacao->rotulo() }}</span>
-        <span class="rounded-pill bg-superficie px-3 py-1 text-xs">{{ $publicacao->fonte->rotulo() }}</span>
+        <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-acento-forte">{{ $publicacao->situacao->rotulo() }}</span>
+        <span class="rounded-pill bg-superficie px-3 py-1 text-base">{{ $publicacao->fonte->rotulo() }}</span>
         @if ($publicacao->tratada_em)
-            <span class="text-xs text-texto-secundario">em {{ $publicacao->tratada_em->format('d/m/Y H:i') }}</span>
+            <span class="text-base text-texto-secundario">em {{ $publicacao->tratada_em->format('d/m/Y H:i') }}</span>
         @endif
         <x-etiquetas-chips :etiquetas="$publicacao->etiquetas" />
         @can('publicacoes.editar')
             <form method="POST" action="{{ route('publicacoes.etiquetas', $publicacao) }}" class="flex flex-wrap items-end gap-2">
                 @csrf
                 <x-etiquetas em="publicacao" :selecionadas="$publicacao->etiquetas->pluck('id')->all()" />
-                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Salvar etiquetas</button>
+                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Salvar etiquetas</button>
             </form>
         @endcan
-        <a href="{{ route('publicacoes.index') }}" class="ml-auto rounded-pill px-4 py-2 text-sm hover:bg-acento-suave">Voltar à lista</a>
+        <a href="{{ route('publicacoes.index') }}" class="ml-auto rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar à lista</a>
     </div>
 
     <div class="grid gap-6 lg:grid-cols-3">
         {{-- Texto e informações recebidas (D-102) --}}
         <section class="rounded-card bg-superficie p-6 shadow-suave lg:col-span-2">
             <dl class="mb-4 grid gap-4 sm:grid-cols-3">
-                <div><dt class="text-xs text-texto-secundario">Processo</dt><dd class="text-sm">{{ $numero ?: '—' }}</dd></div>
-                <div><dt class="text-xs text-texto-secundario">Tribunal e órgão</dt><dd class="text-sm">{{ collect([$publicacao->tribunal, $publicacao->orgao])->filter()->implode(' · ') }}</dd></div>
-                <div><dt class="text-xs text-texto-secundario">Tipo</dt><dd class="text-sm">{{ $publicacao->tipo_ato ?? '—' }}</dd></div>
-                <div><dt class="text-xs text-texto-secundario">Disponibilização</dt><dd class="text-sm">{{ $publicacao->data_disponibilizacao?->format('d/m/Y') ?? '—' }}</dd></div>
-                <div><dt class="text-xs text-texto-secundario">Publicação</dt><dd class="text-sm">{{ $publicacao->data_publicacao?->format('d/m/Y') ?? '—' }}</dd></div>
-                <div><dt class="text-xs text-texto-secundario">Recebida em</dt><dd class="text-sm">{{ $publicacao->coletado_em->format('d/m/Y H:i') }}</dd></div>
-                <div class="sm:col-span-3"><dt class="text-xs text-texto-secundario">Encontrada pela OAB</dt><dd class="text-sm">{{ $publicacao->oabs->map(fn ($oab) => $oab->nomeExibido().' · '.$oab->inscricao())->implode('; ') ?: '—' }}</dd></div>
+                <div><dt class="text-base text-texto-secundario">Processo</dt><dd class="text-base">{{ $numero ?: '—' }}</dd></div>
+                <div><dt class="text-base text-texto-secundario">Tribunal e órgão</dt><dd class="text-base">{{ collect([$publicacao->tribunal, $publicacao->orgao])->filter()->implode(' · ') }}</dd></div>
+                <div><dt class="text-base text-texto-secundario">Tipo</dt><dd class="text-base">{{ $publicacao->tipo_ato ?? '—' }}</dd></div>
+                <div><dt class="text-base text-texto-secundario">Disponibilização</dt><dd class="text-base">{{ $publicacao->data_disponibilizacao?->format('d/m/Y') ?? '—' }}</dd></div>
+                <div><dt class="text-base text-texto-secundario">Publicação</dt><dd class="text-base">{{ $publicacao->data_publicacao?->format('d/m/Y') ?? '—' }}</dd></div>
+                <div><dt class="text-base text-texto-secundario">Recebida em</dt><dd class="text-base">{{ $publicacao->coletado_em->format('d/m/Y H:i') }}</dd></div>
+                <div class="sm:col-span-3"><dt class="text-base text-texto-secundario">Encontrada pela OAB</dt><dd class="text-base">{{ $publicacao->oabs->map(fn ($oab) => $oab->nomeExibido().' · '.$oab->inscricao())->implode('; ') ?: '—' }}</dd></div>
             </dl>
             {{-- HTML da publicação, limpo pelo sanitizador (só tags de formatação e tabelas). --}}
-            <div class="text-sm leading-relaxed [&_p]:mb-2 [&_table]:my-2 [&_table]:w-full [&_td]:border-t [&_td]:border-borda [&_td]:px-2 [&_td]:py-1 [&_th]:px-2 [&_th]:py-1 [&_th]:text-left">{!! \App\Support\ConteudoPublicacao::limpar($publicacao->conteudo) !!}</div>
+            <div class="text-base leading-relaxed [&_p]:mb-2 [&_table]:my-2 [&_table]:w-full [&_td]:border-t [&_td]:border-borda [&_td]:px-2 [&_td]:py-1 [&_th]:px-2 [&_th]:py-1 [&_th]:text-left">{!! \App\Support\ConteudoPublicacao::limpar($publicacao->conteudo) !!}</div>
         </section>
 
         {{-- Processo: tratar exige o vínculo (D-105a) --}}
@@ -49,16 +49,16 @@
             <h2 class="mb-4 font-semibold text-titulo">Processo</h2>
             @if ($processo && ! $veProcesso)
                 {{-- Processo restrito: a publicação aparece, o processo não (D54, D-66). --}}
-                <p class="text-sm">{{ $processo->numeroCnjFormatado() ?? 'Processo extrajudicial' }}</p>
-                <p class="text-sm text-texto-secundario">Processo de acesso restrito.{{ $podeTratar ? ' Você recebe a OAB desta publicação e pode tratá-la.' : ' Trata quem vê o processo ou recebe a OAB da publicação.' }}</p>
+                <p class="text-base">{{ $processo->numeroCnjFormatado() ?? 'Processo extrajudicial' }}</p>
+                <p class="text-base text-texto-secundario">Processo de acesso restrito.{{ $podeTratar ? ' Você recebe a OAB desta publicação e pode tratá-la.' : ' Trata quem vê o processo ou recebe a OAB da publicação.' }}</p>
             @elseif ($processo)
                 <a href="{{ route('processos.show', $processo) }}" class="font-medium text-acento-forte hover:underline">{{ $processo->numeroCnjFormatado() ?? 'Processo extrajudicial' }}</a>
-                <p class="text-sm text-texto-secundario">{{ $processo->contatos->pluck('nome')->implode(', ') }}</p>
+                <p class="text-base text-texto-secundario">{{ $processo->contatos->pluck('nome')->implode(', ') }}</p>
                 @if ($publicacao->prazo)
-                    <p class="mt-3 text-sm">Prazo gerado: {{ $publicacao->prazo->descricao }}, até {{ $publicacao->prazo->data_fim->format('d/m/Y') }}.</p>
+                    <p class="mt-3 text-base">Prazo gerado: {{ $publicacao->prazo->descricao }}, até {{ $publicacao->prazo->data_fim->format('d/m/Y') }}.</p>
                 @endif
             @else
-                <p class="mb-4 text-sm text-texto-secundario">Sem processo. A publicação fica não tratada até o vínculo.</p>
+                <p class="mb-4 text-base text-texto-secundario">Sem processo. A publicação fica não tratada até o vínculo.</p>
             @endif
 
             @if ($podeEditar && $aberta)
@@ -66,21 +66,21 @@
                     <form method="POST" action="{{ route('publicacoes.vincular', $publicacao) }}" class="mb-4 rounded-card bg-superficie shadow-suave p-4">
                         @csrf
                         <input type="hidden" name="processo_id" value="{{ $sugerido->id }}">
-                        <p class="mb-2 text-sm">O processo {{ $sugerido->numeroCnjFormatado() }} já está cadastrado. Vincular?</p>
-                        <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Vincular a este processo</button>
+                        <p class="mb-2 text-base">O processo {{ $sugerido->numeroCnjFormatado() }} já está cadastrado. Vincular?</p>
+                        <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="vincular" pequeno class="inline align-[-0.15em]" /> Vincular a este processo</button>
                     </form>
                 @endif
 
                 <details @if ($errors->vinculo->any() || ! $processo) open @endif>
-                    <summary class="cursor-pointer text-sm text-acento-forte">{{ $processo ? 'Trocar o processo' : 'Escolher o processo' }}</summary>
+                    <summary class="cursor-pointer text-base text-acento-forte">{{ $processo ? 'Trocar o processo' : 'Escolher o processo' }}</summary>
                     <form method="POST" action="{{ route('publicacoes.vincular', $publicacao) }}" class="mt-3">
                         @csrf
                         <x-seletor-contato nome="processo_id" rotulo="Processo" :url="route('processos.buscar')" vazio="Nenhum processo encontrado." />
-                        @error('processo_id', 'vinculo') <p class="-mt-3 mb-2 text-sm text-red-700">{{ $message }}</p> @enderror
-                        <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Vincular</button>
+                        @error('processo_id', 'vinculo') <p class="-mt-3 mb-2 text-base text-red-700">{{ $message }}</p> @enderror
+                        <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="vincular" pequeno class="inline align-[-0.15em]" /> Vincular</button>
                     </form>
                     @can('processos.criar')
-                        <p class="mt-2 text-xs text-texto-secundario">Processo não cadastrado? <a href="{{ route('processos.create') }}" target="_blank" rel="noopener" class="text-acento-forte hover:underline">Cadastre</a> em outra aba e busque de novo.</p>
+                        <p class="mt-2 text-base text-texto-secundario">Processo não cadastrado? <a href="{{ route('processos.create') }}" target="_blank" rel="noopener" class="text-acento-forte hover:underline">Cadastre</a> em outra aba e busque de novo.</p>
                     @endcan
                 </details>
             @endif
@@ -90,7 +90,7 @@
     {{-- Tratamento (D-105): ações opcionais, ao menos uma ou a confirmação. --}}
     @if ($podeEditar && $aberta)
         @if ($errors->tratamento->any())
-            <div class="mt-6 rounded-card bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+            <div class="mt-6 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">
                 <ul class="list-inside list-disc">
                     @foreach ($errors->tratamento->all() as $erro)
                         <li>{{ $erro }}</li>
@@ -156,7 +156,7 @@
                             <label for="prazo-fim" class="{{ $rotulo }}">Fim (opcional)</label>
                             <input id="prazo-fim" name="prazo[data_fim]" type="date" value="{{ old('prazo.data_fim') }}" class="{{ $campo }}">
                         </div>
-                        <p class="text-xs text-texto-secundario sm:col-span-3">Sem o fim, o sistema conta os dias a partir do início (dias úteis pulam fins de semana e feriados cadastrados). O cálculo final é do advogado responsável.</p>
+                        <p class="text-base text-texto-secundario sm:col-span-3">Sem o fim, o sistema conta os dias a partir do início (dias úteis pulam fins de semana e feriados cadastrados). O cálculo final é do advogado responsável.</p>
                     </div>
                 </section>
 
@@ -179,7 +179,7 @@
                             <legend class="{{ $rotulo }}">Responsáveis</legend>
                             <div class="grid gap-1 sm:grid-cols-3">
                                 @foreach ($usuarios as $usuario)
-                                    <label class="flex items-center gap-2 text-sm">
+                                    <label class="flex items-center gap-2 text-base">
                                         <input type="checkbox" name="tarefa[responsaveis][]" value="{{ $usuario->id }}" @checked(in_array($usuario->id, $marcados('tarefa.responsaveis'), true)) class="accent-acento-forte">
                                         {{ $usuario->name }}
                                     </label>
@@ -228,7 +228,7 @@
                             <legend class="{{ $rotulo }}">Responsáveis</legend>
                             <div class="grid gap-1 sm:grid-cols-3">
                                 @foreach ($usuarios as $usuario)
-                                    <label class="flex items-center gap-2 text-sm">
+                                    <label class="flex items-center gap-2 text-base">
                                         <input type="checkbox" name="audiencia[responsaveis][]" value="{{ $usuario->id }}" @checked(in_array($usuario->id, $marcados('audiencia.responsaveis'), true)) class="accent-acento-forte">
                                         {{ $usuario->name }}
                                     </label>
@@ -239,30 +239,30 @@
                 </section>
 
                 <section class="space-y-2 rounded-card bg-superficie p-6 shadow-suave">
-                    <label class="flex items-center gap-2 text-sm">
+                    <label class="flex items-center gap-2 text-base">
                         <input type="hidden" name="historico" value="0">
                         <input type="checkbox" name="historico" value="1" @checked(old('historico')) class="accent-acento-forte">
                         Registrar o texto no histórico (andamentos) do processo
                     </label>
-                    <label class="flex items-center gap-2 text-sm">
+                    <label class="flex items-center gap-2 text-base">
                         <input type="hidden" name="sem_acao" value="0">
                         <input type="checkbox" name="sem_acao" value="1" @checked(old('sem_acao')) class="accent-acento-forte">
                         Li a publicação e ela não pede nenhuma ação
                     </label>
-                    <p class="text-xs text-texto-secundario">Eventos da Agenda entram com o bloco C.</p>
+                    <p class="text-base text-texto-secundario">Eventos da Agenda entram com o bloco C.</p>
                 </section>
 
-                <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Marcar como tratada</button>
+                <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Marcar como tratada</button>
             </form>
         @endif
 
         {{-- Descarte: sem motivo e sem volta (D-108). --}}
         <details class="mt-6">
-            <summary class="cursor-pointer text-sm text-red-700">Descartar publicação</summary>
+            <summary class="cursor-pointer text-base text-red-700">Descartar publicação</summary>
             <form method="POST" action="{{ route('publicacoes.descartar', $publicacao) }}" class="mt-3 rounded-card bg-superficie p-4 shadow-suave">
                 @csrf
-                <p class="mb-3 text-sm">O descarte não pode ser desfeito. A publicação continua na lista, com a situação Descartada.</p>
-                <button type="submit" class="rounded-pill bg-red-700 px-4 py-2 text-sm font-semibold text-superficie hover:bg-red-800">Descartar</button>
+                <p class="mb-3 text-base">O descarte não pode ser desfeito. A publicação continua na lista, com a situação Descartada.</p>
+                <button type="submit" class="rounded-pill bg-red-700 px-4 py-2 text-base font-semibold text-superficie hover:bg-red-800">Descartar</button>
             </form>
         </details>
     @endif

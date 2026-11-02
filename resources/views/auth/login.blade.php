@@ -8,7 +8,7 @@
         <x-botao>Entrar</x-botao>
     </form>
 
-    <p class="mt-6 text-center text-sm">
+    <p class="mt-6 text-center text-base">
         <a href="{{ route('password.request') }}" class="text-acento-forte hover:underline">Esqueci a senha</a>
     </p>
 </x-layouts.convidado>

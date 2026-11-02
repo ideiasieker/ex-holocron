@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <title>{{ $titulo }}</title>
     <style>
-        body { font-family: DejaVu Sans, Arial, sans-serif; font-size: 11px; color: #222; margin: 0; }
+        body { font-family: DejaVu Sans, Arial, sans-serif; font-size: 16px; color: #222; margin: 0; }
         h1 { font-size: 16px; margin: 0 0 4px; }
         p.periodo { margin: 0 0 12px; color: #555; }
         table { width: 100%; border-collapse: collapse; }

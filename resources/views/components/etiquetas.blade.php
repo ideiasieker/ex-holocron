@@ -1,28 +1,65 @@
-{{-- Etiquetas do registro: escolhidas por clique entre as cadastradas. Novas etiquetas são criadas em Configurações. --}}
-{{-- $em: "processo", "tarefa", "evento"... Só mostra as etiquetas que podem ser usadas nesse tipo de registro. --}}
+{{-- Seletor de etiquetas: botão abre a lista; clicar numa etiqueta aplica ou retira. Novas etiquetas são criadas em Configurações. --}}
+{{-- $em: "processo", "evento"... Só mostra as etiquetas que podem ser usadas nesse tipo de registro. --}}
 @props(['selecionadas' => [], 'em' => null])
 
 @php
     $marcadas = array_map('intval', (array) old('etiquetas', $selecionadas));
     $todas = \App\Models\Etiqueta::ativas(\App\Enums\MostrarEtiquetaEm::tryFrom((string) $em));
+    $opcoes = $todas->map(fn (\App\Models\Etiqueta $etiqueta): array => [
+        'id' => $etiqueta->id,
+        'nome' => $etiqueta->nome,
+        'cor' => $etiqueta->cor ?: \App\Models\Etiqueta::COR_PADRAO,
+        'texto' => $etiqueta->corDoTexto(),
+    ])->values();
+    $iniciais = $opcoes->filter(fn (array $opcao): bool => in_array($opcao['id'], $marcadas, true))->values();
 @endphp
 
-<fieldset class="mb-4">
-    <legend class="mb-1 block text-sm font-medium">Etiquetas</legend>
-    @if ($todas->isNotEmpty())
-        <div class="mb-2 flex flex-wrap gap-2">
-            @foreach ($todas as $etiqueta)
-                <label class="flex cursor-pointer items-center gap-1.5 rounded-pill bg-areia-clara px-3 py-1 text-xs has-[:checked]:bg-(--cor) has-[:checked]:font-medium has-[:checked]:text-(--cor-texto)"
-                    style="--cor: {{ $etiqueta->cor ?: \App\Models\Etiqueta::COR_PADRAO }}; --cor-texto: {{ $etiqueta->corDoTexto() }}">
-                    <input type="checkbox" name="etiquetas[]" value="{{ $etiqueta->id }}" @checked(in_array($etiqueta->id, $marcadas, true)) class="peer sr-only">
-                    <span class="size-2.5 rounded-full bg-(--cor) peer-checked:hidden" aria-hidden="true"></span>
-                    {{ $etiqueta->nome }}
-                </label>
-            @endforeach
+<div class="mb-4" x-data="seletorEtiquetas(@js($opcoes), @js($iniciais))" @click.outside="aberto = false" @keydown.escape.window="aberto = false">
+    <p class="mb-1 block text-base font-medium">Etiquetas</p>
+
+    <div class="flex flex-wrap items-center gap-2">
+        <button type="button" @click="aberto = ! aberto" :aria-expanded="aberto" class="inline-flex items-center gap-2 rounded-pill bg-areia-clara px-4 py-2 text-base font-medium text-titulo hover:bg-acento-suave">
+            <x-icone nome="etiqueta" pequeno />
+            Etiquetas
+        </button>
+
+        <template x-for="etiqueta in selecionadas" :key="etiqueta.id">
+            <span class="inline-flex items-center gap-1 rounded-pill py-1 pl-3 pr-1 text-base font-medium" :style="`background-color: ${etiqueta.cor}; color: ${etiqueta.texto}`">
+                <span x-text="etiqueta.nome"></span>
+                <button type="button" @click="retirar(etiqueta.id)" class="rounded-pill p-0.5 hover:opacity-80" :aria-label="`Retirar a etiqueta ${etiqueta.nome}`" title="Retirar">
+                    <x-icone nome="cancelar" pequeno />
+                </button>
+            </span>
+        </template>
+
+        <template x-for="etiqueta in selecionadas" :key="'campo-' + etiqueta.id">
+            <input type="hidden" name="etiquetas[]" :value="etiqueta.id">
+        </template>
+    </div>
+
+    <div x-cloak x-show="aberto" x-transition.opacity class="relative z-20">
+        <div class="absolute left-0 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-card bg-superficie p-2 shadow-suave ring-1 ring-borda">
+            @if ($opcoes->isEmpty())
+                <p class="px-3 py-2 text-base text-texto-secundario">Nenhuma etiqueta cadastrada para este registro. Cadastre em Configurações › Sistema › Etiquetas.</p>
+            @else
+                <ul class="max-h-72 space-y-1 overflow-y-auto">
+                    <template x-for="opcao in opcoes" :key="opcao.id">
+                        <li>
+                            <button type="button" @click="alternar(opcao)" class="flex w-full items-center gap-3 rounded-pill px-3 py-2 text-left text-base hover:bg-areia-clara" :aria-pressed="marcada(opcao.id)">
+                                <span class="size-3 shrink-0 rounded-full" :style="`background-color: ${opcao.cor}`" aria-hidden="true"></span>
+                                <span class="flex-1" :class="marcada(opcao.id) && 'font-medium text-titulo'" x-text="opcao.nome"></span>
+                                <span x-show="marcada(opcao.id)" class="text-acento-forte" aria-hidden="true">✓</span>
+                            </button>
+                        </li>
+                    </template>
+                </ul>
+                <div class="mt-2 flex items-center justify-between border-t border-borda px-3 pt-2 text-base">
+                    <span class="text-texto-secundario" x-text="selecionadas.length + ' aplicada(s)'"></span>
+                    <button type="button" @click="retirarTodas()" x-show="selecionadas.length > 0" class="text-acento-forte hover:underline">Retirar todas</button>
+                </div>
+            @endif
         </div>
-    @endif
-    @if ($todas->isEmpty())
-        <p class="text-sm text-texto-secundario">Nenhuma etiqueta cadastrada para este registro. Cadastre em Configurações › Sistema › Etiquetas.</p>
-    @endif
-    @error('etiquetas') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
-</fieldset>
+    </div>
+
+    @error('etiquetas') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
+</div>

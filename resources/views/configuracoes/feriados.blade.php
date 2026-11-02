@@ -1,10 +1,10 @@
-@php $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto'; @endphp
+@php $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto'; @endphp
 
 <x-layouts.app titulo="Feriados e dias sem expediente">
     @include('configuracoes.partials.abas-sistema')
 
     @if ($errors->any())
-        <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $errors->first() }}</p>
+        <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->first() }}</p>
     @endif
 
     <div class="grid gap-6 lg:grid-cols-[1fr_22rem]">
@@ -14,13 +14,13 @@
                 <h2 class="font-semibold text-titulo">{{ $ano }}</h2>
                 <a href="{{ route('configuracoes.feriados', ['ano' => $ano + 1]) }}" class="rounded-pill px-2 hover:bg-acento-suave" aria-label="Próximo ano">›</a>
             </div>
-            <ul class="space-y-1 text-sm">
+            <ul class="space-y-1 text-base">
                 @forelse ($feriados as $feriado)
                     <li class="flex flex-wrap items-center gap-3 rounded-pill px-3 py-1 hover:bg-areia-clara">
                         <span class="w-24 text-texto-secundario">{{ $feriado->data->format('d/m/Y') }}</span>
                         <span class="flex-1">{{ $feriado->descricao }}</span>
-                        <span class="text-xs text-texto-secundario">{{ $feriado->tipo->rotulo() }} · {{ $feriado->abrangencia->rotulo() }}{{ $feriado->uf ? ' '.$feriado->uf : '' }}{{ $feriado->municipio ? ' · '.$feriado->municipio : '' }}{{ $feriado->tribunal ? ' · '.$feriado->tribunal : '' }}</span>
-                        <form method="POST" action="{{ route('configuracoes.feriados.excluir', $feriado) }}" onsubmit="return confirm('Remover este dia?')">@csrf @method('DELETE')<button class="text-xs text-red-700 hover:underline">Remover</button></form>
+                        <span class="text-base text-texto-secundario">{{ $feriado->tipo->rotulo() }} · {{ $feriado->abrangencia->rotulo() }}{{ $feriado->uf ? ' '.$feriado->uf : '' }}{{ $feriado->municipio ? ' · '.$feriado->municipio : '' }}{{ $feriado->tribunal ? ' · '.$feriado->tribunal : '' }}</span>
+                        <form method="POST" action="{{ route('configuracoes.feriados.excluir', $feriado) }}" onsubmit="return confirm('Remover este dia?')">@csrf @method('DELETE')<button class="text-base text-red-700 hover:underline"><x-icone nome="excluir" pequeno class="inline align-[-0.15em]" /> Remover</button></form>
                     </li>
                 @empty
                     <li class="text-texto-suave">Nenhum dia cadastrado em {{ $ano }}.</li>
@@ -39,7 +39,7 @@
             <input name="municipio" maxlength="120" placeholder="Município" aria-label="Município" x-show="abrangencia === 'municipal'" class="{{ $campo }}">
             <input name="tribunal" maxlength="60" placeholder="Tribunal (ex.: TJSP)" aria-label="Tribunal" x-show="abrangencia === 'tribunal'" class="{{ $campo }}">
             <input name="ato_normativo" maxlength="255" placeholder="Ato normativo (opcional)" aria-label="Ato normativo" class="{{ $campo }}">
-            <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Cadastrar</button>
+            <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="salvar" pequeno class="inline align-[-0.15em]" /> Cadastrar</button>
         </form>
     </div>
 </x-layouts.app>

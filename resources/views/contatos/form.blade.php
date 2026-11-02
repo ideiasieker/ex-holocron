@@ -1,7 +1,7 @@
 @php
     $editando = $contato->exists;
-    $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto';
-    $rotulo = 'mb-1 block text-sm font-medium';
+    $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto';
+    $rotulo = 'mb-1 block text-base font-medium';
 
     $listaInicial = function (string $lista, array $campos) use ($contato): array {
         if (old($lista) !== null) {
@@ -40,7 +40,7 @@
 
 <x-layouts.app :titulo="$editando ? 'Editar contato' : 'Novo contato'">
     @if ($errors->any())
-        <div class="mb-6 rounded-card bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+        <div class="mb-6 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">
             <p class="font-medium">Confira os campos:</p>
             <ul class="mt-1 list-inside list-disc">
                 @foreach ($errors->all() as $erro)
@@ -73,7 +73,7 @@
                     type="button"
                     @click="aba = '{{ $chave }}'"
                     :class="aba === '{{ $chave }}' ? 'bg-acento font-medium text-titulo' : 'bg-superficie text-texto hover:bg-acento-suave'"
-                    class="rounded-pill px-4 py-2 text-sm"
+                    class="rounded-pill px-4 py-2 text-base"
                 >{{ $titulo }}</button>
             @endforeach
         </nav>
@@ -84,7 +84,7 @@
                 <div class="grid gap-x-6 md:grid-cols-2">
                     <div class="mb-4">
                         <span class="{{ $rotulo }}">Tipo</span>
-                        <div class="flex gap-4 py-2 text-sm">
+                        <div class="flex gap-4 py-2 text-base">
                             @foreach (\App\Enums\TipoPessoa::cases() as $tipo)
                                 <label class="flex items-center gap-2">
                                     <input type="radio" name="tipo_pessoa" value="{{ $tipo->value }}" x-model="tipo" class="accent-acento-texto">
@@ -97,15 +97,15 @@
                     <div class="mb-4">
                         <label for="cpf_cnpj" class="{{ $rotulo }}" x-text="pessoaFisica ? 'CPF' : 'CNPJ'">CPF</label>
                         <input id="cpf_cnpj" name="cpf_cnpj" value="{{ $valor('cpf_cnpj') }}" x-mascara="cpf-cnpj" :data-tipo="tipo" inputmode="numeric" class="{{ $campo }}">
-                        <p class="mt-1 text-xs text-texto-secundario">Não é obrigatório, mas não pode repetir. Sem ele, os administradores recebem um aviso para completar.</p>
-                        @error('cpf_cnpj') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                        <p class="mt-1 text-base text-texto-secundario">Não é obrigatório, mas não pode repetir. Sem ele, os administradores recebem um aviso para completar.</p>
+                        @error('cpf_cnpj') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
                     </div>
 
                     <div class="mb-4 md:col-span-2">
                         <label for="nome" class="{{ $rotulo }}" x-text="pessoaFisica ? 'Nome completo' : 'Razão social'">Nome</label>
                         <input id="nome" name="nome" required maxlength="255" value="{{ $valor('nome') }}" class="{{ $campo }}">
-                        <p class="mt-1 text-xs text-texto-secundario" x-text="pessoaFisica ? 'Gravado com iniciais maiúsculas (ex.: João da Silva).' : 'Gravado exatamente como digitado.'"></p>
-                        @error('nome') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                        <p class="mt-1 text-base text-texto-secundario" x-text="pessoaFisica ? 'Gravado com iniciais maiúsculas (ex.: João da Silva).' : 'Gravado exatamente como digitado.'"></p>
+                        @error('nome') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
                     </div>
 
                     <div class="mb-4" x-show="! pessoaFisica">
@@ -157,7 +157,7 @@
                     <div class="mb-4">
                         <label for="codigo_pasta" class="{{ $rotulo }}">Código da pasta</label>
                         <input id="codigo_pasta" name="codigo_pasta" maxlength="30" value="{{ $valor('codigo_pasta') }}" placeholder="Ex.: CR001" class="{{ $campo }}">
-                        <p class="mt-1 text-xs text-texto-secundario">Código da pasta do cliente no OneDrive, quando houver.</p>
+                        <p class="mt-1 text-base text-texto-secundario">Código da pasta do cliente no OneDrive, quando houver.</p>
                     </div>
                 </div>
             </section>
@@ -177,20 +177,20 @@
                             <label class="{{ $rotulo }}" :for="`telefone-descricao-${indice}`">Descrição</label>
                             <input :id="`telefone-descricao-${indice}`" :name="`telefones[${indice}][descricao]`" x-model="telefone.descricao" maxlength="40" placeholder="Ex.: pessoal, trabalho" class="{{ $campo }}">
                         </div>
-                        <label class="flex items-center gap-2 pb-2 text-sm">
+                        <label class="flex items-center gap-2 pb-2 text-base">
                             <input type="hidden" :name="`telefones[${indice}][whatsapp]`" :value="telefone.whatsapp ? 1 : 0">
                             <input type="checkbox" x-model="telefone.whatsapp" class="size-4 accent-acento-texto"> WhatsApp
                         </label>
-                        <label class="flex items-center gap-2 pb-2 text-sm">
+                        <label class="flex items-center gap-2 pb-2 text-base">
                             <input type="hidden" :name="`telefones[${indice}][principal]`" :value="telefone.principal ? 1 : 0">
                             <input type="radio" :checked="telefone.principal" @change="marcarPrincipal('telefones', indice)" class="accent-acento-texto"> Principal
                         </label>
-                        <button type="button" class="rounded-pill px-3 py-2 text-sm text-red-700 hover:bg-red-50" @click="remover('telefones', indice)">Remover</button>
+                        <button type="button" class="rounded-pill px-3 py-2 text-base text-red-700 hover:bg-red-50" @click="remover('telefones', indice)"><x-icone nome="excluir" pequeno class="inline align-[-0.15em]" /> Remover</button>
                     </div>
                 </template>
-                @error('telefones.*') <p class="mb-2 text-sm text-red-700">{{ $message }}</p> @enderror
+                @error('telefones.*') <p class="mb-2 text-base text-red-700">{{ $message }}</p> @enderror
 
-                <button type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-sm text-acento-forte hover:bg-acento-suave" @click="incluir('telefones')">Incluir telefone</button>
+                <button type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-base text-acento-forte hover:bg-acento-suave" @click="incluir('telefones')">Incluir telefone</button>
             </section>
 
             {{-- E-mails --}}
@@ -208,16 +208,16 @@
                             <label class="{{ $rotulo }}" :for="`email-descricao-${indice}`">Descrição</label>
                             <input :id="`email-descricao-${indice}`" :name="`emails[${indice}][descricao]`" x-model="email.descricao" maxlength="40" class="{{ $campo }}">
                         </div>
-                        <label class="flex items-center gap-2 pb-2 text-sm">
+                        <label class="flex items-center gap-2 pb-2 text-base">
                             <input type="hidden" :name="`emails[${indice}][principal]`" :value="email.principal ? 1 : 0">
                             <input type="radio" :checked="email.principal" @change="marcarPrincipal('emails', indice)" class="accent-acento-texto"> Principal
                         </label>
-                        <button type="button" class="rounded-pill px-3 py-2 text-sm text-red-700 hover:bg-red-50" @click="remover('emails', indice)">Remover</button>
+                        <button type="button" class="rounded-pill px-3 py-2 text-base text-red-700 hover:bg-red-50" @click="remover('emails', indice)"><x-icone nome="excluir" pequeno class="inline align-[-0.15em]" /> Remover</button>
                     </div>
                 </template>
-                @error('emails.*') <p class="mb-2 text-sm text-red-700">{{ $message }}</p> @enderror
+                @error('emails.*') <p class="mb-2 text-base text-red-700">{{ $message }}</p> @enderror
 
-                <button type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-sm text-acento-forte hover:bg-acento-suave" @click="incluir('emails')">Incluir e-mail</button>
+                <button type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-base text-acento-forte hover:bg-acento-suave" @click="incluir('emails')">Incluir e-mail</button>
             </section>
 
             {{-- Endereços --}}
@@ -231,7 +231,7 @@
                             <div class="md:col-span-1">
                                 <label class="{{ $rotulo }}" :for="`cep-${indice}`">CEP</label>
                                 <input :id="`cep-${indice}`" :name="`enderecos[${indice}][cep]`" x-model="endereco.cep" x-mascara="cep" @input.debounce.300ms="buscarCep(indice)" inputmode="numeric" class="{{ $campo }} bg-superficie">
-                                <p x-show="buscandoCep === indice" class="mt-1 text-xs text-texto-suave">buscando…</p>
+                                <p x-show="buscandoCep === indice" class="mt-1 text-base text-texto-suave">buscando…</p>
                             </div>
                             <div class="md:col-span-4">
                                 <label class="{{ $rotulo }}" :for="`logradouro-${indice}`">Logradouro</label>
@@ -262,26 +262,26 @@
                                 <input :id="`endereco-descricao-${indice}`" :name="`enderecos[${indice}][descricao]`" x-model="endereco.descricao" maxlength="40" placeholder="Ex.: residencial, comercial" class="{{ $campo }} bg-superficie">
                             </div>
                             <div class="flex items-end gap-3 md:col-span-3">
-                                <label class="flex items-center gap-2 pb-2 text-sm">
+                                <label class="flex items-center gap-2 pb-2 text-base">
                                     <input type="hidden" :name="`enderecos[${indice}][principal]`" :value="endereco.principal ? 1 : 0">
                                     <input type="radio" :checked="endereco.principal" @change="marcarPrincipal('enderecos', indice)" class="accent-acento-texto"> Principal
                                 </label>
-                                <button type="button" class="rounded-pill px-3 py-2 text-sm text-red-700 hover:bg-red-50" @click="remover('enderecos', indice)">Remover</button>
+                                <button type="button" class="rounded-pill px-3 py-2 text-base text-red-700 hover:bg-red-50" @click="remover('enderecos', indice)"><x-icone nome="excluir" pequeno class="inline align-[-0.15em]" /> Remover</button>
                             </div>
                         </div>
-                        <p x-show="erroCep[indice]" x-text="erroCep[indice]" class="mt-2 text-sm text-red-700"></p>
+                        <p x-show="erroCep[indice]" x-text="erroCep[indice]" class="mt-2 text-base text-red-700"></p>
                     </div>
                 </template>
-                @error('enderecos.*') <p class="mb-2 text-sm text-red-700">{{ $message }}</p> @enderror
+                @error('enderecos.*') <p class="mb-2 text-base text-red-700">{{ $message }}</p> @enderror
 
-                <button type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-sm text-acento-forte hover:bg-acento-suave" @click="incluir('enderecos')">Incluir endereço</button>
+                <button type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-base text-acento-forte hover:bg-acento-suave" @click="incluir('enderecos')">Incluir endereço</button>
             </section>
 
             <section class="rounded-card bg-superficie p-6 shadow-suave">
                 <label for="observacoes" class="{{ $rotulo }}">Observações</label>
-                <textarea id="observacoes" name="observacoes" rows="3" maxlength="5000" class="block w-full rounded-card bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto">{{ $valor('observacoes') }}</textarea>
+                <textarea id="observacoes" name="observacoes" rows="3" maxlength="5000" class="block w-full rounded-card bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">{{ $valor('observacoes') }}</textarea>
 
-                <label class="mt-4 flex items-center gap-2 text-sm">
+                <label class="mt-4 flex items-center gap-2 text-base">
                     <input type="hidden" name="ativo" value="0">
                     <input type="checkbox" name="ativo" value="1" @checked((bool) $valor('ativo', $contato->ativo ?? true)) class="size-4 accent-acento-texto">
                     Ativo
@@ -356,20 +356,20 @@
                     <div class="mb-4 md:col-span-2">
                         <label for="chave_pix" class="{{ $rotulo }}">Chave Pix</label>
                         <input id="chave_pix" name="chave_pix" maxlength="100" value="{{ $valor('chave_pix') }}" class="{{ $campo }}">
-                        @error('chave_pix') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                        @error('chave_pix') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
                     </div>
                 </div>
             </section>
 
             <section class="rounded-card bg-superficie p-6 shadow-suave" x-show="pessoaFisica">
                 <h2 class="mb-1 font-semibold text-titulo">Óbito</h2>
-                <p class="mb-4 text-sm text-texto-secundario">O contato continua nos registros. Ao informar a data, os responsáveis pelos casos, processos e tarefas ligados a ele são avisados.</p>
+                <p class="mb-4 text-base text-texto-secundario">O contato continua nos registros. Ao informar a data, os responsáveis pelos casos, processos e tarefas ligados a ele são avisados.</p>
 
                 <div class="grid gap-x-6 md:grid-cols-3">
                     <div class="mb-4">
                         <label for="data_obito" class="{{ $rotulo }}">Data do óbito</label>
                         <input type="date" id="data_obito" name="data_obito" value="{{ $data('data_obito') }}" @input="falecido = $event.target.value !== ''" class="{{ $campo }}">
-                        @error('data_obito') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                        @error('data_obito') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
                     </div>
 
                     <div class="md:col-span-2" x-show="falecido">
@@ -378,7 +378,7 @@
                         <div class="mb-4">
                             <label for="responsavel_espolio_nome" class="{{ $rotulo }}">Ou cadastre um novo contato como responsável</label>
                             <input id="responsavel_espolio_nome" name="responsavel_espolio_nome" maxlength="255" value="{{ old('responsavel_espolio_nome') }}" placeholder="Nome completo" class="{{ $campo }}">
-                            <p class="mt-1 text-xs text-texto-secundario">Cria o contato só com o nome. Complete o cadastro dele depois.</p>
+                            <p class="mt-1 text-base text-texto-secundario">Cria o contato só com o nome. Complete o cadastro dele depois.</p>
                         </div>
                     </div>
                 </div>
@@ -388,7 +388,7 @@
         {{-- Documentação --}}
         <div x-show="aba === 'documentacao'" x-cloak>
             <section class="rounded-card bg-superficie p-6 shadow-suave">
-                <p class="mb-4 text-sm text-texto-secundario" x-show="! pessoaFisica">Os documentos abaixo são de pessoa física. Para empresa, o CNPJ fica em Informações pessoais.</p>
+                <p class="mb-4 text-base text-texto-secundario" x-show="! pessoaFisica">Os documentos abaixo são de pessoa física. Para empresa, o CNPJ fica em Informações pessoais.</p>
                 <div class="grid gap-x-6 md:grid-cols-3">
                     <div class="mb-4">
                         <label for="rg" class="{{ $rotulo }}">RG</label>
@@ -405,17 +405,17 @@
                     <div class="mb-4">
                         <label for="pis" class="{{ $rotulo }}">PIS</label>
                         <input id="pis" name="pis" value="{{ $valor('pis') }}" x-mascara="digitos:11" inputmode="numeric" class="{{ $campo }}">
-                        @error('pis') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                        @error('pis') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
                     </div>
                     <div class="mb-4">
                         <label for="titulo_eleitor" class="{{ $rotulo }}">Título de eleitor</label>
                         <input id="titulo_eleitor" name="titulo_eleitor" value="{{ $valor('titulo_eleitor') }}" x-mascara="digitos:12" inputmode="numeric" class="{{ $campo }}">
-                        @error('titulo_eleitor') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                        @error('titulo_eleitor') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
                     </div>
                     <div class="mb-4">
                         <label for="cnh" class="{{ $rotulo }}">CNH</label>
                         <input id="cnh" name="cnh" value="{{ $valor('cnh') }}" x-mascara="digitos:11" inputmode="numeric" class="{{ $campo }}">
-                        @error('cnh') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                        @error('cnh') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
                     </div>
                     <div class="mb-4">
                         <label for="passaporte" class="{{ $rotulo }}">Passaporte</label>
@@ -430,10 +430,10 @@
         </div>
 
         <div class="mt-6 flex flex-wrap items-center gap-3">
-            <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">
+            <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">
                 {{ $editando ? 'Salvar alterações' : 'Cadastrar contato' }}
             </button>
-            <a href="{{ $editando ? route('contatos.show', $contato) : route('contatos.index') }}" class="rounded-pill px-4 py-2 text-sm text-acento-forte hover:bg-acento-suave">Cancelar</a>
+            <a href="{{ $editando ? route('contatos.show', $contato) : route('contatos.index') }}" class="rounded-pill px-4 py-2 text-base text-acento-forte hover:bg-acento-suave"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
         </div>
     </form>
 </x-layouts.app>

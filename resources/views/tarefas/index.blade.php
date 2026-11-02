@@ -1,5 +1,5 @@
 @php
-    $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none';
+    $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-base outline-none';
     $grupos = ['a_concluir' => 'A concluir', 'concluidas' => 'Concluídas', 'canceladas' => 'Canceladas', 'todas' => 'Todas'];
     $colunas = [
         'pendente' => 'Pendente',
@@ -16,16 +16,16 @@
             @foreach ($grupos as $chave => $rotulo)
                 <a
                     href="{{ route('tarefas.index', [...request()->except(['grupo', 'page']), 'grupo' => $chave]) }}"
-                    @class(['rounded-pill px-4 py-2 text-sm', 'bg-acento font-medium text-titulo' => $grupo === $chave, 'bg-superficie hover:bg-acento-suave' => $grupo !== $chave])
+                    @class(['rounded-pill px-4 py-2 text-base', 'bg-acento font-medium text-titulo' => $grupo === $chave, 'bg-superficie hover:bg-acento-suave' => $grupo !== $chave])
                 >{{ $rotulo }}</a>
             @endforeach
         </nav>
 
         <div class="ml-auto flex flex-wrap gap-2">
-            <a href="{{ route('tarefas.index', [...request()->except(['exibir', 'page']), 'exibir' => 'lista']) }}" @class(['rounded-pill px-4 py-2 text-sm', 'bg-acento-suave font-medium text-acento-forte' => $exibir === 'lista', 'bg-superficie hover:bg-acento-suave' => $exibir !== 'lista'])>Lista</a>
-            <a href="{{ route('tarefas.index', [...request()->except(['exibir', 'page']), 'exibir' => 'kanban']) }}" @class(['rounded-pill px-4 py-2 text-sm', 'bg-acento-suave font-medium text-acento-forte' => $exibir === 'kanban', 'bg-superficie hover:bg-acento-suave' => $exibir !== 'kanban'])>Quadro</a>
+            <a href="{{ route('tarefas.index', [...request()->except(['exibir', 'page']), 'exibir' => 'lista']) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-acento-suave font-medium text-acento-forte' => $exibir === 'lista', 'bg-superficie hover:bg-acento-suave' => $exibir !== 'lista'])>Lista</a>
+            <a href="{{ route('tarefas.index', [...request()->except(['exibir', 'page']), 'exibir' => 'kanban']) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-acento-suave font-medium text-acento-forte' => $exibir === 'kanban', 'bg-superficie hover:bg-acento-suave' => $exibir !== 'kanban'])>Quadro</a>
             @can('tarefas.criar')
-                <a href="{{ route('tarefas.create') }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Nova tarefa</a>
+                <a href="{{ route('tarefas.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Nova tarefa</a>
             @endcan
         </div>
     </div>
@@ -49,7 +49,7 @@
         @endforeach
 
         <div class="min-w-64 flex-1">
-            <label for="q" class="mb-1 block text-sm font-medium">Buscar</label>
+            <label for="q" class="mb-1 block text-base font-medium">Buscar</label>
             <input
                 id="q"
                 name="q"
@@ -59,7 +59,7 @@
                 autocomplete="off"
                 @if (filled($filtros['q'] ?? null)) autofocus onfocus="this.setSelectionRange(this.value.length, this.value.length)" @endif
                 @input.debounce.300ms="enviar()"
-                class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto"
+                class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto"
             >
         </div>
 
@@ -70,7 +70,7 @@
         <x-filtro-multiplo rotulo="Status" nome="status" :opcoes="$statusOpcoes" :selecionadas="$filtros['status'] ?? []" />
 
         <div>
-            <label for="prioridade" class="mb-1 block text-sm font-medium">Prioridade</label>
+            <label for="prioridade" class="mb-1 block text-base font-medium">Prioridade</label>
             <select id="prioridade" name="prioridade" @change="$root.submit()" class="{{ $seletor }}">
                 <option value="">Todas</option>
                 @foreach ($prioridades as $prioridade)
@@ -81,22 +81,22 @@
 
         <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" />
 
-        <label class="flex items-center gap-2 pb-2 text-sm">
+        <label class="flex items-center gap-2 pb-2 text-base">
             <input type="checkbox" name="atrasadas" value="1" @checked($filtros['atrasadas'] ?? false) @change="$root.submit()" class="accent-acento-forte">
             Só atrasadas
         </label>
 
-        <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold">Buscar</button></noscript>
+        <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
     </form>
 
     @if ($errors->acao->any() || $errors->has('motivo'))
-        <p class="mb-4 rounded-pill bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $errors->acao->first() ?: $errors->first('motivo') }}</p>
+        <p class="mb-4 rounded-pill bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->acao->first() ?: $errors->first('motivo') }}</p>
     @endif
 
     @if ($exibir === 'kanban')
         {{-- Quadro por situação: arraste o cartão para outra coluna (o servidor confere quem pode). --}}
         <div x-data="quadroTarefas(@js(csrf_token()), @js(request()->getRequestUri()))">
-            <p x-show="aviso" x-cloak x-text="aviso" class="mb-4 rounded-pill bg-amber-100 px-4 py-3 text-sm text-amber-900" role="alert"></p>
+            <p x-show="aviso" x-cloak x-text="aviso" class="mb-4 rounded-pill bg-amber-100 px-4 py-3 text-base text-amber-900" role="alert"></p>
 
             <div class="grid gap-4 lg:grid-cols-4">
                 @foreach ($colunas as $situacao => $rotulo)
@@ -108,7 +108,7 @@
                         @dragleave="sobre = null"
                         @drop.prevent="soltar('{{ $situacao }}')"
                     >
-                        <h2 class="mb-3 px-1 text-sm font-semibold text-titulo">{{ $rotulo }} <span class="font-normal text-texto-secundario">({{ $daColuna->count() }})</span></h2>
+                        <h2 class="mb-3 px-1 text-base font-semibold text-titulo">{{ $rotulo }} <span class="font-normal text-texto-secundario">({{ $daColuna->count() }})</span></h2>
                         <div class="min-h-16 space-y-2">
                             @forelse ($daColuna as $tarefa)
                                 <div
@@ -129,7 +129,7 @@
                                     @include('tarefas.partes.cartao')
                                 </div>
                             @empty
-                                <p class="px-1 text-xs text-texto-suave">Nenhuma.</p>
+                                <p class="px-1 text-base text-texto-suave">Nenhuma.</p>
                             @endforelse
                         </div>
                     </section>
@@ -137,13 +137,13 @@
             </div>
         </div>
         @if ($tarefas->count() >= 200)
-            <p class="mt-3 text-xs text-texto-secundario">O quadro mostra as 200 primeiras. Use os filtros para ver as demais.</p>
+            <p class="mt-3 text-base text-texto-secundario">O quadro mostra as 200 primeiras. Use os filtros para ver as demais.</p>
         @endif
     @else
         <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <p class="text-sm text-texto-secundario">{{ $tarefas->total() }} {{ $tarefas->total() === 1 ? 'tarefa' : 'tarefas' }}</p>
+            <p class="text-base text-texto-secundario">{{ $tarefas->total() }} {{ $tarefas->total() === 1 ? 'tarefa' : 'tarefas' }}</p>
 
-            <div class="flex items-center gap-2 text-sm print:hidden" x-data>
+            <div class="flex items-center gap-2 text-base print:hidden" x-data>
                 <form method="GET" action="{{ route('tarefas.index') }}" class="flex items-center gap-2">
                     @foreach (request()->except(['por_pagina', 'page']) as $nome => $valor)
                         @if (! is_array($valor))
@@ -154,20 +154,20 @@
                         <input type="hidden" name="status[]" value="{{ $valor }}">
                     @endforeach
                     <label for="por_pagina" class="text-texto-secundario">Por página</label>
-                    <select id="por_pagina" name="por_pagina" @change="$el.form.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none">
+                    <select id="por_pagina" name="por_pagina" @change="$el.form.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
                         @foreach ([10, 25, 50, 100] as $opcao)
                             <option value="{{ $opcao }}" @selected((int) ($filtros['por_pagina'] ?? 25) === $opcao)>{{ $opcao }}</option>
                         @endforeach
                     </select>
                 </form>
             <x-exportar :imprimir="false" />
-                <button type="button" @click="window.print()" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave">Imprimir</button>
+                <button type="button" @click="window.print()" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" pequeno class="inline align-[-0.15em]" /> Imprimir</button>
             </div>
         </div>
 
         <div class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
-            <table class="w-full min-w-[56rem] text-left text-sm">
-                <thead class="text-xs uppercase tracking-wide text-texto-secundario">
+            <table class="w-full min-w-[56rem] text-left text-base">
+                <thead class="text-base uppercase tracking-wide text-texto-secundario">
                     <tr>
                         <th scope="col" class="px-4 py-3 font-medium">Tarefa</th>
                         <th scope="col" class="px-4 py-3 font-medium">Status</th>
@@ -185,7 +185,7 @@
                                 <a href="{{ route('tarefas.show', $tarefa) }}" class="font-semibold text-titulo hover:underline">{{ $tarefa->descricao }}</a>
                             </td>
                             <td class="px-4 py-3">
-                                <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $tarefa->situacao->rotulo() }}</span>
+                                <span class="rounded-pill bg-areia-clara px-3 py-1 text-base">{{ $tarefa->situacao->rotulo() }}</span>
                             </td>
                             <td class="px-4 py-3">{{ $tarefa->prioridade?->rotulo() ?? '—' }}</td>
                             <td class="px-4 py-3">{{ $tarefa->data?->format('d/m/Y') ?? '—' }}</td>

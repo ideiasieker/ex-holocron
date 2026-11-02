@@ -1,7 +1,7 @@
 @php
     $editando = $processo->exists;
-    $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto';
-    $rotulo = 'mb-1 block text-sm font-medium';
+    $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto';
+    $rotulo = 'mb-1 block text-base font-medium';
     $valor = fn (string $nome) => old($nome, $processo->{$nome} instanceof \BackedEnum ? $processo->{$nome}->value : $processo->{$nome});
     $data = fn (string $nome) => old($nome, $processo->{$nome}?->format('Y-m-d'));
     $valorCausa = old('valor_causa', $processo->valor_causa !== null ? number_format((float) $processo->valor_causa, 2, ',', '.') : '');
@@ -9,7 +9,7 @@
 
 <x-layouts.app :titulo="$editando ? 'Editar processo' : 'Novo processo'">
     @if ($errors->any())
-        <div class="mb-6 rounded-card bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+        <div class="mb-6 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">
             <p class="font-medium">Confira os campos:</p>
             <ul class="mt-1 list-inside list-disc">
                 @foreach ($errors->all() as $erro)
@@ -33,7 +33,7 @@
         @if (! $editando && ($origem ?? null))
             <input type="hidden" name="vinculo_origem_id" value="{{ $origem->id }}">
             <input type="hidden" name="vinculo_tipo" value="{{ $tipoVinculo->value }}">
-            <p class="rounded-card bg-superficie shadow-suave p-4 text-sm text-acento-forte">
+            <p class="rounded-card bg-superficie shadow-suave p-4 text-base text-acento-forte">
                 Novo {{ mb_strtolower($tipoVinculo->rotulo()) }} do processo {{ $origem->numeroCnjFormatado() ?? 'extrajudicial' }}. Cliente, área, acesso e responsáveis vêm da origem; mude o que precisar.
             </p>
         @endif
@@ -42,7 +42,7 @@
             <section class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Identificação</h2>
 
-                <div class="mb-4 flex gap-4 text-sm">
+                <div class="mb-4 flex gap-4 text-base">
                     @foreach ($tipos as $tipo)
                         <label class="flex items-center gap-2"><input type="radio" name="tipo" value="{{ $tipo->value }}" x-model="tipo" class="accent-acento-forte"> {{ $tipo->rotulo() }}</label>
                     @endforeach
@@ -51,14 +51,14 @@
                 <div x-show="tipo === 'judicial'" class="mb-4">
                     <label for="numero_cnj" class="{{ $rotulo }}">Número CNJ</label>
                     <input id="numero_cnj" name="numero_cnj" :disabled="tipo !== 'judicial'" value="{{ old('numero_cnj', $processo->numeroCnjFormatado()) }}" placeholder="0000000-00.0000.0.00.0000" class="{{ $campo }}">
-                    <p class="mt-1 text-xs text-texto-secundario">Conferido pelos dígitos verificadores. A consulta ao DataJud entra na Fase 4.</p>
+                    <p class="mt-1 text-base text-texto-secundario">Conferido pelos dígitos verificadores. A consulta ao DataJud entra na Fase 4.</p>
                 </div>
 
                 @unless ($editando)
                     <x-seletor-contato nome="cliente_id" rotulo="Cliente" :contato="$cliente" />
                     <x-polo-do-cliente />
                     @can('contatos.criar')
-                        <p class="-mt-2 mb-4 text-xs text-texto-secundario">
+                        <p class="-mt-2 mb-4 text-base text-texto-secundario">
                             Não achou? <a href="{{ route('contatos.create') }}" target="_blank" rel="noopener" class="text-acento-forte hover:underline">Cadastre o contato</a> em outra aba. As outras partes entram na ficha, depois de salvar.
                         </p>
                     @endcan
@@ -152,14 +152,14 @@
 
         <section class="rounded-card bg-superficie p-6 shadow-suave">
             <label for="objeto" class="mb-1 block font-semibold text-titulo">Objeto</label>
-            <textarea id="objeto" name="objeto" rows="4" maxlength="20000" class="block w-full rounded-card bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto">{{ $valor('objeto') }}</textarea>
+            <textarea id="objeto" name="objeto" rows="4" maxlength="20000" class="block w-full rounded-card bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">{{ $valor('objeto') }}</textarea>
         </section>
 
         <div class="grid gap-6 lg:grid-cols-2">
             {{-- Responsáveis com papel livre (D-63, D-65). --}}
             <section class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-1 font-semibold text-titulo">Responsáveis</h2>
-                <p class="mb-4 text-xs text-texto-secundario">Marque quem trabalha no processo e, se quiser, o papel de cada um.</p>
+                <p class="mb-4 text-base text-texto-secundario">Marque quem trabalha no processo e, se quiser, o papel de cada um.</p>
                 <datalist id="papeis">
                     @foreach ($papeis as $papel)
                         <option value="{{ $papel }}"></option>
@@ -169,11 +169,11 @@
                     @foreach ($usuarios as $usuario)
                         @php $marcado = array_key_exists($usuario->id, $responsaveis); @endphp
                         <div class="flex items-center gap-3" x-data="{ marcado: @js($marcado) }">
-                            <label class="flex flex-1 items-center gap-2 text-sm">
+                            <label class="flex flex-1 items-center gap-2 text-base">
                                 <input type="checkbox" name="responsaveis[]" value="{{ $usuario->id }}" x-model="marcado" class="accent-acento-forte">
                                 {{ $usuario->name }}
                             </label>
-                            <input x-show="marcado" name="papeis[{{ $usuario->id }}]" list="papeis" maxlength="40" value="{{ $responsaveis[$usuario->id] ?? '' }}" placeholder="Papel" aria-label="Papel de {{ $usuario->name }}" class="w-40 rounded-pill bg-areia-clara px-3 py-1 text-sm outline-none focus:ring-2 focus:ring-acento-texto">
+                            <input x-show="marcado" name="papeis[{{ $usuario->id }}]" list="papeis" maxlength="40" value="{{ $responsaveis[$usuario->id] ?? '' }}" placeholder="Papel" aria-label="Papel de {{ $usuario->name }}" class="w-40 rounded-pill bg-areia-clara px-3 py-1 text-base outline-none focus:ring-2 focus:ring-acento-texto">
                         </div>
                     @endforeach
                 </div>
@@ -181,7 +181,7 @@
 
             <section class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-1 font-semibold text-titulo">Quem pode ver</h2>
-                <p class="mb-4 text-xs text-texto-secundario">Privado: só administrador, advogado principal e responsáveis. Todo acesso a processo restrito fica registrado.</p>
+                <p class="mb-4 text-base text-texto-secundario">Privado: só administrador, advogado principal e responsáveis. Todo acesso a processo restrito fica registrado.</p>
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div>
                         <label for="nivel_acesso" class="{{ $rotulo }}">Acesso</label>
@@ -201,7 +201,7 @@
                         </select>
                     </div>
                 </div>
-                <label class="mt-4 flex items-center gap-2 text-sm">
+                <label class="mt-4 flex items-center gap-2 text-base">
                     <input type="hidden" name="segredo_justica" value="0">
                     <input type="checkbox" name="segredo_justica" value="1" @checked((bool) $valor('segredo_justica')) class="accent-acento-forte">
                     Segredo de justiça (fica privado, qualquer que seja o acesso escolhido)
@@ -217,9 +217,9 @@
                             <option value="{{ $regra->id }}" @selected((int) $valor('regra_rateio_id') === $regra->id)>{{ $regra->nome }}</option>
                         @endforeach
                     </select>
-                    <p class="mt-1 text-xs text-texto-secundario">Sem regra, pagamentos e rateios do processo ficam bloqueados.</p>
+                    <p class="mt-1 text-base text-texto-secundario">Sem regra, pagamentos e rateios do processo ficam bloqueados.</p>
                 @else
-                    <p class="text-sm">{{ $processo->regra_rateio_id ? 'Escolhida' : 'Pendente' }} <span class="text-texto-secundario">· escolhida pelo administrador</span></p>
+                    <p class="text-base">{{ $processo->regra_rateio_id ? 'Escolhida' : 'Pendente' }} <span class="text-texto-secundario">· escolhida pelo administrador</span></p>
                 @endcan
             </section>
         </div>
@@ -229,8 +229,8 @@
         </section>
 
         <div class="flex flex-wrap items-center gap-3">
-            <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">{{ $editando ? 'Salvar' : 'Cadastrar processo' }}</button>
-            <a href="{{ $editando ? route('processos.show', $processo) : route('processos.index') }}" class="rounded-pill px-4 py-2 text-sm hover:bg-acento-suave">Cancelar</a>
+            <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">{{ $editando ? 'Salvar' : 'Cadastrar processo' }}</button>
+            <a href="{{ $editando ? route('processos.show', $processo) : route('processos.index') }}" class="rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
         </div>
     </form>
 </x-layouts.app>

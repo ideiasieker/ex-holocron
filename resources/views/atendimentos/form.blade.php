@@ -1,14 +1,14 @@
 @php
     $editando = $atendimento->exists;
-    $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto';
-    $areaTexto = 'block w-full rounded-card bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto';
-    $rotulo = 'mb-1 block text-sm font-medium';
+    $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto';
+    $areaTexto = 'block w-full rounded-card bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto';
+    $rotulo = 'mb-1 block text-base font-medium';
     $valor = fn (string $nome) => old($nome, $atendimento->{$nome} instanceof \BackedEnum ? $atendimento->{$nome}->value : $atendimento->{$nome});
 @endphp
 
 <x-layouts.app :titulo="$editando ? 'Editar atendimento' : 'Novo atendimento'">
     @if ($errors->any())
-        <div class="mb-6 rounded-card bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+        <div class="mb-6 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">
             <p class="font-medium">Confira os campos:</p>
             <ul class="mt-1 list-inside list-disc">
                 @foreach ($errors->all() as $erro)
@@ -37,21 +37,21 @@
                 @click.outside="aberto = false"
             >
                 <h2 class="mb-1 font-semibold text-titulo">Contatos</h2>
-                <p class="mb-4 text-xs text-texto-secundario">O principal recebe as comunicações e entra como cliente no caso aberto pelo aceite da proposta.</p>
+                <p class="mb-4 text-base text-texto-secundario">O principal recebe as comunicações e entra como cliente no caso aberto pelo aceite da proposta.</p>
 
                 <ul class="mb-3 space-y-2">
                     <template x-for="contato in contatos" :key="contato.id">
-                        <li class="flex items-center gap-3 rounded-pill bg-areia-clara px-3 py-2 text-sm">
+                        <li class="flex items-center gap-3 rounded-pill bg-areia-clara px-3 py-2 text-base">
                             <input type="hidden" name="contatos[]" :value="contato.id">
                             <label class="flex flex-1 items-center gap-2">
                                 <input type="radio" name="contato_principal" :value="contato.id" x-model.number="principal" class="accent-acento-forte">
                                 <span x-text="contato.nome"></span>
-                                <span x-show="principal === contato.id" class="rounded-pill bg-acento-suave px-2 text-xs text-acento-forte">principal</span>
+                                <span x-show="principal === contato.id" class="rounded-pill bg-acento-suave px-2 text-base text-acento-forte">principal</span>
                             </label>
-                            <button type="button" class="text-xs text-red-700 hover:underline" @click="remover(contato.id)">Tirar</button>
+                            <button type="button" class="text-base text-red-700 hover:underline" @click="remover(contato.id)"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Tirar</button>
                         </li>
                     </template>
-                    <li x-show="contatos.length === 0" class="text-sm text-texto-suave">Nenhum contato escolhido.</li>
+                    <li x-show="contatos.length === 0" class="text-base text-texto-suave">Nenhum contato escolhido.</li>
                 </ul>
 
                 <div class="relative">
@@ -66,23 +66,23 @@
                         placeholder="Digite ao menos 2 letras"
                         class="{{ $campo }}"
                     >
-                    <span x-show="carregando" class="absolute right-3 top-8 text-xs text-texto-suave">buscando…</span>
+                    <span x-show="carregando" class="absolute right-3 top-8 text-base text-texto-suave">buscando…</span>
 
                     <ul x-show="aberto" x-cloak class="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-card bg-superficie p-1 shadow-suave">
                         <template x-for="item in resultados" :key="item.id">
                             <li>
-                                <button type="button" class="block w-full rounded-pill px-3 py-2 text-left text-sm hover:bg-acento-suave" @click="escolher(item)">
+                                <button type="button" class="block w-full rounded-pill px-3 py-2 text-left text-base hover:bg-acento-suave" @click="escolher(item)">
                                     <span x-text="item.nome"></span>
-                                    <span class="block text-xs text-texto-secundario" x-text="item.detalhe"></span>
+                                    <span class="block text-base text-texto-secundario" x-text="item.detalhe"></span>
                                 </button>
                             </li>
                         </template>
-                        <li x-show="resultados.length === 0" class="px-3 py-2 text-sm text-texto-secundario">Nenhum contato encontrado.</li>
+                        <li x-show="resultados.length === 0" class="px-3 py-2 text-base text-texto-secundario">Nenhum contato encontrado.</li>
                     </ul>
                 </div>
 
                 @can('contatos.criar')
-                    <p class="mt-2 text-xs text-texto-secundario">
+                    <p class="mt-2 text-base text-texto-secundario">
                         Não achou? <a href="{{ route('contatos.create') }}" target="_blank" rel="noopener" class="text-acento-forte hover:underline">Cadastre o contato</a> em outra aba e busque de novo.
                     </p>
                 @endcan
@@ -121,16 +121,16 @@
                 <div x-show="modalidade === 'virtual'" x-cloak class="mt-4 grid gap-4">
                     <div>
                         <div class="mb-1 flex items-center justify-between">
-                            <label for="link_meet" class="text-sm font-medium">Link do Google Meet</label>
-                            <a href="https://meet.google.com/new" target="_blank" rel="noopener" class="text-xs text-acento-forte hover:underline">Criar reunião no Meet</a>
+                            <label for="link_meet" class="text-base font-medium">Link do Google Meet</label>
+                            <a href="https://meet.google.com/new" target="_blank" rel="noopener" class="text-base text-acento-forte hover:underline"><x-icone nome="video" pequeno class="inline align-[-0.15em]" /> Criar reunião no Meet</a>
                         </div>
-                        <p class="mb-2 text-xs text-texto-secundario">Sem link preenchido, o Holocron cria a reunião automaticamente ao salvar, com a data e hora do atendimento, e convida os responsáveis.</p>
+                        <p class="mb-2 text-base text-texto-secundario">Sem link preenchido, o Holocron cria a reunião automaticamente ao salvar, com a data e hora do atendimento, e convida os responsáveis.</p>
                         <input id="link_meet" name="link_meet" type="url" value="{{ $valor('link_meet') }}" placeholder="https://meet.google.com/..." class="{{ $campo }}">
                     </div>
                     <div>
                         <label for="link_gravacao" class="{{ $rotulo }}">Link da gravação</label>
                         <input id="link_gravacao" name="link_gravacao" type="url" value="{{ $valor('link_gravacao') }}" placeholder="https://..." class="{{ $campo }}">
-                        <p class="mt-1 text-xs text-texto-secundario">Sem a gravação, o administrador é avisado 2 dias úteis depois.</p>
+                        <p class="mt-1 text-base text-texto-secundario">Sem a gravação, o administrador é avisado 2 dias úteis depois.</p>
                     </div>
                 </div>
 
@@ -138,7 +138,7 @@
                     <legend class="{{ $rotulo }}">Responsáveis</legend>
                     <div class="grid gap-1 sm:grid-cols-2">
                         @foreach ($usuarios as $usuario)
-                            <label class="flex items-center gap-2 text-sm">
+                            <label class="flex items-center gap-2 text-base">
                                 <input type="checkbox" name="responsaveis[]" value="{{ $usuario->id }}" @checked(in_array($usuario->id, $responsaveis, true)) class="accent-acento-forte">
                                 {{ $usuario->name }}
                             </label>
@@ -155,7 +155,7 @@
 
         <div class="grid gap-6 lg:grid-cols-2">
             <section class="rounded-card bg-superficie p-6 shadow-suave">
-                <h2 class="mb-4 font-semibold text-titulo">Resultado <span class="text-sm font-normal text-texto-secundario">(opcional)</span></h2>
+                <h2 class="mb-4 font-semibold text-titulo">Resultado <span class="text-base font-normal text-texto-secundario">(opcional)</span></h2>
                 <label for="resultado" class="{{ $rotulo }}">Resultado</label>
                 <select id="resultado" name="resultado" class="{{ $campo }} mb-4">
                     <option value="">—</option>
@@ -179,9 +179,9 @@
         <x-etiquetas em="atendimento" :selecionadas="$atendimento->exists ? $atendimento->etiquetas->pluck('id')->all() : []" />
 
         <div class="flex flex-wrap items-center gap-3">
-            <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">{{ $editando ? 'Salvar' : 'Registrar atendimento' }}</button>
-            <a href="{{ $editando ? route('atendimentos.show', $atendimento) : route('atendimentos.index') }}" class="rounded-pill px-4 py-2 text-sm hover:bg-acento-suave">Cancelar</a>
-            <p class="text-xs text-texto-secundario">A proposta, os documentos pedidos e os registros adicionais ficam na ficha, depois de salvar.</p>
+            <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">{{ $editando ? 'Salvar' : 'Registrar atendimento' }}</button>
+            <a href="{{ $editando ? route('atendimentos.show', $atendimento) : route('atendimentos.index') }}" class="rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
+            <p class="text-base text-texto-secundario">A proposta, os documentos pedidos e os registros adicionais ficam na ficha, depois de salvar.</p>
         </div>
     </form>
 </x-layouts.app>

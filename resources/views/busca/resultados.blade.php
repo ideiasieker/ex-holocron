@@ -8,12 +8,12 @@
             @endif
         </h1>
         @if (mb_strlen($termo) < 2)
-            <p class="mt-1 text-sm text-texto-secundario">Digite pelo menos 2 caracteres na busca do topo da tela.</p>
+            <p class="mt-1 text-base text-texto-secundario">Digite pelo menos 2 caracteres na busca do topo da tela.</p>
         @endif
     </div>
 
     {{-- Abas com contagem --}}
-    <nav class="mb-4 flex flex-wrap gap-2 text-sm" aria-label="Abas da busca">
+    <nav class="mb-4 flex flex-wrap gap-2 text-base" aria-label="Abas da busca">
         @foreach ($abas as $chave => $rotulo)
             <a
                 href="{{ route('busca.resultados', ['q' => $termo, 'aba' => $chave]) }}"
@@ -29,7 +29,7 @@
         @endforeach
     </nav>
 
-    <div class="mb-3 flex flex-wrap items-center justify-between gap-3 text-sm">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3 text-base">
         <p class="text-texto-secundario">
             {{ $linhas->total() }} {{ $linhas->total() === 1 ? 'resultado' : 'resultados' }}
         </p>
@@ -38,18 +38,18 @@
             <input type="hidden" name="q" value="{{ $termo }}">
             <input type="hidden" name="aba" value="{{ $abaAtual }}">
             <label for="por_pagina" class="text-texto-secundario">Itens por página</label>
-            <select id="por_pagina" name="por_pagina" onchange="this.form.submit()" class="rounded-pill bg-areia-clara px-3 py-1.5 text-sm outline-none">
+            <select id="por_pagina" name="por_pagina" onchange="this.form.submit()" class="rounded-pill bg-areia-clara px-3 py-1.5 text-base outline-none">
                 @foreach ($opcoesPorPagina as $opcao)
                     <option value="{{ $opcao }}" @selected($porPagina === $opcao)>{{ $opcao === 0 ? 'Todos' : $opcao }}</option>
                 @endforeach
             </select>
-            <noscript><button type="submit" class="rounded-pill bg-acento px-3 py-1.5 text-sm font-semibold">Aplicar</button></noscript>
+            <noscript><button type="submit" class="rounded-pill bg-acento px-3 py-1.5 text-base font-semibold">Aplicar</button></noscript>
         </form>
     </div>
 
     <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
-        <table class="w-full min-w-[32rem] text-left text-sm">
-            <thead class="text-xs uppercase tracking-wide text-texto-secundario">
+        <table class="w-full min-w-[32rem] text-left text-base">
+            <thead class="text-base uppercase tracking-wide text-texto-secundario">
                 <tr>
                     <th scope="col" class="whitespace-nowrap px-3 py-3 font-medium">Tipo</th>
                     <th scope="col" class="px-3 py-3 font-medium">Título</th>

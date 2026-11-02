@@ -1,7 +1,7 @@
 @php
     $pf = $contato->tipo_pessoa === \App\Enums\TipoPessoa::Fisica;
     $dado = function (string $rotulo, ?string $valor): string {
-        return '<div><dt class="text-xs text-texto-secundario">'.e($rotulo).'</dt><dd class="text-sm">'.(filled($valor) ? e($valor) : '<span class="text-texto-suave">—</span>').'</dd></div>';
+        return '<div><dt class="text-base text-texto-secundario">'.e($rotulo).'</dt><dd class="text-base">'.(filled($valor) ? e($valor) : '<span class="text-texto-suave">—</span>').'</dd></div>';
     };
     $abas = [
         'informacoes' => 'Informações',
@@ -14,38 +14,38 @@
 @endphp
 
 <x-layouts.app :titulo="$contato->nome">
-    <p class="mb-4 text-sm"><span class="text-texto-secundario">Palavra de segurança:</span>
+    <p class="mb-4 text-base"><span class="text-texto-secundario">Palavra de segurança:</span>
         <strong class="text-titulo">{{ \App\Services\PalavrasSeguranca::doContato($contato)?->palavra ?? 'será gerada com o primeiro contrato' }}</strong></p>
     <div class="mb-6 flex flex-wrap items-center gap-3">
         <span @class([
-            'rounded-pill px-3 py-1 text-xs font-medium',
+            'rounded-pill px-3 py-1 text-base font-medium',
             'bg-acento-suave text-acento-forte' => $contato->eCliente(),
             'bg-superficie' => ! $contato->eCliente(),
         ])>{{ $contato->perfil->rotulo() }}</span>
-        <span class="rounded-pill bg-superficie px-3 py-1 text-xs">{{ $contato->tipo_pessoa->rotulo() }}</span>
+        <span class="rounded-pill bg-superficie px-3 py-1 text-base">{{ $contato->tipo_pessoa->rotulo() }}</span>
         @unless ($contato->ativo)
-            <span class="rounded-pill bg-areia px-3 py-1 text-xs">Inativo</span>
+            <span class="rounded-pill bg-areia px-3 py-1 text-base">Inativo</span>
         @endunless
         @if ($contato->falecido)
-            <span class="rounded-pill bg-areia px-3 py-1 text-xs">Falecido{{ $contato->data_obito ? ' em '.$contato->data_obito->format('d/m/Y') : '' }}</span>
+            <span class="rounded-pill bg-areia px-3 py-1 text-base">Falecido{{ $contato->data_obito ? ' em '.$contato->data_obito->format('d/m/Y') : '' }}</span>
         @endif
         @if (blank($contato->cpf_cnpj))
-            <span class="rounded-pill bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800">Sem {{ $pf ? 'CPF' : 'CNPJ' }}</span>
+            <span class="rounded-pill bg-amber-100 px-3 py-1 text-base font-medium text-amber-800">Sem {{ $pf ? 'CPF' : 'CNPJ' }}</span>
         @endif
 
         <div class="ml-auto flex flex-wrap gap-2">
             @can('contatos.editar')
-                <a href="{{ route('contatos.edit', $contato) }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Editar</a>
+                <a href="{{ route('contatos.edit', $contato) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="editar" pequeno class="inline align-[-0.15em]" /> Editar</a>
             @endcan
             @can('contatos.excluir')
                 <details class="relative">
-                    <summary class="cursor-pointer list-none rounded-pill px-4 py-2 text-sm text-red-700 hover:bg-red-50">Excluir</summary>
+                    <summary class="cursor-pointer list-none rounded-pill px-4 py-2 text-base text-red-700 hover:bg-red-50">Excluir</summary>
                     <form method="POST" action="{{ route('contatos.destroy', $contato) }}" class="absolute right-0 z-10 mt-2 w-80 rounded-card bg-superficie p-4 shadow-suave">
                         @csrf
                         @method('DELETE')
-                        <p class="mb-2 text-xs text-texto">O contato sai das listas, mas continua nos registros ligados a ele. Só o administrador restaura.</p>
-                        <input name="motivo" required maxlength="500" placeholder="Motivo da exclusão" class="mb-2 block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto">
-                        <button type="submit" class="w-full rounded-pill bg-red-700 px-4 py-2 text-sm font-semibold text-superficie hover:bg-red-800">Excluir contato</button>
+                        <p class="mb-2 text-base text-texto">O contato sai das listas, mas continua nos registros ligados a ele. Só o administrador restaura.</p>
+                        <input name="motivo" required maxlength="500" placeholder="Motivo da exclusão" class="mb-2 block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
+                        <button type="submit" class="w-full rounded-pill bg-red-700 px-4 py-2 text-base font-semibold text-superficie hover:bg-red-800">Excluir contato</button>
                     </form>
                 </details>
             @endcan
@@ -53,12 +53,12 @@
     </div>
 
     @error('motivo')
-        <p class="mb-6 rounded-pill bg-red-50 px-4 py-3 text-sm text-red-700">{{ $message }}</p>
+        <p class="mb-6 rounded-pill bg-red-50 px-4 py-3 text-base text-red-700">{{ $message }}</p>
     @enderror
 
     {{-- Conflito de interesse: alerta para análise, não bloqueia (D-17, D-17a). --}}
     @if ($conflito)
-        <div class="mb-6 rounded-card bg-amber-100 p-4 text-sm text-amber-900" role="alert">
+        <div class="mb-6 rounded-card bg-amber-100 p-4 text-base text-amber-900" role="alert">
             <p class="font-semibold">Possível conflito de interesse</p>
             <p>Este contato aparece como cliente e como parte contrária em registros do escritório visíveis para você.</p>
         </div>
@@ -71,7 +71,7 @@
                     type="button"
                     @click="aba = '{{ $chave }}'"
                     :class="aba === '{{ $chave }}' ? 'bg-acento font-medium text-titulo' : 'bg-superficie text-texto hover:bg-acento-suave'"
-                    class="rounded-pill px-4 py-2 text-sm"
+                    class="rounded-pill px-4 py-2 text-base"
                 >{{ $titulo }}</button>
             @endforeach
         </nav>
@@ -96,8 +96,8 @@
                 </dl>
 
                 @if (! $pf && $contato->pessoasDeContato->isNotEmpty())
-                    <h3 class="mb-2 mt-6 text-sm font-semibold">Pessoas de contato</h3>
-                    <ul class="space-y-1 text-sm">
+                    <h3 class="mb-2 mt-6 text-base font-semibold">Pessoas de contato</h3>
+                    <ul class="space-y-1 text-base">
                         @foreach ($contato->pessoasDeContato as $pessoa)
                             <li><a href="{{ route('contatos.show', $pessoa) }}" class="text-acento-forte hover:underline">{{ $pessoa->nome }}</a></li>
                         @endforeach
@@ -105,16 +105,16 @@
                 @endif
 
                 @if (filled($contato->observacoes))
-                    <h3 class="mb-1 mt-6 text-sm font-semibold">Observações</h3>
-                    <p class="whitespace-pre-line text-sm">{{ $contato->observacoes }}</p>
+                    <h3 class="mb-1 mt-6 text-base font-semibold">Observações</h3>
+                    <p class="whitespace-pre-line text-base">{{ $contato->observacoes }}</p>
                 @endif
             </section>
 
             <section class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Telefones, e-mails e endereços</h2>
 
-                <h3 class="mb-1 text-xs text-texto-secundario">Telefones</h3>
-                <ul class="mb-4 space-y-1 text-sm">
+                <h3 class="mb-1 text-base text-texto-secundario">Telefones</h3>
+                <ul class="mb-4 space-y-1 text-base">
                     @forelse ($contato->telefones as $telefone)
                         <li>
                             {{ $telefone->numeroFormatado() }}
@@ -122,33 +122,33 @@
                             @if ($telefone->whatsapp)
                                 <a href="https://wa.me/55{{ $telefone->numero }}" target="_blank" rel="noopener" title="Abrir no WhatsApp" aria-label="Abrir no WhatsApp" class="ml-1 inline-flex align-middle text-[#25D366] hover:opacity-80"><x-icone nome="whatsapp-marca" /></a>
                             @endif
-                            @if ($telefone->principal) <span class="ml-1 rounded-pill bg-acento-suave px-2 text-xs text-acento-forte">principal</span> @endif
+                            @if ($telefone->principal) <span class="ml-1 rounded-pill bg-acento-suave px-2 text-base text-acento-forte">principal</span> @endif
                         </li>
                     @empty
                         <li class="text-texto-suave">—</li>
                     @endforelse
                 </ul>
 
-                <h3 class="mb-1 text-xs text-texto-secundario">E-mails</h3>
-                <ul class="mb-4 space-y-1 text-sm">
+                <h3 class="mb-1 text-base text-texto-secundario">E-mails</h3>
+                <ul class="mb-4 space-y-1 text-base">
                     @forelse ($contato->emails as $email)
                         <li>
                             <a href="mailto:{{ $email->email }}" class="text-acento-forte hover:underline">{{ $email->email }}</a>
                             @if ($email->descricao) <span class="text-texto-secundario">· {{ $email->descricao }}</span> @endif
-                            @if ($email->principal) <span class="ml-1 rounded-pill bg-acento-suave px-2 text-xs text-acento-forte">principal</span> @endif
+                            @if ($email->principal) <span class="ml-1 rounded-pill bg-acento-suave px-2 text-base text-acento-forte">principal</span> @endif
                         </li>
                     @empty
                         <li class="text-texto-suave">—</li>
                     @endforelse
                 </ul>
 
-                <h3 class="mb-1 text-xs text-texto-secundario">Endereços</h3>
-                <ul class="space-y-1 text-sm">
+                <h3 class="mb-1 text-base text-texto-secundario">Endereços</h3>
+                <ul class="space-y-1 text-base">
                     @forelse ($contato->enderecos as $endereco)
                         <li>
                             {{ $endereco->emUmaLinha() }}
                             @if ($endereco->descricao) <span class="text-texto-secundario">· {{ $endereco->descricao }}</span> @endif
-                            @if ($endereco->principal) <span class="ml-1 rounded-pill bg-acento-suave px-2 text-xs text-acento-forte">principal</span> @endif
+                            @if ($endereco->principal) <span class="ml-1 rounded-pill bg-acento-suave px-2 text-base text-acento-forte">principal</span> @endif
                         </li>
                     @empty
                         <li class="text-texto-suave">—</li>
@@ -174,8 +174,8 @@
                     @if ($contato->falecido)
                         {!! $dado('Data do óbito', $contato->data_obito?->format('d/m/Y')) !!}
                         <div>
-                            <dt class="text-xs text-texto-secundario">Responsável pelo espólio</dt>
-                            <dd class="text-sm">
+                            <dt class="text-base text-texto-secundario">Responsável pelo espólio</dt>
+                            <dd class="text-base">
                                 @if ($contato->responsavelEspolio)
                                     <a href="{{ route('contatos.show', $contato->responsavelEspolio) }}" class="text-acento-forte hover:underline">{{ $contato->responsavelEspolio->nome }}</a>
                                 @else
@@ -207,13 +207,13 @@
         <section x-show="aba === 'atendimentos'" x-cloak class="space-y-2">
             @can('atendimento.criar')
                 <div class="flex justify-end">
-                    <a href="{{ route('atendimentos.create', ['contato' => $contato->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Novo atendimento</a>
+                    <a href="{{ route('atendimentos.create', ['contato' => $contato->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo atendimento</a>
                 </div>
             @endcan
             @forelse ($atendimentos as $atendimento)
                 <a href="{{ route('atendimentos.show', $atendimento) }}" class="block rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
                     <p class="font-medium">{{ $atendimento->realizado_em?->format('d/m/Y H:i') ?? 'Sem data' }} · {{ $atendimento->modalidade->rotulo() }}</p>
-                    <p class="text-sm text-texto-secundario">{{ \Illuminate\Support\Str::limit($atendimento->descricao, 160) }}</p>
+                    <p class="text-base text-texto-secundario">{{ \Illuminate\Support\Str::limit($atendimento->descricao, 160) }}</p>
                 </a>
             @empty
                 <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhum atendimento.</p>
@@ -224,14 +224,14 @@
         <section x-show="aba === 'casos'" x-cloak class="space-y-2">
             @can('casos.criar')
                 <div class="flex justify-end">
-                    <a href="{{ route('casos.create', ['contato' => $contato->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Novo caso</a>
+                    <a href="{{ route('casos.create', ['contato' => $contato->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo caso</a>
                 </div>
             @endcan
             @forelse ($casos as $caso)
                 <a href="{{ route('casos.show', $caso) }}" class="flex flex-wrap items-center gap-4 rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
                     <p class="min-w-64 flex-1">{{ \Illuminate\Support\Str::limit($caso->descricao, 160) }}</p>
-                    <span class="text-sm text-texto-secundario">{{ $qualificacoes[$caso->pivot->qualificacao_id] ?? '' }}</span>
-                    <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $caso->situacao->rotulo() }}</span>
+                    <span class="text-base text-texto-secundario">{{ $qualificacoes[$caso->pivot->qualificacao_id] ?? '' }}</span>
+                    <span class="rounded-pill bg-areia-clara px-3 py-1 text-base">{{ $caso->situacao->rotulo() }}</span>
                 </a>
             @empty
                 <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhum caso.</p>
@@ -242,17 +242,17 @@
         <section x-show="aba === 'processos'" x-cloak class="space-y-2">
             @can('processos.criar')
                 <div class="flex justify-end">
-                    <a href="{{ route('processos.create', ['contato' => $contato->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Novo processo</a>
+                    <a href="{{ route('processos.create', ['contato' => $contato->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo processo</a>
                 </div>
             @endcan
             @forelse ($processos as $processo)
                 <a href="{{ route('processos.show', $processo) }}" class="flex flex-wrap items-center gap-4 rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
                     <div class="min-w-64 flex-1">
                         <p class="font-medium">{{ $processo->numeroCnjFormatado() ?? 'Extrajudicial' }}</p>
-                        <p class="text-sm text-texto-secundario">{{ $processo->tipo_acao }}</p>
+                        <p class="text-base text-texto-secundario">{{ $processo->tipo_acao }}</p>
                     </div>
-                    <span class="text-sm text-texto-secundario">{{ $qualificacoes[$processo->pivot->qualificacao_id] ?? '' }}</span>
-                    <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $processo->situacao->rotulo() }}</span>
+                    <span class="text-base text-texto-secundario">{{ $qualificacoes[$processo->pivot->qualificacao_id] ?? '' }}</span>
+                    <span class="rounded-pill bg-areia-clara px-3 py-1 text-base">{{ $processo->situacao->rotulo() }}</span>
                 </a>
             @empty
                 <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhum processo.</p>
@@ -262,9 +262,9 @@
         {{-- Documentos --}}
         <section x-show="aba === 'documentos'" x-cloak>
             <div class="rounded-card bg-superficie p-6 shadow-suave">
-                <p class="mb-4 text-sm text-texto-secundario">Os documentos ficam na pasta do cliente no OneDrive{{ $contato->codigo_pasta ? ' ('.$contato->codigo_pasta.')' : '' }}.</p>
+                <p class="mb-4 text-base text-texto-secundario">Os documentos ficam na pasta do cliente no OneDrive{{ $contato->codigo_pasta ? ' ('.$contato->codigo_pasta.')' : '' }}.</p>
                 @can('documentos.acessar')
-                    <a href="{{ route('arquivos.index', ['contato' => $contato->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Abrir a pasta do cliente</a>
+                    <a href="{{ route('arquivos.index', ['contato' => $contato->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="pasta" pequeno class="inline align-[-0.15em]" /> Abrir a pasta do cliente</a>
                 @endcan
             </div>
         </section>
@@ -274,8 +274,8 @@
             @forelse ($notificacoes as $notificacao)
                 <article class="rounded-card bg-superficie p-4 shadow-suave">
                     <p class="font-medium">{{ $notificacao->data['titulo'] ?? 'Aviso' }}</p>
-                    <p class="text-sm">{{ $notificacao->data['mensagem'] ?? '' }}</p>
-                    <p class="mt-1 text-xs text-texto-secundario">{{ $notificacao->created_at->format('d/m/Y H:i') }}</p>
+                    <p class="text-base">{{ $notificacao->data['mensagem'] ?? '' }}</p>
+                    <p class="mt-1 text-base text-texto-secundario">{{ $notificacao->created_at->format('d/m/Y H:i') }}</p>
                 </article>
             @empty
                 <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhuma notificação sua sobre este contato.</p>

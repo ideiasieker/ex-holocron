@@ -9,7 +9,7 @@
 @endphp
 
 <a href="{{ route('tarefas.show', $tarefa) }}" class="block rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
-    <div class="mb-1 flex flex-wrap items-center gap-2 text-xs">
+    <div class="mb-1 flex flex-wrap items-center gap-2 text-base">
         <span @class(['font-medium', 'text-red-700' => $tarefa->estaAtrasada(), 'text-texto-secundario' => ! $tarefa->estaAtrasada()])>
             {{ $tarefa->data->format('d/m/Y') }}{{ $tarefa->estaAtrasada() ? ' · atrasada' : '' }}
         </span>
@@ -21,7 +21,7 @@
     </div>
     <p class="font-medium text-titulo">{{ $tarefa->descricao }} <x-etiquetas-chips :etiquetas="$tarefa->etiquetas" /></p>
     @if ($vinculo)
-        <p class="truncate text-xs text-texto-secundario">{{ \App\Http\Controllers\TarefaController::nomeDoVinculo($vinculo) }}</p>
+        <p class="truncate text-base text-texto-secundario">{{ \App\Http\Controllers\TarefaController::nomeDoVinculo($vinculo) }}</p>
     @endif
-    <p class="mt-1 truncate text-xs text-texto-secundario">{{ $tarefa->responsaveis->pluck('name')->implode(', ') }}</p>
+    <p class="mt-1 truncate text-base text-texto-secundario">{{ $tarefa->responsaveis->pluck('name')->implode(', ') }}</p>
 </a>

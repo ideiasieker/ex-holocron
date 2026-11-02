@@ -1,5 +1,5 @@
 @php
-    $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none';
+    $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-base outline-none';
 @endphp
 
 <x-layouts.app titulo="Casos">
@@ -10,7 +10,7 @@
         </p>
 
         @can('casos.criar')
-            <a href="{{ route('casos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Novo caso</a>
+            <a href="{{ route('casos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo caso</a>
         @endcan
     </div>
 
@@ -22,7 +22,7 @@
         x-data="{ enviar() { const termo = this.$refs.termo.value.trim(); if (termo.length === 0 || termo.length >= 2) { this.$root.submit(); } } }"
     >
         <div class="min-w-64 flex-1">
-            <label for="q" class="mb-1 block text-sm font-medium">Buscar</label>
+            <label for="q" class="mb-1 block text-base font-medium">Buscar</label>
             <input
                 id="q"
                 name="q"
@@ -32,12 +32,12 @@
                 autocomplete="off"
                 @if (filled($filtros['q'] ?? null)) autofocus onfocus="this.setSelectionRange(this.value.length, this.value.length)" @endif
                 @input.debounce.300ms="enviar()"
-                class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto"
+                class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto"
             >
         </div>
 
         <div>
-            <label for="situacao" class="mb-1 block text-sm font-medium">Situação</label>
+            <label for="situacao" class="mb-1 block text-base font-medium">Situação</label>
             <select id="situacao" name="situacao" @change="$root.submit()" class="{{ $seletor }}">
                 <option value="">Todas</option>
                 @foreach ($situacoes as $situacao)
@@ -50,7 +50,7 @@
 
         {{-- Filtro Convertidos, sem duplicar registro (D-23b, D40). --}}
         <div>
-            <label for="convertidos" class="mb-1 block text-sm font-medium">Convertidos</label>
+            <label for="convertidos" class="mb-1 block text-base font-medium">Convertidos</label>
             <select id="convertidos" name="convertidos" @change="$root.submit()" class="{{ $seletor }}">
                 <option value="">Todos</option>
                 <option value="sim" @selected(($filtros['convertidos'] ?? '') === 'sim')>Só convertidos em processo</option>
@@ -59,7 +59,7 @@
         </div>
 
         <div>
-            <label for="criado_por" class="mb-1 block text-sm font-medium">Criado por</label>
+            <label for="criado_por" class="mb-1 block text-base font-medium">Criado por</label>
             <select id="criado_por" name="criado_por" @change="$root.submit()" class="{{ $seletor }}">
                 <option value="">Todos</option>
                 @foreach ($usuarios as $usuario)
@@ -69,7 +69,7 @@
         </div>
 
         <div>
-            <label for="responsavel" class="mb-1 block text-sm font-medium">Responsável</label>
+            <label for="responsavel" class="mb-1 block text-base font-medium">Responsável</label>
             <select id="responsavel" name="responsavel" @change="$root.submit()" class="{{ $seletor }}">
                 <option value="">Todos</option>
                 @foreach ($usuarios as $usuario)
@@ -79,7 +79,7 @@
         </div>
 
         <div>
-            <label for="area" class="mb-1 block text-sm font-medium">Área</label>
+            <label for="area" class="mb-1 block text-base font-medium">Área</label>
             <select id="area" name="area" @change="$root.submit()" class="{{ $seletor }}">
                 <option value="">Todas</option>
                 @foreach ($areas as $area)
@@ -88,10 +88,10 @@
             </select>
         </div>
 
-        <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold">Buscar</button></noscript>
+        <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
     </form>
 
-    <p class="mb-3 text-sm text-texto-secundario">
+    <p class="mb-3 text-base text-texto-secundario">
         {{ $casos->total() }} {{ $casos->total() === 1 ? 'caso' : 'casos' }}
     </p>
 
@@ -104,21 +104,21 @@
                 <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
                     <div class="min-w-64 flex-1">
                         <p class="font-semibold text-titulo">{{ $cliente?->nome ?? 'Sem cliente' }}</p>
-                        <p class="text-sm text-texto-secundario">{{ \Illuminate\Support\Str::limit($caso->descricao, 140) }}</p>
+                        <p class="text-base text-texto-secundario">{{ \Illuminate\Support\Str::limit($caso->descricao, 140) }}</p>
                         <x-etiquetas-chips :etiquetas="$caso->etiquetas" />
                     </div>
 
-                    <p class="w-32 text-sm">{{ $caso->area?->nome ?? '—' }}</p>
-                    <p class="w-48 truncate text-sm">{{ $caso->responsaveis->pluck('name')->implode(', ') }}</p>
+                    <p class="w-32 text-base">{{ $caso->area?->nome ?? '—' }}</p>
+                    <p class="w-48 truncate text-base">{{ $caso->responsaveis->pluck('name')->implode(', ') }}</p>
 
                     <div class="flex flex-wrap gap-2">
                         @if ($caso->acessoRestrito())
-                            <span class="rounded-pill bg-areia px-3 py-1 text-xs">{{ $caso->nivel_acesso->rotulo() }}</span>
+                            <span class="rounded-pill bg-areia px-3 py-1 text-base">{{ $caso->nivel_acesso->rotulo() }}</span>
                         @endif
                         @if ($caso->foiConvertido())
-                            <span class="rounded-pill bg-acento-suave px-3 py-1 text-xs font-medium text-acento-forte">Convertido</span>
+                            <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-acento-forte">Convertido</span>
                         @endif
-                        <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $caso->situacao->rotulo() }}</span>
+                        <span class="rounded-pill bg-areia-clara px-3 py-1 text-base">{{ $caso->situacao->rotulo() }}</span>
                     </div>
                 </div>
             </a>

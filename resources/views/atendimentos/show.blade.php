@@ -1,9 +1,9 @@
 @php
     $dado = function (string $rotulo, ?string $valor): string {
-        return '<div><dt class="text-xs text-texto-secundario">'.e($rotulo).'</dt><dd class="text-sm">'.(filled($valor) ? e($valor) : '<span class="text-texto-suave">—</span>').'</dd></div>';
+        return '<div><dt class="text-base text-texto-secundario">'.e($rotulo).'</dt><dd class="text-base">'.(filled($valor) ? e($valor) : '<span class="text-texto-suave">—</span>').'</dd></div>';
     };
-    $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto';
-    $areaTexto = 'block w-full rounded-card bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto';
+    $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto';
+    $areaTexto = 'block w-full rounded-card bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto';
 
     $aceita = $atendimento->propostaAceita();
     $ultima = $atendimento->ultimaProposta();
@@ -30,36 +30,36 @@
 
 <x-layouts.app titulo="Atendimento">
     <div class="mb-6 flex flex-wrap items-center gap-3">
-        <span class="rounded-pill bg-superficie px-3 py-1 text-xs">{{ $atendimento->realizado_em?->format('d/m/Y H:i') ?? 'Sem data' }}</span>
-        <span class="rounded-pill bg-superficie px-3 py-1 text-xs">{{ $atendimento->modalidade->rotulo() }}</span>
+        <span class="rounded-pill bg-superficie px-3 py-1 text-base">{{ $atendimento->realizado_em?->format('d/m/Y H:i') ?? 'Sem data' }}</span>
+        <span class="rounded-pill bg-superficie px-3 py-1 text-base">{{ $atendimento->modalidade->rotulo() }}</span>
         @if ($atendimento->resultado)
-            <span class="rounded-pill bg-acento-suave px-3 py-1 text-xs font-medium text-acento-forte">{{ $atendimento->resultado->rotulo() }}</span>
+            <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-acento-forte">{{ $atendimento->resultado->rotulo() }}</span>
         @endif
         @if ($atendimento->gravacaoPendente())
-            <span class="rounded-pill bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800">Gravação pendente</span>
+            <span class="rounded-pill bg-amber-100 px-3 py-1 text-base font-medium text-amber-800">Gravação pendente</span>
         @endif
 
         <x-etiquetas-chips :etiquetas="$atendimento->etiquetas" />
 
         <div class="ml-auto flex flex-wrap gap-2">
             @if ($atendimento->link_meet)
-                <a href="{{ $atendimento->link_meet }}" target="_blank" rel="noopener" class="rounded-pill bg-superficie px-4 py-2 text-sm hover:bg-acento-suave">Entrar no Meet</a>
+                <a href="{{ $atendimento->link_meet }}" target="_blank" rel="noopener" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="video" pequeno class="inline align-[-0.15em]" /> Entrar no Meet</a>
             @endif
             @can('agenda.criar')
-                <a href="{{ route('eventos.create', ['atendimento' => $atendimento->codigo_publico]) }}" class="rounded-pill bg-superficie px-4 py-2 text-sm hover:bg-acento-suave">Agendar</a>
+                <a href="{{ route('eventos.create', ['atendimento' => $atendimento->codigo_publico]) }}" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave">Agendar</a>
             @endcan
             @can('atendimento.editar')
-                <a href="{{ route('atendimentos.edit', $atendimento) }}" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Editar</a>
+                <a href="{{ route('atendimentos.edit', $atendimento) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="editar" pequeno class="inline align-[-0.15em]" /> Editar</a>
             @endcan
             @can('atendimento.excluir')
                 <details class="relative">
-                    <summary class="cursor-pointer list-none rounded-pill px-4 py-2 text-sm text-red-700 hover:bg-red-50">Excluir</summary>
+                    <summary class="cursor-pointer list-none rounded-pill px-4 py-2 text-base text-red-700 hover:bg-red-50">Excluir</summary>
                     <form method="POST" action="{{ route('atendimentos.destroy', $atendimento) }}" class="absolute right-0 z-10 mt-2 w-80 rounded-card bg-superficie p-4 shadow-suave">
                         @csrf
                         @method('DELETE')
-                        <p class="mb-2 text-xs text-texto">O atendimento sai das listas. Casos abertos por ele continuam. Só o administrador restaura.</p>
+                        <p class="mb-2 text-base text-texto">O atendimento sai das listas. Casos abertos por ele continuam. Só o administrador restaura.</p>
                         <input name="motivo" required maxlength="500" placeholder="Motivo da exclusão" class="mb-2 {{ $campo }}">
-                        <button type="submit" class="w-full rounded-pill bg-red-700 px-4 py-2 text-sm font-semibold text-superficie hover:bg-red-800">Excluir atendimento</button>
+                        <button type="submit" class="w-full rounded-pill bg-red-700 px-4 py-2 text-base font-semibold text-superficie hover:bg-red-800">Excluir atendimento</button>
                     </form>
                 </details>
             @endcan
@@ -67,7 +67,7 @@
     </div>
 
     @error('motivo')
-        <p class="mb-6 rounded-pill bg-red-50 px-4 py-3 text-sm text-red-700">{{ $message }}</p>
+        <p class="mb-6 rounded-pill bg-red-50 px-4 py-3 text-base text-red-700">{{ $message }}</p>
     @enderror
 
     {{-- Tarefa sugerida ao salvar, não obrigatória (D-81). --}}
@@ -76,9 +76,9 @@
             <div class="mb-4 flex items-start justify-between gap-4">
                 <div>
                     <h2 class="font-semibold text-titulo">Criar uma tarefa para este atendimento?</h2>
-                    <p class="text-sm text-texto-secundario">Sugestão. Se não precisar, é só dispensar.</p>
+                    <p class="text-base text-texto-secundario">Sugestão. Se não precisar, é só dispensar.</p>
                 </div>
-                <button type="button" @click="visivel = false" class="rounded-pill px-3 py-1 text-sm hover:bg-superficie">Agora não</button>
+                <button type="button" @click="visivel = false" class="rounded-pill px-3 py-1 text-base hover:bg-superficie">Agora não</button>
             </div>
             @include('atendimentos.partes.tarefa')
         </section>
@@ -91,7 +91,7 @@
                     type="button"
                     @click="aba = '{{ $chave }}'"
                     :class="aba === '{{ $chave }}' ? 'bg-acento font-medium text-titulo' : 'bg-superficie text-texto hover:bg-acento-suave'"
-                    class="rounded-pill px-4 py-2 text-sm"
+                    class="rounded-pill px-4 py-2 text-base"
                 >{{ $titulo }}</button>
             @endforeach
         </nav>
@@ -102,10 +102,10 @@
                 <h2 class="mb-4 font-semibold text-titulo">Contatos</h2>
                 <ul class="space-y-3">
                     @foreach ($atendimento->contatos as $contato)
-                        <li class="text-sm">
+                        <li class="text-base">
                             <a href="{{ route('contatos.show', $contato) }}" class="font-medium text-acento-forte hover:underline">{{ $contato->nome }}</a>
                             @if ($contato->pivot->principal)
-                                <span class="ml-1 rounded-pill bg-acento-suave px-2 text-xs text-acento-forte">principal</span>
+                                <span class="ml-1 rounded-pill bg-acento-suave px-2 text-base text-acento-forte">principal</span>
                             @endif
                             <p class="text-texto-secundario">
                                 {{ collect([$contato->telefonePrincipal()?->numeroFormatado(), $contato->emailPrincipal()])->filter()->implode(' · ') ?: 'Sem telefone ou e-mail' }}
@@ -124,8 +124,8 @@
                     {!! $dado('Responsáveis', $atendimento->responsaveis->pluck('name')->implode(', ')) !!}
                     @if ($atendimento->modalidade === \App\Enums\ModalidadeAtendimento::Virtual)
                         <div>
-                            <dt class="text-xs text-texto-secundario">Gravação</dt>
-                            <dd class="text-sm">
+                            <dt class="text-base text-texto-secundario">Gravação</dt>
+                            <dd class="text-base">
                                 @if ($atendimento->link_gravacao)
                                     <a href="{{ $atendimento->link_gravacao }}" target="_blank" rel="noopener" class="text-acento-forte hover:underline">Abrir gravação</a>
                                 @else
@@ -139,7 +139,7 @@
 
             <section class="rounded-card bg-superficie p-6 shadow-suave lg:col-span-2">
                 <h2 class="mb-2 font-semibold text-titulo">O que foi conversado</h2>
-                <p class="whitespace-pre-line text-sm">{{ $atendimento->descricao }}</p>
+                <p class="whitespace-pre-line text-base">{{ $atendimento->descricao }}</p>
             </section>
 
             <section class="rounded-card bg-superficie p-6 shadow-suave">
@@ -149,8 +149,8 @@
                     {!! $dado('Detalhe', $atendimento->resultado_detalhe) !!}
                 </dl>
                 @if ($atendimento->casos->isNotEmpty())
-                    <h3 class="mb-1 mt-4 text-xs text-texto-secundario">Caso aberto</h3>
-                    <ul class="space-y-1 text-sm">
+                    <h3 class="mb-1 mt-4 text-base text-texto-secundario">Caso aberto</h3>
+                    <ul class="space-y-1 text-base">
                         @foreach ($atendimento->casos as $caso)
                             <li>
                                 @can('ver-registro', $caso)
@@ -169,12 +169,12 @@
                 <h2 class="mb-4 font-semibold text-titulo">Para o contrato e a procuração</h2>
                 <dl class="grid gap-4">
                     <div>
-                        <dt class="text-xs text-texto-secundario">Poderes para a procuração</dt>
-                        <dd class="whitespace-pre-line text-sm">{{ $atendimento->poderes_procuracao ?: '—' }}</dd>
+                        <dt class="text-base text-texto-secundario">Poderes para a procuração</dt>
+                        <dd class="whitespace-pre-line text-base">{{ $atendimento->poderes_procuracao ?: '—' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs text-texto-secundario">Cláusulas do contrato</dt>
-                        <dd class="whitespace-pre-line text-sm">{{ $atendimento->clausulas_contrato ?: '—' }}</dd>
+                        <dt class="text-base text-texto-secundario">Cláusulas do contrato</dt>
+                        <dd class="whitespace-pre-line text-base">{{ $atendimento->clausulas_contrato ?: '—' }}</dd>
                     </div>
                 </dl>
             </section>
@@ -183,11 +183,11 @@
         {{-- Proposta versionada (D-83, D-86, D-87) --}}
         <div x-show="aba === 'proposta'" x-cloak class="space-y-4">
             @if ($errors->has('canal') || $errors->has('aceite') || $errors->envio->any())
-                <p class="rounded-pill bg-red-50 px-4 py-3 text-sm text-red-700">{{ $errors->first('canal') ?: $errors->first('aceite') ?: $errors->envio->first() }}</p>
+                <p class="rounded-pill bg-red-50 px-4 py-3 text-base text-red-700">{{ $errors->first('canal') ?: $errors->first('aceite') ?: $errors->envio->first() }}</p>
             @endif
 
             @if ($aceita)
-                <p class="rounded-card bg-superficie shadow-suave p-4 text-sm text-acento-forte">
+                <p class="rounded-card bg-superficie shadow-suave p-4 text-base text-acento-forte">
                     Versão {{ $aceita->versao }} aceita em {{ $aceita->aceita_em->format('d/m/Y H:i') }}. O caso foi aberto com a tarefa Inicial.
                 </p>
             @endif
@@ -197,12 +197,12 @@
                     <div class="mb-3 flex flex-wrap items-center gap-2">
                         <h2 class="font-semibold text-titulo">Versão {{ $proposta->versao }}</h2>
                         @if ($proposta->aceita_em)
-                            <span class="rounded-pill bg-acento-suave px-3 py-1 text-xs font-medium text-acento-forte">Aceita</span>
+                            <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-acento-forte">Aceita</span>
                         @endif
                         @if ($proposta->enviada_em)
-                            <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">Enviada por {{ $proposta->canal_envio === 'whatsapp' ? 'WhatsApp' : 'e-mail' }} em {{ $proposta->enviada_em->format('d/m/Y H:i') }}</span>
+                            <span class="rounded-pill bg-areia-clara px-3 py-1 text-base">Enviada por {{ $proposta->canal_envio === 'whatsapp' ? 'WhatsApp' : 'e-mail' }} em {{ $proposta->enviada_em->format('d/m/Y H:i') }}</span>
                         @endif
-                        <span class="ml-auto text-xs text-texto-secundario">{{ $proposta->autor?->name }} · {{ $proposta->created_at->format('d/m/Y H:i') }}</span>
+                        <span class="ml-auto text-base text-texto-secundario">{{ $proposta->autor?->name }} · {{ $proposta->created_at->format('d/m/Y H:i') }}</span>
                     </div>
 
                     <dl class="grid gap-4 sm:grid-cols-3">
@@ -214,32 +214,32 @@
                     @if (! $aceita && auth()->user()->can('atendimento.editar'))
                         <div class="mt-4 flex flex-wrap gap-2">
                             <details class="relative">
-                                <summary class="cursor-pointer list-none rounded-pill bg-areia-clara px-4 py-2 text-sm hover:bg-acento-suave">Enviar ao cliente</summary>
+                                <summary class="cursor-pointer list-none rounded-pill bg-areia-clara px-4 py-2 text-base hover:bg-acento-suave">Enviar ao cliente</summary>
                                 {{-- Abre em outra aba o WhatsApp ou o e-mail com o texto pronto; esta página recarrega com o envio registrado. --}}
                                 <form method="POST" action="{{ route('atendimentos.propostas.enviar', [$atendimento, $proposta]) }}" target="_blank" @submit="setTimeout(() => window.location.reload(), 1500)" class="absolute left-0 z-10 mt-2 w-80 rounded-card bg-superficie p-4 shadow-suave">
                                     @csrf
-                                    <p class="mb-2 text-sm font-medium">Para {{ $principal?->nome ?? 'o contato principal' }}, por</p>
-                                    <div class="mb-3 flex gap-4 text-sm">
+                                    <p class="mb-2 text-base font-medium">Para {{ $principal?->nome ?? 'o contato principal' }}, por</p>
+                                    <div class="mb-3 flex gap-4 text-base">
                                         <label class="flex items-center gap-2"><input type="radio" name="canal" value="whatsapp" checked class="accent-acento-forte"> WhatsApp</label>
                                         <label class="flex items-center gap-2"><input type="radio" name="canal" value="email" class="accent-acento-forte"> E-mail</label>
                                     </div>
-                                    <p class="mb-1 text-sm font-medium">O que enviar</p>
+                                    <p class="mb-1 text-base font-medium">O que enviar</p>
                                     <div class="mb-3 space-y-1">
                                         @foreach ($camposEnvio as $chave => $rotuloCampo)
-                                            <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="campos[]" value="{{ $chave }}" checked class="accent-acento-forte"> {{ $rotuloCampo }}</label>
+                                            <label class="flex items-center gap-2 text-base"><input type="checkbox" name="campos[]" value="{{ $chave }}" checked class="accent-acento-forte"> {{ $rotuloCampo }}</label>
                                         @endforeach
                                     </div>
-                                    <button type="submit" class="w-full rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Abrir mensagem</button>
+                                    <button type="submit" class="w-full rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Abrir mensagem</button>
                                 </form>
                             </details>
 
                             @can('casos.criar')
                                 <details class="relative">
-                                    <summary class="cursor-pointer list-none rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Registrar aceite</summary>
+                                    <summary class="cursor-pointer list-none rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Registrar aceite</summary>
                                     <form method="POST" action="{{ route('atendimentos.propostas.aceitar', [$atendimento, $proposta]) }}" class="absolute left-0 z-10 mt-2 w-80 rounded-card bg-superficie p-4 shadow-suave">
                                         @csrf
-                                        <p class="mb-3 text-sm">O cliente aceitou a versão {{ $proposta->versao }}? O caso será aberto com {{ $principal?->nome ?? 'o contato principal' }} como cliente e a tarefa Inicial de 15 dias para os responsáveis.</p>
-                                        <button type="submit" class="w-full rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Confirmar aceite</button>
+                                        <p class="mb-3 text-base">O cliente aceitou a versão {{ $proposta->versao }}? O caso será aberto com {{ $principal?->nome ?? 'o contato principal' }} como cliente e a tarefa Inicial de 15 dias para os responsáveis.</p>
+                                        <button type="submit" class="w-full rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Confirmar aceite</button>
                                     </form>
                                 </details>
                             @endcan
@@ -253,12 +253,12 @@
             @if (! $aceita && auth()->user()->can('atendimento.editar'))
                 <section class="rounded-card bg-superficie p-6 shadow-suave">
                     <h2 class="mb-1 font-semibold text-titulo">{{ $ultima ? 'Nova versão da proposta' : 'Proposta' }}</h2>
-                    <p class="mb-4 text-xs text-texto-secundario">Cada mudança vira uma versão nova. As anteriores ficam guardadas.</p>
+                    <p class="mb-4 text-base text-texto-secundario">Cada mudança vira uma versão nova. As anteriores ficam guardadas.</p>
 
                     <form method="POST" action="{{ route('atendimentos.propostas.store', $atendimento) }}" class="grid gap-4 sm:grid-cols-2">
                         @csrf
                         <div>
-                            <label for="tipo_honorario" class="mb-1 block text-sm font-medium">Tipo de honorário</label>
+                            <label for="tipo_honorario" class="mb-1 block text-base font-medium">Tipo de honorário</label>
                             <select id="tipo_honorario" name="tipo_honorario" class="{{ $campo }}">
                                 @foreach ($tiposHonorario as $tipo)
                                     <option value="{{ $tipo->value }}" @selected(old('tipo_honorario', $ultima?->tipo_honorario->value) === $tipo->value)>{{ $tipo->rotulo() }}</option>
@@ -266,20 +266,20 @@
                             </select>
                         </div>
                         <div>
-                            <label for="valor" class="mb-1 block text-sm font-medium">Valor (R$)</label>
+                            <label for="valor" class="mb-1 block text-base font-medium">Valor (R$)</label>
                             <input id="valor" name="valor" required inputmode="decimal" placeholder="1.500,00" value="{{ old('valor', $ultima ? number_format((float) $ultima->valor, 2, ',', '.') : '') }}" class="{{ $campo }}">
-                            @error('valor', 'proposta') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                            @error('valor', 'proposta') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
                         </div>
                         <div class="sm:col-span-2">
-                            <label for="forma_pagamento" class="mb-1 block text-sm font-medium">Forma de pagamento</label>
+                            <label for="forma_pagamento" class="mb-1 block text-base font-medium">Forma de pagamento</label>
                             <input id="forma_pagamento" name="forma_pagamento" maxlength="255" value="{{ old('forma_pagamento', $ultima?->forma_pagamento) }}" placeholder="Ex.: entrada e 5 parcelas no Pix" class="{{ $campo }}">
                         </div>
                         <div class="sm:col-span-2">
-                            <label for="condicoes" class="mb-1 block text-sm font-medium">Condições</label>
+                            <label for="condicoes" class="mb-1 block text-base font-medium">Condições</label>
                             <textarea id="condicoes" name="condicoes" rows="3" maxlength="5000" class="{{ $areaTexto }}">{{ old('condicoes', $ultima?->condicoes) }}</textarea>
                         </div>
                         <div class="sm:col-span-2">
-                            <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">{{ $ultima ? 'Registrar versão '.($ultima->versao + 1) : 'Registrar proposta' }}</button>
+                            <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">{{ $ultima ? 'Registrar versão '.($ultima->versao + 1) : 'Registrar proposta' }}</button>
                         </div>
                     </form>
                 </section>
@@ -291,13 +291,13 @@
             <section class="rounded-card bg-superficie p-6 shadow-suave">
                 <ul class="space-y-2">
                     @forelse ($atendimento->documentos as $documento)
-                        <li class="flex flex-wrap items-center gap-3 text-sm">
+                        <li class="flex flex-wrap items-center gap-3 text-base">
                             <span class="min-w-48 flex-1">{{ $documento->nome }}</span>
                             @can('atendimento.editar')
                                 <form method="POST" action="{{ route('atendimentos.documentos.update', [$atendimento, $documento]) }}">
                                     @csrf
                                     @method('PATCH')
-                                    <select name="situacao" onchange="this.form.submit()" aria-label="Situação de {{ $documento->nome }}" class="rounded-pill bg-areia-clara px-3 py-1 text-sm outline-none">
+                                    <select name="situacao" onchange="this.form.submit()" aria-label="Situação de {{ $documento->nome }}" class="rounded-pill bg-areia-clara px-3 py-1 text-base outline-none">
                                         @foreach ($situacoesDocumento as $situacao)
                                             <option value="{{ $situacao->value }}" @selected($documento->situacao === $situacao)>{{ $situacao->rotulo() }}</option>
                                         @endforeach
@@ -306,14 +306,14 @@
                                 <form method="POST" action="{{ route('atendimentos.documentos.destroy', [$atendimento, $documento]) }}">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-xs text-red-700 hover:underline">Tirar</button>
+                                    <button type="submit" class="text-base text-red-700 hover:underline"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Tirar</button>
                                 </form>
                             @else
-                                <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $documento->situacao->rotulo() }}</span>
+                                <span class="rounded-pill bg-areia-clara px-3 py-1 text-base">{{ $documento->situacao->rotulo() }}</span>
                             @endcan
                         </li>
                     @empty
-                        <li class="text-sm text-texto-secundario">Nenhum documento pedido.</li>
+                        <li class="text-base text-texto-secundario">Nenhum documento pedido.</li>
                     @endforelse
                 </ul>
 
@@ -321,11 +321,11 @@
                     <form method="POST" action="{{ route('atendimentos.documentos.store', $atendimento) }}" class="mt-4 flex flex-wrap items-end gap-3">
                         @csrf
                         <div class="min-w-64 flex-1">
-                            <label for="documento-nome" class="mb-1 block text-sm font-medium">Pedir documento</label>
+                            <label for="documento-nome" class="mb-1 block text-base font-medium">Pedir documento</label>
                             <input id="documento-nome" name="nome" required maxlength="255" placeholder="Ex.: comprovante de residência" class="{{ $campo }}">
-                            @error('nome', 'documento') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                            @error('nome', 'documento') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
                         </div>
-                        <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Incluir</button>
+                        <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Incluir</button>
                     </form>
                 @endcan
             </section>
@@ -336,17 +336,17 @@
             @can('atendimento.editar')
                 <form method="POST" action="{{ route('atendimentos.registros.store', $atendimento) }}" class="rounded-card bg-superficie p-6 shadow-suave">
                     @csrf
-                    <label for="registro-texto" class="mb-1 block text-sm font-medium">Novo registro</label>
+                    <label for="registro-texto" class="mb-1 block text-base font-medium">Novo registro</label>
                     <textarea id="registro-texto" name="texto" rows="3" required maxlength="10000" class="{{ $areaTexto }}">{{ old('texto') }}</textarea>
-                    @error('texto', 'registro') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
-                    <button type="submit" class="mt-3 rounded-pill bg-acento px-4 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Registrar</button>
+                    @error('texto', 'registro') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
+                    <button type="submit" class="mt-3 rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="salvar" pequeno class="inline align-[-0.15em]" /> Registrar</button>
                 </form>
             @endcan
 
             @forelse ($atendimento->registros as $registro)
                 <article class="rounded-card bg-superficie p-4 shadow-suave">
-                    <p class="whitespace-pre-line text-sm">{{ $registro->texto }}</p>
-                    <p class="mt-1 text-xs text-texto-secundario">{{ $registro->autor?->name ?? 'Sistema' }} · {{ $registro->created_at->format('d/m/Y H:i') }}</p>
+                    <p class="whitespace-pre-line text-base">{{ $registro->texto }}</p>
+                    <p class="mt-1 text-base text-texto-secundario">{{ $registro->autor?->name ?? 'Sistema' }} · {{ $registro->created_at->format('d/m/Y H:i') }}</p>
                 </article>
             @empty
                 <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhum registro adicional.</p>
@@ -359,10 +359,10 @@
                 <a href="{{ route('tarefas.show', $tarefa) }}" class="flex flex-wrap items-center gap-4 rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
                     <div class="min-w-64 flex-1">
                         <p class="font-medium">{{ $tarefa->descricao }}</p>
-                        <p class="text-sm text-texto-secundario">{{ $tarefa->responsaveis->pluck('name')->implode(', ') }}</p>
+                        <p class="text-base text-texto-secundario">{{ $tarefa->responsaveis->pluck('name')->implode(', ') }}</p>
                     </div>
-                    <span class="text-sm">{{ $tarefa->data->format('d/m/Y') }}</span>
-                    <span class="rounded-pill bg-areia-clara px-3 py-1 text-xs">{{ $tarefa->situacao->rotulo() }}</span>
+                    <span class="text-base">{{ $tarefa->data->format('d/m/Y') }}</span>
+                    <span class="rounded-pill bg-areia-clara px-3 py-1 text-base">{{ $tarefa->situacao->rotulo() }}</span>
                 </a>
             @empty
                 <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhuma tarefa ligada a este atendimento.</p>

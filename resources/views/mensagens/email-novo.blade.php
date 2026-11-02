@@ -1,18 +1,18 @@
 <x-layouts.app titulo="Novo e-mail">
-    @php $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto'; @endphp
+    @php $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto'; @endphp
 
-    <div class="mb-4 text-sm">
+    <div class="mb-4 text-base">
         <a href="{{ route('mensagens.index', ['aba' => 'email', 'pasta' => 'enviados']) }}" class="rounded-pill px-3 py-1 hover:bg-acento-suave">← E-mails</a>
     </div>
 
     @if ($errors->any())
-        <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $errors->first() }}</p>
+        <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->first() }}</p>
     @endif
 
     <form method="POST" action="{{ route('mensagens.email.enviar') }}" class="max-w-3xl space-y-4 rounded-card bg-superficie p-6 shadow-suave">
         @csrf
 
-        <label class="block text-sm">
+        <label class="block text-base">
             <span class="mb-1 block font-medium">Enviar pelo alias</span>
             <select name="alias_id" required class="{{ $campo }}">
                 @foreach ($aliases as $alias)
@@ -24,12 +24,12 @@
         </label>
 
         {{-- Combo: escolha da lista ou digite outro endereço (vários, separados por vírgula). --}}
-        <label class="block text-sm">
+        <label class="block text-base">
             <span class="mb-1 block font-medium">Para</span>
             <input name="para" required list="sugestoes-destinatarios" value="{{ old('para') }}" placeholder="Escolha ou digite, separando por vírgula" class="{{ $campo }}">
         </label>
 
-        <label class="block text-sm">
+        <label class="block text-base">
             <span class="mb-1 block font-medium">Cópia (opcional)</span>
             <input name="copia" list="sugestoes-destinatarios" value="{{ old('copia') }}" placeholder="Escolha ou digite" class="{{ $campo }}">
         </label>
@@ -40,18 +40,18 @@
             @endforeach
         </datalist>
 
-        <label class="block text-sm">
+        <label class="block text-base">
             <span class="mb-1 block font-medium">Assunto</span>
             <input name="assunto" required maxlength="255" value="{{ old('assunto') }}" class="{{ $campo }}">
         </label>
 
-        <label class="block text-sm">
+        <label class="block text-base">
             <span class="mb-1 block font-medium">Mensagem</span>
-            <textarea name="corpo" required rows="10" maxlength="20000" class="block w-full rounded-card bg-areia-clara px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-acento-texto">{{ old('corpo') }}</textarea>
+            <textarea name="corpo" required rows="10" maxlength="20000" class="block w-full rounded-card bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">{{ old('corpo') }}</textarea>
         </label>
 
         {{-- Anexos do OneDrive: busca pelo nome e marca os arquivos. Só pastas que você pode ver. --}}
-        <div class="space-y-2 text-sm" x-data="{
+        <div class="space-y-2 text-base" x-data="{
             termo: '',
             resultados: [],
             selecionados: [],
@@ -91,7 +91,7 @@
             </ul>
         </div>
 
-        <label class="block text-sm">
+        <label class="block text-base">
             <span class="mb-1 block font-medium">Vincular a processo (opcional)</span>
             <select name="processo_id" class="{{ $campo }}">
                 <option value="">Sem processo</option>
@@ -102,15 +102,15 @@
         </label>
 
         <div class="flex justify-end">
-            <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-sm font-semibold text-titulo hover:bg-acento-texto">Enviar</button>
+            <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="enviar" pequeno class="inline align-[-0.15em]" /> Enviar</button>
         </div>
     </form>
 
     <form method="POST" action="{{ route('mensagens.email.documento') }}" enctype="multipart/form-data" class="mt-6 max-w-3xl space-y-3 rounded-card bg-superficie p-6 shadow-suave">
         @csrf
         <h2 class="font-semibold text-titulo">Enviar arquivo para Documentos do cliente</h2>
-        <p class="text-sm text-texto-secundario">Escolha o processo. O arquivo do seu computador vai para a pasta Documentos do cliente principal dele.</p>
-        <label class="block text-sm">
+        <p class="text-base text-texto-secundario">Escolha o processo. O arquivo do seu computador vai para a pasta Documentos do cliente principal dele.</p>
+        <label class="block text-base">
             <span class="mb-1 block font-medium">Processo</span>
             <select name="processo_id" required class="{{ $campo }}">
                 <option value="">Escolha o processo</option>
@@ -119,12 +119,12 @@
                 @endforeach
             </select>
         </label>
-        <label class="block text-sm">
+        <label class="block text-base">
             <span class="mb-1 block font-medium">Arquivo (até 4 MB)</span>
-            <input name="arquivo" type="file" required class="block w-full text-sm">
+            <input name="arquivo" type="file" required class="block w-full text-base">
         </label>
         <div class="flex justify-end">
-            <button type="submit" class="rounded-pill bg-superficie px-5 py-2 text-sm font-semibold ring-1 ring-acento hover:bg-acento-suave">Enviar para Documentos</button>
+            <button type="submit" class="rounded-pill bg-superficie px-5 py-2 text-base font-semibold ring-1 ring-acento hover:bg-acento-suave">Enviar para Documentos</button>
         </div>
     </form>
 </x-layouts.app>
