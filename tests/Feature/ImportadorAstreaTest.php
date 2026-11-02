@@ -169,6 +169,30 @@ class ImportadorAstreaTest extends TestCase
         $this->assertSame(TipoVinculoProcesso::Recurso, $invertido->tipo);
     }
 
+    public function test_reimportacao_nao_sobrescreve_o_principal_com_linha_fundida(): void
+    {
+        Queue::fake();
+        $base = [
+            'Titulo' => 'Cobrança', 'Clientes' => '', 'Qualificações dos clientes' => '', 'Cliente principal' => '', 'Responsável' => '',
+            'Pasta' => '', 'Tipo' => 'Processo', 'Status' => 'Ativo', 'Valor' => '', 'Instância' => '1', 'Contatos das partes' => '',
+            'Qualificações das partes' => '', 'Parte principal' => '', 'Usuários' => '', 'Acesso' => 'Público', 'Quem criou' => '',
+            'Tipo de ação' => '', 'Número do processo' => '', 'Nome da Vara' => '', 'Data de distribuição' => '', 'Data de criação' => '',
+            'Etiquetas' => '', 'Descrição' => '', 'Observação' => '', 'Decisão da Ficha do Processo' => '', 'Apenso à' => '', 'Processo Pai Id' => '',
+        ];
+        $cnj = $this->cnj('0004321', '20248190068');
+
+        $total = $this->backup('BACKUP_TOTAL_5_2026-10-27', ['Processos.csv' => [
+            [...$base, 'Código' => 'P1', 'Pasta' => 'N101', 'Número do processo' => NumeroCnj::formatar($cnj)],
+            [...$base, 'Código' => 'P2', 'Pasta' => 'T181', 'Número do processo' => NumeroCnj::formatar($cnj)],
+        ]]);
+
+        app(ImportadorAstrea::class)->importar([$total]);
+        app(ImportadorAstrea::class)->importar([$total]);
+
+        $this->assertSame(1, Processo::query()->count());
+        $this->assertSame('N101', Processo::query()->firstOrFail()->codigo_pasta);
+    }
+
     private function cnj(string $sequencial, string $resto): string
     {
         return $sequencial.NumeroCnj::digitoVerificador($sequencial.'00'.$resto).$resto;

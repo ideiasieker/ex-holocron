@@ -463,6 +463,13 @@ class ImportadorAstrea
         return [$principal, $processo, $tipo];
     }
 
+    private function fundido(string $codigo): bool
+    {
+        $registro = ImportacaoExterna::query()->where('origem', self::ORIGEM)->where('entidade', 'processo')->where('codigo_externo', $codigo)->first();
+
+        return ($registro?->dados['fundido'] ?? false) === true;
+    }
+
     private function segundoGrau(Processo $processo): bool
     {
         $numero = preg_replace('/\D/', '', (string) ($processo->numero_cnj ?? $processo->numero_externo));
@@ -525,6 +532,11 @@ class ImportadorAstrea
         ];
 
         if ($existente instanceof Processo) {
+            // Linha fundida (mesmo CNJ de outro registro): não sobrescreve o processo principal numa nova passada.
+            if ($this->fundido($linha['Código'])) {
+                return $existente;
+            }
+
             $existente->fill($this->soPresentes($dados, [
                 'orgao_julgador' => 'Nome da Vara', 'instancia' => 'Instância', 'tipo_acao' => 'Tipo de ação', 'valor_causa' => 'Valor',
                 'situacao' => 'Status', 'data_distribuicao' => 'Data de distribuição', 'nivel_acesso' => 'Acesso', 'codigo_pasta' => 'Pasta',
