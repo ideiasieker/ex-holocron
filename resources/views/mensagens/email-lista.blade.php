@@ -1,4 +1,5 @@
 <x-layouts.app titulo="Mensagens">
+    <div class="mb-4 flex justify-end"><x-exportar /></div>
     <div class="mb-4 flex flex-wrap items-center gap-2 text-sm">
         @foreach (['internas' => 'Mensagens internas', 'email' => 'E-mail', ...($admin ? ['todas' => 'Todas (administrador)'] : [])] as $chave => $rotulo)
             <a href="{{ route('mensagens.index', ['aba' => $chave]) }}" @class(['rounded-pill px-4 py-2', 'bg-acento font-medium text-titulo' => $aba === $chave, 'bg-superficie hover:bg-acento-suave' => $aba !== $chave])>{{ $rotulo }}</a>

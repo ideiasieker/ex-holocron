@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\GravarLogAuditoria;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -52,5 +54,17 @@ class ExportacaoListasTest extends TestCase
         $csv = $this->actingAs($administrador)->get(route('contatos.index', ['formato' => 'csv']))->assertOk()->streamedContent();
 
         $this->assertStringContainsString('Nome;', $csv);
+    }
+
+    public function test_mensagens_internas_e_emails_exportam_com_auditoria(): void
+    {
+        $administrador = User::factory()->administrador()->semDoisFatores()->create();
+
+        Queue::fake();
+
+        $this->actingAs($administrador)->get(route('mensagens.index', ['formato' => 'xlsx']))->assertOk();
+        $this->actingAs($administrador)->get(route('mensagens.index', ['aba' => 'email', 'formato' => 'csv']))->assertOk();
+
+        Queue::assertPushed(GravarLogAuditoria::class, fn (GravarLogAuditoria $job): bool => $job->dados['acao'] === 'exportar' && $job->dados['entidade'] === 'mensagens_email');
     }
 }

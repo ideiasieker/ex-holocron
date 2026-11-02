@@ -21,13 +21,16 @@ use App\Services\Emails;
 use App\Services\OneDrive;
 use App\Services\PastasOneDrive;
 use App\Support\Avisos;
+use App\Support\Exportacao;
 use App\Support\NumeroCnj;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -38,7 +41,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class MensagemController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|Response|StreamedResponse|BinaryFileResponse
     {
         $usuario = $request->user();
         // Mensagens internas numa página só (recebidas e enviadas juntas). Links antigos continuam válidos.
@@ -60,6 +63,7 @@ class MensagemController extends Controller
                 'de' => ['nullable', 'date'],
                 'ate' => ['nullable', 'date', 'after_or_equal:de'],
                 'q' => ['nullable', 'string', 'max:100'],
+                'formato' => ['nullable', 'in:'.implode(',', Exportacao::FORMATOS)],
             ]);
             $termoEmail = trim((string) ($filtros['q'] ?? ''));
             $padraoEmail = '%'.$termoEmail.'%';
@@ -75,9 +79,24 @@ class MensagemController extends Controller
                 ->when($usuario->perfil !== Perfil::Administrador, fn ($consulta) => $consulta->where('usuario_id', $usuario->id))
                 ->with('processo:id,codigo_publico,numero_cnj')
                 ->orderByDesc('data_email')
-                ->orderByDesc('id')
-                ->paginate(30)
-                ->withQueryString();
+                ->orderByDesc('id');
+
+            // Exportação só com cabeçalhos (data, remetente, destinatário, assunto): o corpo não sai do sistema. Fica na auditoria.
+            if (($formato = Exportacao::formato($request)) !== null) {
+                app(Auditoria::class)->registrar(acao: AcaoAuditoria::Exportar, entidade: 'mensagens_email', dadosDepois: ['pasta' => $pasta, 'filtros' => $filtros]);
+
+                $linhas = $emails->get()->map(fn (EmailSincronizado $email): array => [
+                    $email->data_email?->format('d/m/Y H:i'),
+                    $email->remetente,
+                    $email->destinatarios,
+                    $email->assunto,
+                    $email->processo?->numeroCnjFormatado(),
+                ])->all();
+
+                return Exportacao::responder($formato, 'emails-'.now()->format('Y-m-d-His'), 'E-mails', ['Data', 'De', 'Para', 'Assunto', 'Processo'], $linhas);
+            }
+
+            $emails = $emails->paginate(30)->withQueryString();
 
             return view('mensagens.email-lista', [
                 'emails' => $emails,
@@ -114,9 +133,21 @@ class MensagemController extends Controller
                 ->orWhereHas('respostas.destinatarios', fn ($d) => $d->whereKey($usuario->id))))
             // Pela última atividade: a conversa sobe quando chega uma resposta.
             ->orderByRaw('coalesce(respostas_max_created_at, created_at) desc')
-            ->orderByDesc('id')
-            ->paginate(30)
-            ->withQueryString();
+            ->orderByDesc('id');
+
+        if (($formato = Exportacao::formato($request)) !== null) {
+            $linhas = $conversas->get()->map(fn (MensagemInterna $mensagem): array => [
+                $mensagem->created_at?->format('d/m/Y H:i'),
+                $mensagem->assunto,
+                $mensagem->remetente?->name,
+                $mensagem->destinatarios->pluck('name')->implode(', '),
+                $mensagem->processo?->numeroCnjFormatado(),
+            ])->all();
+
+            return Exportacao::responder($formato, 'mensagens-internas-'.now()->format('Y-m-d-His'), 'Mensagens internas', ['Data', 'Assunto', 'Remetente', 'Destinatários', 'Processo'], $linhas);
+        }
+
+        $conversas = $conversas->paginate(30)->withQueryString();
 
         $naoLidas = MensagemInterna::query()
             ->whereHas('destinatarios', fn ($d) => $d->whereKey($usuario->id)->whereNull('mensagem_destinatario.lida_em'))
