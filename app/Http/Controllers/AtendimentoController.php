@@ -196,7 +196,7 @@ class AtendimentoController extends Controller
      */
     private function criarMeetSeSolicitado(AtendimentoRequest $request, Atendimento $atendimento, MeetAtendimento $meet): ?string
     {
-        if (! $request->boolean('criar_meet') || filled($atendimento->link_meet)) {
+        if ($atendimento->modalidade !== ModalidadeAtendimento::Virtual || filled($atendimento->link_meet) || blank($atendimento->realizado_em)) {
             return null;
         }
 

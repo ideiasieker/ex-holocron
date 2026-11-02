@@ -28,7 +28,7 @@ return [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect_uri' => env('GOOGLE_REDIRECT_URI'),
-        'escopos' => 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar.events openid email',
+        'escopos' => 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/meetings.space.readonly openid email',
     ],
 
     // Comunica PJe (DJEN): consulta pública, sem chave.

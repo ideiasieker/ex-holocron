@@ -154,6 +154,19 @@
 
         {{-- Informações --}}
         <div x-show="aba === 'informacoes'" class="grid gap-6 lg:grid-cols-2">
+            @if ($caso->atendimento)
+                <section class="rounded-card bg-superficie p-6 shadow-suave lg:col-span-2">
+                    <h2 class="mb-2 font-semibold text-titulo">Atendimento de origem</h2>
+                    <p class="text-sm text-texto-secundario">
+                        {{ $caso->atendimento->realizado_em?->format('d/m/Y H:i') ?? 'Sem data' }}
+                        @if ($caso->atendimento->link_gravacao)
+                            · <a href="{{ $caso->atendimento->link_gravacao }}" target="_blank" rel="noopener" class="text-acento-forte hover:underline">Gravação da reunião</a>
+                        @elseif ($caso->atendimento->link_meet)
+                            · gravação ainda não encontrada no Google
+                        @endif
+                    </p>
+                </section>
+            @endif
             <section class="rounded-card bg-superficie p-6 shadow-suave lg:col-span-2">
                 <h2 class="mb-2 font-semibold text-titulo">Descrição</h2>
                 <p class="whitespace-pre-line text-sm">{{ $caso->descricao }}</p>

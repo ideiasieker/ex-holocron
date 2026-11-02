@@ -47,4 +47,23 @@ class MeetAtendimento
 
         return $link;
     }
+
+    /**
+     * Procura a gravação da reunião do atendimento no Google e grava o link no atendimento.
+     * Devolve o link encontrado, ou null se ainda não há gravação.
+     */
+    public function buscarGravacao(Atendimento $atendimento): ?string
+    {
+        if (blank($atendimento->link_meet) || filled($atendimento->link_gravacao)) {
+            return null;
+        }
+
+        $link = $this->google->gravacaoDaReuniao($atendimento->link_meet);
+
+        if ($link !== null) {
+            $atendimento->update(['link_gravacao' => $link]);
+        }
+
+        return $link;
+    }
 }

@@ -10,6 +10,12 @@ Schedule::command('honorarios:verificar-atrasos')
     ->onOneServer();
 
 // Atendimento virtual sem gravação: aviso ao administrador depois de 2 dias úteis (D-80, D-85).
+// Gravações do Meet: procura o link dos atendimentos virtuais recentes a cada 30 minutos.
+Schedule::command('atendimentos:buscar-gravacoes')
+    ->everyThirtyMinutes()
+    ->withoutOverlapping()
+    ->onOneServer();
+
 Schedule::command('atendimentos:avisar-gravacoes')
     ->hourly()
     ->timezone('America/Sao_Paulo')

@@ -23,6 +23,8 @@ class GoogleWorkspace
 
     private const AGENDA = 'https://www.googleapis.com/calendar/v3';
 
+    private const MEET = 'https://meet.googleapis.com/v2';
+
     public function configurado(): bool
     {
         return filled(config('services.google.client_id')) && filled(config('services.google.client_secret')) && filled(config('services.google.redirect_uri'));
@@ -162,6 +164,48 @@ class GoogleWorkspace
      *
      * @param  list<string>  $convidados
      */
+    /**
+     * Link de download da gravação de uma reunião do Meet, pelo link da reunião. Null enquanto não houver gravação.
+     */
+    public function gravacaoDaReuniao(string $linkMeet): ?string
+    {
+        $codigo = basename((string) parse_url($linkMeet, PHP_URL_PATH));
+
+        if ($codigo === '' || $codigo === '/') {
+            return null;
+        }
+
+        $registros = Http::withToken($this->token())->get(self::MEET.'/conferenceRecords', [
+            'filter' => 'space.meeting_code = "'.$codigo.'"',
+        ]);
+
+        if ($registros->status() === 403) {
+            throw new RuntimeException('A conta Google precisa ser reconectada para ler as gravações do Meet (Configurações › Integrações › Conta Google).');
+        }
+
+        if ($registros->failed()) {
+            throw new RuntimeException('O Google respondeu com erro ao buscar a reunião: '.$registros->status());
+        }
+
+        foreach ($registros->json('conferenceRecords', []) as $registro) {
+            $gravacoes = Http::withToken($this->token())->get(self::MEET.'/'.$registro['name'].'/recordings');
+
+            if ($gravacoes->failed()) {
+                continue;
+            }
+
+            foreach ($gravacoes->json('recordings', []) as $gravacao) {
+                $link = $gravacao['driveDestination']['exportUri'] ?? null;
+
+                if (is_string($link) && str_starts_with($link, 'https://')) {
+                    return $link;
+                }
+            }
+        }
+
+        return null;
+    }
+
     public function criarReuniao(string $titulo, \DateTimeInterface $inicio, \DateTimeInterface $fim, array $convidados = [], string $descricao = ''): string
     {
         $resposta = Http::withToken($this->token())

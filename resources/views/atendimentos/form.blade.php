@@ -124,7 +124,7 @@
                             <label for="link_meet" class="text-sm font-medium">Link do Google Meet</label>
                             <a href="https://meet.google.com/new" target="_blank" rel="noopener" class="text-xs text-acento-forte hover:underline">Criar reunião no Meet</a>
                         </div>
-                        <label class="mb-2 flex items-center gap-2 text-sm"><input type="checkbox" name="criar_meet" value="1" class="accent-acento-forte"> Criar o link automaticamente (convida os responsáveis)</label>
+                        <p class="mb-2 text-xs text-texto-secundario">Sem link preenchido, o Holocron cria a reunião automaticamente ao salvar, com a data e hora do atendimento, e convida os responsáveis.</p>
                         <input id="link_meet" name="link_meet" type="url" value="{{ $valor('link_meet') }}" placeholder="https://meet.google.com/..." class="{{ $campo }}">
                     </div>
                     <div>

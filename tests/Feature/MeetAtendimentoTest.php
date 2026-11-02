@@ -4,10 +4,12 @@ namespace Tests\Feature;
 
 use App\Enums\Perfil;
 use App\Models\Atendimento;
+use App\Models\Caso;
 use App\Models\ConexaoGoogle;
 use App\Models\Contato;
 use App\Models\ContatoTelefone;
 use App\Models\User;
+use App\Services\MeetAtendimento;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -62,14 +64,66 @@ class MeetAtendimentoTest extends TestCase
         Http::assertSentCount(1);
     }
 
-    public function test_sem_marcar_a_opcao_nao_chama_o_google(): void
+    public function test_sem_link_o_meet_e_criado_automaticamente_ao_salvar(): void
+    {
+        Http::fake(['www.googleapis.com/calendar/v3/*' => Http::response(['hangoutLink' => 'https://meet.google.com/xyz-abcd-efg'])]);
+
+        $this->actingAs($this->advogado)->post(route('atendimentos.store'), $this->dados(['realizado_em' => now()->addDays(3)->format('Y-m-d\TH:i')]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('https://meet.google.com/xyz-abcd-efg', Atendimento::query()->sole()->link_meet);
+        Http::assertSentCount(1);
+    }
+
+    public function test_com_link_preenchido_nao_cria_outro_meet(): void
     {
         Http::fake();
 
-        $this->actingAs($this->advogado)->post(route('atendimentos.store'), $this->dados())->assertSessionHasNoErrors();
+        $this->actingAs($this->advogado)->post(route('atendimentos.store'), $this->dados(['link_meet' => 'https://meet.google.com/aaa-bbbb-ccc']))
+            ->assertSessionHasNoErrors();
 
-        $this->assertNull(Atendimento::query()->sole()->link_meet);
+        $this->assertSame('https://meet.google.com/aaa-bbbb-ccc', Atendimento::query()->sole()->link_meet);
         Http::assertNothingSent();
+    }
+
+    public function test_busca_a_gravacao_da_reuniao_e_grava_no_atendimento(): void
+    {
+        Http::fake(fn ($pedido) => str_contains($pedido->url(), '/recordings')
+            ? Http::response(['recordings' => [['driveDestination' => ['exportUri' => 'https://drive.google.com/file/d/GRAV/view']]]])
+            : Http::response(['conferenceRecords' => [['name' => 'conferenceRecords/REC1']]]));
+        $atendimento = Atendimento::query()->create([
+            'modalidade' => 'virtual', 'realizado_em' => now()->subHour(), 'link_meet' => 'https://meet.google.com/abc-defg-hij',
+            'descricao' => 'Reunião de teste',
+        ]);
+
+        $link = app(MeetAtendimento::class)->buscarGravacao($atendimento);
+
+        $this->assertSame('https://drive.google.com/file/d/GRAV/view', $link);
+        $this->assertSame('https://drive.google.com/file/d/GRAV/view', $atendimento->fresh()->link_gravacao);
+    }
+
+    public function test_gravacao_aparece_no_caso_e_no_processo_de_origem(): void
+    {
+        $atendimento = Atendimento::query()->create([
+            'modalidade' => 'virtual', 'realizado_em' => now()->subHour(), 'link_meet' => 'https://meet.google.com/abc-defg-hij',
+            'link_gravacao' => 'https://drive.google.com/file/d/GRAV/view', 'descricao' => 'Reunião de origem',
+        ]);
+        $caso = Caso::factory()->create(['atendimento_id' => $atendimento->id]);
+
+        $this->actingAs($this->advogado)->get(route('casos.show', $caso))
+            ->assertOk()->assertSee('https://drive.google.com/file/d/GRAV/view', false);
+    }
+
+    public function test_falta_de_permissao_do_meet_pede_reconexao(): void
+    {
+        Http::fake(['meet.googleapis.com/v2/*' => Http::response(['error' => 'insufficient'], 403)]);
+        $atendimento = Atendimento::query()->create([
+            'modalidade' => 'virtual', 'realizado_em' => now()->subHour(), 'link_meet' => 'https://meet.google.com/abc-defg-hij', 'descricao' => 'X',
+        ]);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('reconectada');
+        app(MeetAtendimento::class)->buscarGravacao($atendimento);
     }
 
     public function test_presencial_nao_cria_meet_mesmo_marcado(): void
