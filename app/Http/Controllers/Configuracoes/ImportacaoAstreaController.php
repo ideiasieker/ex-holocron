@@ -2,14 +2,24 @@
 
 namespace App\Http\Controllers\Configuracoes;
 
+use App\Enums\AcaoAuditoria;
 use App\Http\Controllers\Controller;
+use App\Jobs\ImportarAstreaJob;
 use App\Models\ImportacaoExterna;
 use App\Models\RevisaoImportacao;
+use App\Services\AreasHolocron;
+use App\Services\Auditoria;
+use App\Services\BancoHolocron;
+use App\Services\EstadoImportacaoAstrea;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Revisão dos dados importados do Astrea. Só o administrador vê e aprova.
@@ -58,6 +68,10 @@ class ImportacaoAstreaController extends Controller
             'tipos' => self::TIPOS,
             'contagens' => $contagens,
             'ultimaImportacao' => ImportacaoExterna::query()->where('origem', 'astrea')->latest('updated_at')->value('updated_at'),
+            'estado' => EstadoImportacaoAstrea::ler(),
+            'emAndamento' => EstadoImportacaoAstrea::emAndamento(),
+            'tabelasLimpaveis' => app(BancoHolocron::class)->tabelasLimpaveis(),
+            'areas' => $this->resumoDasAreas(),
         ]);
     }
 
@@ -101,6 +115,93 @@ class ImportacaoAstreaController extends Controller
         return back()->with('status', $ids->count().' registros aprovados.');
     }
 
+    /**
+     * Baixa o banco inteiro do Holocron (zip com um .jsonl por tabela).
+     */
+    public function exportarBanco(Request $request, BancoHolocron $banco): BinaryFileResponse
+    {
+        $this->exigirAdministrador($request);
+        $caminho = $banco->exportar();
+
+        app(Auditoria::class)->registrar(acao: AcaoAuditoria::Exportar, entidade: 'banco_holocron', dadosDepois: ['arquivo' => basename($caminho)]);
+
+        return response()->download($caminho, basename($caminho))->deleteFileAfterSend();
+    }
+
+    /**
+     * Apaga os dados do escritório e os usuários, menos a conta de quem executa.
+     */
+    public function limparBanco(Request $request, BancoHolocron $banco): RedirectResponse
+    {
+        $this->exigirAdministrador($request);
+
+        if (EstadoImportacaoAstrea::emAndamento()) {
+            return back()->withErrors(['limpeza' => 'Há uma importação do Astrea em andamento. Espere terminar para limpar o banco.']);
+        }
+
+        $dados = $request->validate([
+            'confirmacao' => ['required', 'in:LIMPAR BANCO'],
+            'backup' => ['accepted'],
+        ], [
+            'confirmacao.in' => 'Digite LIMPAR BANCO exatamente para confirmar.',
+            'backup.accepted' => 'Confirme que baixou a exportação antes de limpar.',
+        ]);
+
+        $contagens = $banco->limpar($request->user());
+
+        app(Auditoria::class)->registrar(
+            acao: AcaoAuditoria::Excluir,
+            entidade: 'banco_holocron',
+            dadosDepois: ['apagados' => array_sum($contagens), 'tabelas' => $contagens],
+        );
+
+        return redirect()->route('configuracoes.importacao-astrea.index')
+            ->with('status', 'Banco limpo: '.number_format(array_sum($contagens), 0, ',', '.').' registros apagados. Configurações, integrações e catálogos foram mantidos.');
+    }
+
+    /**
+     * Recebe os zips do Astrea (total primeiro; diferenciais depois) e enfileira a importação.
+     */
+    public function importarAstrea(Request $request): RedirectResponse
+    {
+        $this->exigirAdministrador($request);
+
+        if (EstadoImportacaoAstrea::emAndamento()) {
+            return back()->withErrors(['astrea' => 'Já há uma importação do Astrea em andamento.']);
+        }
+
+        $dados = $request->validate([
+            'total' => ['required', 'file', 'extensions:zip', 'max:512000'],
+            'diferenciais' => ['nullable', 'array'],
+            'diferenciais.*' => ['file', 'extensions:zip', 'max:512000'],
+        ]);
+
+        $pasta = 'importacoes-astrea/'.Str::uuid();
+        $disco = Storage::disk('local');
+        $disco->putFileAs($pasta, $dados['total'], '1-total.zip');
+
+        $diferenciais = collect($dados['diferenciais'] ?? [])
+            ->sortBy(fn (UploadedFile $arquivo): string => $arquivo->getClientOriginalName(), SORT_NATURAL)
+            ->values();
+
+        foreach ($diferenciais as $indice => $arquivo) {
+            $disco->putFileAs($pasta, $arquivo, '2-diferencial-'.str_pad((string) ($indice + 1), 3, '0', STR_PAD_LEFT).'.zip');
+        }
+
+        EstadoImportacaoAstrea::gravar([
+            'status' => EstadoImportacaoAstrea::EM_FILA,
+            'enviado_em' => now()->toIso8601String(),
+            'arquivos' => array_merge([$dados['total']->getClientOriginalName()], $diferenciais->map(fn (UploadedFile $arquivo): string => $arquivo->getClientOriginalName())->all()),
+            'contagem' => null,
+            'erro' => null,
+        ]);
+
+        ImportarAstreaJob::dispatch($disco->path($pasta));
+
+        return redirect()->route('configuracoes.importacao-astrea.index')
+            ->with('status', 'Backups enviados. A importação entrou na fila; a situação aparece nesta tela.');
+    }
+
     private function marcar(RevisaoImportacao $revisao, string $status, Request $request, ?string $observacao = null): void
     {
         $revisao->update([
@@ -133,6 +234,18 @@ class ImportacaoAstreaController extends Controller
                     'updated_at' => $agora,
                 ])->all());
             });
+    }
+
+    /**
+     * @return list<array{chave: string, rotulo: string, registros: int}>
+     */
+    private function resumoDasAreas(): array
+    {
+        $areas = app(AreasHolocron::class);
+
+        return collect(AreasHolocron::chaves())
+            ->map(fn (string $chave): array => ['chave' => $chave, 'rotulo' => AreasHolocron::rotulo($chave), 'registros' => $areas->registros($chave)])
+            ->all();
     }
 
     private function exigirAdministrador(Request $request): void

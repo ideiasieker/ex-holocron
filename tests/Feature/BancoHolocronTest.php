@@ -1,0 +1,119 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Jobs\ImportarAstreaJob;
+use App\Models\Contato;
+use App\Models\Feriado;
+use App\Models\Processo;
+use App\Models\User;
+use App\Services\BancoHolocron;
+use App\Services\EstadoImportacaoAstrea;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+use ZipArchive;
+
+class BancoHolocronTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function tearDown(): void
+    {
+        @unlink(EstadoImportacaoAstrea::caminho());
+
+        parent::tearDown();
+    }
+
+    public function test_exportacao_tem_um_arquivo_por_tabela_e_manifesto_sem_infraestrutura(): void
+    {
+        Contato::factory()->create();
+
+        $caminho = app(BancoHolocron::class)->exportar();
+        $zip = new ZipArchive;
+        $this->assertTrue($zip->open($caminho) === true);
+
+        $this->assertNotFalse($zip->locateName('contatos.jsonl'));
+        $this->assertNotFalse($zip->locateName('manifesto.json'));
+        $this->assertFalse($zip->locateName('cache.jsonl'));
+        $this->assertFalse($zip->locateName('sessions.jsonl'));
+        $this->assertFalse($zip->locateName('migrations.jsonl'));
+
+        $manifesto = json_decode($zip->getFromName('manifesto.json'), true);
+        $this->assertSame(1, $manifesto['tabelas']['contatos']);
+        $zip->close();
+        @unlink($caminho);
+    }
+
+    public function test_so_administrador_exporta_e_limpa(): void
+    {
+        $advogado = User::factory()->semDoisFatores()->create();
+
+        $this->actingAs($advogado)->get(route('configuracoes.importacao-astrea.banco.exportar'))->assertForbidden();
+        $this->actingAs($advogado)->post(route('configuracoes.importacao-astrea.banco.limpar'), [
+            'confirmacao' => 'LIMPAR BANCO', 'backup' => '1',
+        ])->assertForbidden();
+    }
+
+    public function test_limpeza_so_roda_com_confirmacao_exata_e_do_backup(): void
+    {
+        $admin = User::factory()->administrador()->semDoisFatores()->create();
+        Contato::factory()->create();
+
+        $this->actingAs($admin)->post(route('configuracoes.importacao-astrea.banco.limpar'), [
+            'confirmacao' => 'limpar', 'backup' => '1',
+        ])->assertSessionHasErrors('confirmacao');
+
+        $this->actingAs($admin)->post(route('configuracoes.importacao-astrea.banco.limpar'), [
+            'confirmacao' => 'LIMPAR BANCO',
+        ])->assertSessionHasErrors('backup');
+
+        $this->assertSame(1, Contato::query()->count());
+    }
+
+    public function test_limpeza_apaga_dados_e_usuarios_mas_mantem_admin_e_configuracoes(): void
+    {
+        $admin = User::factory()->administrador()->semDoisFatores()->create();
+        User::factory()->semDoisFatores()->create();
+        Contato::factory()->create();
+        Processo::factory()->create();
+        $feriado = Feriado::factory()->create();
+
+        $this->actingAs($admin)->post(route('configuracoes.importacao-astrea.banco.limpar'), [
+            'confirmacao' => 'LIMPAR BANCO', 'backup' => '1',
+        ])->assertRedirect(route('configuracoes.importacao-astrea.index'));
+
+        $this->assertSame(0, Contato::query()->count());
+        $this->assertSame(0, Processo::query()->count());
+        $this->assertSame([$admin->id], User::query()->pluck('id')->all());
+        $this->assertTrue(Feriado::query()->whereKey($feriado->id)->exists());
+        $this->assertTrue(DB::getSchemaBuilder()->hasTable('migrations'));
+    }
+
+    public function test_importacao_do_astrea_enfileira_e_bloqueia_nova_enquanto_roda(): void
+    {
+        Queue::fake();
+        $admin = User::factory()->administrador()->semDoisFatores()->create();
+
+        $this->actingAs($admin)->post(route('configuracoes.importacao-astrea.astrea.importar'), [
+            'total' => UploadedFile::fake()->create('BACKUP_TOTAL.zip', 10, 'application/zip'),
+            'diferenciais' => [UploadedFile::fake()->create('BACKUP_DIFF_2.zip', 10, 'application/zip')],
+        ])->assertRedirect(route('configuracoes.importacao-astrea.index'));
+
+        $this->assertSame(EstadoImportacaoAstrea::EM_FILA, EstadoImportacaoAstrea::ler()['status']);
+        Queue::assertPushed(ImportarAstreaJob::class);
+
+        $this->actingAs($admin)->post(route('configuracoes.importacao-astrea.astrea.importar'), [
+            'total' => UploadedFile::fake()->create('BACKUP_TOTAL.zip', 10, 'application/zip'),
+        ])->assertSessionHasErrors('astrea');
+
+        $this->actingAs($admin)->post(route('configuracoes.importacao-astrea.banco.limpar'), [
+            'confirmacao' => 'LIMPAR BANCO', 'backup' => '1',
+        ])->assertSessionHasErrors('limpeza');
+
+        Storage::disk('local')->deleteDirectory('importacoes-astrea');
+    }
+}

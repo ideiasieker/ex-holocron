@@ -18,6 +18,7 @@ use App\Http\Controllers\CasoFichaController;
 use App\Http\Controllers\Configuracoes\CaixaEmailController;
 use App\Http\Controllers\Configuracoes\ConfiguracaoEmailController;
 use App\Http\Controllers\Configuracoes\CorrecoesAstreaController;
+use App\Http\Controllers\Configuracoes\DadosAreaController;
 use App\Http\Controllers\Configuracoes\DisparosEmailController;
 use App\Http\Controllers\Configuracoes\EscritorioConfiguracaoController;
 use App\Http\Controllers\Configuracoes\FinanceiroConfiguracaoController;
@@ -56,6 +57,7 @@ use App\Http\Controllers\TimesheetController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\UsuarioDoisFatoresController;
 use App\Http\Controllers\UsuarioPastasController;
+use App\Services\AreasHolocron;
 use App\Support\ListasAuxiliares;
 use Illuminate\Support\Facades\Route;
 
@@ -380,6 +382,18 @@ Route::middleware('auth')->group(function () {
             Route::post('/lote', 'aprovarLote')->name('lote');
             Route::post('/{revisao}/aprovar', 'aprovar')->whereNumber('revisao')->name('aprovar');
             Route::post('/{revisao}/revisar', 'revisar')->whereNumber('revisao')->name('revisar');
+            Route::get('/banco/exportar', 'exportarBanco')->name('banco.exportar');
+            Route::post('/banco/limpar', 'limparBanco')->name('banco.limpar');
+            Route::post('/astrea/importar', 'importarAstrea')->name('astrea.importar');
+        });
+
+    // Dados por área: exportar, importar e limpar uma área (só administrador; o controller confere).
+    Route::middleware('can:configuracoes.editar')->prefix('/configuracoes/importacao-astrea/areas/{area}')->name('configuracoes.importacao-astrea.areas.')
+        ->controller(DadosAreaController::class)->group(function () {
+            $areas = implode('|', AreasHolocron::chaves());
+            Route::get('/exportar', 'exportar')->where('area', $areas)->name('exportar');
+            Route::post('/importar', 'importar')->where('area', $areas)->name('importar');
+            Route::post('/limpar', 'limpar')->where('area', $areas)->name('limpar');
         });
 
     // Aparência é pessoal: qualquer usuário personaliza as próprias cores.
