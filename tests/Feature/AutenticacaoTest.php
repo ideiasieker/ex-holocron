@@ -122,7 +122,7 @@ class AutenticacaoTest extends TestCase
     {
         $this->entrarComDoisFatores(User::factory()->comDoisFatores()->create(['name' => 'Tomas']));
 
-        $this->get('/')->assertOk()->assertSee('Olá, Tomas.');
+        $this->get('/')->assertOk()->assertDontSee('Olá, Tomas.');
         $this->get(route('login'))->assertRedirect(route('inicio'));
     }
 

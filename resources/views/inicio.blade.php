@@ -13,11 +13,7 @@
         $blocosVisiveis = collect(\App\Support\PainelInicial::ordem(auth()->user()))->where('visivel', true)->pluck('chave');
     @endphp
 
-    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-            <p class="text-lg font-semibold text-titulo">Olá, {{ auth()->user()->name }}.</p>
-            <p class="text-sm text-texto-secundario first-letter:uppercase">{{ now()->translatedFormat('l, d \d\e F') }}</p>
-        </div>
+    <div class="mb-6 flex justify-end">
         <a href="{{ route('configuracoes.aparencia') }}" class="text-sm text-acento-forte hover:underline">Personalizar tela inicial</a>
     </div>
 
