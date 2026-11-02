@@ -40,12 +40,7 @@
                         <p class="text-texto-secundario">Enviado em {{ \Illuminate\Support\Carbon::parse($estado['enviado_em'])->format('d/m/Y H:i') }}</p>
                     @endif
                     @if (($estado['status'] ?? null) === \App\Services\EstadoImportacaoAstrea::CONCLUIDA)
-                        <p class="text-texto-secundario">{{ $estado['avisos'] ?? 0 }} avisos. Veja a lista abaixo.</p>
-                        <ul class="mt-2 space-y-1 tabular-nums">
-                            @foreach (($estado['contagem'] ?? []) as $item => $total)
-                                <li class="flex justify-between gap-4"><span>{{ $item }}</span><span>{{ $total }}</span></li>
-                            @endforeach
-                        </ul>
+                        <p class="text-texto-secundario">{{ $estado['avisos'] ?? 0 }} avisos para conferir.</p>
                     @endif
                     @if (($estado['status'] ?? null) === \App\Services\EstadoImportacaoAstrea::ERRO)
                         <p class="text-texto-secundario">{{ $estado['erro'] ?? '' }}</p>
