@@ -129,7 +129,7 @@
                     </div>
 
                     <div x-show="pessoaFisica">
-                        <x-seletor-contato nome="pessoa_juridica_id" rotulo="Pessoa de contato da empresa" :contato="$contato->pessoaJuridica" tipo="pj" ajuda="Marque se esta pessoa é o contato de uma empresa cadastrada." />
+                        <x-seletor-empresas :empresas="$contato->empresas" />
                     </div>
 
                     <div class="mb-4">

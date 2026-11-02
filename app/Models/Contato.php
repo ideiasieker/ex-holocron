@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Pessoa ou empresa com relacionamento com o escritório (D37). Cliente é o
@@ -104,6 +105,21 @@ class Contato extends Model
             if ($contato->data_obito !== null) {
                 $contato->falecido = true;
             }
+        });
+
+        // A coluna pessoa_juridica_id é a empresa principal: quando muda por fora do
+        // cadastro (importação, código antigo), a ligação de empresas acompanha.
+        static::saved(function (Contato $contato): void {
+            $mudou = $contato->wasRecentlyCreated || $contato->wasChanged('pessoa_juridica_id');
+
+            if (! $mudou || $contato->pessoa_juridica_id === null) {
+                return;
+            }
+
+            $empresa = (int) $contato->pessoa_juridica_id;
+            $contato->empresas()->syncWithoutDetaching([$empresa => ['principal' => true]]);
+            DB::table('contato_empresa')->where('contato_id', $contato->id)->update(['principal' => false]);
+            DB::table('contato_empresa')->where('contato_id', $contato->id)->where('empresa_id', $empresa)->update(['principal' => true]);
         });
     }
 
@@ -237,13 +253,29 @@ class Contato extends Model
     }
 
     /**
-     * Pessoas de contato desta empresa (D-99).
+     * Empresas em que esta pessoa está marcada. A principal vem primeiro.
      *
-     * @return HasMany<Contato, $this>
+     * @return BelongsToMany<Contato, $this>
      */
-    public function pessoasDeContato(): HasMany
+    public function empresas(): BelongsToMany
     {
-        return $this->hasMany(Contato::class, 'pessoa_juridica_id');
+        return $this->belongsToMany(Contato::class, 'contato_empresa', 'contato_id', 'empresa_id')
+            ->withPivot('principal')
+            ->withTimestamps()
+            ->orderByPivot('principal', 'desc')
+            ->orderBy('contatos.nome');
+    }
+
+    /**
+     * Pessoas marcadas nesta empresa (D-99).
+     *
+     * @return BelongsToMany<Contato, $this>
+     */
+    public function pessoasDeContato(): BelongsToMany
+    {
+        return $this->belongsToMany(Contato::class, 'contato_empresa', 'empresa_id', 'contato_id')
+            ->withPivot('principal')
+            ->withTimestamps();
     }
 
     /**

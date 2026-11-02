@@ -88,8 +88,10 @@ class CadastroContatos
 
         $contato->fill(collect($dados)->only($contato->getFillable())->all());
 
-        if ($contato->tipo_pessoa === TipoPessoa::Juridica) {
-            $contato->pessoa_juridica_id = null;
+        // A empresa principal (primeira da lista) fica também na coluna antiga.
+        $empresas = $this->empresasEnviadas($contato, $dados);
+        if ($empresas !== null) {
+            $contato->pessoa_juridica_id = $empresas[0] ?? null;
         }
     }
 
@@ -101,6 +103,35 @@ class CadastroContatos
         $this->sincronizar($contato->telefones(), $dados['telefones'] ?? []);
         $this->sincronizar($contato->emails(), $dados['emails'] ?? []);
         $this->sincronizar($contato->enderecos(), $dados['enderecos'] ?? []);
+
+        $empresas = $this->empresasEnviadas($contato, $dados);
+        if ($empresas !== null) {
+            $contato->empresas()->sync(collect($empresas)->mapWithKeys(
+                fn (int $empresa, int $ordem): array => [$empresa => ['principal' => $ordem === 0]],
+            )->all());
+        }
+    }
+
+    /**
+     * Empresas do contato, a principal primeiro. Null quando o envio não trouxe empresas
+     * (assim a ligação atual não é apagada por outros caminhos de gravação). Pessoa jurídica não tem empresa.
+     *
+     * @param  array<string, mixed>  $dados
+     * @return list<int>|null
+     */
+    private function empresasEnviadas(Contato $contato, array $dados): ?array
+    {
+        if ($contato->tipo_pessoa === TipoPessoa::Juridica) {
+            return [];
+        }
+
+        if (! array_key_exists('empresas', $dados) && ! array_key_exists('pessoa_juridica_id', $dados)) {
+            return null;
+        }
+
+        $ids = array_key_exists('empresas', $dados) ? ($dados['empresas'] ?? []) : [$dados['pessoa_juridica_id']];
+
+        return collect($ids)->filter()->map(fn ($id): int => (int) $id)->unique()->values()->all();
     }
 
     /**

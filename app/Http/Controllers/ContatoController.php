@@ -72,7 +72,7 @@ class ContatoController extends Controller
     public function show(Request $request, Contato $contato): View
     {
         $usuario = $request->user();
-        $contato->load(['telefones', 'emails', 'enderecos', 'tratamento', 'indicadoPor', 'responsavel', 'pessoaJuridica', 'pessoasDeContato', 'responsavelEspolio']);
+        $contato->load(['telefones', 'emails', 'enderecos', 'tratamento', 'indicadoPor', 'responsavel', 'pessoaJuridica', 'empresas', 'pessoasDeContato', 'responsavelEspolio']);
 
         // Casos e processos restritos só aparecem para quem pode vê-los (D-66).
         $processos = $contato->processos()->with('responsaveis')->orderByDesc('processos.id')->get()
@@ -102,7 +102,7 @@ class ContatoController extends Controller
     {
         Gate::authorize('contatos.editar');
 
-        $contato->load(['telefones', 'emails', 'enderecos', 'indicadoPor', 'pessoaJuridica', 'responsavelEspolio']);
+        $contato->load(['telefones', 'emails', 'enderecos', 'indicadoPor', 'pessoaJuridica', 'empresas', 'responsavelEspolio']);
 
         return view('contatos.form', $this->dadosDoFormulario($contato));
     }

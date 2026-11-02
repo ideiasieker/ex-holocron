@@ -9,6 +9,7 @@ import menuLateral from './menu-lateral';
 import participantesAtendimento from './participantes-atendimento';
 import quadroTarefas from './quadro-tarefas';
 import seletorContato from './seletor-contato';
+import seletorEmpresas from './seletor-empresas';
 import tamanhoFonte from './tamanho-fonte';
 
 window.Alpine = Alpine;
@@ -19,6 +20,7 @@ Alpine.data('buscaGlobal', buscaGlobal);
 Alpine.data('tamanhoFonte', tamanhoFonte);
 Alpine.data('fichaContato', fichaContato);
 Alpine.data('seletorContato', seletorContato);
+Alpine.data('seletorEmpresas', seletorEmpresas);
 Alpine.data('participantesAtendimento', participantesAtendimento);
 Alpine.data('quadroTarefas', quadroTarefas);
 Alpine.data('envioOneDrive', envioOneDrive);

@@ -84,7 +84,7 @@
                     {!! $dado($pf ? 'CPF' : 'CNPJ', $contato->cpfCnpjFormatado()) !!}
                     @if ($pf)
                         {!! $dado('Tratamento', $contato->tratamento?->nome) !!}
-                        {!! $dado('Contato da empresa', $contato->pessoaJuridica?->nome) !!}
+                        {!! $dado('Empresas', $contato->empresas->pluck('nome')->implode(' · ') ?: null) !!}
                     @else
                         {!! $dado('Nome fantasia', $contato->nome_fantasia) !!}
                         {!! $dado('Atividade econômica', $contato->atividade_economica) !!}
