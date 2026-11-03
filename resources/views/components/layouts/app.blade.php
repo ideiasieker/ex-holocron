@@ -203,7 +203,11 @@
                         @endisset
                     </div>
                 @elseif (isset($acoes))
-                    <div class="mb-6 flex flex-wrap justify-end gap-2">{{ $acoes }}</div>
+                    {{-- Janela (lightbox) ou widget: mostra o título e, abaixo, as ações. --}}
+                    <div class="mb-6">
+                        <h1 class="text-2xl font-semibold text-titulo">{{ $titulo }}</h1>
+                        <div class="mt-3 flex flex-wrap items-center gap-2">{{ $acoes }}</div>
+                    </div>
                 @endunless
 
                 @if (session('status'))
