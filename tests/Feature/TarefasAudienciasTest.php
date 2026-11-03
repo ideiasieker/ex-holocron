@@ -111,6 +111,17 @@ class TarefasAudienciasTest extends TestCase
         $this->tarefas->concluir($tarefa, $this->responsavel);
     }
 
+    public function test_administrador_marca_feita_mesmo_sem_ser_responsavel(): void
+    {
+        $tarefa = $this->novaTarefa();
+        $administrador = User::factory()->administrador()->create();
+
+        $this->tarefas->marcarFeita($tarefa, $administrador);
+
+        $this->assertSame(SituacaoTarefa::Feita, $tarefa->fresh()->situacao);
+        $this->assertSame($administrador->id, $tarefa->fresh()->feita_por);
+    }
+
     public function test_tarefa_feita_volta_a_pendente_por_envolvido(): void
     {
         $tarefa = $this->novaTarefa();

@@ -123,7 +123,7 @@ class PermissoesTest extends TestCase
         }
     }
 
-    public function test_ninguem_altera_auditoria_nem_exclui_documentos(): void
+    public function test_ninguem_altera_nem_exclui_a_auditoria_e_administrador_tem_as_demais_permissoes(): void
     {
         $administrador = User::factory()->administrador()->make();
         $servico = app(Permissoes::class);
@@ -131,7 +131,9 @@ class PermissoesTest extends TestCase
         $this->assertTrue($servico->pode($administrador, Modulo::Auditoria, AcaoPermissao::Acessar));
         $this->assertFalse($servico->pode($administrador, Modulo::Auditoria, AcaoPermissao::Editar));
         $this->assertFalse($servico->pode($administrador, Modulo::Auditoria, AcaoPermissao::Excluir));
-        $this->assertFalse($servico->pode($administrador, Modulo::Documentos, AcaoPermissao::Excluir));
+        $this->assertTrue($servico->pode($administrador, Modulo::Documentos, AcaoPermissao::Excluir));
+        $this->assertFalse(Gate::forUser($administrador)->allows('auditoria.editar'));
+        $this->assertTrue(Gate::forUser($administrador)->allows('restaurar-registros'));
     }
 
     public function test_usuario_inativo_nao_tem_permissao(): void

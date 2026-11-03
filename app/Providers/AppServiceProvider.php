@@ -65,6 +65,12 @@ class AppServiceProvider extends ServiceProvider
      */
     private function definirPermissoes(): void
     {
+        // Administrador ativo tem todas as permissões, inclusive as habilidades definidas abaixo.
+        // A auditoria não pode ser alterada nem excluída por ninguém.
+        Gate::before(fn (User $usuario, string $habilidade): ?bool => $usuario->ativo
+            && $usuario->perfil === Perfil::Administrador
+            && ! in_array($habilidade, ['auditoria.editar', 'auditoria.excluir'], true) ? true : null);
+
         foreach (Modulo::cases() as $modulo) {
             foreach (AcaoPermissao::cases() as $acao) {
                 Gate::define(

@@ -36,10 +36,23 @@ class Permissoes
             return false;
         }
 
+        if ($usuario->perfil === Perfil::Administrador && $this->administradorPode($modulo, $acao)) {
+            return true;
+        }
+
         $matriz = $this->matriz($usuario->perfil);
 
         return $matriz[$modulo->value.'.'.$acao->value]
             ?? MatrizPermissoes::padrao($usuario->perfil, $modulo, $acao);
+    }
+
+    /**
+     * O administrador tem todas as ações, exceto alterar ou excluir a auditoria,
+     * que não muda para ninguém.
+     */
+    private function administradorPode(Modulo $modulo, AcaoPermissao $acao): bool
+    {
+        return ! ($modulo === Modulo::Auditoria && in_array($acao, [AcaoPermissao::Editar, AcaoPermissao::Excluir], true));
     }
 
     /**

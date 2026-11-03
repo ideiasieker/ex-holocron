@@ -109,7 +109,7 @@ class Tarefas
     public function marcarFeita(Tarefa $tarefa, User $usuario): Tarefa
     {
         $this->exigirSituacao($tarefa, [SituacaoTarefa::Pendente, SituacaoTarefa::EmAndamento]);
-        $this->exigirResponsavel($tarefa, $usuario);
+        $this->exigirResponsavelOuAdministrador($tarefa, $usuario);
 
         $tarefa->update([
             'situacao' => SituacaoTarefa::Feita,
@@ -386,6 +386,13 @@ class Tarefas
     {
         if (! $tarefa->temResponsavel($usuario)) {
             throw new AuthorizationException('Só um responsável pela tarefa faz este passo (núcleo D-44).');
+        }
+    }
+
+    private function exigirResponsavelOuAdministrador(Tarefa $tarefa, User $usuario): void
+    {
+        if (! $tarefa->temResponsavel($usuario) && $usuario->perfil !== Perfil::Administrador) {
+            throw new AuthorizationException('Só um responsável pela tarefa ou um administrador faz este passo (núcleo D-44).');
         }
     }
 
