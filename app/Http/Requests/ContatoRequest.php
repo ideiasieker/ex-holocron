@@ -169,6 +169,10 @@ class ContatoRequest extends FormRequest
             'herdeiros.*.nome' => ['nullable', 'string', 'max:255'],
             'herdeiros.*.parentesco' => ['nullable', 'string', 'max:60'],
             'conta_tipo' => ['nullable', 'in:corrente,poupanca'],
+            'inscricao_estadual' => ['nullable', 'string', 'max:40'],
+            'inscricao_municipal' => ['nullable', 'string', 'max:40'],
+            'optante_simples' => ['nullable', 'in:sim,nao'],
+            'cargo' => ['nullable', 'string', 'max:100'],
             'responsavel_espolio_id' => ['nullable', $this->outroContato($contato)],
             'responsavel_espolio_nome' => ['nullable', 'string', 'max:255'],
         ];

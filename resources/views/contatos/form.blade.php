@@ -418,6 +418,14 @@
                 </div>
             </section>
 
+            {{-- Pessoa jurídica: cargo do contato na empresa --}}
+            <section class="rounded-card bg-superficie p-6 shadow-suave" x-show="! pessoaFisica">
+                <div class="mb-4">
+                    <label for="cargo" class="{{ $rotulo }}">Cargo</label>
+                    <input id="cargo" name="cargo" maxlength="100" value="{{ $valor('cargo') }}" class="{{ $campo }}">
+                </div>
+            </section>
+
             {{-- Bloco 2: contas bancárias (conta corrente ou poupança, com a chave Pix) --}}
             <section class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Contas bancárias</h2>
@@ -599,6 +607,23 @@
                     <div class="mb-4" x-show="pessoaFisica">
                         <label for="rg_orgao_emissor" class="{{ $rotulo }}">Órgão emissor</label>
                         <input id="rg_orgao_emissor" name="rg_orgao_emissor" maxlength="30" value="{{ $valor('rg_orgao_emissor') }}" placeholder="Ex.: Detran/RJ" class="{{ $campo }}">
+                    </div>
+
+                    {{-- Pessoa jurídica: inscrições e optante pelo Simples Nacional --}}
+                    <div class="mb-4" x-show="! pessoaFisica">
+                        <label for="inscricao_estadual" class="{{ $rotulo }}">Inscrição estadual</label>
+                        <input id="inscricao_estadual" name="inscricao_estadual" maxlength="40" value="{{ $valor('inscricao_estadual') }}" class="{{ $campo }}">
+                    </div>
+                    <div class="mb-4" x-show="! pessoaFisica">
+                        <label for="inscricao_municipal" class="{{ $rotulo }}">Inscrição municipal</label>
+                        <input id="inscricao_municipal" name="inscricao_municipal" maxlength="40" value="{{ $valor('inscricao_municipal') }}" class="{{ $campo }}">
+                    </div>
+                    <div class="mb-4" x-show="! pessoaFisica">
+                        <span class="{{ $rotulo }}">Optante pelo Simples Nacional?</span>
+                        <div class="flex gap-6 py-2 text-base">
+                            <label class="flex items-center gap-2"><input type="radio" name="optante_simples" value="sim" @checked($valor('optante_simples', $contato->optante_simples) === 'sim') class="accent-acento-texto"> Sim</label>
+                            <label class="flex items-center gap-2"><input type="radio" name="optante_simples" value="nao" @checked($valor('optante_simples', $contato->optante_simples) === 'nao') class="accent-acento-texto"> Não</label>
+                        </div>
                     </div>
 
                     {{-- 2: CTPS e PIS --}}
