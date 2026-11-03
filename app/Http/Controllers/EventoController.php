@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\SituacaoEvento;
 use App\Models\Atendimento;
 use App\Models\Caso;
+use App\Models\Contato;
 use App\Models\Etiqueta;
 use App\Models\Evento;
 use App\Models\Processo;
@@ -105,8 +106,15 @@ class EventoController extends Controller
         Gate::authorize('agenda.editar');
         $this->exigirVisivel($request->user(), $evento);
 
-        $dados = $request->validate(['situacao' => ['required', Rule::enum(SituacaoEvento::class)]]);
-        $evento->update(['situacao' => $dados['situacao']]);
+        $dados = $request->validate([
+            'situacao' => ['required', Rule::enum(SituacaoEvento::class)],
+            'motivo_cancelamento' => ['required_if:situacao,'.SituacaoEvento::Cancelado->value, 'nullable', 'string', 'max:500'],
+        ], ['motivo_cancelamento.required_if' => 'Informe o motivo do cancelamento.']);
+
+        $evento->update([
+            'situacao' => $dados['situacao'],
+            'motivo_cancelamento' => $dados['situacao'] === SituacaoEvento::Cancelado->value ? trim((string) $dados['motivo_cancelamento']) : null,
+        ]);
 
         return redirect()->route('eventos.show', $evento)->with('status', 'Evento: '.$evento->situacao->rotulo().'.');
     }
@@ -143,6 +151,7 @@ class EventoController extends Controller
             'fim' => ['nullable', 'date', 'after_or_equal:inicio'],
             'local' => ['nullable', 'string', 'max:255'],
             'link_meet' => ['nullable', 'url:https', 'max:255'],
+            'contato_id' => ['nullable', Rule::exists('contatos', 'id')->whereNull('deleted_at')],
             'vinculo_tipo' => ['required', 'in:nenhum,processo,caso,atendimento'],
             'vinculo_id' => [
                 'nullable',
@@ -177,6 +186,7 @@ class EventoController extends Controller
             'fim' => filled($dados['fim'] ?? null) ? Carbon::parse($dados['fim']) : null,
             'local' => $dados['local'] ?? null,
             'link_meet' => $dados['link_meet'] ?? null,
+            'contato_id' => filled($dados['contato_id'] ?? null) ? (int) $dados['contato_id'] : null,
             'processo_id' => $tipo === 'processo' ? (int) $dados['vinculo_id'] : null,
             'caso_id' => $tipo === 'caso' ? (int) $dados['vinculo_id'] : null,
             'atendimento_id' => $tipo === 'atendimento' ? (int) $dados['vinculo_id'] : null,
@@ -209,6 +219,7 @@ class EventoController extends Controller
             'vinculoTipo' => old('vinculo_tipo', $tipo),
             'vinculo' => $registro ? ['id' => $registro->id, 'nome' => TarefaController::nomeDoVinculo($registro)] : null,
             'responsaveis' => array_map('intval', (array) old('responsaveis', $responsaveis)),
+            'contatos' => Contato::query()->orderBy('nome')->limit(500)->get(['id', 'nome']),
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
         ];
     }

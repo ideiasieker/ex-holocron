@@ -70,6 +70,53 @@
         <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
     </form>
 
+    @if ($pendencias->isNotEmpty())
+        <section class="mb-6 rounded-card bg-superficie p-4 shadow-suave" aria-labelledby="pendencias">
+            <h2 id="pendencias" class="mb-3 text-lg font-semibold text-titulo">Em aberto: compromissos sem atendimento registrado</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-base">
+                    <thead class="text-base uppercase tracking-wide text-texto-secundario">
+                        <tr>
+                            <th scope="col" class="px-4 py-2 font-medium">Data</th>
+                            <th scope="col" class="px-4 py-2 font-medium">Contato</th>
+                            <th scope="col" class="px-4 py-2 font-medium">Compromisso</th>
+                            <th scope="col" class="px-4 py-2 font-medium">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($pendencias as $pendencia)
+                            <tr class="border-t border-borda">
+                                <td class="whitespace-nowrap px-4 py-2 tabular-nums">{{ $pendencia->inicio->format('d/m/Y H:i') }}</td>
+                                <td class="px-4 py-2 font-semibold text-titulo">
+                                    {{ $pendencia->contato->nome }}
+                                    @if ($telefone = $pendencia->contato->telefonePrincipal()?->numeroFormatado())
+                                        <span class="font-normal text-texto-secundario">· {{ $telefone }}</span>
+                                    @endif
+                                </td>
+                                <td class="px-4 py-2">{{ $pendencia->titulo }}</td>
+                                <td class="whitespace-nowrap px-4 py-2">
+                                    <div class="flex items-center gap-2">
+                                        @can('atendimento.criar')
+                                            <a href="{{ route('atendimentos.create', ['evento' => $pendencia->id]) }}" class="{{ $botaoAcao }}">Registrar atendimento</a>
+                                        @endcan
+                                        @can('agenda.editar')
+                                            <form method="POST" action="{{ route('eventos.situacao', $pendencia) }}" class="flex items-center gap-2">
+                                                @csrf @method('PATCH')
+                                                <input type="hidden" name="situacao" value="cancelado">
+                                                <input name="motivo_cancelamento" required maxlength="500" placeholder="Motivo do cancelamento" class="rounded-pill bg-areia-clara px-3 py-1 text-base outline-none">
+                                                <button type="submit" class="rounded-pill px-3 py-1 text-base text-red-700 hover:bg-red-50">Cancelar</button>
+                                            </form>
+                                        @endcan
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    @endif
+
     <p class="mb-3 text-base text-texto-secundario">
         {{ $atendimentos->total() }} {{ $atendimentos->total() === 1 ? 'atendimento' : 'atendimentos' }}
     </p>

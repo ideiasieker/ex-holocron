@@ -26,7 +26,7 @@
             @can('agenda.editar')
                 @if ($evento->situacao === \App\Enums\SituacaoEvento::Agendado)
                     <form method="POST" action="{{ route('eventos.situacao', $evento) }}">@csrf @method('PATCH')<input type="hidden" name="situacao" value="realizado"><button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave">Marcar como realizado</button></form>
-                    <form method="POST" action="{{ route('eventos.situacao', $evento) }}">@csrf @method('PATCH')<input type="hidden" name="situacao" value="cancelado"><button type="submit" class="rounded-pill px-4 py-2 text-base text-red-700 hover:bg-red-50">Cancelar evento</button></form>
+                    <form method="POST" action="{{ route('eventos.situacao', $evento) }}" class="flex items-center gap-2">@csrf @method('PATCH')<input type="hidden" name="situacao" value="cancelado"><input name="motivo_cancelamento" required maxlength="500" placeholder="Motivo do cancelamento" class="rounded-pill bg-areia-clara px-3 py-2 text-base outline-none"><button type="submit" class="rounded-pill px-4 py-2 text-base text-red-700 hover:bg-red-50">Cancelar evento</button></form>
                 @else
                     <form method="POST" action="{{ route('eventos.situacao', $evento) }}">@csrf @method('PATCH')<input type="hidden" name="situacao" value="agendado"><button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave">Voltar a agendado</button></form>
                 @endif

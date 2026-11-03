@@ -25,6 +25,9 @@
         class="space-y-6"
     >
         @csrf
+        @isset($eventoId)
+            <input type="hidden" name="evento_id" value="{{ $eventoId }}">
+        @endisset
         @if ($editando)
             @method('PUT')
         @endif

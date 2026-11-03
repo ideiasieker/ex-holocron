@@ -55,6 +55,15 @@
                         value="{{ old('fim', $diaInteiro ? $evento->fim?->format('Y-m-d') : $evento->fim?->format('Y-m-d\TH:i')) }}" class="{{ $campo }}">
                 </div>
                 <div class="sm:col-span-2">
+                    <label for="contato_id" class="{{ $rotulo }}">Contato <span class="font-normal text-texto-secundario">(quem deve comparecer)</span></label>
+                    <select id="contato_id" name="contato_id" class="{{ $campo }}">
+                        <option value="">Nenhum</option>
+                        @foreach ($contatos as $contato)
+                            <option value="{{ $contato->id }}" @selected((int) old('contato_id', $evento->contato_id) === $contato->id)>{{ $contato->nome }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="sm:col-span-2">
                     <label for="local" class="{{ $rotulo }}">Local</label>
                     <input id="local" name="local" maxlength="255" value="{{ old('local', $evento->local) }}" class="{{ $campo }}">
                 </div>

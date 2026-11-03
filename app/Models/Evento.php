@@ -40,6 +40,8 @@ class Evento extends Model
         'local',
         'link_meet',
         'situacao',
+        'motivo_cancelamento',
+        'contato_id',
         'processo_id',
         'caso_id',
         'atendimento_id',
@@ -127,6 +129,11 @@ class Evento extends Model
     /**
      * @return BelongsTo<Atendimento, $this>
      */
+    public function contato(): BelongsTo
+    {
+        return $this->belongsTo(Contato::class);
+    }
+
     public function atendimento(): BelongsTo
     {
         return $this->belongsTo(Atendimento::class);

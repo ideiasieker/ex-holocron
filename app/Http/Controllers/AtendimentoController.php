@@ -6,12 +6,14 @@ use App\Enums\ModalidadeAtendimento;
 use App\Enums\MostrarEtiquetaEm;
 use App\Enums\ResultadoAtendimento;
 use App\Enums\SituacaoDocumentoSolicitado;
+use App\Enums\SituacaoEvento;
 use App\Enums\TipoHonorario;
 use App\Http\Requests\AtendimentoRequest;
 use App\Models\Area;
 use App\Models\Atendimento;
 use App\Models\Contato;
 use App\Models\Etiqueta;
+use App\Models\Evento;
 use App\Models\User;
 use App\Services\Atendimentos;
 use App\Services\MeetAtendimento;
@@ -97,6 +99,16 @@ class AtendimentoController extends Controller
 
         return view('atendimentos.index', [
             'atendimentos' => $atendimentos,
+            'pendencias' => Evento::query()
+                ->visiveisPara($request->user())
+                ->where('situacao', SituacaoEvento::Agendado)
+                ->whereNull('atendimento_id')
+                ->whereNotNull('contato_id')
+                ->where('inicio', '<', now())
+                ->with('contato:id,nome,codigo_publico')
+                ->orderBy('inicio')
+                ->limit(100)
+                ->get(),
             'etiquetas' => Etiqueta::ativas(MostrarEtiquetaEm::Atendimento),
             'filtros' => $filtros,
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
@@ -145,12 +157,21 @@ class AtendimentoController extends Controller
             ? Contato::query()->where('codigo_publico', $request->query('contato'))->first()
             : null;
 
-        return view('atendimentos.form', $this->dadosDoFormulario(
-            $atendimento,
-            $contato ? collect([$contato]) : collect(),
-            $contato?->id,
-            [$request->user()->id],
-        ));
+        // Atalho da agenda: registrar o atendimento de um compromisso em aberto.
+        $evento = filled($request->query('evento'))
+            ? Evento::query()->visiveisPara($request->user())->whereKey((int) $request->query('evento'))->first()
+            : null;
+        $contato = $evento?->contato ?? $contato;
+
+        return view('atendimentos.form', [
+            ...$this->dadosDoFormulario(
+                $atendimento,
+                $contato ? collect([$contato]) : collect(),
+                $contato?->id,
+                [$request->user()->id],
+            ),
+            'eventoId' => $evento?->id,
+        ]);
     }
 
     public function store(AtendimentoRequest $request, MeetAtendimento $meet): RedirectResponse
@@ -162,6 +183,7 @@ class AtendimentoController extends Controller
             $request->responsaveis(),
         );
         Etiqueta::sincronizar($atendimento, $request);
+        $this->vincularAoEvento($request, $atendimento);
         $erroMeet = $this->criarMeetSeSolicitado($request, $atendimento, $meet);
 
         // Tarefa é sugerida ao salvar, não obrigatória (D-81).
@@ -201,6 +223,27 @@ class AtendimentoController extends Controller
     /**
      * Cria o link do Meet quando solicitado. Devolve a mensagem de erro, ou null se deu certo ou não foi pedido.
      */
+    /**
+     * Liga o atendimento ao compromisso em aberto da agenda e marca o compromisso como realizado.
+     */
+    private function vincularAoEvento(Request $request, Atendimento $atendimento): void
+    {
+        $eventoId = $request->input('evento_id');
+
+        if (blank($eventoId)) {
+            return;
+        }
+
+        $evento = Evento::query()
+            ->visiveisPara($request->user())
+            ->where('situacao', SituacaoEvento::Agendado)
+            ->whereNull('atendimento_id')
+            ->whereKey((int) $eventoId)
+            ->first();
+
+        $evento?->update(['atendimento_id' => $atendimento->id, 'situacao' => SituacaoEvento::Realizado]);
+    }
+
     private function criarMeetSeSolicitado(AtendimentoRequest $request, Atendimento $atendimento, MeetAtendimento $meet): ?string
     {
         if ($atendimento->modalidade !== ModalidadeAtendimento::Virtual || filled($atendimento->link_meet) || blank($atendimento->realizado_em)) {
