@@ -47,7 +47,7 @@
             >
         </div>
 
-        <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" />
+        <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" icone />
 
         <div>
             <label for="status" class="sr-only">Status</label>
@@ -58,14 +58,13 @@
             </select>
         </div>
 
-        <a href="{{ route('processos.consulta') }}" class="rounded-pill bg-areia-clara px-4 py-2 text-base font-semibold text-titulo hover:bg-superficie">Consultar nos tribunais</a>
 
         {{-- Filtros avançados. A primeira linha tem dois blocos: movimentação e período (à esquerda) e busca (à direita). --}}
         <div id="filtros-avancados" x-show="avancado" x-cloak x-data="{ periodo: @js($filtros['mov_periodo'] ?? '') }" class="basis-full grid gap-4 rounded-card bg-areia-clara p-4 lg:grid-cols-2">
             <div class="grid gap-3 sm:grid-cols-2">
                 <div>
                     <label for="mov_tipo" class="mb-1 block text-base font-medium">Movimentação</label>
-                    <select id="mov_tipo" name="mov_tipo" class="{{ $seletor }} w-full">
+                    <select id="mov_tipo" name="mov_tipo" class="rounded-pill bg-superficie ring-1 ring-borda px-3 py-2 text-base outline-none w-full">
                         <option value="">Todas</option>
                         <option value="ultima_movimentacao" @selected(($filtros['mov_tipo'] ?? '') === 'ultima_movimentacao')>Última movimentação</option>
                         <option value="sem_movimentacao" @selected(($filtros['mov_tipo'] ?? '') === 'sem_movimentacao')>Sem movimentação</option>
@@ -76,7 +75,7 @@
                 </div>
                 <div>
                     <label for="mov_periodo" class="mb-1 block text-base font-medium">Período</label>
-                    <select id="mov_periodo" name="mov_periodo" x-model="periodo" class="{{ $seletor }} w-full">
+                    <select id="mov_periodo" name="mov_periodo" x-model="periodo" class="rounded-pill bg-superficie ring-1 ring-borda px-3 py-2 text-base outline-none w-full">
                         <option value="">Qualquer</option>
                         <option value="hoje" @selected(($filtros['mov_periodo'] ?? '') === 'hoje')>Hoje</option>
                         <option value="7" @selected(($filtros['mov_periodo'] ?? '') === '7')>Últimos 7 dias</option>
@@ -88,11 +87,11 @@
                 <div x-show="periodo === 'definir'" class="grid grid-cols-2 gap-3 sm:col-span-2">
                     <div>
                         <label for="mov_de" class="mb-1 block text-base font-medium">De</label>
-                        <input id="mov_de" type="date" name="mov_de" value="{{ $filtros['mov_de'] ?? '' }}" class="{{ $seletor }} w-full">
+                        <input id="mov_de" type="date" name="mov_de" value="{{ $filtros['mov_de'] ?? '' }}" class="rounded-pill bg-superficie ring-1 ring-borda px-3 py-2 text-base outline-none w-full">
                     </div>
                     <div>
                         <label for="mov_ate" class="mb-1 block text-base font-medium">Até</label>
-                        <input id="mov_ate" type="date" name="mov_ate" value="{{ $filtros['mov_ate'] ?? '' }}" class="{{ $seletor }} w-full">
+                        <input id="mov_ate" type="date" name="mov_ate" value="{{ $filtros['mov_ate'] ?? '' }}" class="rounded-pill bg-superficie ring-1 ring-borda px-3 py-2 text-base outline-none w-full">
                     </div>
                 </div>
             </div>
@@ -100,7 +99,7 @@
             <div class="grid gap-3 sm:grid-cols-2">
                 <div>
                     <label for="buscar_por" class="mb-1 block text-base font-medium">Buscar por</label>
-                    <select id="buscar_por" name="buscar_por" class="{{ $seletor }} w-full">
+                    <select id="buscar_por" name="buscar_por" class="rounded-pill bg-superficie ring-1 ring-borda px-3 py-2 text-base outline-none w-full">
                         <option value="">Selecione</option>
                         <option value="responsavel" @selected(($filtros['buscar_por'] ?? '') === 'responsavel')>Responsável</option>
                         <option value="cliente" @selected(($filtros['buscar_por'] ?? '') === 'cliente')>Cliente</option>
@@ -116,7 +115,7 @@
             <div class="flex flex-wrap items-center gap-4 lg:col-span-2">
                 <div>
                     <label for="grau" class="mb-1 block text-base font-medium">Grau do processo</label>
-                    <select id="grau" name="grau" class="{{ $seletor }}">
+                    <select id="grau" name="grau" class="rounded-pill bg-superficie ring-1 ring-borda px-3 py-2 text-base outline-none">
                         <option value="">Todos</option>
                         <option value="1grau" @selected(($filtros['grau'] ?? '') === '1grau')>1º Grau</option>
                         <option value="2grau" @selected(($filtros['grau'] ?? '') === '2grau')>2º Grau</option>

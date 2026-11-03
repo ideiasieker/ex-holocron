@@ -3,10 +3,9 @@
     $dado = function (string $rotulo, ?string $valor): string {
         return '<div><dt class="text-base text-texto-secundario">'.e($rotulo).'</dt><dd class="text-base">'.(filled($valor) ? e($valor) : '<span class="text-texto-suave">—</span>').'</dd></div>';
     };
-    $vinculo = $evento->processo ?? $evento->caso ?? $evento->atendimento;
+    $vinculo = $evento->processo ?? $evento->atendimento;
     $linkVinculo = match (true) {
         $evento->processo !== null => route('processos.show', $evento->processo),
-        $evento->caso !== null => route('casos.show', $evento->caso),
         $evento->atendimento !== null => route('atendimentos.show', $evento->atendimento),
         default => null,
     };

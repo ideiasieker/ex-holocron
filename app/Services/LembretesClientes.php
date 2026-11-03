@@ -276,7 +276,7 @@ class LembretesClientes
             ->whereIn('situacao', [SituacaoLancamento::Previsto->value, SituacaoLancamento::Atrasado->value])
             ->whereNotNull('data_vencimento')
             ->where('data_vencimento', '<=', now()->addHours(self::JANELA_MAXIMA_HORAS))
-            ->with(['processo.contatos', 'caso.contatos'])
+            ->with(['processo.contatos'])
             ->get()
             ->map(fn (Lancamento $lancamento): array => $this->montarCobranca($lancamento, $chave));
     }
@@ -295,7 +295,7 @@ class LembretesClientes
             'padrao_gatilho' => DisparoModelo::GATILHO_COBRANCA,
             'registro_id' => $lancamento->id,
             'inicio' => $vencimento,
-            'contatos' => $this->clientes(collect([$lancamento->processo, $lancamento->caso])),
+            'contatos' => $this->clientes(collect([$lancamento->processo])),
             'responsaveis' => collect(),
             'rotulo' => 'cobrança',
             'detalhe' => trim(($lancamento->descricao ? $lancamento->descricao.'.' : '').' Valor: R$ '.number_format((float) $lancamento->valor, 2, ',', '.').'.'),
@@ -370,7 +370,7 @@ class LembretesClientes
      */
     private function montarAudiencia(Audiencia $audiencia): array
     {
-        $audiencia->loadMissing(['processo.contatos', 'caso.contatos', 'responsaveis']);
+        $audiencia->loadMissing(['processo.contatos', 'responsaveis']);
         $detalhe = trim(($audiencia->processo?->numero_cnj ? 'Processo '.$audiencia->processo->numero_cnj.'.' : '').($audiencia->local ? ' Local: '.$audiencia->local.'.' : ''));
 
         return [
@@ -380,7 +380,7 @@ class LembretesClientes
             'padrao_gatilho' => DisparoModelo::GATILHO_AUDIENCIA,
             'registro_id' => $audiencia->id,
             'inicio' => $audiencia->data_hora,
-            'contatos' => $this->clientes(collect([$audiencia->processo, $audiencia->caso])),
+            'contatos' => $this->clientes(collect([$audiencia->processo])),
             'responsaveis' => $audiencia->responsaveis,
             'rotulo' => 'audiência',
             'detalhe' => $detalhe,
@@ -393,7 +393,7 @@ class LembretesClientes
      */
     private function montarEvento(Evento $evento): array
     {
-        $evento->loadMissing(['processo.contatos', 'caso.contatos', 'responsaveis', 'atendimento.contatos', 'atendimento.responsaveis']);
+        $evento->loadMissing(['processo.contatos', 'responsaveis', 'atendimento.contatos', 'atendimento.responsaveis']);
         $doAtendimento = $evento->atendimento_id !== null;
 
         return [
@@ -405,7 +405,7 @@ class LembretesClientes
             'inicio' => $evento->inicio,
             'contatos' => $doAtendimento
                 ? collect([$evento->atendimento?->contatoPrincipal()])->filter(fn (?Contato $contato): bool => $contato?->eCliente() === true)->values()
-                : $this->clientes(collect([$evento->processo, $evento->caso])),
+                : $this->clientes(collect([$evento->processo])),
             'responsaveis' => $doAtendimento ? ($evento->atendimento?->responsaveis ?? collect()) : $evento->responsaveis,
             'rotulo' => $doAtendimento ? 'atendimento' : 'evento',
             'detalhe' => $evento->local ? 'Local: '.$evento->local.'.' : '',
@@ -414,7 +414,7 @@ class LembretesClientes
     }
 
     /**
-     * Clientes (perfil Cliente) dos processos e casos informados, sem repetição.
+     * Clientes (perfil Cliente) dos processos informados, sem repetição.
      *
      * @param  Collection<int, mixed>  $vinculos
      * @return Collection<int, Contato>

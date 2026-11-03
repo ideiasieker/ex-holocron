@@ -6,16 +6,13 @@ use App\Enums\AbrangenciaFeriado;
 use App\Enums\GatilhoWorkflow;
 use App\Enums\GrupoWorkflow;
 use App\Enums\OrigemSugestao;
-use App\Enums\OrigemTarefa;
 use App\Enums\Perfil;
 use App\Enums\SituacaoPublicacao;
 use App\Enums\SituacaoSugestao;
 use App\Enums\TipoAcaoWorkflow;
 use App\Enums\TipoSugestao;
 use App\Models\Area;
-use App\Models\Contato;
 use App\Models\Feriado;
-use App\Models\ListaTarefa;
 use App\Models\Prazo;
 use App\Models\Processo;
 use App\Models\Publicacao;
@@ -25,11 +22,9 @@ use App\Models\User;
 use App\Models\WorkflowExecucao;
 use App\Models\WorkflowRegra;
 use App\Notifications\Aviso;
-use App\Services\FluxoJuridico;
 use App\Services\FluxosDeTarefas;
 use App\Services\MotorWorkflow;
 use App\Services\Sugestoes;
-use Database\Factories\ProcessoFactory;
 use Database\Seeders\AreasSeeder;
 use Database\Seeders\QualificacoesSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -70,34 +65,6 @@ class WorkflowESugestoesTest extends TestCase
             [['tipo' => $acao, 'parametros' => $parametros]],
             $this->administrador,
         );
-    }
-
-    public function test_conversao_em_processo_cria_tarefa_automatica_para_os_responsaveis(): void
-    {
-        $regra = $this->fluxo(GatilhoWorkflow::CasoConvertido, TipoAcaoWorkflow::CriarTarefa, [
-            'descricao' => 'Protocolar petição inicial',
-            'dias' => 3,
-            'prioridade' => 'urgente',
-            'lista' => 'Protocolos',
-        ]);
-
-        $fluxo = app(FluxoJuridico::class);
-        $caso = $fluxo->abrirCaso(Contato::factory()->create(), 'Ação trabalhista.', ['area_id' => Area::query()->first()->id]);
-        $caso->responsaveis()->attach($this->advogado->id);
-
-        $this->actingAs($this->advogado);
-        $processo = $fluxo->converterEmProcesso($caso, ['numero_cnj' => ProcessoFactory::numeroCnjValido()]);
-
-        $tarefa = Tarefa::query()->where('processo_id', $processo->id)->sole();
-        $this->assertSame('Protocolar petição inicial', $tarefa->descricao);
-        $this->assertSame(OrigemTarefa::Workflow, $tarefa->origem);
-        $this->assertSame(today()->addDays(3)->toDateString(), $tarefa->data->toDateString());
-        $this->assertSame(ListaTarefa::NOME_UNICA, $tarefa->lista->nome);
-        $this->assertTrue($tarefa->responsaveis()->get()->contains($this->advogado));
-
-        $execucao = $regra->execucoes()->sole();
-        $this->assertSame([['acao' => 'criar_tarefa', 'tarefa_id' => $tarefa->id]], $execucao->resultado);
-        $this->assertNull($execucao->erro);
     }
 
     public function test_condicao_filtra_o_evento(): void

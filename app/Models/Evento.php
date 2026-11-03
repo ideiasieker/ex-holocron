@@ -43,7 +43,6 @@ class Evento extends Model
         'motivo_cancelamento',
         'contato_id',
         'processo_id',
-        'caso_id',
         'atendimento_id',
         'criado_por',
     ];
@@ -64,8 +63,8 @@ class Evento extends Model
     protected static function booted(): void
     {
         static::saving(function (Evento $evento): void {
-            if (count(array_filter([$evento->processo_id, $evento->caso_id, $evento->atendimento_id])) > 1) {
-                throw new InvalidArgumentException('O evento se vincula a um processo, um caso ou um atendimento, não a mais de um.');
+            if (count(array_filter([$evento->processo_id, $evento->atendimento_id])) > 1) {
+                throw new InvalidArgumentException('O evento se vincula a um processo ou a um atendimento, não a mais de um.');
             }
         });
     }
@@ -92,8 +91,7 @@ class Evento extends Model
 
         $query->where(fn (Builder $visiveis) => $visiveis
             ->where(fn (Builder $semRestricao) => $semRestricao
-                ->where(fn (Builder $processo) => $processo->whereNull('processo_id')->orWhereHas('processo', fn (Builder $p) => $p->visiveisPara($usuario)))
-                ->where(fn (Builder $caso) => $caso->whereNull('caso_id')->orWhereHas('caso', fn (Builder $c) => $c->visiveisPara($usuario))))
+                ->where(fn (Builder $processo) => $processo->whereNull('processo_id')->orWhereHas('processo', fn (Builder $p) => $p->visiveisPara($usuario))))
             ->orWhereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereKey($usuario->id)));
     }
 
@@ -116,14 +114,6 @@ class Evento extends Model
     public function processo(): BelongsTo
     {
         return $this->belongsTo(Processo::class);
-    }
-
-    /**
-     * @return BelongsTo<Caso, $this>
-     */
-    public function caso(): BelongsTo
-    {
-        return $this->belongsTo(Caso::class);
     }
 
     /**

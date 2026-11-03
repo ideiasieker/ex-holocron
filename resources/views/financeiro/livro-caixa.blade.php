@@ -75,7 +75,7 @@
                     <x-coluna-ordenavel campo="data" rotulo="Data" />
                     <x-coluna-ordenavel campo="descricao" rotulo="Descrição" />
                     <x-coluna-ordenavel campo="contato" rotulo="Contato" />
-                    <th scope="col" class="px-4 py-3 font-medium">Processo ou caso</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Processo</th>
                     <x-coluna-ordenavel campo="situacao" rotulo="Situação" />
                     <x-coluna-ordenavel campo="entrada" rotulo="Entrada" alinhar="right" />
                     <x-coluna-ordenavel campo="saida" rotulo="Saída" alinhar="right" />
@@ -104,8 +104,6 @@
                         <td class="px-4 py-3">
                             @if ($lancamento->processo)
                                 {{ $lancamento->processo->numeroCnjFormatado() ?? $lancamento->processo->codigo_pasta ?? $lancamento->processo->objeto }}
-                            @elseif ($lancamento->caso)
-                                {{ $lancamento->caso->descricao }}
                             @else
                                 —
                             @endif
@@ -134,7 +132,7 @@
                 @forelse ($bloqueios as $bloqueio)
                     <li class="flex flex-wrap items-center gap-3">
                         <span class="w-40 font-medium">{{ $bloqueio->usuario->name }}</span>
-                        <span class="flex-1">{{ $bloqueio->motivo->rotulo() }} · {{ $bloqueio->processo ? ($bloqueio->processo->numeroCnjFormatado() ?? $bloqueio->processo->objeto) : 'caso' }}</span>
+                        <span class="flex-1">{{ $bloqueio->motivo->rotulo() }} · {{ $bloqueio->processo?->numeroCnjFormatado() ?? $bloqueio->processo?->objeto }}</span>
                         <form method="POST" action="{{ route('financeiro.bloqueios.liberar', $bloqueio) }}" class="flex gap-2">
                             @csrf
                             <input name="observacao" maxlength="500" placeholder="Observação (opcional)" aria-label="Observação" class="rounded-pill bg-areia-clara px-3 py-1 text-base outline-none">

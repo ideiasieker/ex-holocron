@@ -24,7 +24,6 @@ class UniaoDeContatos
     /** Tabelas-vínculo com chave única: a linha do duplicado que colide com o principal é apagada. */
     private const VINCULOS_UNICOS = [
         'processo_contato' => ['processo_id', 'qualificacao_id'],
-        'caso_contato' => ['caso_id', 'qualificacao_id'],
         'atendimento_contato' => ['atendimento_id'],
     ];
 
@@ -86,7 +85,6 @@ class UniaoDeContatos
         $para = $principal->id;
 
         $this->moverLinhas('processo_contato', 'contato_id', $de, $para, self::VINCULOS_UNICOS['processo_contato']);
-        $this->moverLinhas('caso_contato', 'contato_id', $de, $para, self::VINCULOS_UNICOS['caso_contato']);
         $this->moverLinhas('atendimento_contato', 'contato_id', $de, $para, self::VINCULOS_UNICOS['atendimento_contato']);
 
         $this->moverEmpresas($de, $para);

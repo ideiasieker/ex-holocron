@@ -44,7 +44,6 @@ class Audiencia extends Model
      */
     protected $fillable = [
         'processo_id',
-        'caso_id',
         'tipo',
         'data_hora',
         'modalidade',
@@ -80,13 +79,12 @@ class Audiencia extends Model
         static::created(fn (Audiencia $audiencia) => Gatilhos::disparar(GatilhoWorkflow::AudienciaDesignada, [
             'audiencia_id' => $audiencia->id,
             'processo_id' => $audiencia->processo_id,
-            'caso_id' => $audiencia->caso_id,
             'tipo' => $audiencia->tipo?->value,
         ]));
 
         static::saving(function (Audiencia $audiencia): void {
-            if (($audiencia->processo_id === null) === ($audiencia->caso_id === null)) {
-                throw new InvalidArgumentException('A audiência se vincula a um processo ou a um caso (só um dos dois).');
+            if ($audiencia->processo_id === null) {
+                throw new InvalidArgumentException('A audiência se vincula a um processo.');
             }
         });
     }
@@ -105,8 +103,7 @@ class Audiencia extends Model
 
         $query->where(fn (Builder $visiveis) => $visiveis
             ->where(fn (Builder $semRestricao) => $semRestricao
-                ->where(fn (Builder $processo) => $processo->whereNull('processo_id')->orWhereHas('processo', fn (Builder $p) => $p->visiveisPara($usuario)))
-                ->where(fn (Builder $caso) => $caso->whereNull('caso_id')->orWhereHas('caso', fn (Builder $c) => $c->visiveisPara($usuario))))
+                ->where(fn (Builder $processo) => $processo->whereNull('processo_id')->orWhereHas('processo', fn (Builder $p) => $p->visiveisPara($usuario))))
             ->orWhereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereKey($usuario->id)));
     }
 
@@ -147,14 +144,6 @@ class Audiencia extends Model
     public function processo(): BelongsTo
     {
         return $this->belongsTo(Processo::class);
-    }
-
-    /**
-     * @return BelongsTo<Caso, $this>
-     */
-    public function caso(): BelongsTo
-    {
-        return $this->belongsTo(Caso::class);
     }
 
     /**

@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Enums\SituacaoAudiencia;
 use App\Enums\SituacaoEvento;
 use App\Models\Audiencia;
-use App\Models\Caso;
 use App\Models\Evento;
 use App\Models\Processo;
 use App\Models\Tarefa;
@@ -127,10 +126,6 @@ class CorrecoesAstrea
             if ($ocupado) {
                 return [...$base, 'status' => 'número CNJ já usado por outro processo'];
             }
-        }
-
-        if (isset($mudancas['caso_id']) && ! Caso::query()->whereKey((int) $mudancas['caso_id'])->exists()) {
-            return [...$base, 'status' => 'caso não encontrado'];
         }
 
         if (isset($mudancas['processo_id']) && ! Processo::query()->whereKey((int) $mudancas['processo_id'])->exists()) {

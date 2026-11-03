@@ -6,7 +6,6 @@ use App\Enums\Modulo;
 use App\Enums\TipoVinculoProcesso;
 use App\Models\Atendimento;
 use App\Models\Audiencia;
-use App\Models\Caso;
 use App\Models\Contato;
 use App\Models\Evento;
 use App\Models\PastaOneDrive;
@@ -42,7 +41,6 @@ class BuscaGlobal
         'audiencias' => 'Audiências',
         'eventos' => 'Eventos',
         'processos' => 'Processos',
-        'casos' => 'Casos',
         'recursos' => 'Recursos',
         'desdobramentos' => 'Desdobramentos',
         'atendimentos' => 'Atendimentos',
@@ -75,7 +73,6 @@ class BuscaGlobal
         return collect([
             $this->contatos($termo, $limite),
             $this->tarefas($termo, $limite),
-            $this->casos($termo, $limite),
             $this->processos($termo, $limite),
             $this->pastas($termo, $limite),
             $this->prazos($termo, $limite),
@@ -164,15 +161,14 @@ class BuscaGlobal
         return Tarefa::query()->visiveisPara($this->usuario)
             ->where(fn (Builder $consulta) => $consulta->pesquisar($termo)
                 ->orWhereHas('processo.contatos', fn (Builder $contatos) => $contatos->pesquisar($termo))
-                ->orWhereHas('caso.contatos', fn (Builder $contatos) => $contatos->pesquisar($termo))
                 ->orWhereHas('atendimento.contatos', fn (Builder $contatos) => $contatos->pesquisar($termo)))
-            ->with(['processo.contatos', 'caso.contatos', 'atendimento.contatos'])
+            ->with(['processo.contatos', 'atendimento.contatos'])
             ->orderBy('data')->limit($limite)->get()
             ->map(fn (Tarefa $tarefa): array => $this->linha(
                 abas: ['tarefas'],
                 tipo: 'Tarefa',
                 titulo: $tarefa->descricao,
-                cliente: $this->nomesDosContatos($tarefa->processo?->contatos ?? $tarefa->caso?->contatos ?? $tarefa->atendimento?->contatos),
+                cliente: $this->nomesDosContatos($tarefa->processo?->contatos ?? $tarefa->atendimento?->contatos),
                 detalhe: $tarefa->data?->format('d/m/Y'),
                 situacao: $tarefa->situacao?->rotulo(),
                 url: route('tarefas.show', $tarefa),
@@ -182,27 +178,6 @@ class BuscaGlobal
     /**
      * @return Collection<int, Linha>
      */
-    private function casos(string $termo, int $limite): Collection
-    {
-        if (! $this->pode(Modulo::Casos)) {
-            return collect();
-        }
-
-        return Caso::query()->visiveisPara($this->usuario)
-            ->where(fn (Builder $consulta) => $consulta->pesquisar($termo)
-                ->orWhereHas('contatos', fn (Builder $contatos) => $contatos->pesquisar($termo)))
-            ->with('contatos')
-            ->latest('id')->limit($limite)->get()
-            ->map(fn (Caso $caso): array => $this->linha(
-                abas: ['casos'],
-                tipo: 'Caso',
-                titulo: Str::limit((string) $caso->descricao, 80),
-                cliente: $this->nomesDosContatos($caso->contatos),
-                situacao: $caso->situacao?->rotulo(),
-                url: route('casos.show', $caso),
-            ));
-    }
-
     /**
      * Processos entram em "Processos" e, conforme o vínculo, também em
      * "Recursos" ou "Desdobramentos". Cada processo aparece uma vez em "Todos".
@@ -356,20 +331,19 @@ class BuscaGlobal
             ->where(function (Builder $consulta) use ($padrao, $termo, $digitos): void {
                 $consulta->where('orgao', 'like', $padrao)
                     ->orWhere('local', 'like', $padrao)
-                    ->orWhereHas('processo.contatos', fn (Builder $contatos) => $contatos->pesquisar($termo))
-                    ->orWhereHas('caso.contatos', fn (Builder $contatos) => $contatos->pesquisar($termo));
+                    ->orWhereHas('processo.contatos', fn (Builder $contatos) => $contatos->pesquisar($termo));
 
                 if (strlen($digitos) >= 3) {
                     $consulta->orWhereHas('processo', fn (Builder $processo) => $processo->where('numero_cnj', 'like', "%{$digitos}%"));
                 }
             })
-            ->with(['processo.contatos', 'caso.contatos'])
+            ->with(['processo.contatos'])
             ->orderBy('data_hora')->limit($limite)->get()
             ->map(fn (Audiencia $audiencia): array => $this->linha(
                 abas: ['audiencias'],
                 tipo: 'Audiência',
                 titulo: $audiencia->tipo?->rotulo() ?? 'Audiência',
-                cliente: $this->nomesDosContatos($audiencia->processo?->contatos ?? $audiencia->caso?->contatos),
+                cliente: $this->nomesDosContatos($audiencia->processo?->contatos),
                 detalhe: $audiencia->data_hora?->format('d/m/Y H:i'),
                 situacao: $audiencia->situacao?->rotulo(),
                 url: route('audiencias.show', $audiencia),
@@ -388,15 +362,14 @@ class BuscaGlobal
         return Evento::query()->visiveisPara($this->usuario)
             ->where(fn (Builder $consulta) => $consulta->pesquisar($termo)
                 ->orWhereHas('processo.contatos', fn (Builder $contatos) => $contatos->pesquisar($termo))
-                ->orWhereHas('caso.contatos', fn (Builder $contatos) => $contatos->pesquisar($termo))
                 ->orWhereHas('atendimento.contatos', fn (Builder $contatos) => $contatos->pesquisar($termo)))
-            ->with(['processo.contatos', 'caso.contatos', 'atendimento.contatos'])
+            ->with(['processo.contatos', 'atendimento.contatos'])
             ->orderBy('inicio')->limit($limite)->get()
             ->map(fn (Evento $evento): array => $this->linha(
                 abas: ['eventos'],
                 tipo: 'Evento',
                 titulo: (string) $evento->titulo,
-                cliente: $this->nomesDosContatos($evento->processo?->contatos ?? $evento->caso?->contatos ?? $evento->atendimento?->contatos),
+                cliente: $this->nomesDosContatos($evento->processo?->contatos ?? $evento->atendimento?->contatos),
                 detalhe: $evento->inicio?->format('d/m/Y H:i'),
                 situacao: $evento->situacao?->rotulo(),
                 url: route('eventos.show', $evento),

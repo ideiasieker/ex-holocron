@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\OneDriveException;
-use App\Models\Caso;
 use App\Models\Contato;
 use App\Models\Contrato;
 use App\Models\ModeloDocumento;
@@ -64,7 +63,6 @@ class ContratoController extends Controller
         return view('contratos.form', [
             'contatos' => Contato::query()->orderBy('nome')->limit(500)->get(['id', 'nome']),
             'processos' => Processo::query()->visiveisPara($request->user())->with('contatos:id,nome')->latest('id')->limit(300)->get(),
-            'casos' => Caso::query()->visiveisPara($request->user())->latest('id')->limit(300)->get(),
         ]);
     }
 
@@ -80,12 +78,10 @@ class ContratoController extends Controller
             'quantidade_parcelas' => ['nullable', 'integer', 'min:0', 'max:60'],
             'processos' => ['nullable', 'array'],
             'processos.*' => ['integer', 'exists:processos,id'],
-            'casos' => ['nullable', 'array'],
-            'casos.*' => ['integer', 'exists:casos,id'],
         ]);
 
-        if (empty($dados['processos']) && empty($dados['casos'])) {
-            return back()->withErrors(['processos' => 'Vincule o contrato a pelo menos um processo ou caso.'])->withInput();
+        if (empty($dados['processos'])) {
+            return back()->withErrors(['processos' => 'Vincule o contrato a pelo menos um processo.'])->withInput();
         }
 
         $contrato = Contrato::query()->create([
@@ -97,7 +93,6 @@ class ContratoController extends Controller
             'quantidade_parcelas' => $dados['quantidade_parcelas'] ?? 0,
         ]);
         $contrato->processos()->sync($dados['processos'] ?? []);
-        $contrato->casos()->sync($dados['casos'] ?? []);
 
         return redirect()->route('contratos.index')->with('status', 'Contrato cadastrado. Registre a assinatura quando o documento assinado voltar.');
     }

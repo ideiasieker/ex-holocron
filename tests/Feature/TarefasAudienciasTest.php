@@ -3,16 +3,17 @@
 namespace Tests\Feature;
 
 use App\Enums\AcaoAuditoria;
+use App\Enums\EtapaProcesso;
 use App\Enums\OrigemTarefa;
 use App\Enums\Perfil;
 use App\Enums\PrioridadeTarefa;
 use App\Enums\SituacaoAudiencia;
 use App\Enums\SituacaoTarefa;
 use App\Enums\TipoHonorario;
+use App\Models\Area;
 use App\Models\Atendimento;
 use App\Models\AtendimentoProposta;
 use App\Models\Audiencia;
-use App\Models\Caso;
 use App\Models\Contato;
 use App\Models\ListaTarefa;
 use App\Models\LogAuditoria;
@@ -177,7 +178,7 @@ class TarefasAudienciasTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
 
-        $this->novaTarefa(['caso_id' => Caso::factory()->create()->id]);
+        $this->novaTarefa(['atendimento_id' => Atendimento::factory()->create()->id]);
     }
 
     public function test_tarefa_avulsa_e_atraso(): void
@@ -188,24 +189,24 @@ class TarefasAudienciasTest extends TestCase
         $this->assertTrue($tarefa->estaAtrasada());
     }
 
-    public function test_aceite_da_proposta_cria_caso_e_tarefa_inicial_de_15_dias(): void
+    public function test_aceite_da_proposta_cria_processo_e_tarefa_inicial_de_15_dias(): void
     {
         $this->seed(QualificacoesSeeder::class);
         $outroResponsavel = User::factory()->create();
         $cliente = Contato::factory()->create();
-        $atendimento = Atendimento::factory()->create();
+        $atendimento = Atendimento::factory()->create(['area_id' => Area::factory()->create()->id]);
         $atendimento->contatos()->attach($cliente->id, ['principal' => true]);
         $atendimento->responsaveis()->attach([$this->responsavel->id, $outroResponsavel->id]);
         $proposta = AtendimentoProposta::query()->create([
             'atendimento_id' => $atendimento->id, 'versao' => 1, 'tipo_honorario' => TipoHonorario::Inicial, 'valor' => 3000,
         ]);
 
-        $caso = app(FluxoJuridico::class)->aceitarProposta($proposta, $this->principal);
+        $processo = app(FluxoJuridico::class)->aceitarProposta($proposta, $this->principal);
 
         $this->assertNotNull($proposta->fresh()->aceita_em);
-        $this->assertTrue($caso->atendimento->is($atendimento));
+        $this->assertSame(EtapaProcesso::Fazer, $processo->etapa);
 
-        $inicial = Tarefa::query()->where('caso_id', $caso->id)->sole();
+        $inicial = Tarefa::query()->where('processo_id', $processo->id)->sole();
         $this->assertSame(OrigemTarefa::Inicial, $inicial->origem);
         $this->assertSame('Inicial', $inicial->descricao);
         $this->assertSame(PrioridadeTarefa::Alta, $inicial->prioridade);
@@ -218,7 +219,7 @@ class TarefasAudienciasTest extends TestCase
         app(FluxoJuridico::class)->aceitarProposta($proposta->fresh(), $this->principal);
     }
 
-    public function test_audiencia_se_vincula_a_processo_ou_caso(): void
+    public function test_audiencia_se_vincula_a_processo(): void
     {
         $audiencia = Audiencia::factory()->create();
         $this->assertNotNull($audiencia->codigo_publico);

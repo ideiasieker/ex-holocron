@@ -87,7 +87,7 @@ class ProcessoEtapaTest extends TestCase
             ->assertOk()
             ->assertSee('<h1', false)
             ->assertSee('Novo processo')
-            ->assertSee('Consultar nos tribunais')
+            ->assertDontSee('Consultar nos tribunais')
             ->assertSee('Filtros avançados');
     }
 

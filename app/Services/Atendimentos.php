@@ -6,8 +6,8 @@ use App\Enums\ModalidadeAtendimento;
 use App\Enums\ResultadoAtendimento;
 use App\Models\Atendimento;
 use App\Models\AtendimentoProposta;
-use App\Models\Caso;
 use App\Models\Contato;
+use App\Models\Processo;
 use App\Models\User;
 use App\Support\Avisos;
 use App\Support\DiasUteis;
@@ -22,7 +22,7 @@ use LogicException;
  * - Vários contatos, um principal para comunicações (D-78).
  * - Proposta versionada: cada mudança é uma versão nova; guarda a enviada e
  *   a aceita (D-83, D-86).
- * - Aceite abre o caso com a tarefa Inicial (D-87 a D-89).
+ * - Aceite abre o processo na etapa Fazer, com a tarefa Inicial (D-87 a D-89).
  * - Virtual sem gravação: aviso ao administrador depois de 2 dias úteis
  *   (D-80, D-85).
  */
@@ -143,19 +143,19 @@ class Atendimentos
     }
 
     /**
-     * Aceite: abre o caso e a tarefa Inicial (D-87 a D-89). O resultado do
-     * atendimento passa a "caso aberto" quando ainda não foi informado.
+     * Aceite: abre o processo e a tarefa Inicial (D-87 a D-89). O resultado do
+     * atendimento passa a "processo aberto" quando ainda não foi informado.
      */
-    public function aceitar(AtendimentoProposta $proposta, User $autor): Caso
+    public function aceitar(AtendimentoProposta $proposta, User $autor): Processo
     {
-        return DB::transaction(function () use ($proposta, $autor): Caso {
+        return DB::transaction(function () use ($proposta, $autor): Processo {
             $atendimento = $proposta->atendimento;
 
             if ($atendimento->propostas()->whereNotNull('aceita_em')->exists()) {
                 throw new LogicException('Este atendimento já tem uma proposta aceita.');
             }
 
-            $caso = $this->fluxo->aceitarProposta($proposta, $autor);
+            $processo = $this->fluxo->aceitarProposta($proposta, $autor);
 
             if ($atendimento->resultado === null) {
                 $atendimento->update(['resultado' => ResultadoAtendimento::CasoAberto]);
@@ -163,10 +163,10 @@ class Atendimentos
 
             $atendimento->registros()->create([
                 'autor_id' => $autor->id,
-                'texto' => "Versão {$proposta->versao} da proposta aceita. Caso aberto com a tarefa Inicial.",
+                'texto' => "Versão {$proposta->versao} da proposta aceita. Processo aberto na etapa Fazer, com a tarefa Inicial.",
             ]);
 
-            return $caso;
+            return $processo;
         });
     }
 

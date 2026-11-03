@@ -207,16 +207,13 @@ class CadastroContatos
     private function avisarObito(Contato $contato): void
     {
         $processos = $contato->processos()->with('responsaveis')->get();
-        $casos = $contato->casos()->with('responsaveis')->get();
 
         $tarefas = Tarefa::query()
             ->with('responsaveis')
             ->whereIn('processo_id', $processos->pluck('id'))
-            ->orWhereIn('caso_id', $casos->pluck('id'))
             ->get();
 
         $usuarios = $processos->flatMap->responsaveis
-            ->merge($casos->flatMap->responsaveis)
             ->merge($tarefas->flatMap->responsaveis)
             ->unique('id')
             ->filter(fn (User $usuario): bool => $usuario->ativo);
@@ -226,7 +223,7 @@ class CadastroContatos
                 $usuario,
                 self::AVISO_OBITO,
                 'Óbito de contato',
-                "Foi registrado o óbito de {$contato->nome} em {$contato->data_obito->format('d/m/Y')}. Confira os casos, processos e tarefas ligados a ele.",
+                "Foi registrado o óbito de {$contato->nome} em {$contato->data_obito->format('d/m/Y')}. Confira os processos e tarefas ligados a ele.",
                 ['contato_id' => $contato->id, 'url' => route('contatos.show', $contato)],
             );
         }

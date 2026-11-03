@@ -41,7 +41,6 @@ class Tarefa extends Model
         'situacao',
         'origem',
         'processo_id',
-        'caso_id',
         'atendimento_id',
         'prazo_id',
         'tarefa_anterior_id',
@@ -77,10 +76,10 @@ class Tarefa extends Model
     protected static function booted(): void
     {
         static::saving(function (Tarefa $tarefa): void {
-            $vinculos = array_filter([$tarefa->processo_id, $tarefa->caso_id, $tarefa->atendimento_id]);
+            $vinculos = array_filter([$tarefa->processo_id, $tarefa->atendimento_id]);
 
             if (count($vinculos) > 1) {
-                throw new InvalidArgumentException('A tarefa se vincula a um processo, um caso ou um atendimento, não a mais de um (núcleo D-42).');
+                throw new InvalidArgumentException('A tarefa se vincula a um processo ou a um atendimento, não a mais de um (núcleo D-42).');
             }
         });
     }
@@ -107,8 +106,7 @@ class Tarefa extends Model
 
         $query->where(fn (Builder $visiveis) => $visiveis
             ->where(fn (Builder $semRestricao) => $semRestricao
-                ->where(fn (Builder $processo) => $processo->whereNull('processo_id')->orWhereHas('processo', fn (Builder $p) => $p->visiveisPara($usuario)))
-                ->where(fn (Builder $caso) => $caso->whereNull('caso_id')->orWhereHas('caso', fn (Builder $c) => $c->visiveisPara($usuario))))
+                ->where(fn (Builder $processo) => $processo->whereNull('processo_id')->orWhereHas('processo', fn (Builder $p) => $p->visiveisPara($usuario))))
             ->orWhereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereKey($usuario->id)));
     }
 
@@ -173,14 +171,6 @@ class Tarefa extends Model
     public function processo(): BelongsTo
     {
         return $this->belongsTo(Processo::class);
-    }
-
-    /**
-     * @return BelongsTo<Caso, $this>
-     */
-    public function caso(): BelongsTo
-    {
-        return $this->belongsTo(Caso::class);
     }
 
     /**

@@ -13,8 +13,6 @@ use App\Http\Controllers\Auth\RecuperarSenhaController;
 use App\Http\Controllers\Auth\RedefinirSenhaController;
 use App\Http\Controllers\Auth\SegurancaController;
 use App\Http\Controllers\BuscaGlobalController;
-use App\Http\Controllers\CasoController;
-use App\Http\Controllers\CasoFichaController;
 use App\Http\Controllers\Configuracoes\CaixaEmailController;
 use App\Http\Controllers\Configuracoes\ConfiguracaoEmailController;
 use App\Http\Controllers\Configuracoes\CorrecoesAstreaController;
@@ -262,19 +260,6 @@ Route::middleware('auth')->group(function () {
             Route::post('/registros', 'adicionarRegistro')->name('registros.store');
             Route::post('/tarefas', 'criarTarefa')->name('tarefas.store');
             Route::post('/processo', 'criarProcesso')->name('processo.store');
-        });
-    });
-
-    // Casos (Fase 3, bloco B2).
-    Route::middleware('can:casos.acessar')->group(function () {
-        Route::get('/casos/buscar', [CasoController::class, 'buscar'])->middleware('throttle:120,1')->name('casos.buscar');
-        Route::resource('casos', CasoController::class);
-
-        Route::prefix('/casos/{caso}')->name('casos.')->controller(CasoFichaController::class)->group(function () {
-            Route::post('/envolvidos', 'vincular')->name('envolvidos.store');
-            Route::delete('/envolvidos/{vinculo}', 'desvincular')->whereNumber('vinculo')->name('envolvidos.destroy');
-            Route::patch('/envolvidos/{vinculo}', 'alterarPolo')->whereNumber('vinculo')->name('envolvidos.update');
-            Route::post('/converter', 'converter')->name('converter');
         });
     });
 

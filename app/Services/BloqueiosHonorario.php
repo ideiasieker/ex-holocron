@@ -57,7 +57,7 @@ class BloqueiosHonorario
             ->with('responsaveis')
             ->each(function (Tarefa $tarefa) use (&$criados): void {
                 foreach ($tarefa->responsaveis as $responsavel) {
-                    $criados += (int) $this->bloquear($responsavel, MotivoBloqueio::TarefaAtrasada, $tarefa, $tarefa->processo_id, $tarefa->caso_id);
+                    $criados += (int) $this->bloquear($responsavel, MotivoBloqueio::TarefaAtrasada, $tarefa, $tarefa->processo_id);
                 }
             });
 
@@ -97,7 +97,7 @@ class BloqueiosHonorario
             );
 
             $outrosNoMesmoVinculo = BloqueioHonorario::query()
-                ->queAlcancam($bloqueio->usuario_id, $bloqueio->processo_id, $bloqueio->caso_id)
+                ->queAlcancam($bloqueio->usuario_id, $bloqueio->processo_id)
                 ->exists();
 
             if (! $outrosNoMesmoVinculo) {
@@ -114,7 +114,7 @@ class BloqueiosHonorario
         return BloqueioHonorario::query()->ativos()->where('usuario_id', $usuario->id)->exists();
     }
 
-    private function bloquear(User $usuario, MotivoBloqueio $motivo, Model $referencia, ?int $processoId, ?int $casoId): bool
+    private function bloquear(User $usuario, MotivoBloqueio $motivo, Model $referencia, ?int $processoId): bool
     {
         $pendencia = $usuario->id.'|'.$referencia->getMorphClass().':'.$referencia->getKey();
 
@@ -122,18 +122,17 @@ class BloqueiosHonorario
             return false;
         }
 
-        DB::transaction(function () use ($usuario, $motivo, $referencia, $processoId, $casoId, $pendencia): void {
+        DB::transaction(function () use ($usuario, $motivo, $referencia, $processoId, $pendencia): void {
             BloqueioHonorario::create([
                 'usuario_id' => $usuario->id,
                 'motivo' => $motivo,
                 'referencia_type' => $referencia->getMorphClass(),
                 'referencia_id' => $referencia->getKey(),
                 'processo_id' => $processoId,
-                'caso_id' => $casoId,
                 'pendencia_ativa' => $pendencia,
             ]);
 
-            $this->reterPrevistos($usuario, $processoId, $casoId);
+            $this->reterPrevistos($usuario, $processoId);
         });
 
         $processos = $this->processosEmAtraso($usuario);
@@ -161,9 +160,9 @@ class BloqueiosHonorario
      * Honorários do usuário naquele processo ou caso, ainda não pagos, passam
      * a retidos (D46).
      */
-    private function reterPrevistos(User $usuario, ?int $processoId, ?int $casoId): void
+    private function reterPrevistos(User $usuario, ?int $processoId): void
     {
-        if ($processoId === null && $casoId === null) {
+        if ($processoId === null) {
             return;
         }
 
@@ -171,7 +170,7 @@ class BloqueiosHonorario
             ->where('beneficiario_tipo', TipoBeneficiario::Usuario)
             ->where('beneficiario_id', $usuario->id)
             ->where('situacao', SituacaoRateio::Previsto)
-            ->whereHas('lancamento', fn (Builder $lancamento) => $this->noVinculo($lancamento, $processoId, $casoId))
+            ->whereHas('lancamento', fn (Builder $lancamento) => $this->noVinculo($lancamento, $processoId))
             ->get()
             ->each(function (LancamentoRateio $linha) use ($usuario, $processoId): void {
                 $linha->update(['situacao' => SituacaoRateio::Retido]);
@@ -193,7 +192,7 @@ class BloqueiosHonorario
         $retidos = ValorRetido::query()
             ->where('usuario_id', $bloqueio->usuario_id)
             ->whereNull('liberado_em')
-            ->whereHas('linhaDoRateio.lancamento', fn (Builder $lancamento) => $this->noVinculo($lancamento, $bloqueio->processo_id, $bloqueio->caso_id))
+            ->whereHas('linhaDoRateio.lancamento', fn (Builder $lancamento) => $this->noVinculo($lancamento, $bloqueio->processo_id))
             ->with('linhaDoRateio')
             ->get();
 
@@ -217,17 +216,13 @@ class BloqueiosHonorario
     /**
      * @param  Builder<Lancamento>  $lancamento
      */
-    private function noVinculo(Builder $lancamento, ?int $processoId, ?int $casoId): void
+    private function noVinculo(Builder $lancamento, ?int $processoId): void
     {
-        $lancamento->where(function (Builder $vinculo) use ($processoId, $casoId): void {
+        $lancamento->where(function (Builder $vinculo) use ($processoId): void {
             $vinculo->whereRaw('0 = 1');
 
             if ($processoId !== null) {
                 $vinculo->orWhere('processo_id', $processoId);
-            }
-
-            if ($casoId !== null) {
-                $vinculo->orWhere('caso_id', $casoId);
             }
         });
     }

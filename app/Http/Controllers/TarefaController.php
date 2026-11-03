@@ -8,7 +8,6 @@ use App\Enums\PrioridadeTarefa;
 use App\Enums\SituacaoTarefa;
 use App\Http\Requests\TarefaRequest;
 use App\Models\Atendimento;
-use App\Models\Caso;
 use App\Models\Etiqueta;
 use App\Models\ListaTarefa;
 use App\Models\Processo;
@@ -76,14 +75,13 @@ class TarefaController extends Controller
 
         $consulta = Tarefa::query()
             ->visiveisPara($usuario)
-            ->with(['responsaveis', 'lista', 'processo', 'caso', 'atendimento', 'etiquetas'])
+            ->with(['responsaveis', 'lista', 'processo', 'atendimento', 'etiquetas'])
             ->when($filtros['etiqueta'] ?? null, fn (Builder $busca, $etiqueta) => $busca->comEtiqueta((int) $etiqueta))
             ->withCount('comentarios')
             // Busca por texto e por processo (número ou parte) (especificação 8.1).
             ->when(mb_strlen($termo) >= 2, fn (Builder $busca) => $busca->where(function (Builder $texto) use ($termo, $digitos): void {
                 $texto->pesquisar($termo)
-                    ->orWhereHas('processo.contatos', fn (Builder $contatos) => $contatos->pesquisar($termo))
-                    ->orWhereHas('caso.contatos', fn (Builder $contatos) => $contatos->pesquisar($termo));
+                    ->orWhereHas('processo.contatos', fn (Builder $contatos) => $contatos->pesquisar($termo));
 
                 if (strlen($digitos) >= 4) {
                     $texto->orWhereHas('processo', fn (Builder $processo) => $processo->where('numero_cnj', 'like', "%{$digitos}%"));
@@ -119,11 +117,11 @@ class TarefaController extends Controller
                 $tarefa->prioridade?->rotulo(),
                 $tarefa->data?->format('d/m/Y'),
                 $tarefa->responsaveis->pluck('name')->implode(', '),
-                $tarefa->processo?->numeroCnjFormatado() ?? $tarefa->caso?->descricao,
+                $tarefa->processo?->numeroCnjFormatado() ?? $tarefa->processo?->objeto,
                 $tarefa->lista?->nome,
             ])->all();
 
-            return Exportacao::responder(Exportacao::formato($request), 'tarefas-'.now()->format('Y-m-d-His'), 'Tarefas', ['Tarefa', 'Status', 'Prioridade', 'Data', 'Responsáveis', 'Processo ou caso', 'Lista'], $linhas);
+            return Exportacao::responder(Exportacao::formato($request), 'tarefas-'.now()->format('Y-m-d-His'), 'Tarefas', ['Tarefa', 'Status', 'Prioridade', 'Data', 'Responsáveis', 'Processo', 'Lista'], $linhas);
         }
 
         return view('tarefas.index', [
@@ -158,14 +156,14 @@ class TarefaController extends Controller
             : null;
 
         if ($anterior !== null && $anterior->visivelPara($request->user())) {
-            $tarefa->fill($anterior->only(['lista_id', 'prioridade', 'processo_id', 'caso_id', 'atendimento_id']));
+            $tarefa->fill($anterior->only(['lista_id', 'prioridade', 'processo_id', 'atendimento_id']));
             $responsaveis = $anterior->responsaveis()->pluck('users.id')->all();
         } else {
             $anterior = null;
         }
 
-        // Atalho a partir de processo, caso ou atendimento.
-        foreach (['processo' => Processo::class, 'caso' => Caso::class, 'atendimento' => Atendimento::class] as $tipo => $classe) {
+        // Atalho a partir de processo ou atendimento.
+        foreach (['processo' => Processo::class, 'atendimento' => Atendimento::class] as $tipo => $classe) {
             if (filled($request->query($tipo)) && $anterior === null) {
                 $registro = $classe::query()->where('codigo_publico', $request->query($tipo))->first();
 
@@ -210,7 +208,6 @@ class TarefaController extends Controller
             'responsaveis',
             'lista',
             'processo',
-            'caso',
             'atendimento.contatos',
             'prazo',
             'tarefaAnterior',
@@ -284,7 +281,7 @@ class TarefaController extends Controller
     }
 
     /**
-     * Só se vincula a processo ou caso que a pessoa pode ver.
+     * Só se vincula a processo que a pessoa pode ver.
      *
      * @param  array<string, mixed>  $dados
      */
@@ -294,9 +291,6 @@ class TarefaController extends Controller
             Gate::authorize('ver-registro', Processo::query()->findOrFail($dados['processo_id']));
         }
 
-        if ($dados['caso_id'] !== null) {
-            Gate::authorize('ver-registro', Caso::query()->findOrFail($dados['caso_id']));
-        }
     }
 
     /**
@@ -310,7 +304,7 @@ class TarefaController extends Controller
     private function exigirVisivel(User $usuario, Tarefa $tarefa): void
     {
         if (! $tarefa->visivelPara($usuario)) {
-            throw new AuthorizationException('Esta tarefa é de um processo ou caso restrito.');
+            throw new AuthorizationException('Esta tarefa é de um processo restrito.');
         }
     }
 
@@ -322,14 +316,12 @@ class TarefaController extends Controller
     {
         $tipo = match (true) {
             $tarefa->processo_id !== null => 'processo',
-            $tarefa->caso_id !== null => 'caso',
             $tarefa->atendimento_id !== null => 'atendimento',
             default => 'nenhum',
         };
 
         $vinculo = match ($tipo) {
             'processo' => Processo::query()->find($tarefa->processo_id),
-            'caso' => Caso::query()->find($tarefa->caso_id),
             'atendimento' => Atendimento::query()->with('contatos')->find($tarefa->atendimento_id),
             default => null,
         };
@@ -348,11 +340,10 @@ class TarefaController extends Controller
         ];
     }
 
-    public static function nomeDoVinculo(Processo|Caso|Atendimento $registro): string
+    public static function nomeDoVinculo(Processo|Atendimento $registro): string
     {
         return match (true) {
             $registro instanceof Processo => 'Processo '.($registro->numeroCnjFormatado() ?? 'extrajudicial · '.Str::limit((string) $registro->objeto, 40)),
-            $registro instanceof Caso => 'Caso · '.Str::limit($registro->descricao, 60),
             default => 'Atendimento de '.($registro->realizado_em?->format('d/m/Y') ?? '—').' · '.($registro->contatos->first()?->nome ?? ''),
         };
     }

@@ -6,7 +6,6 @@ use App\Enums\ModalidadeAudiencia;
 use App\Enums\SituacaoAudiencia;
 use App\Enums\TipoAudiencia;
 use App\Models\Audiencia;
-use App\Models\Caso;
 use App\Models\Etiqueta;
 use App\Models\Processo;
 use App\Models\User;
@@ -40,7 +39,7 @@ class AudienciaController extends Controller
         $vinculo = null;
         $tipoVinculo = 'processo';
 
-        foreach (['processo' => Processo::class, 'caso' => Caso::class] as $tipo => $classe) {
+        foreach (['processo' => Processo::class] as $tipo => $classe) {
             if (filled($request->query($tipo))) {
                 $registro = $classe::query()->where('codigo_publico', $request->query($tipo))->first();
 
@@ -64,12 +63,12 @@ class AudienciaController extends Controller
     {
         Gate::authorize('prazos_audiencias.criar');
 
-        $tipoVinculo = $request->input('vinculo_tipo') === 'caso' ? 'caso' : 'processo';
+        $tipoVinculo = 'processo';
         $request->merge(['vinculo_id' => $request->input('vinculo_'.$tipoVinculo)]);
 
         $dados = $request->validate([
-            'vinculo_tipo' => ['required', 'in:processo,caso'],
-            'vinculo_id' => ['required', 'integer', Rule::exists($tipoVinculo === 'caso' ? 'casos' : 'processos', 'id')->whereNull('deleted_at')],
+            'vinculo_tipo' => ['required', 'in:processo'],
+            'vinculo_id' => ['required', 'integer', Rule::exists('processos', 'id')->whereNull('deleted_at')],
             'tipo' => ['required', Rule::enum(TipoAudiencia::class)],
             'data_hora' => ['required', 'date', 'after:now'],
             'modalidade' => ['required', Rule::enum(ModalidadeAudiencia::class)],
@@ -82,12 +81,12 @@ class AudienciaController extends Controller
             'ocorrencias' => ['nullable', 'integer', 'min:1', 'max:'.Audiencias::MAXIMO_OCORRENCIAS],
             'intervalo_dias' => ['nullable', 'integer', 'min:1', 'max:365'],
         ], [
-            'vinculo_id.required' => 'Escolha o processo ou o caso.',
+            'vinculo_id.required' => 'Escolha o processo.',
             'data_hora.after' => 'A audiência precisa ser no futuro.',
             'responsaveis.required' => 'Escolha ao menos um responsável.',
         ]);
 
-        $registro = $tipoVinculo === 'caso' ? Caso::query()->findOrFail($dados['vinculo_id']) : Processo::query()->findOrFail($dados['vinculo_id']);
+        $registro = Processo::query()->findOrFail($dados['vinculo_id']);
         Gate::authorize('ver-registro', $registro);
 
         $criadas = $this->audiencias->criar([
@@ -116,7 +115,7 @@ class AudienciaController extends Controller
     {
         $this->exigirVisivel($request->user(), $audiencia);
 
-        $audiencia->load(['processo', 'caso', 'responsaveis', 'audienciaAnterior', 'audienciaSeguinte', 'solicitacoes.solicitante', 'etiquetas']);
+        $audiencia->load(['processo', 'responsaveis', 'audienciaAnterior', 'audienciaSeguinte', 'solicitacoes.solicitante', 'etiquetas']);
 
         return view('prazos-audiencias.audiencia', [
             'audiencia' => $audiencia,
@@ -272,7 +271,7 @@ class AudienciaController extends Controller
     private function exigirVisivel(User $usuario, Audiencia $audiencia): void
     {
         if (! $audiencia->visivelPara($usuario)) {
-            throw new AuthorizationException('Esta audiência é de um processo ou caso restrito.');
+            throw new AuthorizationException('Esta audiência é de um processo restrito.');
         }
     }
 }

@@ -239,16 +239,6 @@ class Processo extends Model
     }
 
     /**
-     * Caso de origem, quando o processo veio de um caso.
-     *
-     * @return HasOne<Caso, $this>
-     */
-    public function caso(): HasOne
-    {
-        return $this->hasOne(Caso::class);
-    }
-
-    /**
      * @return BelongsTo<Area, $this>
      */
     public function area(): BelongsTo

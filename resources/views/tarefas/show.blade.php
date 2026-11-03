@@ -2,10 +2,9 @@
     $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto';
     $areaTexto = 'block w-full rounded-card bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto';
     $botao = 'rounded-pill px-4 py-2 text-base font-semibold';
-    $vinculo = $tarefa->processo ?? $tarefa->caso ?? $tarefa->atendimento;
+    $vinculo = $tarefa->processo ?? $tarefa->atendimento;
     $linkVinculo = match (true) {
         $tarefa->processo !== null => route('processos.show', $tarefa->processo),
-        $tarefa->caso !== null => route('casos.show', $tarefa->caso),
         $tarefa->atendimento !== null => route('atendimentos.show', $tarefa->atendimento),
         default => null,
     };
@@ -48,7 +47,7 @@
     {{-- Ao concluir, o sistema pergunta pela próxima tarefa (núcleo D-46). --}}
     @if ($sugerirProxima && auth()->user()->can('tarefas.criar'))
         <section x-data="{ visivel: true }" x-show="visivel" class="mb-6 flex flex-wrap items-center gap-4 rounded-card bg-superficie shadow-suave p-6">
-            <p class="flex-1 text-base"><span class="font-semibold text-titulo">Criar a próxima tarefa{{ $vinculo ? ' deste '.($tarefa->processo ? 'processo' : ($tarefa->caso ? 'caso' : 'atendimento')) : '' }}?</span> Ela fica ligada a esta, formando o histórico.</p>
+            <p class="flex-1 text-base"><span class="font-semibold text-titulo">Criar a próxima tarefa{{ $vinculo ? ' deste '.($tarefa->processo ? 'processo' : 'atendimento') : '' }}?</span> Ela fica ligada a esta, formando o histórico.</p>
             <a data-lightbox href="{{ route('tarefas.create', ['anterior' => $tarefa->codigo_publico]) }}" class="{{ $botao }} bg-acento text-titulo hover:bg-acento-texto">Criar a próxima</a>
             <button type="button" @click="visivel = false" class="rounded-pill px-3 py-2 text-base hover:bg-superficie">Agora não</button>
         </section>

@@ -74,7 +74,7 @@ class AtendimentoFichaController extends Controller
     public function aceitarProposta(Request $request, Atendimento $atendimento, AtendimentoProposta $proposta): RedirectResponse
     {
         Gate::authorize('atendimento.editar');
-        Gate::authorize('casos.criar');
+        Gate::authorize('processos.criar');
 
         try {
             $this->atendimentos->aceitar($proposta, $request->user());
@@ -82,7 +82,7 @@ class AtendimentoFichaController extends Controller
             return back()->withErrors(['aceite' => $erro->getMessage()]);
         }
 
-        return $this->voltar($atendimento, 'proposta', 'Proposta aceita. O caso foi aberto com a tarefa Inicial de 15 dias.');
+        return $this->voltar($atendimento, 'proposta', 'Proposta aceita. O processo foi aberto na etapa Fazer, com a tarefa Inicial de 15 dias.');
     }
 
     public function adicionarDocumento(Request $request, Atendimento $atendimento): RedirectResponse

@@ -37,7 +37,6 @@ class Lancamento extends Model
         'data_pagamento',
         'situacao',
         'processo_id',
-        'caso_id',
         'area_id',
         'caixa_id',
         'contrato_id',
@@ -125,14 +124,6 @@ class Lancamento extends Model
     public function processo(): BelongsTo
     {
         return $this->belongsTo(Processo::class);
-    }
-
-    /**
-     * @return BelongsTo<Caso, $this>
-     */
-    public function caso(): BelongsTo
-    {
-        return $this->belongsTo(Caso::class);
     }
 
     /**

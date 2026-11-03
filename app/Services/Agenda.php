@@ -15,7 +15,6 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
 
 /**
  * Agenda: eventos, audiências, prazos e tarefas num formato só (especificação
@@ -197,7 +196,7 @@ class Agenda
     {
         return Evento::query()
             ->visiveisPara($usuario)
-            ->with(['processo', 'caso', 'atendimento.contatos', 'responsaveis'])
+            ->with(['processo', 'atendimento.contatos', 'responsaveis'])
             ->whereBetween('inicio', [$de, $ate])
             ->when($pessoas !== null, fn (Builder $consulta) => $consulta->whereHas('responsaveis', fn (Builder $r) => $r->whereIn('users.id', $pessoas)))
             ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->pesquisar($termo))
@@ -225,7 +224,7 @@ class Agenda
     {
         return Audiencia::query()
             ->visiveisPara($usuario)
-            ->with(['processo', 'caso', 'responsaveis'])
+            ->with(['processo', 'responsaveis'])
             ->whereBetween('data_hora', [$de, $ate])
             // A redesignada deu lugar a outra; só a nova aparece.
             ->where('situacao', '!=', SituacaoAudiencia::Redesignada)
@@ -243,7 +242,7 @@ class Agenda
                 'dia_inteiro' => false,
                 'url' => route('audiencias.show', $audiencia),
                 'detalhe' => collect([
-                    $audiencia->processo?->numeroCnjFormatado() ?? ($audiencia->caso ? 'Caso · '.Str::limit($audiencia->caso->descricao, 30) : null),
+                    $audiencia->processo?->numeroCnjFormatado() ?? $audiencia->processo?->objeto,
                     $audiencia->local,
                 ])->filter()->implode(' · '),
                 'alerta' => null,

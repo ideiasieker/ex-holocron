@@ -16,7 +16,6 @@ enum Modulo: string
     case Procuracoes = 'procuracoes';
     case Modelos = 'modelos';
     case Atendimento = 'atendimento';
-    case Casos = 'casos';
     case Clientes = 'clientes';
     case Processos = 'processos';
     case Publicacoes = 'publicacoes';
@@ -53,7 +52,6 @@ enum Modulo: string
             self::Procuracoes => 'Procurações',
             self::Modelos => 'Modelos',
             self::Atendimento => 'Atendimento',
-            self::Casos => 'Casos',
             self::Clientes => 'Clientes',
             self::Processos => 'Processos',
             self::Publicacoes => 'Publicações',

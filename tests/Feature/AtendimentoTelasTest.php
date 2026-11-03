@@ -2,17 +2,19 @@
 
 namespace Tests\Feature;
 
+use App\Enums\EtapaProcesso;
 use App\Enums\ModalidadeAtendimento;
 use App\Enums\Perfil;
 use App\Enums\ResultadoAtendimento;
 use App\Enums\SituacaoDocumentoSolicitado;
 use App\Enums\TipoHonorario;
+use App\Models\Area;
 use App\Models\Atendimento;
 use App\Models\AtendimentoProposta;
-use App\Models\Caso;
 use App\Models\Contato;
 use App\Models\ContatoTelefone;
 use App\Models\ListaTarefa;
+use App\Models\Processo;
 use App\Models\Tarefa;
 use App\Models\User;
 use App\Services\Atendimentos;
@@ -120,10 +122,11 @@ class AtendimentoTelasTest extends TestCase
         $this->assertTrue($tarefa->responsaveis->first()->is($this->advogado));
     }
 
-    public function test_proposta_versionada_envio_e_aceite_abrem_o_caso(): void
+    public function test_proposta_versionada_envio_e_aceite_abrem_o_processo(): void
     {
         $this->seed(QualificacoesSeeder::class);
         $atendimento = $this->atendimento();
+        $atendimento->update(['area_id' => Area::factory()->create()->id]);
         $atendimento->documentos()->create(['nome' => 'RG', 'situacao' => SituacaoDocumentoSolicitado::Solicitado]);
 
         $this->actingAs($this->advogado)->post(route('atendimentos.propostas.store', $atendimento), [
@@ -151,20 +154,20 @@ class AtendimentoTelasTest extends TestCase
         $this->assertNotNull($versoes[1]->fresh()->enviada_em);
         $this->assertStringContainsString('Versão 2 da proposta enviada por WhatsApp', $atendimento->registros()->first()->texto);
 
-        // Aceite: caso com a tarefa Inicial e resultado "caso aberto" (D-87).
+        // Aceite: processo na etapa Fazer com a tarefa Inicial e resultado "processo aberto" (D-87).
         $this->actingAs($this->advogado)->post(route('atendimentos.propostas.aceitar', [$atendimento, $versoes[1]]))->assertRedirect();
 
-        $caso = Caso::query()->sole();
-        $this->assertTrue($caso->atendimento->is($atendimento));
+        $processo = Processo::query()->sole();
+        $this->assertSame(EtapaProcesso::Fazer, $processo->etapa);
         $this->assertSame(ResultadoAtendimento::CasoAberto, $atendimento->fresh()->resultado);
-        $this->assertSame(1, Tarefa::query()->where('caso_id', $caso->id)->count());
+        $this->assertSame(1, Tarefa::query()->where('processo_id', $processo->id)->count());
 
         // Depois do aceite: sem novo aceite e sem nova versão.
         $this->actingAs($this->advogado)->post(route('atendimentos.propostas.aceitar', [$atendimento, $versoes[0]]))->assertSessionHasErrors('aceite');
         $this->actingAs($this->advogado)->post(route('atendimentos.propostas.store', $atendimento), [
             'tipo_honorario' => 'inicial', 'valor' => '100',
         ])->assertSessionHasErrors('valor', null, 'proposta');
-        $this->assertSame(1, Caso::query()->count());
+        $this->assertSame(1, Processo::query()->count());
         $this->assertSame(2, AtendimentoProposta::query()->count());
     }
 

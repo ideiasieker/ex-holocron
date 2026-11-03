@@ -10,9 +10,9 @@ use App\Enums\PrioridadeTarefa;
 use App\Enums\SituacaoTarefa;
 use App\Models\Atendimento;
 use App\Models\Audiencia;
-use App\Models\Caso;
 use App\Models\Etiqueta;
 use App\Models\ListaTarefa;
+use App\Models\Processo;
 use App\Models\Publicacao;
 use App\Models\Tarefa;
 use App\Models\TarefaComentario;
@@ -74,22 +74,22 @@ class Tarefas
     }
 
     /**
-     * Tarefa "Inicial" do caso: prioridade alta, lista "Iniciais", 15 dias
+     * Tarefa "Inicial" do processo recém-aberto: prioridade alta, lista "Iniciais", 15 dias
      * corridos, única, com todos os
      * responsáveis (núcleo D-87 a D-89).
      *
      * @param  list<int>  $responsaveis
      */
-    public function criarTarefaInicial(Caso $caso, array $responsaveis, User $autor): Tarefa
+    public function criarTarefaInicial(Processo $processo, array $responsaveis, User $autor): Tarefa
     {
         return $this->criar([
             'descricao' => 'Inicial',
-            'detalhes' => $caso->descricao,
+            'detalhes' => $processo->objeto,
             'data' => today()->addDays(self::DIAS_TAREFA_INICIAL),
             'lista_id' => $this->listaPadrao('Iniciais')->id,
             'prioridade' => PrioridadeTarefa::Alta,
             'origem' => OrigemTarefa::Inicial,
-            'caso_id' => $caso->id,
+            'processo_id' => $processo->id,
         ], $responsaveis, $autor);
     }
 
@@ -175,7 +175,6 @@ class Tarefas
             Gatilhos::disparar(GatilhoWorkflow::TarefaConcluida, [
                 'tarefa_id' => $atual->id,
                 'processo_id' => $atual->processo_id,
-                'caso_id' => $atual->caso_id,
                 'atendimento_id' => $atual->atendimento_id,
             ]);
 
@@ -272,7 +271,7 @@ class Tarefas
 
     /**
      * Tarefa escolhida entre as sugeridas para a audiência (núcleo D-16).
-     * Fica na lista "Audiências", ligada ao processo ou caso da audiência.
+     * Fica na lista "Audiências", ligada ao processo da audiência.
      *
      * @param  list<int>  $responsaveis
      */
@@ -285,7 +284,6 @@ class Tarefas
             'lista_id' => $this->listaPadrao('Audiências')->id,
             'prioridade' => $prioridade,
             'processo_id' => $audiencia->processo_id,
-            'caso_id' => $audiencia->processo_id === null ? $audiencia->caso_id : null,
         ], $responsaveis, $autor);
     }
 

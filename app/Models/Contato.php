@@ -190,16 +190,6 @@ class Contato extends Model
     }
 
     /**
-     * @return BelongsToMany<Caso, $this>
-     */
-    public function casos(): BelongsToMany
-    {
-        return $this->belongsToMany(Caso::class, 'caso_contato')
-            ->withPivot(['qualificacao_id', 'polo', 'principal'])
-            ->withTimestamps();
-    }
-
-    /**
      * @return BelongsToMany<Processo, $this>
      */
     public function processos(): BelongsToMany

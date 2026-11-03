@@ -39,12 +39,6 @@
                 @foreach ($processos as $processo)<option value="{{ $processo->id }}">{{ $processo->numeroCnjFormatado() ?? $processo->objeto }} · {{ $processo->contatos->first()?->nome }}</option>@endforeach
             </select>
         </div>
-        <div class="md:col-span-2">
-            <label for="casos" class="mb-1 block text-base font-medium">Casos</label>
-            <select id="casos" name="casos[]" multiple size="6" class="{{ $campo }} h-auto py-2">
-                @foreach ($casos as $caso)<option value="{{ $caso->id }}">{{ $caso->descricao }}</option>@endforeach
-            </select>
-        </div>
         <div class="flex justify-end md:col-span-2">
             <button type="submit" class="rounded-pill bg-acento px-5 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Cadastrar contrato</button>
         </div>

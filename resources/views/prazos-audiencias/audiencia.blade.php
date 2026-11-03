@@ -74,12 +74,10 @@
             <h2 class="mb-4 text-lg font-semibold text-titulo">{{ $audiencia->tipo->rotulo() }} · {{ $audiencia->data_hora->format('d/m/Y H:i') }}</h2>
             <dl class="grid gap-4 sm:grid-cols-3">
                 <div>
-                    <dt class="text-base text-texto-secundario">{{ $audiencia->processo ? 'Processo' : 'Caso' }}</dt>
+                    <dt class="text-base text-texto-secundario">Processo</dt>
                     <dd class="text-base">
                         @if ($audiencia->processo)
                             <a href="{{ route('processos.show', $audiencia->processo) }}" class="text-acento-forte hover:underline">{{ $audiencia->processo->numeroCnjFormatado() ?? 'Processo extrajudicial' }}</a>
-                        @elseif ($audiencia->caso)
-                            <a href="{{ route('casos.show', $audiencia->caso) }}" class="text-acento-forte hover:underline">{{ \Illuminate\Support\Str::limit($audiencia->caso->descricao, 50) }}</a>
                         @endif
                     </dd>
                 </div>

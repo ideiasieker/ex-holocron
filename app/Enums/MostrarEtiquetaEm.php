@@ -4,7 +4,6 @@ namespace App\Enums;
 
 use App\Models\Atendimento;
 use App\Models\Audiencia;
-use App\Models\Caso;
 use App\Models\Contato;
 use App\Models\Evento;
 use App\Models\Prazo;
@@ -33,7 +32,7 @@ enum MostrarEtiquetaEm: string
     public function rotulo(): string
     {
         return match ($this) {
-            self::Processo => 'Processos e casos',
+            self::Processo => 'Processos',
             self::Atendimento => 'Atendimento',
             self::Publicacao => 'Publicação',
             self::Contato => 'Contato',
@@ -52,7 +51,7 @@ enum MostrarEtiquetaEm: string
     public static function deRegistro(Model $registro): ?self
     {
         return match (true) {
-            $registro instanceof Processo, $registro instanceof Caso => self::Processo,
+            $registro instanceof Processo => self::Processo,
             $registro instanceof Atendimento => self::Atendimento,
             $registro instanceof Publicacao => self::Publicacao,
             $registro instanceof Contato => self::Contato,

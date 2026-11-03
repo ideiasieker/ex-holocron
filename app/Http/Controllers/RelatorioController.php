@@ -10,7 +10,6 @@ use App\Enums\TipoLancamento;
 use App\Models\Area;
 use App\Models\Atendimento;
 use App\Models\Audiencia;
-use App\Models\Caso;
 use App\Models\Contato;
 use App\Models\Lancamento;
 use App\Models\LancamentoRateio;
@@ -83,18 +82,17 @@ class RelatorioController extends Controller
     {
         $contar = fn (string $modelo, string $campo = 'created_at') => $modelo::query()->whereBetween($campo, [$de, $ate])->selectRaw('area_id, count(*) as total')->groupBy('area_id')->pluck('total', 'area_id');
         $atendimentos = $contar(Atendimento::class);
-        $casos = $contar(Caso::class);
         $processos = $contar(Processo::class);
 
-        $linhas = Area::query()->orderBy('nome')->get()->map(fn (Area $area): array => [$area->nome, (int) ($atendimentos[$area->id] ?? 0), (int) ($casos[$area->id] ?? 0), (int) ($processos[$area->id] ?? 0)])->all();
+        $linhas = Area::query()->orderBy('nome')->get()->map(fn (Area $area): array => [$area->nome, (int) ($atendimentos[$area->id] ?? 0), (int) ($processos[$area->id] ?? 0)])->all();
 
-        return [['Área', 'Atendimentos', 'Casos', 'Processos'], $linhas];
+        return [['Área', 'Atendimentos', 'Processos'], $linhas];
     }
 
     private function audiencias(Carbon $de, Carbon $ate): array
     {
         $linhas = Audiencia::query()->with('processo:id,numero_cnj,objeto')->whereBetween('data_hora', [$de, $ate])->orderBy('data_hora')->get()
-            ->map(fn (Audiencia $audiencia): array => [$audiencia->data_hora->format('d/m/Y H:i'), $audiencia->tipo?->rotulo() ?? '', $audiencia->processo?->numeroCnjFormatado() ?? $audiencia->processo?->objeto ?? 'Caso', $audiencia->situacao?->rotulo() ?? ''])->all();
+            ->map(fn (Audiencia $audiencia): array => [$audiencia->data_hora->format('d/m/Y H:i'), $audiencia->tipo?->rotulo() ?? '', $audiencia->processo?->numeroCnjFormatado() ?? $audiencia->processo?->objeto ?? '—', $audiencia->situacao?->rotulo() ?? ''])->all();
 
         return [['Data', 'Tipo', 'Processo', 'Situação'], $linhas];
     }

@@ -15,7 +15,7 @@ enum OrigemTarefa: string
     {
         return match ($this) {
             self::Manual => 'Manual',
-            self::Inicial => 'Inicial do caso',
+            self::Inicial => 'Inicial do processo',
             self::Workflow => 'Fluxo automático',
         };
     }

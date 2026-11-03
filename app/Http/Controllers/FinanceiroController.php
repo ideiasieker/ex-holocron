@@ -150,7 +150,6 @@ class FinanceiroController extends Controller
             'data_competencia' => ['required', 'date'],
             'data_vencimento' => ['nullable', 'date'],
             'processo_id' => ['nullable', 'integer', 'exists:processos,id'],
-            'caso_id' => ['nullable', 'integer', 'exists:casos,id'],
             'contato_id' => ['nullable', 'integer', 'exists:contatos,id'],
             'area_id' => ['nullable', 'integer', 'exists:areas,id'],
             'caixa_id' => ['nullable', 'integer', 'exists:caixas,id'],
@@ -191,7 +190,7 @@ class FinanceiroController extends Controller
 
     public function show(Request $request, Lancamento $lancamento): View
     {
-        $lancamento->load(['processo', 'caso', 'contato', 'regraRateio', 'rateio.valorRetido']);
+        $lancamento->load(['processo', 'contato', 'regraRateio', 'rateio.valorRetido']);
         $veTudo = Gate::allows('administrar-financeiro');
         $usuario = $request->user();
 
@@ -343,7 +342,7 @@ class FinanceiroController extends Controller
 
     /**
      * Livro caixa: todos os lançamentos, em ordem de data, com busca por qualquer campo relevante
-     * (texto, nome e CPF/CNPJ do contato, número CNJ, pasta, caso, valor e datas).
+     * (texto, nome e CPF/CNPJ do contato, número CNJ, pasta, valor e datas).
      */
     public function livroCaixa(Request $request): View|Response|StreamedResponse|BinaryFileResponse
     {
@@ -366,7 +365,7 @@ class FinanceiroController extends Controller
         $dataDoLancamento = 'coalesce(data_pagamento, data_vencimento, data_competencia)';
 
         $consulta = Lancamento::query()
-            ->with(['contato:id,nome,cpf_cnpj', 'processo:id,numero_cnj,codigo_pasta,objeto', 'caso:id,descricao'])
+            ->with(['contato:id,nome,cpf_cnpj', 'processo:id,numero_cnj,codigo_pasta,objeto'])
             ->when(filled($filtros['tipo'] ?? null), fn (Builder $c) => $c->where('tipo', $filtros['tipo']))
             ->when(filled($filtros['situacao'] ?? null), fn (Builder $c) => $c->where('situacao', $filtros['situacao']))
             ->when(filled($filtros['de'] ?? null), fn (Builder $c) => $c->whereRaw("{$dataDoLancamento} >= ?", [$filtros['de']]))
@@ -378,8 +377,7 @@ class FinanceiroController extends Controller
                         ->when(strlen($digitos) >= 3, fn (Builder $documento) => $documento->orWhere('cpf_cnpj', 'like', '%'.$digitos.'%'))))
                     ->orWhereHas('processo', fn (Builder $processo) => $processo->where('numero_cnj', 'like', '%'.($digitos ?: $termo).'%')
                         ->orWhere('codigo_pasta', 'like', $like)
-                        ->orWhere('objeto', 'like', $like))
-                    ->orWhereHas('caso', fn (Builder $caso) => $caso->where('descricao', 'like', $like));
+                        ->orWhere('objeto', 'like', $like));
 
                 if ($data !== null) {
                     $busca->orWhereDate('data_pagamento', $data)->orWhereDate('data_vencimento', $data)->orWhereDate('data_competencia', $data);
@@ -410,12 +408,11 @@ class FinanceiroController extends Controller
                 $lancamento->contato?->nome,
                 $lancamento->contato?->cpfCnpjFormatado(),
                 $lancamento->processo?->numeroCnjFormatado() ?? $lancamento->processo?->codigo_pasta,
-                $lancamento->caso?->descricao,
                 $lancamento->situacao->rotulo(),
                 (float) $lancamento->valor,
             ])->all();
 
-            return Exportacao::responder(Exportacao::formato($request), 'livro-caixa-'.now()->format('Y-m-d-His'), 'Livro caixa', ['Data', 'Descrição', 'Tipo', 'Contato', 'CPF/CNPJ', 'Processo', 'Caso', 'Situação', 'Valor'], $linhas);
+            return Exportacao::responder(Exportacao::formato($request), 'livro-caixa-'.now()->format('Y-m-d-His'), 'Livro caixa', ['Data', 'Descrição', 'Tipo', 'Contato', 'CPF/CNPJ', 'Processo', 'Situação', 'Valor'], $linhas);
         }
 
         return view('financeiro.livro-caixa', [

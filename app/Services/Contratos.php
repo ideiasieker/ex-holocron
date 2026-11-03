@@ -32,14 +32,12 @@ class Contratos
             }
 
             $processo = $contrato->processos()->orderBy('processos.id')->first();
-            $caso = $contrato->casos()->orderBy('casos.id')->first();
             $base = [
                 'tipo' => TipoLancamento::Receita,
                 'honorario' => true,
                 'categoria' => 'Honorários',
                 'contato_id' => $contrato->contato_id,
                 'processo_id' => $processo?->id,
-                'caso_id' => $caso?->id,
                 'contrato_id' => $contrato->id,
                 'criado_por' => $autor->id,
             ];

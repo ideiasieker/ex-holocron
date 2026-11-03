@@ -137,17 +137,14 @@
                     </div>
                 </div>
 
-                <fieldset class="mt-4">
-                    <legend class="{{ $rotulo }}">Responsáveis</legend>
-                    <div class="grid gap-1 sm:grid-cols-2">
-                        @foreach ($usuarios as $usuario)
-                            <label class="flex items-center gap-2 text-base">
-                                <input type="checkbox" name="responsaveis[]" value="{{ $usuario->id }}" @checked(in_array($usuario->id, $responsaveis, true)) class="accent-acento-forte">
-                                {{ $usuario->name }}
-                            </label>
-                        @endforeach
-                    </div>
-                </fieldset>
+                <div class="mt-4">
+                    <x-seletor-multiplo
+                        nome="responsaveis"
+                        rotulo="Responsáveis"
+                        :opcoes="$usuarios->map(fn ($usuario) => ['id' => $usuario->id, 'nome' => $usuario->name])"
+                        :selecionados="$responsaveis"
+                    />
+                </div>
             </section>
         </div>
 

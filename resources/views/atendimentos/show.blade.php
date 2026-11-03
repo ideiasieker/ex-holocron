@@ -148,21 +148,6 @@
                     {!! $dado('Resultado', $atendimento->resultado?->rotulo()) !!}
                     {!! $dado('Detalhe', $atendimento->resultado_detalhe) !!}
                 </dl>
-                @if ($atendimento->casos->isNotEmpty())
-                    <h3 class="mb-1 mt-4 text-base text-texto-secundario">Caso aberto</h3>
-                    <ul class="space-y-1 text-base">
-                        @foreach ($atendimento->casos as $caso)
-                            <li>
-                                @can('ver-registro', $caso)
-                                    <a href="{{ route('casos.show', $caso) }}" class="text-acento-forte hover:underline">{{ \Illuminate\Support\Str::limit($caso->descricao, 100) }}</a>
-                                @else
-                                    Caso de acesso restrito
-                                @endcan
-                                <span class="text-texto-secundario">· {{ $caso->situacao->rotulo() }}</span>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
             </section>
 
             <section class="rounded-card bg-superficie p-6 shadow-suave">
@@ -233,12 +218,12 @@
                                 </form>
                             </details>
 
-                            @can('casos.criar')
+                            @can('processos.criar')
                                 <details class="relative">
                                     <summary class="cursor-pointer list-none rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Registrar aceite</summary>
                                     <form method="POST" action="{{ route('atendimentos.propostas.aceitar', [$atendimento, $proposta]) }}" class="absolute left-0 z-10 mt-2 w-80 rounded-card bg-superficie p-4 shadow-suave">
                                         @csrf
-                                        <p class="mb-3 text-base">O cliente aceitou a versão {{ $proposta->versao }}? O caso será aberto com {{ $principal?->nome ?? 'o contato principal' }} como cliente e a tarefa Inicial de 15 dias para os responsáveis.</p>
+                                        <p class="mb-3 text-base">O cliente aceitou a versão {{ $proposta->versao }}? O processo será aberto na etapa Fazer com {{ $principal?->nome ?? 'o contato principal' }} como cliente e a tarefa Inicial de 15 dias para os responsáveis.</p>
                                         <button type="submit" class="w-full rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Confirmar aceite</button>
                                     </form>
                                 </details>

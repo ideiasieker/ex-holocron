@@ -36,7 +36,7 @@ class TarefaRequest extends FormRequest
     {
         /** @var Tarefa|null $tarefa */
         $tarefa = $this->route('tarefa');
-        $tabelas = ['processo' => 'processos', 'caso' => 'casos', 'atendimento' => 'atendimentos'];
+        $tabelas = ['processo' => 'processos', 'atendimento' => 'atendimentos'];
         $tipo = $this->input('vinculo_tipo');
 
         return [
@@ -49,7 +49,7 @@ class TarefaRequest extends FormRequest
                 $tarefa !== null && $this->input('data') === $tarefa->data?->toDateString() ? null : 'after_or_equal:today',
             ],
             'prioridade' => ['required', Rule::enum(PrioridadeTarefa::class)],
-            'vinculo_tipo' => ['required', 'in:nenhum,processo,caso,atendimento'],
+            'vinculo_tipo' => ['required', 'in:nenhum,processo,atendimento'],
             'vinculo_id' => [
                 'nullable',
                 'required_unless:vinculo_tipo,nenhum',
@@ -100,7 +100,6 @@ class TarefaRequest extends FormRequest
             'data' => $this->validated('data'),
             'prioridade' => $this->validated('prioridade'),
             'processo_id' => $tipo === 'processo' ? $id : null,
-            'caso_id' => $tipo === 'caso' ? $id : null,
             'atendimento_id' => $tipo === 'atendimento' ? $id : null,
         ];
     }

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Caso;
 use App\Models\Evento;
 use App\Models\Processo;
 use App\Models\User;
@@ -35,16 +34,6 @@ class FiltroCriadoPorTest extends TestCase
         $this->actingAs($this->administrador)->get(route('processos.index', ['criado_por' => $this->ana->id]))
             ->assertSee(route('processos.show', $daAna))
             ->assertDontSee(route('processos.show', $doBruno));
-    }
-
-    public function test_lista_de_casos_filtra_por_quem_criou(): void
-    {
-        $daAna = Caso::factory()->create(['criado_por' => $this->ana->id]);
-        $doBruno = Caso::factory()->create(['criado_por' => $this->bruno->id]);
-
-        $this->actingAs($this->administrador)->get(route('casos.index', ['criado_por' => $this->bruno->id]))
-            ->assertSee(route('casos.show', $doBruno))
-            ->assertDontSee(route('casos.show', $daAna));
     }
 
     public function test_agenda_aceita_o_filtro_de_quem_criou_e_mostra_o_seletor(): void

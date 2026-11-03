@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 return new class extends Migration
@@ -20,6 +21,11 @@ return new class extends Migration
         DB::transaction(function (): void {
             DB::table('processos')->whereIn('situacao', ['ativo', 'suspenso'])->update(['etapa' => 'em_andamento']);
             DB::table('processos')->whereIn('situacao', ['arquivado', 'encerrado'])->update(['etapa' => 'concluido']);
+
+            // Depois da remoção de Casos (2026_11_03_110000) a tabela não existe mais: nada a converter.
+            if (! Schema::hasTable('casos')) {
+                return;
+            }
 
             DB::table('casos')->whereNull('processo_id')->orderBy('id')->get()->each(function (object $caso): void {
                 $processoId = DB::table('processos')->insertGetId([

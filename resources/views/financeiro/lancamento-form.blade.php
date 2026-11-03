@@ -40,13 +40,12 @@
 
         <x-seletor-contato nome="contato_id" rotulo="Cliente ou contato" />
         <x-seletor-contato nome="processo_id" rotulo="Processo" :url="route('processos.buscar')" vazio="Nenhum processo encontrado." />
-        <x-seletor-contato nome="caso_id" rotulo="ou Caso" :url="route('casos.buscar')" vazio="Nenhum caso encontrado." />
 
         @if ($escolheRegra)
             <div x-show="tipo === 'receita'">
                 <label for="regra_rateio_id" class="mb-1 block text-base font-medium">Regra de rateio</label>
                 <select id="regra_rateio_id" name="regra_rateio_id" class="{{ $campo }}">
-                    <option value="">A do processo ou do caso</option>
+                    <option value="">A do processo</option>
                     @foreach ($regras as $regra)<option value="{{ $regra->id }}">{{ $regra->nome }}</option>@endforeach
                 </select>
                 <p class="mt-1 text-base text-texto-secundario">Honorário sem regra fica bloqueado para pagamento até a escolha (D19).</p>

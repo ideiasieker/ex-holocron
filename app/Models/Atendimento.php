@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Registro do que foi conversado com o contato (núcleo D-77 a D-89).
- * Pode originar um caso (D39).
+ * Pode originar um processo na etapa Fazer.
  */
 class Atendimento extends Model
 {
@@ -140,14 +140,6 @@ class Atendimento extends Model
     public function camposPesquisaveis(): array
     {
         return ['descricao'];
-    }
-
-    /**
-     * @return HasMany<Caso, $this>
-     */
-    public function casos(): HasMany
-    {
-        return $this->hasMany(Caso::class);
     }
 
     /**

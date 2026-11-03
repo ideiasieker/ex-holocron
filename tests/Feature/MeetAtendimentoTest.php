@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Enums\Perfil;
 use App\Models\Atendimento;
-use App\Models\Caso;
 use App\Models\ConexaoGoogle;
 use App\Models\Contato;
 use App\Models\ContatoTelefone;
@@ -100,18 +99,6 @@ class MeetAtendimentoTest extends TestCase
 
         $this->assertSame('https://drive.google.com/file/d/GRAV/view', $link);
         $this->assertSame('https://drive.google.com/file/d/GRAV/view', $atendimento->fresh()->link_gravacao);
-    }
-
-    public function test_gravacao_aparece_no_caso_e_no_processo_de_origem(): void
-    {
-        $atendimento = Atendimento::query()->create([
-            'modalidade' => 'virtual', 'realizado_em' => now()->subHour(), 'link_meet' => 'https://meet.google.com/abc-defg-hij',
-            'link_gravacao' => 'https://drive.google.com/file/d/GRAV/view', 'descricao' => 'Reunião de origem',
-        ]);
-        $caso = Caso::factory()->create(['atendimento_id' => $atendimento->id]);
-
-        $this->actingAs($this->advogado)->get(route('casos.show', $caso))
-            ->assertOk()->assertSee('https://drive.google.com/file/d/GRAV/view', false);
     }
 
     public function test_falta_de_permissao_do_meet_pede_reconexao(): void

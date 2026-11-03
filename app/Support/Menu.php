@@ -169,7 +169,6 @@ class Menu
                 'estado' => 'aberto',
                 'itens' => [
                     ['rotulo' => 'Atendimento', 'icone' => 'atendimento', 'modulo' => Modulo::Atendimento, 'rota' => 'atendimentos.index'],
-                    ['rotulo' => 'Casos', 'icone' => 'caso', 'modulo' => Modulo::Casos, 'rota' => 'casos.index'],
                     ['rotulo' => 'Clientes', 'icone' => 'pessoa', 'modulo' => Modulo::Clientes, 'rota' => 'clientes.index'],
                     ['rotulo' => 'Processos', 'icone' => 'processo', 'modulo' => Modulo::Processos, 'rota' => 'processos.index'],
                     ['rotulo' => 'Publicações', 'icone' => 'publicacao', 'modulo' => Modulo::Publicacoes, 'rota' => 'publicacoes.index'],

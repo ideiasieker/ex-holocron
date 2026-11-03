@@ -16,7 +16,7 @@ enum ResultadoAtendimento: string
     public function rotulo(): string
     {
         return match ($this) {
-            self::CasoAberto => 'Caso aberto',
+            self::CasoAberto => 'Processo aberto',
             self::OrientacaoDada => 'Orientação dada',
             self::Encaminhado => 'Encaminhado',
             self::SemInteresse => 'Sem interesse',

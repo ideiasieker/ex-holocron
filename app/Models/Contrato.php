@@ -52,14 +52,6 @@ class Contrato extends Model
     }
 
     /**
-     * @return BelongsToMany<Caso, $this>
-     */
-    public function casos(): BelongsToMany
-    {
-        return $this->belongsToMany(Caso::class, 'contrato_caso');
-    }
-
-    /**
      * @return HasMany<Lancamento, $this>
      */
     public function lancamentos(): HasMany

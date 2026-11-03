@@ -23,16 +23,12 @@
         @csrf
         <div class="grid gap-6 lg:grid-cols-2">
             <section class="rounded-card bg-superficie p-6 shadow-suave">
-                <h2 class="mb-4 font-semibold text-titulo">Processo ou caso</h2>
+                <h2 class="mb-4 font-semibold text-titulo">Processo</h2>
                 <div class="mb-4 flex gap-4 text-base">
                     <label class="flex items-center gap-2"><input type="radio" name="vinculo_tipo" value="processo" x-model="vinculo" class="accent-acento-forte"> Processo</label>
-                    <label class="flex items-center gap-2"><input type="radio" name="vinculo_tipo" value="caso" x-model="vinculo" class="accent-acento-forte"> Caso</label>
                 </div>
                 <div x-show="vinculo === 'processo'">
                     <x-seletor-contato nome="vinculo_processo" rotulo="Processo" :contato="$tipoVinculo === 'processo' ? $vinculoAtual : null" :url="route('processos.buscar')" vazio="Nenhum processo encontrado." />
-                </div>
-                <div x-show="vinculo === 'caso'" x-cloak>
-                    <x-seletor-contato nome="vinculo_caso" rotulo="Caso" :contato="$tipoVinculo === 'caso' ? $vinculoAtual : null" :url="route('casos.buscar')" vazio="Nenhum caso encontrado." />
                 </div>
             </section>
 

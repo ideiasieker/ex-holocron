@@ -137,7 +137,7 @@
                     <div class="min-w-64 flex-1">
                         <p class="font-medium">{{ $audiencia->tipo->rotulo() }}</p>
                         <p class="text-base text-texto-secundario">
-                            {{ $audiencia->processo ? ($audiencia->processo->numeroCnjFormatado() ?? 'Processo extrajudicial') : 'Caso · '.\Illuminate\Support\Str::limit((string) $audiencia->caso?->descricao, 50) }}
+                            {{ $audiencia->processo?->numeroCnjFormatado() ?? 'Processo extrajudicial' }}
                             {{ $audiencia->local ? ' · '.$audiencia->local : '' }}
                         </p>
                     </div>

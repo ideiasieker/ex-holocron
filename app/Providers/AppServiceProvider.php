@@ -9,7 +9,6 @@ use App\Enums\Perfil;
 use App\Exceptions\OneDriveNaoConfiguradoException;
 use App\Models\Atendimento;
 use App\Models\Audiencia;
-use App\Models\Caso;
 use App\Models\Contato;
 use App\Models\EmailSincronizado;
 use App\Models\Evento;
@@ -139,7 +138,6 @@ class AppServiceProvider extends ServiceProvider
             'audiencia' => Audiencia::class,
             'tarefa' => Tarefa::class,
             'processo' => Processo::class,
-            'caso' => Caso::class,
             'atendimento' => Atendimento::class,
             'publicacao' => Publicacao::class,
             'contato' => Contato::class,

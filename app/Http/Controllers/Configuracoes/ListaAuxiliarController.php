@@ -161,7 +161,7 @@ class ListaAuxiliarController extends Controller
     }
 
     /**
-     * A abertura de casos e processos precisa de uma qualificação ativa que
+     * A abertura de processos precisa de uma qualificação ativa que
      * represente cliente (D39).
      *
      * @param  array<string, mixed>  $dados
@@ -179,7 +179,7 @@ class ListaAuxiliarController extends Controller
 
         if (! $continuaValendo && ! $outras) {
             throw ValidationException::withMessages([
-                'nome' => "\"{$item->nome}\" é a única qualificação de cliente ativa. Casos e processos precisam dela.",
+                'nome' => "\"{$item->nome}\" é a única qualificação de cliente ativa. Processos precisam dela.",
             ]);
         }
     }

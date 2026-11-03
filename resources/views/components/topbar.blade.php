@@ -59,19 +59,19 @@
         </button>
 
         <div x-cloak x-show="aberto" x-transition.opacity class="absolute right-0 mt-2 w-60 rounded-card bg-superficie p-2 text-base shadow-suave">
-            <a href="{{ route('processos.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Processo manual</a>
-            <a href="{{ route('casos.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Caso</a>
+            <a href="{{ route('processos.consulta') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Consulta Processual</a>
+            <a href="{{ route('processos.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Processo</a>
+
+            <hr class="my-2 border-areia">
+
             <a href="{{ route('atendimentos.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Atendimento</a>
-
-            <hr class="my-2 border-areia">
-
-            <a data-lightbox href="{{ route('tarefas.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Tarefa</a>
-            <a data-lightbox href="{{ route('eventos.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Evento</a>
-            <a data-lightbox href="{{ route('audiencias.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Audiência</a>
-
-            <hr class="my-2 border-areia">
-
             <a href="{{ route('contatos.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Contato</a>
+
+            <hr class="my-2 border-areia">
+
+            <a data-lightbox href="{{ route('audiencias.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Audiência</a>
+            <a data-lightbox href="{{ route('eventos.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Evento</a>
+            <a data-lightbox href="{{ route('tarefas.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Tarefa</a>
         </div>
     </div>
 

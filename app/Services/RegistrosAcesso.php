@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Enums\AcaoAuditoria;
 use App\Enums\MotivoAcesso;
-use App\Models\Caso;
 use App\Models\EmailSincronizado;
 use App\Models\Processo;
 use App\Models\RegistroAcesso;
@@ -16,7 +15,7 @@ use Illuminate\Support\Facades\Gate;
 /**
  * Abertura de registros protegidos (núcleo D-66, D-67; D26):
  *
- * - Caso ou processo privado, por equipe ou em segredo de justiça: só quem
+ * - Processo privado, por equipe ou em segredo de justiça: só quem
  *   pode ver abre, e cada acesso ao conteúdo fica registrado.
  * - E-mail de outro usuário: só o administrador abre, com registro.
  *
@@ -72,7 +71,7 @@ class RegistrosAcesso
             return MotivoAcesso::SegredoJustica;
         }
 
-        if (($registro instanceof Processo || $registro instanceof Caso) && $registro->acessoRestrito()) {
+        if ($registro instanceof Processo && $registro->acessoRestrito()) {
             return MotivoAcesso::ProcessoPrivado;
         }
 

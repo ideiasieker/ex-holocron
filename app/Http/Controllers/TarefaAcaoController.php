@@ -90,7 +90,7 @@ class TarefaAcaoController extends Controller
     private function executar(User $usuario, Tarefa $tarefa, Closure $acao, string $mensagem): RedirectResponse
     {
         if (! $tarefa->visivelPara($usuario)) {
-            throw new AuthorizationException('Esta tarefa é de um processo ou caso restrito.');
+            throw new AuthorizationException('Esta tarefa é de um processo restrito.');
         }
 
         $destino = $this->destino($tarefa);

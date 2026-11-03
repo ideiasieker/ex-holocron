@@ -31,7 +31,6 @@ class BloqueioHonorario extends Model
         'referencia_type',
         'referencia_id',
         'processo_id',
-        'caso_id',
         'pendencia_ativa',
         'liberado_em',
         'liberado_por',
@@ -58,23 +57,19 @@ class BloqueioHonorario extends Model
     }
 
     /**
-     * Bloqueios ativos do usuário que alcançam o processo ou o caso (D46).
+     * Bloqueios ativos do usuário que alcançam o processo (D46).
      *
      * @param  Builder<BloqueioHonorario>  $consulta
      */
-    public function scopeQueAlcancam(Builder $consulta, int $usuarioId, ?int $processoId, ?int $casoId): void
+    public function scopeQueAlcancam(Builder $consulta, int $usuarioId, ?int $processoId): void
     {
         $consulta->ativos()
             ->where('usuario_id', $usuarioId)
-            ->where(function (Builder $vinculo) use ($processoId, $casoId): void {
+            ->where(function (Builder $vinculo) use ($processoId): void {
                 $vinculo->whereRaw('0 = 1');
 
                 if ($processoId !== null) {
                     $vinculo->orWhere('processo_id', $processoId);
-                }
-
-                if ($casoId !== null) {
-                    $vinculo->orWhere('caso_id', $casoId);
                 }
             });
     }

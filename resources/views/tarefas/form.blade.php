@@ -6,7 +6,6 @@
     $vinculoAtual = $vinculo ? (object) $vinculo : null;
     $tipos = [
         'processo' => ['rotulo' => 'Processo', 'url' => route('processos.buscar'), 'vazio' => 'Nenhum processo encontrado.'],
-        'caso' => ['rotulo' => 'Caso', 'url' => route('casos.buscar'), 'vazio' => 'Nenhum caso encontrado.'],
         'atendimento' => ['rotulo' => 'Atendimento', 'url' => route('atendimentos.buscar'), 'vazio' => 'Nenhum atendimento encontrado.'],
     ];
 @endphp

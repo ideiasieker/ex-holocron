@@ -8,7 +8,6 @@ use App\Enums\SituacaoLancamento;
 use App\Enums\SituacaoRateio;
 use App\Enums\TipoBeneficiario;
 use App\Models\BloqueioHonorario;
-use App\Models\Caso;
 use App\Models\CategoriaLancamento;
 use App\Models\Lancamento;
 use App\Models\LancamentoRateio;
@@ -107,7 +106,7 @@ class Financeiro
      * O administrador escolhe a regra de rateio (D17, D18). No caso ou no
      * processo, a regra vale para os honorários dele ainda sem regra.
      */
-    public function selecionarRegra(Caso|Processo|Lancamento $alvo, RegraRateio $regra, User $administrador): void
+    public function selecionarRegra(Processo|Lancamento $alvo, RegraRateio $regra, User $administrador): void
     {
         $this->exigirAdministrador($administrador, 'escolhe a regra de rateio (D17)');
 
@@ -121,7 +120,7 @@ class Financeiro
             $alvo->update(['regra_rateio_id' => $regra->id]);
 
             Lancamento::query()
-                ->where($alvo instanceof Processo ? 'processo_id' : 'caso_id', $alvo->id)
+                ->where('processo_id', $alvo->id)
                 ->whereNull('regra_rateio_id')
                 ->get()
                 ->each(fn (Lancamento $lancamento) => $this->aplicarRegra($lancamento, $regra));
@@ -270,9 +269,9 @@ class Financeiro
         foreach ($regra->itens as $item) {
             $centavos = $partes[$item->id];
 
-            // Retém só se o atraso é do mesmo processo ou caso deste lançamento (D46).
+            // Retém só se o atraso é do mesmo processo deste lançamento (D46).
             $bloqueios = $item->beneficiario_tipo === TipoBeneficiario::Usuario
-                ? BloqueioHonorario::query()->queAlcancam($item->beneficiario_id, $lancamento->processo_id, $lancamento->caso_id)->get()
+                ? BloqueioHonorario::query()->queAlcancam($item->beneficiario_id, $lancamento->processo_id)->get()
                 : collect();
 
             $linha = $lancamento->rateio()->create([
@@ -313,10 +312,6 @@ class Financeiro
     {
         if (! empty($dados['processo_id'])) {
             return Processo::query()->whereKey($dados['processo_id'])->value('regra_rateio_id');
-        }
-
-        if (! empty($dados['caso_id'])) {
-            return Caso::query()->whereKey($dados['caso_id'])->value('regra_rateio_id');
         }
 
         return null;

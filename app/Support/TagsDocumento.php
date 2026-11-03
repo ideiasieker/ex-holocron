@@ -23,7 +23,6 @@ final class TagsDocumento
             'processo.numero' => 'Número CNJ do primeiro processo',
             'processo.objeto' => 'Objeto do primeiro processo',
             'processo.tribunal' => 'Tribunal do primeiro processo',
-            'caso.descricao' => 'Descrição do primeiro caso',
             'contrato.valor_inicial' => 'Valor da inicial',
             'contrato.quantidade_parcelas' => 'Quantidade de parcelas',
             'contrato.valor_parcela' => 'Valor de cada parcela',
@@ -44,10 +43,9 @@ final class TagsDocumento
      */
     public static function valores(Contrato $contrato): array
     {
-        $contrato->loadMissing(['contato', 'processos.contatos', 'casos']);
+        $contrato->loadMissing(['contato', 'processos.contatos']);
         $contato = $contrato->contato;
         $processo = $contrato->processos->first();
-        $caso = $contrato->casos->first();
 
         return [
             'cliente.nome' => (string) $contato?->nome,
@@ -56,7 +54,6 @@ final class TagsDocumento
             'processo.numero' => (string) $processo?->numeroCnjFormatado(),
             'processo.objeto' => (string) $processo?->objeto,
             'processo.tribunal' => (string) $processo?->tribunal,
-            'caso.descricao' => (string) $caso?->descricao,
             'contrato.valor_inicial' => self::dinheiro($contrato->valor_inicial),
             'contrato.quantidade_parcelas' => (string) $contrato->quantidade_parcelas,
             'contrato.valor_parcela' => self::dinheiro($contrato->valor_parcela),

@@ -204,7 +204,6 @@ class AtendimentoController extends Controller
             'documentos',
             'registros.autor',
             'tarefas.responsaveis',
-            'casos',
             'etiquetas',
         ]);
 

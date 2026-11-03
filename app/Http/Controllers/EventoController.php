@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Enums\SituacaoEvento;
 use App\Models\Atendimento;
-use App\Models\Caso;
 use App\Models\Contato;
 use App\Models\Etiqueta;
 use App\Models\Evento;
@@ -26,7 +25,7 @@ use Illuminate\View\View;
  */
 class EventoController extends Controller
 {
-    private const VINCULOS = ['processo' => Processo::class, 'caso' => Caso::class, 'atendimento' => Atendimento::class];
+    private const VINCULOS = ['processo' => Processo::class, 'atendimento' => Atendimento::class];
 
     public function create(Request $request): View
     {
@@ -35,7 +34,7 @@ class EventoController extends Controller
         $data = filled($request->query('data')) ? Carbon::parse($request->query('data')) : now()->addHour()->startOfHour();
         $evento = new Evento(['inicio' => $data->copy()->setTime($data->hour ?: 9, 0), 'fim' => $data->copy()->setTime(($data->hour ?: 9) + 1, 0)]);
 
-        // Atalho: agendar a partir do atendimento (D-77), do processo ou do caso.
+        // Atalho: agendar a partir do atendimento (D-77) ou do processo.
         foreach (self::VINCULOS as $tipo => $classe) {
             if (filled($request->query($tipo))) {
                 $registro = $classe::query()->where('codigo_publico', $request->query($tipo))->first();
@@ -71,7 +70,7 @@ class EventoController extends Controller
     {
         $this->exigirVisivel($request->user(), $evento);
 
-        $evento->load(['responsaveis', 'processo', 'caso', 'atendimento.contatos', 'criador']);
+        $evento->load(['responsaveis', 'processo', 'atendimento.contatos', 'criador']);
 
         return view('agenda.evento', ['evento' => $evento]);
     }
@@ -152,7 +151,7 @@ class EventoController extends Controller
             'local' => ['nullable', 'string', 'max:255'],
             'link_meet' => ['nullable', 'url:https', 'max:255'],
             'contato_id' => ['nullable', Rule::exists('contatos', 'id')->whereNull('deleted_at')],
-            'vinculo_tipo' => ['required', 'in:nenhum,processo,caso,atendimento'],
+            'vinculo_tipo' => ['required', 'in:nenhum,processo,atendimento'],
             'vinculo_id' => [
                 'nullable',
                 'required_unless:vinculo_tipo,nenhum',
@@ -188,7 +187,6 @@ class EventoController extends Controller
             'link_meet' => $dados['link_meet'] ?? null,
             'contato_id' => filled($dados['contato_id'] ?? null) ? (int) $dados['contato_id'] : null,
             'processo_id' => $tipo === 'processo' ? (int) $dados['vinculo_id'] : null,
-            'caso_id' => $tipo === 'caso' ? (int) $dados['vinculo_id'] : null,
             'atendimento_id' => $tipo === 'atendimento' ? (int) $dados['vinculo_id'] : null,
         ], array_values(array_unique(array_map('intval', $dados['responsaveis'])))];
     }
@@ -196,7 +194,7 @@ class EventoController extends Controller
     private function exigirVisivel(User $usuario, Evento $evento): void
     {
         if (! $evento->visivelPara($usuario)) {
-            throw new AuthorizationException('Este evento é de um processo ou caso restrito.');
+            throw new AuthorizationException('Este evento é de um processo restrito.');
         }
     }
 
@@ -208,7 +206,6 @@ class EventoController extends Controller
     {
         $tipo = match (true) {
             $evento->processo_id !== null => 'processo',
-            $evento->caso_id !== null => 'caso',
             $evento->atendimento_id !== null => 'atendimento',
             default => 'nenhum',
         };

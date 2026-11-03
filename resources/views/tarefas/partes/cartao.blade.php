@@ -1,6 +1,6 @@
 {{-- Cartão da tarefa, usado na lista e no kanban. Recebe $tarefa. --}}
 @php
-    $vinculo = $tarefa->processo ?? $tarefa->caso ?? $tarefa->atendimento;
+    $vinculo = $tarefa->processo ?? $tarefa->atendimento;
     $corPrioridade = match ($tarefa->prioridade) {
         \App\Enums\PrioridadeTarefa::Urgente => 'bg-red-100 text-red-800',
         \App\Enums\PrioridadeTarefa::Alta => 'bg-amber-100 text-amber-800',

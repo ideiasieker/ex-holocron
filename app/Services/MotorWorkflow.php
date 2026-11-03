@@ -11,7 +11,6 @@ use App\Enums\TipoAcaoWorkflow;
 use App\Enums\TipoSugestao;
 use App\Jobs\ExecutarWorkflow;
 use App\Models\Atendimento;
-use App\Models\Caso;
 use App\Models\ListaTarefa;
 use App\Models\Processo;
 use App\Models\User;
@@ -116,7 +115,6 @@ class MotorWorkflow
             'prioridade' => PrioridadeTarefa::tryFrom($parametros['prioridade'] ?? '') ?? PrioridadeTarefa::Media,
             'origem' => OrigemTarefa::Workflow,
             'processo_id' => $vinculo instanceof Processo ? $vinculo->id : null,
-            'caso_id' => $vinculo instanceof Caso ? $vinculo->id : null,
             'atendimento_id' => $vinculo instanceof Atendimento ? $vinculo->id : null,
         ], $responsaveis, $this->autor($regra, $contexto));
 
@@ -170,28 +168,27 @@ class MotorWorkflow
     }
 
     /**
-     * Processo, caso ou atendimento do evento, nessa ordem de preferência.
+     * Processo ou atendimento do evento, nessa ordem de preferência.
      *
      * @param  array<string, mixed>  $contexto
      */
-    private function vinculo(array $contexto): Processo|Caso|Atendimento|null
+    private function vinculo(array $contexto): Processo|Atendimento|null
     {
         return match (true) {
             isset($contexto['processo_id']) => Processo::query()->find($contexto['processo_id']),
-            isset($contexto['caso_id']) => Caso::query()->find($contexto['caso_id']),
             isset($contexto['atendimento_id']) => Atendimento::query()->find($contexto['atendimento_id']),
             default => null,
         };
     }
 
     /**
-     * "responsaveis": "do_vinculo" usa os responsáveis do processo, caso ou
+     * "responsaveis": "do_vinculo" usa os responsáveis do processo ou
      * atendimento; uma lista de ids usa esses usuários.
      *
      * @param  array<string, mixed>  $parametros
      * @return list<int>
      */
-    private function responsaveis(array $parametros, Processo|Caso|Atendimento|null $vinculo): array
+    private function responsaveis(array $parametros, Processo|Atendimento|null $vinculo): array
     {
         $definidos = $parametros['responsaveis'] ?? 'do_vinculo';
 

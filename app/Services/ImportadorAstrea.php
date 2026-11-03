@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Enums\AcaoAuditoria;
 use App\Enums\EstadoCivil;
-use App\Enums\EventoCaso;
+use App\Enums\EtapaProcesso;
 use App\Enums\FontePublicacao;
 use App\Enums\InstanciaProcesso;
 use App\Enums\ModalidadeAudiencia;
@@ -13,7 +13,6 @@ use App\Enums\PerfilContato;
 use App\Enums\Polo;
 use App\Enums\PrioridadeTarefa;
 use App\Enums\SituacaoAudiencia;
-use App\Enums\SituacaoCaso;
 use App\Enums\SituacaoEvento;
 use App\Enums\SituacaoProcesso;
 use App\Enums\SituacaoPublicacao;
@@ -25,7 +24,6 @@ use App\Enums\TipoVinculoProcesso;
 use App\Models\Area;
 use App\Models\Atendimento;
 use App\Models\Audiencia;
-use App\Models\Caso;
 use App\Models\Contato;
 use App\Models\Etiqueta;
 use App\Models\Evento;
@@ -433,7 +431,7 @@ class ImportadorAstrea
 
     private function importarProcessos(): void
     {
-        $this->informar('Processos, casos e atendimentos…');
+        $this->informar('Processos, casos (como processos) e atendimentos…');
         $vinculos = [];
 
         foreach ($this->ler('Processos.csv') as $linha) {
@@ -611,29 +609,35 @@ class ImportadorAstrea
         return $processo;
     }
 
-    private function caso(array $linha): ?Caso
+    /**
+     * Caso do Astrea vira processo extrajudicial (sem CNJ) na etapa Em andamento. Caso inativo vira Concluído.
+     */
+    private function caso(array $linha): ?Processo
     {
         $existente = $this->achar('processo', $linha['Código']);
+        $inativo = $linha['Status'] === 'Inativo';
         $dados = [
-            'descricao' => $this->descricao($linha) ?? '(sem descrição)',
-            'situacao' => $linha['Status'] === 'Inativo' ? SituacaoCaso::Arquivado : SituacaoCaso::EmAndamento,
+            'tipo' => TipoProcesso::Extrajudicial,
+            'objeto' => $this->descricao($linha) ?? '(sem descrição)',
+            'situacao' => $inativo ? SituacaoProcesso::Arquivado : SituacaoProcesso::Ativo,
+            'etapa' => $inativo ? EtapaProcesso::Concluido : EtapaProcesso::EmAndamento,
             'area_id' => $this->area($linha, null),
         ];
 
-        if ($existente instanceof Caso) {
-            $existente->fill($this->soPresentes($dados, ['situacao' => 'Status']))->save();
+        if ($existente instanceof Processo) {
+            $existente->fill($this->soPresentes($dados, ['situacao' => 'Status', 'etapa' => 'Status']))->save();
             $this->contar('casos atualizados');
 
             return $existente;
         }
 
-        $caso = new Caso($dados);
-        $caso->created_at = $this->data($linha['Data de criação']);
-        $caso->save();
-        $this->registrar('processo', $linha['Código'], $caso);
-        $this->contar('casos');
+        $processo = new Processo($dados);
+        $processo->created_at = $this->data($linha['Data de criação']);
+        $processo->save();
+        $this->registrar('processo', $linha['Código'], $processo);
+        $this->contar('casos (como processos)');
 
-        return $caso;
+        return $processo;
     }
 
     private function atendimento(array $linha): ?Atendimento
@@ -660,7 +664,7 @@ class ImportadorAstrea
     }
 
     /**
-     * Clientes, partes e usuários de um processo, caso ou atendimento.
+     * Clientes, partes e usuários de um processo ou atendimento.
      */
     private function pessoasDoRegistro(Model $registro, array $linha): void
     {
@@ -836,8 +840,8 @@ class ImportadorAstrea
                 $responsaveis = $this->usuariosDe([$linha['Responsável'], ...$this->lista($linha['Envolvidos'])]);
                 $nome = Str::squish($linha['Nome']);
 
-                // Audiência sem processo nem caso vira evento na agenda.
-                if (! isset($vinculo['processo_id']) && ! isset($vinculo['caso_id'])) {
+                // Audiência sem processo vira evento na agenda.
+                if (! isset($vinculo['processo_id'])) {
                     $evento = Evento::create([
                         ...$vinculo,
                         'titulo' => Str::limit('Audiência: '.($nome ?: 'sem nome'), 250, '…'),
@@ -855,7 +859,7 @@ class ImportadorAstrea
 
                 $texto = mb_strtolower(Str::ascii($nome.' '.$local.' '.$linha['Comentários']));
                 $audiencia = Audiencia::create([
-                    ...array_intersect_key($vinculo, ['processo_id' => true, 'caso_id' => true]),
+                    ...array_intersect_key($vinculo, ['processo_id' => true]),
                     'tipo' => match (true) {
                         str_contains($texto, 'concilia') || str_contains($texto, 'mediac') => TipoAudiencia::Conciliacao,
                         str_contains($texto, 'instruc') => TipoAudiencia::Instrucao,
@@ -924,8 +928,8 @@ class ImportadorAstrea
 
     /**
      * 215 mil linhas: andamentos em lote, sem auditoria por linha (um registro
-     * de auditoria resume a importação). Históricos de caso vão para a linha
-     * do tempo do caso; de atendimento, para os registros do atendimento.
+     * de auditoria resume a importação). Históricos de caso (agora processo) vão
+     * como movimentações do processo; de atendimento, para os registros do atendimento.
      */
     private function importarHistoricos(): void
     {
@@ -973,13 +977,11 @@ class ImportadorAstrea
                 continue;
             }
 
-            $criado = $tipo === 'caso'
-                ? Caso::query()->find($id)?->historico()->create(['tipo' => EventoCaso::Historico, 'descricao' => $descricao, 'usuario_id' => $this->usuarios[$linha['Responsável']] ?? null, 'ocorrido_em' => $data])
-                : Atendimento::query()->find($id)?->registros()->create(['texto' => $descricao, 'autor_id' => $this->usuarios[$linha['Responsável']] ?? null]);
+            $criado = Atendimento::query()->find($id)?->registros()->create(['texto' => $descricao, 'autor_id' => $this->usuarios[$linha['Responsável']] ?? null]);
 
             if ($criado !== null) {
                 $this->registrar('historico', $linha['Código'], $criado);
-                $this->contar($tipo === 'caso' ? 'históricos de casos' : 'históricos de atendimentos');
+                $this->contar('históricos de atendimentos');
             }
         }
 
@@ -1076,7 +1078,7 @@ class ImportadorAstrea
     }
 
     /**
-     * Processo, caso ou atendimento do código Astrea, como colunas de vínculo.
+     * Processo ou atendimento do código Astrea, como colunas de vínculo.
      *
      * @return array<string, int>
      */
@@ -1086,7 +1088,6 @@ class ImportadorAstrea
 
         return match ($tipo) {
             'processo' => ['processo_id' => $id],
-            'caso' => ['caso_id' => $id],
             'atendimento' => ['atendimento_id' => $id],
             default => [],
         };

@@ -26,7 +26,6 @@ class AreasHolocron
             'prazos', 'prazo_historico', 'solicitacoes_remarcacao', 'pastas_liberadas', 'pastas_onedrive', 'sequencias_pasta',
         ]],
         'contatos' => ['Contatos', ['contatos', 'contato_emails', 'contato_empresa', 'contato_enderecos', 'contato_telefones', 'tipos_telefone', 'tipos_email', 'tipos_endereco']],
-        'casos' => ['Casos', ['casos', 'caso_contato', 'caso_linha_tempo', 'caso_usuario']],
         'atendimentos' => ['Atendimentos', ['atendimentos', 'atendimento_contato', 'atendimento_documentos', 'atendimento_propostas', 'atendimento_registros', 'atendimento_usuario']],
         'agenda' => ['Agenda e equipes', [
             'tarefas', 'tarefa_comentarios', 'tarefa_usuario', 'listas_tarefas', 'eventos', 'evento_usuario',
@@ -35,7 +34,7 @@ class AreasHolocron
         'publicacoes' => ['Publicações', ['publicacoes', 'publicacao_oab', 'oabs_monitoradas', 'oab_monitorada_usuario', 'usuario_oabs']],
         'financeiro' => ['Financeiro', [
             'caixas', 'caixa_usuario', 'lancamentos', 'lancamento_rateio', 'regras_rateio', 'regras_rateio_itens',
-            'transferencias_caixa', 'valores_retidos', 'bloqueios_honorario', 'contratos', 'contrato_caso', 'contrato_processo',
+            'transferencias_caixa', 'valores_retidos', 'bloqueios_honorario', 'contratos', 'contrato_processo',
         ]],
         'email' => ['E-mail', ['usuario_emails', 'emails_sincronizados', 'mensagem_anexos', 'mensagem_destinatario', 'mensagens_internas']],
         'documentos' => ['Documentos', ['documentos_gerados']],

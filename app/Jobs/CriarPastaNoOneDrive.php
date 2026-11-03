@@ -3,8 +3,6 @@
 namespace App\Jobs;
 
 use App\Exceptions\OneDriveException;
-use App\Models\Area;
-use App\Models\Caso;
 use App\Models\Processo;
 use App\Services\PastasOneDrive;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -13,7 +11,7 @@ use Illuminate\Support\Facades\Log;
 
 /**
  * Cria a pasta no OneDrive fora da requisição, pelo worker (especificação
- * 8.3; D-58: processo nasce com pasta; D-71: caso usa a pasta do cliente).
+ * 8.3; D-58: processo nasce com pasta; D-71: pasta do cliente).
  * Sem OneDrive pronto ou área sem pasta, não faz nada: a ficha mostra o
  * botão "Criar pasta" para quando estiver pronto.
  */
@@ -44,13 +42,6 @@ class CriarPastaNoOneDrive implements ShouldQueue
                 return;
             }
 
-            $caso = Caso::query()->find($this->id);
-            $area = $caso?->area_id ? Area::query()->find($caso->area_id) : null;
-            $cliente = $caso?->contatos()->wherePivot('principal', true)->first() ?? $caso?->contatos()->first();
-
-            if ($cliente !== null && $area?->pasta_prefixo) {
-                $pastas->pastaDoCliente($cliente, $area);
-            }
         } catch (OneDriveException $erro) {
             Log::warning('Pasta no OneDrive não criada', ['tipo' => $this->tipo, 'id' => $this->id, 'erro' => $erro->getMessage()]);
         }

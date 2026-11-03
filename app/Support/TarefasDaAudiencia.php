@@ -95,14 +95,12 @@ class TarefasDaAudiencia
     }
 
     /**
-     * Polo do cliente no processo ou caso: o do vínculo de cliente ou, se
+     * Polo do cliente no processo: o do vínculo de cliente ou, se
      * vazio, o do termo do próprio cliente no registro (como no conflito, D-17a).
      */
     public static function poloDoCliente(Audiencia $audiencia): ?Polo
     {
-        [$tabela, $chave, $id] = $audiencia->processo_id !== null
-            ? ['processo_contato', 'processo_id', $audiencia->processo_id]
-            : ['caso_contato', 'caso_id', $audiencia->caso_id];
+        [$tabela, $chave, $id] = ['processo_contato', 'processo_id', $audiencia->processo_id];
 
         $clientes = Qualificacao::withTrashed()->where('representa_cliente', true)->pluck('id')->all();
         $vinculos = DB::table($tabela)->where($chave, $id)->get();

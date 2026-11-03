@@ -276,7 +276,6 @@ class ProcessoController extends Controller
             'classe',
             'equipe',
             'regraRateio',
-            'caso',
             'andamentos',
             'tarefas.responsaveis',
             'prazos.estado',

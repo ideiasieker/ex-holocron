@@ -22,7 +22,6 @@ class ExportacaoListasTest extends TestCase
             'contatos' => ['contatos', 'contatos.index'],
             'clientes' => ['clientes', 'clientes.index'],
             'processos' => ['processos', 'processos.index'],
-            'casos' => ['casos', 'casos.index'],
             'atendimentos' => ['atendimentos', 'atendimentos.index'],
             'tarefas' => ['tarefas', 'tarefas.index'],
             'publicações' => ['publicações', 'publicacoes.index'],

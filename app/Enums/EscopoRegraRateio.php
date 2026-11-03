@@ -7,7 +7,6 @@ namespace App\Enums;
  */
 enum EscopoRegraRateio: string
 {
-    case Caso = 'caso';
     case Processo = 'processo';
     case Area = 'area';
     case Caixa = 'caixa';
@@ -16,7 +15,6 @@ enum EscopoRegraRateio: string
     public function rotulo(): string
     {
         return match ($this) {
-            self::Caso => 'Caso',
             self::Processo => 'Processo',
             self::Area => 'Área',
             self::Caixa => 'Caixa',

@@ -75,12 +75,12 @@ class PrazoAudienciaController extends Controller
 
         $audiencias = Audiencia::query()
             ->visiveisPara($usuario)
-            ->with(['processo', 'caso', 'responsaveis', 'etiquetas'])
+            ->with(['processo', 'responsaveis', 'etiquetas'])
             ->when($filtros['etiqueta'] ?? null, fn (Builder $consulta, $etiqueta) => $consulta->comEtiqueta((int) $etiqueta))
             ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->where(fn (Builder $busca) => $busca
                 ->where('local', 'like', '%'.$termo.'%')
                 ->orWhere(fn (Builder $doProcesso) => $porProcesso($doProcesso))
-                ->orWhereHas('caso.contatos', fn (Builder $contatos) => $contatos->pesquisar($termo))))
+            ))
             ->when($filtros['de'] ?? null, fn (Builder $consulta, string $de) => $consulta->whereDate('data_hora', '>=', $de))
             ->when($filtros['ate'] ?? null, fn (Builder $consulta, string $ate) => $consulta->whereDate('data_hora', '<=', $ate))
             ->when(is_numeric($filtros['responsavel'] ?? null), fn (Builder $consulta) => $consulta->whereHas('responsaveis', fn (Builder $r) => $r->whereKey((int) $filtros['responsavel'])))
@@ -102,13 +102,13 @@ class PrazoAudienciaController extends Controller
                 $linhas = $audiencias->get()->map(fn (Audiencia $audiencia): array => [
                     $audiencia->data_hora?->format('d/m/Y H:i'),
                     $audiencia->tipo?->rotulo(),
-                    $audiencia->processo?->numeroCnjFormatado() ?? $audiencia->caso?->descricao,
+                    $audiencia->processo?->numeroCnjFormatado() ?? $audiencia->processo?->objeto,
                     $audiencia->local,
                     $audiencia->responsaveis->pluck('name')->implode(', '),
                     $audiencia->situacao->rotulo(),
                 ])->all();
 
-                return Exportacao::responder($formato, 'audiencias-'.now()->format('Y-m-d-His'), 'Audiências', ['Data e hora', 'Tipo', 'Processo ou caso', 'Local', 'Responsáveis', 'Situação'], $linhas);
+                return Exportacao::responder($formato, 'audiencias-'.now()->format('Y-m-d-His'), 'Audiências', ['Data e hora', 'Tipo', 'Processo', 'Local', 'Responsáveis', 'Situação'], $linhas);
             }
 
             $linhas = $prazos->get()->map(fn (Prazo $prazo): array => [

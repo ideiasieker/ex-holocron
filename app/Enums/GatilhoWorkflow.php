@@ -19,8 +19,8 @@ enum GatilhoWorkflow: string
     {
         return match ($this) {
             self::PropostaAceita => 'Proposta aceita',
-            self::CasoAberto => 'Caso aberto',
-            self::CasoConvertido => 'Caso convertido em processo',
+            self::CasoAberto => 'Processo aberto',
+            self::CasoConvertido => 'Processo convertido (legado)',
             self::ProcessoCriado => 'Processo cadastrado',
             self::PublicacaoRecebida => 'Publicação recebida',
             self::AudienciaDesignada => 'Audiência designada',

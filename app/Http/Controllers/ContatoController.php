@@ -81,18 +81,15 @@ class ContatoController extends Controller
         $usuario = $request->user();
         $contato->load(['telefones', 'emails', 'enderecos', 'tratamento', 'indicadoPor', 'responsavel', 'pessoaJuridica', 'empresas', 'pessoasDeContato', 'responsavelEspolio']);
 
-        // Casos e processos restritos só aparecem para quem pode vê-los (D-66).
+        // Processos restritos só aparecem para quem pode vê-los (D-66).
         $processos = $contato->processos()->with('responsaveis')->orderByDesc('processos.id')->get()
             ->filter(fn ($processo): bool => $processo->visivelPara($usuario))->values();
-        $casos = $contato->casos()->with('responsaveis')->orderByDesc('casos.id')->get()
-            ->filter(fn ($caso): bool => $caso->visivelPara($usuario))->values();
 
         return view('contatos.show', [
             // Conflito de interesse: só alerta, e só com o que o usuário pode ver (núcleo D-17a, D-66).
             'conflito' => app(ConflitosDeInteresse::class)->alertaPara($contato, $usuario),
             'contato' => $contato,
             'atendimentos' => $contato->atendimentos()->orderByDesc('atendimentos.id')->get(),
-            'casos' => $casos,
             'processos' => $processos,
             'qualificacoes' => Qualificacao::withTrashed()->pluck('nome', 'id'),
             'notificacoes' => DatabaseNotification::query()

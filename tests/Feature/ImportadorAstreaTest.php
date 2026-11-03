@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\EtapaProcesso;
 use App\Enums\SituacaoProcesso;
 use App\Enums\SituacaoTarefa;
 use App\Enums\TipoProcesso;
@@ -301,17 +302,19 @@ ao cliente', 'Realizada' => 'Sim', 'Data de vencimento' => '14/01/2025 06:00', '
         $this->assertSame('27910000', $maria->enderecos()->first()->cep);
         $this->assertSame('1980-03-05', $maria->data_nascimento->toDateString());
 
-        // CNJ repetido vira um processo só; o caso fica como caso.
-        $this->assertSame(1, Processo::query()->count());
-        $importado = Processo::query()->firstOrFail();
+        // CNJ repetido vira um processo só; o caso vira processo extrajudicial.
+        $this->assertSame(2, Processo::query()->count());
+        $importado = Processo::query()->whereNotNull('numero_cnj')->sole();
         $this->assertSame(TipoProcesso::Judicial, $importado->tipo);
         $this->assertSame('TJRJ', $importado->tribunal);
         $this->assertSame('N137.1', $importado->codigo_pasta);
         $this->assertSame('Cível', $importado->area->nome);
         $this->assertTrue($importado->responsaveis()->whereKey($pablo->id)->exists());
         $this->assertSame(2, $importado->contatos()->count());
-        $this->assertSame(1, Caso::query()->count());
-        $this->assertSame('Criminal', Caso::query()->first()->area->nome);
+        // Caso do Astrea vira processo extrajudicial, sem CNJ.
+        $casoComoProcesso = Processo::query()->whereHas('area', fn ($area) => $area->where('nome', 'Criminal'))->sole();
+        $this->assertSame(TipoProcesso::Extrajudicial, $casoComoProcesso->tipo);
+        $this->assertSame(EtapaProcesso::EmAndamento, $casoComoProcesso->etapa);
 
         // Tarefa concluída com os dois comentários; evento no caso; audiência no processo.
         $tarefa = Tarefa::query()->firstOrFail();
@@ -331,7 +334,7 @@ ao cliente', 'Realizada' => 'Sim', 'Data de vencimento' => '14/01/2025 06:00', '
 ao cliente', $tarefa->detalhes);
         $this->assertTrue($tarefa->responsaveis()->whereKey($ana->id)->exists());
         $this->assertSame('#CE0000', $tarefa->etiquetas()->firstOrFail()->cor);
-        $this->assertNotNull(Evento::query()->whereNotNull('caso_id')->first());
+        $this->assertNotNull(Evento::query()->whereHas('processo', fn ($processo) => $processo->where('tipo', TipoProcesso::Extrajudicial))->first());
         $this->assertSame('conciliacao', Audiencia::query()->firstOrFail()->tipo->value);
 
         // Publicação antiga entra tratada; a recente, a tratar.
@@ -340,7 +343,7 @@ ao cliente', $tarefa->detalhes);
 
         // Andamento no processo; histórico do caso na linha do tempo.
         $this->assertSame(1, Andamento::query()->where('processo_id', $importado->id)->count());
-        $this->assertTrue(Caso::query()->first()->historico()->where('descricao', 'Cliente ligou')->exists());
+        $this->assertTrue(Andamento::query()->where('processo_id', $casoComoProcesso->id)->where('descricao', 'Cliente ligou')->exists());
 
         // Nada de pastas no OneDrive nem workflows em massa.
         Queue::assertNotPushed(CriarPastaNoOneDrive::class);
@@ -359,11 +362,11 @@ ao cliente', $tarefa->detalhes);
         $importado->refresh();
         $this->assertSame(SituacaoProcesso::Arquivado, $importado->situacao);
         $this->assertSame('2ª Vara Cível', $importado->orgao_julgador);
-        $this->assertSame(1, Processo::query()->count());
+        $this->assertSame(2, Processo::query()->count());
         $this->assertSame(3, Contato::query()->count());
         $this->assertSame(2, Tarefa::query()->count());
         $this->assertSame(3, $tarefa->comentarios()->count());
-        $this->assertSame(1, Andamento::query()->count());
+        $this->assertSame(2, Andamento::query()->count());
         $this->assertSame(2, Publicacao::query()->count());
     }
 }

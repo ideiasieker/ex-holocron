@@ -110,19 +110,6 @@
 
         {{-- Informações --}}
         <div x-show="aba === 'informacoes'" class="grid gap-6 lg:grid-cols-2">
-            @if ($processo->caso?->atendimento)
-                <section class="rounded-card bg-superficie p-6 shadow-suave lg:col-span-2">
-                    <h2 class="mb-2 font-semibold text-titulo">Atendimento de origem</h2>
-                    <p class="text-base text-texto-secundario">
-                        {{ $processo->caso->atendimento->realizado_em?->format('d/m/Y H:i') ?? 'Sem data' }}
-                        @if ($processo->caso->atendimento->link_gravacao)
-                            · <a href="{{ $processo->caso->atendimento->link_gravacao }}" target="_blank" rel="noopener" class="text-acento-forte hover:underline"><x-icone nome="video" pequeno class="inline align-[-0.15em]" /> Gravação da reunião</a>
-                        @elseif ($processo->caso->atendimento->link_meet)
-                            · gravação ainda não encontrada no Google (pode levar até 24 horas)
-                        @endif
-                    </p>
-                </section>
-            @endif
             <section class="rounded-card bg-superficie p-6 shadow-suave lg:col-span-2">
                 <h2 class="mb-2 font-semibold text-titulo">Monitoramento</h2>
                 @if ($monitoramento)
@@ -162,16 +149,6 @@
                     {!! $dado('Acesso', $processo->nivel_acesso->rotulo().($processo->equipe ? ' · '.$processo->equipe->nome : '')) !!}
                     {!! $dado('Segredo de justiça', $processo->segredo_justica ? 'Sim' : 'Não') !!}
                     {!! $dado('Regra de rateio', auth()->user()->can('gerir-regras-rateio') ? ($processo->regraRateio?->nome ?? 'Pendente') : ($processo->regra_rateio_id ? 'Escolhida' : 'Pendente')) !!}
-                    <div>
-                        <dt class="text-base text-texto-secundario">Origem</dt>
-                        <dd class="text-base">
-                            @if ($processo->caso)
-                                <a href="{{ route('casos.show', $processo->caso) }}" class="text-acento-forte hover:underline">Convertido de um caso</a>
-                            @else
-                                Cadastrado direto
-                            @endif
-                        </dd>
-                    </div>
                 </dl>
             </section>
 

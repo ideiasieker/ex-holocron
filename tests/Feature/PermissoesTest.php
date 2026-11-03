@@ -114,7 +114,7 @@ class PermissoesTest extends TestCase
         $servico = app(Permissoes::class);
         $abertos = array_filter(Modulo::cases(), fn (Modulo $modulo): bool => ! $modulo->restrito());
 
-        $this->assertCount(13, $abertos);
+        $this->assertCount(12, $abertos);
 
         foreach (Perfil::cases() as $perfil) {
             foreach ($abertos as $modulo) {

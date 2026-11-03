@@ -8,7 +8,7 @@
     <div class="mb-6 flex flex-wrap items-start justify-between gap-4 print:hidden">
         <p class="max-w-2xl text-texto-secundario">
             @if ($apenasClientes)
-                Contatos vinculados como cliente a um caso ou processo.
+                Contatos vinculados como cliente a um processo.
             @else
             @endif
         </p>

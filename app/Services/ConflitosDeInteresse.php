@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\Polo;
-use App\Models\Caso;
 use App\Models\Contato;
 use App\Models\Processo;
 use App\Models\Qualificacao;
@@ -17,8 +16,8 @@ use Illuminate\Support\Str;
 
 /**
  * Conflito de interesse (núcleo D-17, D-17a): o mesmo contato é cliente em um
- * processo ou caso e está contra um cliente nosso em outro. Só alerta, não
- * bloqueia. O alerta lista os processos e casos, para análise do responsável.
+ * processo está contra um cliente nosso em outro. Só alerta, não
+ * bloqueia. O alerta lista os processos, para análise do responsável.
  *
  * Parte contrária (decisão do administrador em 30/10/2026): quem está no polo
  * oposto ao do cliente do registro, ou quem tem uma qualificação marcada como
@@ -26,7 +25,7 @@ use Illuminate\Support\Str;
  * se vazio, o do termo dele no mesmo registro (ex.: Cliente e Réu). Com o
  * polo do cliente desconhecido, quem está num polo conta como contrário.
  *
- * Cada pessoa avisada vê só os processos e casos que pode ver; os demais
+ * Cada pessoa avisada vê só os processos que pode ver; os demais
  * não aparecem, sem nenhuma informação (D-66).
  */
 class ConflitosDeInteresse
@@ -38,26 +37,24 @@ class ConflitosDeInteresse
     /**
      * Onde o contato é cliente e onde é parte contrária.
      *
-     * @return array{cliente: Collection<int, Caso|Processo>, contraria: Collection<int, Caso|Processo>}
+     * @return array{cliente: Collection<int, Processo>, contraria: Collection<int, Processo>}
      */
     public function envolvimentos(Contato $contato): array
     {
         $clientes = Qualificacao::withTrashed()->where('representa_cliente', true)->pluck('id')->all();
 
         $comoCliente = $contato->processos()->wherePivotIn('qualificacao_id', $clientes)->get()
-            ->concat($contato->casos()->wherePivotIn('qualificacao_id', $clientes)->get())
             ->unique(fn (Model $registro): string => $registro::class.$registro->getKey())
             ->values();
 
         $contra = Processo::query()->whereIn('id', $this->registrosContra($contato, 'processo_contato', 'processo_id', $clientes))->get()
-            ->concat(Caso::query()->whereIn('id', $this->registrosContra($contato, 'caso_contato', 'caso_id', $clientes))->get())
             ->values();
 
         return ['cliente' => $comoCliente, 'contraria' => $contra];
     }
 
     /**
-     * Ids dos processos ou casos em que o contato está contra o cliente.
+     * Ids dos processos em que o contato está contra o cliente.
      *
      * @param  list<int>  $clientes  qualificações de cliente
      * @return list<int>
@@ -142,7 +139,7 @@ class ConflitosDeInteresse
      * e, quando ele entra como cliente, também os demais do registro. Avisa os
      * responsáveis do registro, ou os administradores quando não há.
      */
-    public function verificarVinculo(Caso|Processo $registro, Contato $contato, Qualificacao $qualificacao, ?Polo $polo = null): void
+    public function verificarVinculo(Processo $registro, Contato $contato, Qualificacao $qualificacao, ?Polo $polo = null): void
     {
         $polo ??= $qualificacao->polo;
         $relevante = $qualificacao->representa_cliente
@@ -162,7 +159,7 @@ class ConflitosDeInteresse
         }
     }
 
-    private function avisar(Caso|Processo $registro, Contato $contato): void
+    private function avisar(Processo $registro, Contato $contato): void
     {
         if (! $this->temConflito($contato)) {
             return;
@@ -187,18 +184,14 @@ class ConflitosDeInteresse
                 "{$contato->nome} aparece como cliente e como parte contrária em registros do escritório. Analise. O vínculo foi mantido.",
                 [
                     'contato_id' => $contato->id,
-                    $registro instanceof Processo ? 'processo_id' : 'caso_id' => $registro->id,
+                    'processo_id' => $registro->id,
                 ],
             ));
         }
     }
 
-    public function nome(Caso|Processo $registro): string
+    public function nome(Processo $registro): string
     {
-        if ($registro instanceof Processo) {
-            return 'processo '.(NumeroCnj::formatar($registro->numero_cnj) ?? 'extrajudicial '.Str::limit((string) $registro->objeto, 40));
-        }
-
-        return 'caso '.Str::limit($registro->descricao, 40);
+        return 'processo '.(NumeroCnj::formatar($registro->numero_cnj) ?? 'extrajudicial '.Str::limit((string) $registro->objeto, 40));
     }
 }

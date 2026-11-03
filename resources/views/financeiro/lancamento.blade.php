@@ -23,9 +23,8 @@
             <div><dt class="text-texto-secundario">Vencimento</dt><dd>{{ $lancamento->data_vencimento?->format('d/m/Y') ?? '—' }}</dd></div>
             <div><dt class="text-texto-secundario">Pagamento</dt><dd>{{ $lancamento->data_pagamento?->format('d/m/Y') ?? '—' }}</dd></div>
             <div><dt class="text-texto-secundario">Cliente</dt><dd>{{ $lancamento->contato?->nome ?? '—' }}</dd></div>
-            <div><dt class="text-texto-secundario">Processo ou caso</dt><dd>
+            <div><dt class="text-texto-secundario">Processo</dt><dd>
                 @if ($lancamento->processo)<a href="{{ route('processos.show', $lancamento->processo) }}" class="text-acento-forte hover:underline">{{ $lancamento->processo->numeroCnjFormatado() ?? $lancamento->processo->objeto }}</a>
-                @elseif ($lancamento->caso)<a href="{{ route('casos.show', $lancamento->caso) }}" class="text-acento-forte hover:underline">Caso</a>
                 @else — @endif
             </dd></div>
         </dl>

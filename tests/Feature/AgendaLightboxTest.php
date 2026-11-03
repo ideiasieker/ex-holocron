@@ -103,15 +103,4 @@ class AgendaLightboxTest extends TestCase
             ->assertSee('value="'.now()->year.'-12-31"', false)
             ->assertSee('Ano vigente ('.now()->year.')');
     }
-
-    public function test_casos_e_processos_continuam_como_pagina_propria(): void
-    {
-        $usuario = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
-
-        $this->actingAs($usuario)->get(route('inicio'))
-            ->assertOk()
-            ->assertSee('href="'.route('processos.create').'"', false)
-            ->assertDontSee('data-lightbox href="'.route('processos.create').'"', false)
-            ->assertDontSee('data-lightbox href="'.route('casos.create').'"', false);
-    }
 }

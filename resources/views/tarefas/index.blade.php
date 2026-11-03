@@ -173,7 +173,7 @@
                         <x-coluna-ordenavel campo="prioridade" rotulo="Prioridade" />
                         <x-coluna-ordenavel campo="data" rotulo="Data" />
                         <th scope="col" class="px-4 py-3 font-medium">Responsáveis</th>
-                        <x-coluna-ordenavel campo="processo" rotulo="Processo ou caso" />
+                        <x-coluna-ordenavel campo="processo" rotulo="Processo" />
                         <x-coluna-ordenavel campo="lista" rotulo="Lista" />
                     </tr>
                 </thead>
@@ -189,7 +189,7 @@
                             <td class="px-4 py-3">{{ $tarefa->prioridade?->rotulo() ?? '—' }}</td>
                             <td class="px-4 py-3">{{ $tarefa->data?->format('d/m/Y') ?? '—' }}</td>
                             <td class="px-4 py-3">{{ $tarefa->responsaveis->pluck('name')->implode(', ') ?: '—' }}</td>
-                            <td class="px-4 py-3">{{ $tarefa->processo?->numeroCnjFormatado() ?? $tarefa->caso?->descricao ?? '—' }}</td>
+                            <td class="px-4 py-3">{{ $tarefa->processo?->numeroCnjFormatado() ?? $tarefa->processo?->objeto ?? '—' }}</td>
                             <td class="px-4 py-3">{{ $tarefa->lista?->nome ?? '—' }}</td>
                         </tr>
                     @empty
