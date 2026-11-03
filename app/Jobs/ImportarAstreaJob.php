@@ -33,6 +33,19 @@ class ImportarAstreaJob implements ShouldQueue
      */
     public function __construct(public string $pasta) {}
 
+    /**
+     * Chamado pela fila quando o job falha de vez, inclusive quando o worker foi reiniciado no meio do trabalho
+     * e as tentativas acabaram. Sem isso, o estado ficaria "em andamento" e bloquearia novas importações.
+     */
+    public function failed(?Throwable $erro): void
+    {
+        EstadoImportacaoAstrea::gravar([
+            'status' => EstadoImportacaoAstrea::ERRO,
+            'concluido_em' => now()->toIso8601String(),
+            'erro' => 'A importação foi interrompida antes de terminar (o worker reiniciou ou excedeu as tentativas). Refaça o envio.',
+        ]);
+    }
+
     public function handle(ImportadorAstrea $importador): void
     {
         EstadoImportacaoAstrea::gravar(['status' => EstadoImportacaoAstrea::EM_ANDAMENTO, 'iniciado_em' => now()->toIso8601String()]);
