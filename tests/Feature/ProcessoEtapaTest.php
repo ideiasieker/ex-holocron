@@ -62,6 +62,35 @@ class ProcessoEtapaTest extends TestCase
         $this->assertDatabaseHas('processos', ['etapa' => 'em_andamento', 'motivo_conclusao' => null]);
     }
 
+    public function test_status_separa_ativos_de_encerrados(): void
+    {
+        $ativo = Processo::factory()->create(['etapa' => EtapaProcesso::EmAndamento]);
+        $encerrado = Processo::factory()->create(['etapa' => EtapaProcesso::Concluido]);
+        $administrador = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Administrador]);
+
+        $this->actingAs($administrador)
+            ->get(route('processos.index', ['status' => 'encerrados']))
+            ->assertSee(route('processos.show', $encerrado))
+            ->assertDontSee(route('processos.show', $ativo));
+
+        $this->actingAs($administrador)
+            ->get(route('processos.index', ['status' => 'ativos']))
+            ->assertSee(route('processos.show', $ativo))
+            ->assertDontSee(route('processos.show', $encerrado));
+    }
+
+    public function test_cabecalho_tem_titulo_e_botoes_de_exportar_e_novo_processo(): void
+    {
+        $administrador = User::factory()->administrador()->semDoisFatores()->create();
+
+        $this->actingAs($administrador)->get(route('processos.index'))
+            ->assertOk()
+            ->assertSee('<h1', false)
+            ->assertSee('Novo processo')
+            ->assertSee('Consultar nos tribunais')
+            ->assertSee('Filtros avançados');
+    }
+
     public function test_lista_filtra_pela_etapa(): void
     {
         $inicial = Processo::factory()->create(['etapa' => EtapaProcesso::Fazer]);

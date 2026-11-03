@@ -10,6 +10,7 @@ enum InstanciaProcesso: string
     case PrimeiroGrau = '1grau';
     case SegundoGrau = '2grau';
     case Superior = 'superior';
+    case Supremo = 'supremo';
     case Administrativo = 'administrativo';
 
     public function rotulo(): string
@@ -18,6 +19,7 @@ enum InstanciaProcesso: string
             self::PrimeiroGrau => '1º grau',
             self::SegundoGrau => '2º grau',
             self::Superior => 'Tribunal superior',
+            self::Supremo => 'Supremo',
             self::Administrativo => 'Administrativo',
         };
     }

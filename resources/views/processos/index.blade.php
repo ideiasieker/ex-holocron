@@ -6,28 +6,34 @@
 @endphp
 
 <x-layouts.app titulo="Processos">
-    <div class="mb-6 flex flex-wrap items-start justify-between gap-4 print:hidden">
-        <p class="max-w-2xl text-texto-secundario">
-            Processos judiciais, com número CNJ, e extrajudiciais. Nascem da conversão de um caso ou são cadastrados direto.
-        </p>
+    <x-slot:direita>
+        <x-exportar :imprimir="false" />
+        @can('processos.criar')
+            <a href="{{ route('processos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo processo</a>
+        @endcan
+    </x-slot:direita>
 
-        <div class="flex gap-2">
-            <a href="{{ route('processos.consulta') }}" class="rounded-pill bg-areia-clara px-4 py-2 text-base font-semibold text-titulo hover:bg-superficie">Consultar nos tribunais</a>
-            @can('processos.criar')
-                <a href="{{ route('processos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo processo</a>
-            @endcan
-        </div>
-    </div>
-
-    {{-- Busca contínua (especificação 8.8): recarrega a página 300 ms depois da última tecla, a partir do 2º caractere. --}}
+    {{-- Barra de busca: seta (filtros avançados), busca, etiquetas e status (ativos ou encerrados). Busca contínua: recarrega 300 ms depois da última tecla, a partir do 2º caractere. --}}
     <form
         method="GET"
         action="{{ route('processos.index') }}"
-        class="mb-6 flex flex-wrap items-end gap-3 rounded-card bg-superficie p-4 shadow-suave print:hidden"
-        x-data="{ enviar() { const termo = this.$refs.termo.value.trim(); if (termo.length === 0 || termo.length >= 2) { this.$root.submit(); } } }"
+        class="mb-6 flex flex-wrap items-center gap-3 rounded-card bg-superficie p-4 shadow-suave print:hidden"
+        x-data="{ avancado: false, enviar() { const termo = this.$refs.termo.value.trim(); if (termo.length === 0 || termo.length >= 2) { this.$root.submit(); } } }"
     >
+        <button
+            type="button"
+            @click="avancado = ! avancado"
+            :aria-expanded="avancado"
+            aria-controls="filtros-avancados"
+            aria-label="Filtros avançados"
+            title="Filtros avançados"
+            class="rounded-pill bg-areia-clara px-3 py-2 text-base text-titulo hover:bg-acento-suave"
+        >
+            <span aria-hidden="true" :class="avancado && 'inline-block rotate-180'">▼</span>
+        </button>
+
         <div class="min-w-64 flex-1">
-            <label for="q" class="mb-1 block text-base font-medium">Buscar</label>
+            <label for="q" class="sr-only">Buscar</label>
             <input
                 id="q"
                 name="q"
@@ -41,49 +47,97 @@
             >
         </div>
 
-        <x-filtro-multiplo rotulo="Tipo" nome="tipo" :opcoes="['judicial' => 'Judicial', 'extrajudicial' => 'Extrajudicial']" :selecionadas="$filtros['tipo'] ?? []" />
-
-        <x-filtro-multiplo rotulo="Situação" nome="situacao" :opcoes="collect($situacoes)->mapWithKeys(fn ($s) => [$s->value => $s->rotulo()])->all()" :selecionadas="$filtros['situacao'] ?? []" />
-
-        <x-filtro-multiplo rotulo="Etapa" nome="etapa" :opcoes="collect($etapas)->mapWithKeys(fn ($e) => [$e->value => $e->rotulo()])->all()" :selecionadas="$filtros['etapa'] ?? []" />
-
-        <div>
-            <label for="criado_por" class="mb-1 block text-base font-medium">Criado por</label>
-            <select id="criado_por" name="criado_por" onchange="this.form.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
-                <option value="">Todos</option>
-                @foreach ($usuarios as $usuario)
-                    <option value="{{ $usuario->id }}" @selected((int) ($filtros['criado_por'] ?? 0) === $usuario->id)>{{ $usuario->name }}</option>
-                @endforeach
-            </select>
-        </div>
-        <x-filtro-multiplo rotulo="Responsável" nome="responsavel" :opcoes="$usuarios->mapWithKeys(fn ($u) => [(string) $u->id => $u->name])->all()" :selecionadas="array_map('strval', $filtros['responsavel'] ?? [])" />
-
-        <x-filtro-multiplo rotulo="Área" nome="area" :opcoes="$areas->mapWithKeys(fn ($a) => [(string) $a->id => $a->nome])->all()" :selecionadas="array_map('strval', $filtros['area'] ?? [])" />
-
-        <div>
-            <label for="vinculo" class="mb-1 block text-base font-medium">Vínculo</label>
-            <select id="vinculo" name="vinculo" onchange="this.form.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
-                <option value="">Todos</option>
-                @foreach (\App\Enums\TipoVinculoProcesso::cases() as $tipoVinculo)
-                    <option value="{{ $tipoVinculo->value }}" @selected(($filtros['vinculo'] ?? null) === $tipoVinculo->value)>Com {{ mb_strtolower($tipoVinculo->rotulo()) }}</option>
-                @endforeach
-            </select>
-        </div>
-
         <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" />
 
-        {{-- Só meus importantes: a mesma estrela amarela da lista. --}}
-        <label class="flex cursor-pointer items-center gap-2 pb-2 text-base" title="Só meus importantes">
-            <input type="checkbox" name="importantes" value="1" @checked($filtros['importantes'] ?? false) @change="$root.submit()" class="peer sr-only">
-            <span class="text-lg leading-none text-texto-suave peer-checked:text-yellow-400" aria-hidden="true">★</span>
-            <span>Só meus importantes</span>
-        </label>
+        <div>
+            <label for="status" class="sr-only">Status</label>
+            <select id="status" name="status" onchange="this.form.submit()" class="{{ $seletor }}">
+                <option value="" @selected(($filtros['status'] ?? '') === '')>Todos</option>
+                <option value="ativos" @selected(($filtros['status'] ?? '') === 'ativos')>Ativos</option>
+                <option value="encerrados" @selected(($filtros['status'] ?? '') === 'encerrados')>Encerrados</option>
+            </select>
+        </div>
 
-        <label class="flex cursor-pointer items-center gap-2 pb-2 text-base" title="Só meus favoritos">
-            <input type="checkbox" name="favoritos" value="1" @checked($filtros['favoritos'] ?? false) @change="$root.submit()" class="peer sr-only">
-            <span class="text-lg leading-none text-texto-suave peer-checked:text-red-600" aria-hidden="true">♥</span>
-            <span>Só meus favoritos</span>
-        </label>
+        <a href="{{ route('processos.consulta') }}" class="rounded-pill bg-areia-clara px-4 py-2 text-base font-semibold text-titulo hover:bg-superficie">Consultar nos tribunais</a>
+
+        {{-- Filtros avançados. A primeira linha tem dois blocos: movimentação e período (à esquerda) e busca (à direita). --}}
+        <div id="filtros-avancados" x-show="avancado" x-cloak x-data="{ periodo: @js($filtros['mov_periodo'] ?? '') }" class="basis-full grid gap-4 rounded-card bg-areia-clara p-4 lg:grid-cols-2">
+            <div class="grid gap-3 sm:grid-cols-2">
+                <div>
+                    <label for="mov_tipo" class="mb-1 block text-base font-medium">Movimentação</label>
+                    <select id="mov_tipo" name="mov_tipo" class="{{ $seletor }} w-full">
+                        <option value="">Todas</option>
+                        <option value="ultima_movimentacao" @selected(($filtros['mov_tipo'] ?? '') === 'ultima_movimentacao')>Última movimentação</option>
+                        <option value="sem_movimentacao" @selected(($filtros['mov_tipo'] ?? '') === 'sem_movimentacao')>Sem movimentação</option>
+                        <option value="cadastrados" @selected(($filtros['mov_tipo'] ?? '') === 'cadastrados')>Cadastrados</option>
+                        <option value="distribuidos" @selected(($filtros['mov_tipo'] ?? '') === 'distribuidos')>Distribuídos</option>
+                        <option value="encerrados" @selected(($filtros['mov_tipo'] ?? '') === 'encerrados')>Encerrados</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="mov_periodo" class="mb-1 block text-base font-medium">Período</label>
+                    <select id="mov_periodo" name="mov_periodo" x-model="periodo" class="{{ $seletor }} w-full">
+                        <option value="">Qualquer</option>
+                        <option value="hoje" @selected(($filtros['mov_periodo'] ?? '') === 'hoje')>Hoje</option>
+                        <option value="7" @selected(($filtros['mov_periodo'] ?? '') === '7')>Últimos 7 dias</option>
+                        <option value="30" @selected(($filtros['mov_periodo'] ?? '') === '30')>Últimos 30 dias</option>
+                        <option value="90" @selected(($filtros['mov_periodo'] ?? '') === '90')>Últimos 90 dias</option>
+                        <option value="definir" @selected(($filtros['mov_periodo'] ?? '') === 'definir')>Definir</option>
+                    </select>
+                </div>
+                <div x-show="periodo === 'definir'" class="grid grid-cols-2 gap-3 sm:col-span-2">
+                    <div>
+                        <label for="mov_de" class="mb-1 block text-base font-medium">De</label>
+                        <input id="mov_de" type="date" name="mov_de" value="{{ $filtros['mov_de'] ?? '' }}" class="{{ $seletor }} w-full">
+                    </div>
+                    <div>
+                        <label for="mov_ate" class="mb-1 block text-base font-medium">Até</label>
+                        <input id="mov_ate" type="date" name="mov_ate" value="{{ $filtros['mov_ate'] ?? '' }}" class="{{ $seletor }} w-full">
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-2">
+                <div>
+                    <label for="buscar_por" class="mb-1 block text-base font-medium">Buscar por</label>
+                    <select id="buscar_por" name="buscar_por" class="{{ $seletor }} w-full">
+                        <option value="">Selecione</option>
+                        <option value="responsavel" @selected(($filtros['buscar_por'] ?? '') === 'responsavel')>Responsável</option>
+                        <option value="cliente" @selected(($filtros['buscar_por'] ?? '') === 'cliente')>Cliente</option>
+                        <option value="equipe" @selected(($filtros['buscar_por'] ?? '') === 'equipe')>Equipe</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="buscar_termo" class="mb-1 block text-base font-medium">Busca</label>
+                    <input id="buscar_termo" name="buscar_termo" maxlength="100" value="{{ $filtros['buscar_termo'] ?? '' }}" class="block w-full rounded-pill bg-superficie px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4 lg:col-span-2">
+                <div>
+                    <label for="grau" class="mb-1 block text-base font-medium">Grau do processo</label>
+                    <select id="grau" name="grau" class="{{ $seletor }}">
+                        <option value="">Todos</option>
+                        <option value="1grau" @selected(($filtros['grau'] ?? '') === '1grau')>1º Grau</option>
+                        <option value="2grau" @selected(($filtros['grau'] ?? '') === '2grau')>2º Grau</option>
+                        <option value="superior" @selected(($filtros['grau'] ?? '') === 'superior')>Superior</option>
+                        <option value="supremo" @selected(($filtros['grau'] ?? '') === 'supremo')>Supremo</option>
+                    </select>
+                </div>
+
+                <label class="flex cursor-pointer items-center gap-2 text-base" title="Só meus importantes">
+                    <input type="checkbox" name="importantes" value="1" @checked($filtros['importantes'] ?? false) class="accent-acento-forte">
+                    <span class="text-lg leading-none text-yellow-400" aria-hidden="true">★</span>
+                    <span>Só meus importantes</span>
+                </label>
+
+                <label class="flex cursor-pointer items-center gap-2 text-base" title="Só meus favoritos">
+                    <input type="checkbox" name="favoritos" value="1" @checked($filtros['favoritos'] ?? false) class="accent-acento-forte">
+                    <span class="text-lg leading-none text-red-600" aria-hidden="true">♥</span>
+                    <span>Só meus favoritos</span>
+                </label>
+            </div>
+        </div>
 
         @if ($ordemAtual)
             <input type="hidden" name="ordem" value="{{ $ordemAtual }}">
@@ -95,11 +149,15 @@
 
     <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
         <p class="text-base text-texto-secundario">
-            {{ $processos->total() }} {{ $processos->total() === 1 ? 'processo' : 'processos' }}
+            @if ($processos->total() > 0)
+                Exibindo {{ $processos->firstItem() }}–{{ $processos->lastItem() }} de {{ $processos->total() }} {{ $processos->total() === 1 ? 'processo' : 'processos' }}
+            @else
+                0 processos
+            @endif
         </p>
 
-        <div class="flex items-center gap-2 text-base print:hidden" x-data>
-            <x-exportar :imprimir="false" />
+        <div class="flex flex-wrap items-center gap-3 text-base print:hidden" x-data>
+            <div>{{ $processos->links() }}</div>
             <button type="button" @click="window.print()" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" pequeno class="inline align-[-0.15em]" /> Imprimir</button>
         </div>
     </div>
@@ -108,48 +166,72 @@
         <table class="w-full min-w-[60rem] text-left text-base">
             <thead class="text-base uppercase tracking-wide text-texto-secundario">
                 <tr>
-                    <th scope="col" class="w-10 px-3 py-3"><span class="sr-only">Importante</span></th>
-                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'numero', 'rotulo' => 'Número CNJ'])
-                    <th scope="col" class="whitespace-nowrap px-3 py-3 font-medium">Cliente</th>
-                    <th scope="col" class="whitespace-nowrap px-3 py-3 font-medium">Pasta</th>
-                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'area', 'rotulo' => 'Ação'])
-                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'tribunal', 'rotulo' => 'Tribunal'])
-                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'tipo', 'rotulo' => 'Tipo'])
-                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'situacao', 'rotulo' => 'Situação'])
-                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'etapa', 'rotulo' => 'Etapa'])
-                    <th scope="col" class="px-3 py-3 font-medium">Responsáveis</th>
-                    <th scope="col" class="px-3 py-3 font-medium">Restrições</th>
+                    <th scope="col" class="w-10 px-3 py-3"><span class="sr-only">Selecionar</span></th>
+                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'estrela', 'rotulo' => 'Favorito'])
+                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'consulta', 'rotulo' => 'Consulta automática'])
+                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'titulo', 'rotulo' => 'Processo'])
+                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'cliente', 'rotulo' => 'Cliente · pasta'])
+                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'foro', 'rotulo' => 'Ação/Foro'])
+                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'movimentacao', 'rotulo' => 'Última movimentação'])
                 </tr>
             </thead>
             <tbody>
                 @forelse ($processos as $processo)
                     @php
                         $cliente = $processo->contatos->firstWhere('pivot.principal', true) ?? $processo->contatos->first();
+                        $numero = $processo->numeroCnjFormatado();
+                        $monitoramento = $processo->monitoramento;
+                        $ultimaMovimentacao = $processo->andamentos()->latest('data')->first();
                     @endphp
                     <tr class="border-t border-borda hover:bg-areia-clara">
+                        <td class="px-3 py-3">
+                            <input type="checkbox" name="selecionados[]" value="{{ $processo->id }}" aria-label="Selecionar {{ $numero ?? 'processo extrajudicial' }}" class="accent-acento-forte">
+                        </td>
                         <td class="px-3 py-3">
                             <form method="POST" action="{{ route('processos.importante', $processo) }}">
                                 @csrf
                                 <button type="submit"
-                                    title="{{ $processo->importante ? 'Importante para você (clique para desmarcar)' : 'Marcar como importante para você' }}"
+                                    title="{{ $processo->importante ? 'Favorito (clique para desmarcar)' : 'Marcar como favorito' }}"
                                     aria-pressed="{{ $processo->importante ? 'true' : 'false' }}"
                                     @class(['text-lg leading-none', 'text-yellow-400' => $processo->importante, 'text-texto-suave hover:text-yellow-400' => ! $processo->importante])>★</button>
                             </form>
                         </td>
-                        <td class="whitespace-nowrap px-3 py-3 font-semibold text-titulo">
-                            <a href="{{ route('processos.show', $processo) }}" class="hover:underline">{{ $processo->numeroCnjFormatado() ?? 'Extrajudicial' }}</a>
+                        <td class="whitespace-nowrap px-3 py-3 text-base">
+                            @if ($monitoramento?->ativo)
+                                <span class="rounded-pill bg-acento-suave px-3 py-1 text-acento-forte" title="Consulta automática no DataJud">Automática</span>
+                            @elseif ($monitoramento)
+                                <span class="rounded-pill bg-areia px-3 py-1 text-texto-secundario" title="Monitoramento pausado">Pausada</span>
+                            @else
+                                <span class="text-texto-suave">Não</span>
+                            @endif
+                        </td>
+                        <td class="px-3 py-3">
+                            <div class="font-medium text-titulo">
+                                <a href="{{ route('processos.show', $processo) }}" class="hover:underline">{{ $processo->tipo_acao ?: 'Ação sem nome' }}</a>
+                            </div>
+                            <div x-data="{ copiado: false }" class="flex items-center gap-2">
+                                <button type="button" title="Copiar número" class="whitespace-nowrap font-semibold text-titulo hover:underline"
+                                    @click="navigator.clipboard.writeText(@js($numero ?? '')); copiado = true; setTimeout(() => copiado = false, 1500)">{{ $numero ?? 'Extrajudicial' }}</button>
+                                <span x-show="copiado" x-cloak class="text-base text-acento-forte">copiado</span>
+                            </div>
                             <x-etiquetas-chips :etiquetas="$processo->etiquetas" />
                         </td>
-                        <td class="px-3 py-3">{{ $cliente?->nome ?? '—' }}</td>
-                        <td class="whitespace-nowrap px-3 py-3">{{ $processo->codigo_pasta ?? '—' }}</td>
-                        <td class="px-3 py-3">{{ $processo->area?->nome ?? '—' }}</td>
-                        <td class="px-3 py-3">{{ $processo->tribunal ?? '—' }}</td>
-                        <td class="px-3 py-3">{{ $processo->tipo?->rotulo() ?? '—' }}</td>
-                        <td class="px-3 py-3">{{ $processo->situacao->rotulo() }}</td>
-                        <td class="px-3 py-3">{{ $processo->etapa->rotulo() }}</td>
-                        <td class="px-3 py-3">{{ $processo->responsaveis->pluck('name')->implode(', ') ?: '—' }}</td>
                         <td class="px-3 py-3">
-                            <div class="flex flex-wrap gap-2">
+                            @if ($cliente)
+                                <a data-lightbox href="{{ route('contatos.show', $cliente) }}" class="font-semibold text-titulo hover:underline">{{ $cliente->nome }}</a>
+                            @else
+                                <span class="text-texto-suave">Sem cliente</span>
+                            @endif
+                            @if ($processo->codigo_pasta)
+                                <div>
+                                    <a data-lightbox href="{{ route('arquivos.index', $cliente ? ['contato' => $cliente->codigo_publico] : ['processo' => $processo->codigo_publico]) }}" class="text-base text-acento-forte hover:underline">Pasta {{ $processo->codigo_pasta }}</a>
+                                </div>
+                            @endif
+                        </td>
+                        <td class="px-3 py-3">
+                            <div>{{ $processo->orgao_julgador ?: '—' }}</div>
+                            <div class="text-base text-texto-secundario">{{ $processo->tribunal ?: '' }}</div>
+                            <div class="mt-1 flex flex-wrap gap-2">
                                 @if ($processo->vinculoDeOrigem)
                                     <span class="rounded-pill bg-areia-clara px-3 py-1 text-base">{{ $processo->vinculoDeOrigem->tipo->rotulo() }}</span>
                                 @endif
@@ -168,15 +250,22 @@
                                 @endif
                             </div>
                         </td>
+                        <td class="px-3 py-3">
+                            @if ($ultimaMovimentacao)
+                                <div class="whitespace-nowrap tabular-nums">{{ $ultimaMovimentacao->data->format('d/m/Y') }}</div>
+                                <div class="text-base text-texto-secundario">{{ \Illuminate\Support\Str::limit($ultimaMovimentacao->descricao, 90) }}</div>
+                            @else
+                                <span class="text-texto-suave">Sem movimentação</span>
+                            @endif
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="10" class="px-3 py-6 text-center text-texto-secundario">Nenhum processo encontrado.</td>
+                        <td colspan="7" class="px-3 py-6 text-center text-texto-secundario">Nenhum processo encontrado.</td>
                     </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
 
-    <div class="mt-6 print:hidden">{{ $processos->links() }}</div>
 </x-layouts.app>

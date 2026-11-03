@@ -126,11 +126,19 @@ class UsuariosDoAstrea
      */
     public function criar(array $novos, string $senha): int
     {
+        $criados = 0;
+
         foreach ($novos as $dados) {
+            // Confere de novo no momento de gravar: a prévia pode estar desatualizada (reenvio do formulário, outro usuário criado antes).
+            if (User::query()->whereRaw('lower(email) = ?', [mb_strtolower($dados['email'])])->exists()) {
+                continue;
+            }
+
             User::create([...$dados, 'password' => $senha]);
+            $criados++;
         }
 
-        return count($novos);
+        return $criados;
     }
 
     /**

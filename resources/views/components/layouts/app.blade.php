@@ -195,6 +195,13 @@
             <main class="px-6 pb-10">
                 {{-- Cabeçalho: título e, opcionalmente, ações ao lado (slot "acoes"). --}}
                 @unless ($embed || request()->routeIs('inicio'))
+                    @isset($direita)
+                        {{-- Título à esquerda; botões (slot "direita") à direita, na mesma linha. --}}
+                        <div class="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
+                            <h1 class="text-2xl font-semibold text-titulo">{{ $titulo }}</h1>
+                            <div class="flex flex-wrap items-center gap-2">{{ $direita }}</div>
+                        </div>
+                    @else
                     {{-- Título numa linha; as ações (slot "acoes") na linha de baixo. --}}
                     <div class="mb-6">
                         <h1 class="text-2xl font-semibold text-titulo">{{ $titulo }}</h1>
@@ -202,6 +209,7 @@
                             <div class="mt-3 flex flex-wrap items-center gap-2">{{ $acoes }}</div>
                         @endisset
                     </div>
+                    @endisset
                 @elseif (isset($acoes))
                     {{-- Janela (lightbox) ou widget: mostra o título e, abaixo, as ações. --}}
                     <div class="mb-6">

@@ -36,6 +36,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -72,17 +73,25 @@ class ProcessoController extends Controller
             'situacao.*' => ['in:'.collect(SituacaoProcesso::cases())->pluck('value')->implode(',')],
             'etapa' => ['nullable', 'array'],
             'etapa.*' => ['in:'.collect(EtapaProcesso::cases())->pluck('value')->implode(',')],
+            'status' => ['nullable', 'in:ativos,encerrados'],
             'responsavel' => ['nullable', 'array'],
             'responsavel.*' => ['integer'],
             'area' => ['nullable', 'array'],
             'area.*' => ['integer'],
             'criado_por' => ['nullable', 'integer'],
+            'mov_tipo' => ['nullable', 'in:ultima_movimentacao,sem_movimentacao,cadastrados,distribuidos,encerrados'],
+            'mov_periodo' => ['nullable', 'in:hoje,7,30,90,definir'],
+            'mov_de' => ['nullable', 'date'],
+            'mov_ate' => ['nullable', 'date', 'after_or_equal:mov_de'],
+            'buscar_por' => ['nullable', 'in:responsavel,cliente,equipe'],
+            'buscar_termo' => ['nullable', 'string', 'max:100'],
+            'grau' => ['nullable', 'in:1grau,2grau,superior,supremo'],
             'importantes' => ['nullable', 'in:1'],
             'favoritos' => ['nullable', 'in:1'],
             'apensos' => ['nullable', 'in:1'],
             'vinculo' => ['nullable', 'in:recurso,desdobramento,apenso'],
             'etiqueta' => ['nullable', 'integer'],
-            'ordem' => ['nullable', 'in:numero,acao,area,tribunal,tipo,situacao,etapa'],
+            'ordem' => ['nullable', 'in:numero,acao,area,tribunal,tipo,situacao,etapa,titulo,cliente,pasta,foro,movimentacao,estrela,consulta'],
             'direcao' => ['nullable', 'in:asc,desc'],
             'formato' => ['nullable', 'in:'.implode(',', Exportacao::FORMATOS)],
         ]);
@@ -112,6 +121,11 @@ class ProcessoController extends Controller
             ->when(filled($filtros['tipo'] ?? null), fn (Builder $consulta) => $consulta->whereIn('tipo', $filtros['tipo']))
             ->when(filled($filtros['situacao'] ?? null), fn (Builder $consulta) => $consulta->whereIn('situacao', $filtros['situacao']))
             ->when(filled($filtros['etapa'] ?? null), fn (Builder $consulta) => $consulta->whereIn('etapa', $filtros['etapa']))
+            ->when(($filtros['status'] ?? null) === 'ativos', fn (Builder $consulta) => $consulta->where('etapa', '!=', EtapaProcesso::Concluido))
+            ->when(($filtros['status'] ?? null) === 'encerrados', fn (Builder $consulta) => $consulta->where('etapa', EtapaProcesso::Concluido))
+            ->when(filled($filtros['mov_tipo'] ?? null), fn (Builder $consulta) => $this->filtrarPorMovimentacao($consulta, $filtros))
+            ->when(filled($filtros['buscar_por'] ?? null) && filled($filtros['buscar_termo'] ?? null), fn (Builder $consulta) => $this->filtrarPorBusca($consulta, $filtros))
+            ->when(filled($filtros['grau'] ?? null), fn (Builder $consulta) => $consulta->where('instancia', $filtros['grau']))
             ->when(filled($filtros['responsavel'] ?? null), fn (Builder $consulta) => $consulta->whereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereIn('users.id', $filtros['responsavel'])))
             ->when(filled($filtros['area'] ?? null), fn (Builder $consulta) => $consulta->whereIn('area_id', $filtros['area']))
             ->when(filled($filtros['criado_por'] ?? null), fn (Builder $consulta) => $consulta->where('criado_por', (int) $filtros['criado_por']))
@@ -397,6 +411,62 @@ class ProcessoController extends Controller
     /**
      * Ordena a lista pelas colunas exibidas. Sem coluna válida, usa o mais recente.
      */
+    /**
+     * Período escolhido no filtro avançado: [início, fim], ou null quando não há período.
+     *
+     * @param  array<string, mixed>  $filtros
+     * @return array{0: Carbon, 1: Carbon}|null
+     */
+    private function intervaloDoPeriodo(array $filtros): ?array
+    {
+        return match ($filtros['mov_periodo'] ?? null) {
+            'hoje' => [now()->startOfDay(), now()],
+            '7' => [now()->subDays(7)->startOfDay(), now()],
+            '30' => [now()->subDays(30)->startOfDay(), now()],
+            '90' => [now()->subDays(90)->startOfDay(), now()],
+            'definir' => filled($filtros['mov_de'] ?? null) && filled($filtros['mov_ate'] ?? null)
+                ? [Carbon::parse($filtros['mov_de'])->startOfDay(), Carbon::parse($filtros['mov_ate'])->endOfDay()]
+                : null,
+            default => null,
+        };
+    }
+
+    /**
+     * Movimentação: andamento no período, sem andamento, cadastrado ou distribuído no período, ou encerrado no período.
+     *
+     * @param  array<string, mixed>  $filtros
+     */
+    private function filtrarPorMovimentacao(Builder $consulta, array $filtros): Builder
+    {
+        $intervalo = $this->intervaloDoPeriodo($filtros);
+
+        return match ($filtros['mov_tipo']) {
+            'ultima_movimentacao' => $consulta->whereHas('andamentos', fn (Builder $andamentos) => $intervalo ? $andamentos->whereBetween('data', $intervalo) : $andamentos),
+            'sem_movimentacao' => $consulta->whereDoesntHave('andamentos'),
+            'cadastrados' => $intervalo ? $consulta->whereBetween('created_at', $intervalo) : $consulta,
+            'distribuidos' => $consulta->whereNotNull('data_distribuicao')
+                ->when($intervalo, fn (Builder $distribuidos) => $distribuidos->whereBetween('data_distribuicao', [$intervalo[0]->toDateString(), $intervalo[1]->toDateString()])),
+            'encerrados' => $consulta->where('etapa', EtapaProcesso::Concluido)
+                ->when($intervalo, fn (Builder $encerrados) => $encerrados->whereBetween('updated_at', $intervalo)),
+        };
+    }
+
+    /**
+     * Busca por responsável, cliente ou equipe.
+     *
+     * @param  array<string, mixed>  $filtros
+     */
+    private function filtrarPorBusca(Builder $consulta, array $filtros): Builder
+    {
+        $like = '%'.addcslashes(trim((string) $filtros['buscar_termo']), '%_\\').'%';
+
+        return match ($filtros['buscar_por']) {
+            'responsavel' => $consulta->whereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->where('name', 'like', $like)),
+            'cliente' => $consulta->whereHas('contatos', fn (Builder $contatos) => $contatos->where('nome', 'like', $like)),
+            'equipe' => $consulta->whereHas('equipe', fn (Builder $equipe) => $equipe->where('nome', 'like', $like)),
+        };
+    }
+
     private function ordenar(Builder $consulta, ?string $ordem, string $direcao): Builder
     {
         if ($ordem === 'area') {
@@ -405,7 +475,44 @@ class ProcessoController extends Controller
             return $consulta->orderBy('area_nome', $direcao)->orderByDesc('id');
         }
 
-        $colunas = ['numero' => 'numero_cnj', 'acao' => 'tipo_acao', 'tribunal' => 'tribunal', 'tipo' => 'tipo', 'situacao' => 'situacao', 'etapa' => 'etapa'];
+        if ($ordem === 'cliente') {
+            $consulta->addSelect(['cliente_nome' => DB::table('processo_contato')
+                ->join('contatos', 'contatos.id', '=', 'processo_contato.contato_id')
+                ->select('contatos.nome')
+                ->whereColumn('processo_contato.processo_id', 'processos.id')
+                ->orderByDesc('processo_contato.principal')
+                ->limit(1)]);
+
+            return $consulta->orderBy('cliente_nome', $direcao)->orderByDesc('id');
+        }
+
+        if ($ordem === 'movimentacao') {
+            $consulta->addSelect(['ultima_movimentacao_em' => DB::table('andamentos')
+                ->selectRaw('max(data)')
+                ->whereColumn('andamentos.processo_id', 'processos.id')]);
+
+            return $consulta->orderBy('ultima_movimentacao_em', $direcao)->orderByDesc('id');
+        }
+
+        if ($ordem === 'estrela') {
+            $consulta->addSelect(['marcado' => DB::table('processo_importante')
+                ->selectRaw('count(*)')
+                ->whereColumn('processo_importante.processo_id', 'processos.id')
+                ->where('processo_importante.usuario_id', auth()->id())]);
+
+            return $consulta->orderBy('marcado', $direcao)->orderByDesc('id');
+        }
+
+        if ($ordem === 'consulta') {
+            $consulta->addSelect(['monitorado' => DB::table('processos_monitorados')
+                ->select('ativo')
+                ->whereColumn('processos_monitorados.processo_id', 'processos.id')
+                ->limit(1)]);
+
+            return $consulta->orderBy('monitorado', $direcao)->orderByDesc('id');
+        }
+
+        $colunas = ['titulo' => 'tipo_acao', 'numero' => 'numero_cnj', 'pasta' => 'codigo_pasta', 'foro' => 'orgao_julgador', 'acao' => 'tipo_acao', 'tribunal' => 'tribunal', 'tipo' => 'tipo', 'situacao' => 'situacao', 'etapa' => 'etapa'];
 
         if (! isset($colunas[$ordem])) {
             return $consulta->latest('id');

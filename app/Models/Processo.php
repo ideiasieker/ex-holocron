@@ -215,6 +215,14 @@ class Processo extends Model
     /**
      * @return BelongsToMany<User, $this>
      */
+    /**
+     * @return HasMany<ProcessoLinhaTempo, $this>
+     */
+    public function linhaDoTempo(): HasMany
+    {
+        return $this->hasMany(ProcessoLinhaTempo::class)->orderByDesc('ocorrido_em')->orderByDesc('id');
+    }
+
     public function responsaveis(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'processo_usuario', 'processo_id', 'usuario_id')

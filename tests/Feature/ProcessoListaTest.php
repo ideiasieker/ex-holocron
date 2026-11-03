@@ -35,6 +35,7 @@ class ProcessoListaTest extends TestCase
         return app(FluxoJuridico::class)->abrirProcesso($this->cliente, [
             'tipo' => TipoProcesso::Extrajudicial,
             'area_id' => Area::factory()->create(['nome' => $acao])->id,
+            'tipo_acao' => $acao,
             'objeto' => 'Objeto de teste.',
 
         ], [$this->advogado->id => ['papel' => 'Responsável']]);
@@ -46,10 +47,10 @@ class ProcessoListaTest extends TestCase
         $this->processo('Alimentos');
         $this->processo('Indenização');
 
-        $this->actingAs($this->advogado)->get(route('processos.index', ['ordem' => 'area', 'direcao' => 'asc']))
+        $this->actingAs($this->advogado)->get(route('processos.index', ['ordem' => 'titulo', 'direcao' => 'asc']))
             ->assertSeeInOrder(['Alimentos', 'Cobrança', 'Indenização']);
 
-        $this->actingAs($this->advogado)->get(route('processos.index', ['ordem' => 'area', 'direcao' => 'desc']))
+        $this->actingAs($this->advogado)->get(route('processos.index', ['ordem' => 'titulo', 'direcao' => 'desc']))
             ->assertSeeInOrder(['Indenização', 'Cobrança', 'Alimentos']);
     }
 
