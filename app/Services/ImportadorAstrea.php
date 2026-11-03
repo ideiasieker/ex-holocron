@@ -1244,7 +1244,7 @@ class ImportadorAstrea
     {
         $nome = Str::limit(trim($nome), 80, '');
 
-        return ListaTarefa::query()->firstOrCreate(['nome_busca' => NormalizadorBusca::normalizar($nome)], ['nome' => $nome]);
+        return ListaTarefa::unica();
     }
 
     private function comentarios(Tarefa $tarefa, array $linha): void

@@ -19,7 +19,6 @@ use App\Models\WorkflowAcao;
 use App\Models\WorkflowExecucao;
 use App\Models\WorkflowRegra;
 use App\Support\Avisos;
-use App\Support\NormalizadorBusca;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -113,7 +112,7 @@ class MotorWorkflow
             'descricao' => $parametros['descricao'],
             'detalhes' => $parametros['detalhes'] ?? null,
             'data' => today()->addDays((int) ($parametros['dias'] ?? 0)),
-            'lista_id' => ListaTarefa::withTrashed()->firstOrCreate(['nome_busca' => NormalizadorBusca::normalizar($lista)], ['nome' => $lista])->id,
+            'lista_id' => ListaTarefa::unica()->id,
             'prioridade' => PrioridadeTarefa::tryFrom($parametros['prioridade'] ?? '') ?? PrioridadeTarefa::Media,
             'origem' => OrigemTarefa::Workflow,
             'processo_id' => $vinculo instanceof Processo ? $vinculo->id : null,

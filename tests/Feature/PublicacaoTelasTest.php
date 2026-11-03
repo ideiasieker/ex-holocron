@@ -11,6 +11,7 @@ use App\Models\Andamento;
 use App\Models\Area;
 use App\Models\Audiencia;
 use App\Models\Contato;
+use App\Models\ListaTarefa;
 use App\Models\OabMonitorada;
 use App\Models\Prazo;
 use App\Models\Processo;
@@ -132,7 +133,7 @@ class PublicacaoTelasTest extends TestCase
 
         $tarefa = Tarefa::query()->sole();
         $this->assertSame($this->processo->id, $tarefa->processo_id);
-        $this->assertSame('Publicações', $tarefa->lista->nome);
+        $this->assertSame(ListaTarefa::NOME_UNICA, $tarefa->lista->nome);
 
         $this->assertSame($this->processo->id, Audiencia::query()->sole()->processo_id);
         $this->assertStringContainsString('Intime-se', Andamento::query()->sole()->descricao);

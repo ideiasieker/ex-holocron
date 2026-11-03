@@ -12,6 +12,7 @@ use App\Models\AtendimentoProposta;
 use App\Models\Caso;
 use App\Models\Contato;
 use App\Models\ContatoTelefone;
+use App\Models\ListaTarefa;
 use App\Models\Tarefa;
 use App\Models\User;
 use App\Services\Atendimentos;
@@ -115,7 +116,7 @@ class AtendimentoTelasTest extends TestCase
 
         $tarefa = Tarefa::query()->sole();
         $this->assertTrue($tarefa->atendimento->is($atendimento));
-        $this->assertSame('Atendimentos', $tarefa->lista->nome);
+        $this->assertSame(ListaTarefa::NOME_UNICA, $tarefa->lista->nome);
         $this->assertTrue($tarefa->responsaveis->first()->is($this->advogado));
     }
 

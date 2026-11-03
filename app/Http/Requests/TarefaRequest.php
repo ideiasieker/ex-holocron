@@ -48,8 +48,6 @@ class TarefaRequest extends FormRequest
                 'date',
                 $tarefa !== null && $this->input('data') === $tarefa->data?->toDateString() ? null : 'after_or_equal:today',
             ],
-            'lista_id' => ['nullable', 'required_without:lista_nova', 'integer', Rule::exists('listas_tarefas', 'id')->whereNull('deleted_at')],
-            'lista_nova' => ['nullable', 'string', 'max:80'],
             'prioridade' => ['required', Rule::enum(PrioridadeTarefa::class)],
             'vinculo_tipo' => ['required', 'in:nenhum,processo,caso,atendimento'],
             'vinculo_id' => [
@@ -71,7 +69,6 @@ class TarefaRequest extends FormRequest
     {
         return [
             'descricao' => 'descrição',
-            'lista_id' => 'lista',
             'vinculo_id' => 'vínculo',
             'responsaveis.*' => 'responsável',
         ];
@@ -84,7 +81,6 @@ class TarefaRequest extends FormRequest
     {
         return [
             'data.after_or_equal' => 'A data não pode ser anterior a hoje.',
-            'lista_id.required_without' => 'Escolha a lista ou crie uma nova.',
             'vinculo_id.required_unless' => 'Escolha o registro do vínculo, ou marque "Sem vínculo".',
             'responsaveis.required' => 'Escolha ao menos um responsável.',
         ];

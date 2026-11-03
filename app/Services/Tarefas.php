@@ -22,7 +22,6 @@ use App\Support\Avisos;
 use App\Support\AvisosAgenda;
 use App\Support\Gatilhos;
 use App\Support\Mencoes;
-use App\Support\NormalizadorBusca;
 use Carbon\CarbonInterface;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
@@ -326,19 +325,8 @@ class Tarefas
      */
     public function listaChamada(string $nome, User $autor): ListaTarefa
     {
-        $nome = trim($nome);
-
-        $lista = ListaTarefa::withTrashed()->firstOrCreate(
-            ['nome_busca' => NormalizadorBusca::normalizar($nome)],
-            ['nome' => $nome, 'criado_por' => $autor->id],
-        );
-
-        // Restaurar é só do administrador: lista excluída não volta por aqui.
-        if ($lista->trashed()) {
-            throw new LogicException("A lista \"{$lista->nome}\" foi excluída. Peça ao administrador para restaurá-la, ou use outro nome.");
-        }
-
-        return $lista;
+        // Há uma só lista de tarefas no escritório: o nome informado não cria outra.
+        return ListaTarefa::unica();
     }
 
     /**
@@ -375,10 +363,7 @@ class Tarefas
 
     private function listaPadrao(string $nome): ListaTarefa
     {
-        return ListaTarefa::withTrashed()->firstOrCreate(
-            ['nome_busca' => NormalizadorBusca::normalizar($nome)],
-            ['nome' => $nome],
-        );
+        return ListaTarefa::unica();
     }
 
     private function confere(User $usuario): bool

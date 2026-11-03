@@ -25,14 +25,14 @@
 
     @if ($anterior)
         <p class="mb-6 rounded-card bg-superficie shadow-suave p-4 text-base text-acento-forte">
-            Próxima tarefa depois de "{{ $anterior->descricao }}". Vínculo, lista e responsáveis vêm da anterior.
+            Próxima tarefa depois de "{{ $anterior->descricao }}". Vínculo e responsáveis vêm da anterior.
         </p>
     @endif
 
     <form
         method="POST"
         action="{{ $editando ? route('tarefas.update', $tarefa) : route('tarefas.store') }}"
-        x-data="{ vinculo: @js($vinculoTipo), novaLista: @js(filled(old('lista_nova'))) }"
+        x-data="{ vinculo: @js($vinculoTipo) }"
         class="space-y-6"
     >
         @csrf
@@ -60,20 +60,6 @@
                             <option value="{{ $prioridade->value }}" @selected($valor('prioridade') === $prioridade->value)>{{ $prioridade->rotulo() }}</option>
                         @endforeach
                     </select>
-                </div>
-                {{-- Lista é agrupador livre criado pelo usuário (núcleo D-49). --}}
-                <div class="sm:col-span-2">
-                    <div class="mb-1 flex items-center justify-between">
-                        <label for="lista_id" class="text-base font-medium">Lista</label>
-                        <button type="button" class="text-base text-acento-forte hover:underline" @click="novaLista = ! novaLista" x-text="novaLista ? 'Escolher uma lista' : 'Criar lista nova'"></button>
-                    </div>
-                    <select id="lista_id" name="lista_id" x-show="! novaLista" :disabled="novaLista" class="{{ $campo }}">
-                        <option value="">—</option>
-                        @foreach ($listas as $lista)
-                            <option value="{{ $lista->id }}" @selected((int) $valor('lista_id') === $lista->id)>{{ $lista->nome }}</option>
-                        @endforeach
-                    </select>
-                    <input x-show="novaLista" x-cloak :disabled="! novaLista" name="lista_nova" maxlength="80" value="{{ old('lista_nova') }}" placeholder="Nome da lista" aria-label="Nome da lista nova" class="{{ $campo }}">
                 </div>
                 <div class="sm:col-span-4">
                     <label for="detalhes" class="{{ $rotulo }}">Detalhes <span class="font-normal text-texto-secundario">(opcional)</span></label>

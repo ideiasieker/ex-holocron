@@ -77,7 +77,7 @@ class TarefaTelasTest extends TestCase
 
         $tarefa = Tarefa::query()->sole();
         $this->assertSame($this->processo->id, $tarefa->processo_id);
-        $this->assertSame('Documentos do cliente', $tarefa->lista->nome);
+        $this->assertSame(ListaTarefa::NOME_UNICA, $tarefa->lista->nome);
         $this->assertSame(PrioridadeTarefa::Urgente, $tarefa->prioridade);
         $this->assertSame(SituacaoTarefa::Pendente, $tarefa->situacao);
         $this->assertCount(2, $tarefa->responsaveis);
@@ -91,7 +91,7 @@ class TarefaTelasTest extends TestCase
             'prioridade' => 'alta',
             'vinculo_tipo' => 'processo',
             'responsaveis' => [],
-        ])->assertSessionHasErrors(['descricao', 'data', 'lista_id', 'vinculo_id', 'responsaveis']);
+        ])->assertSessionHasErrors(['descricao', 'data', 'vinculo_id', 'responsaveis']);
 
         $this->actingAs($this->advogado)->post(route('tarefas.store'), [
             'descricao' => 'Ligar para o cartório',

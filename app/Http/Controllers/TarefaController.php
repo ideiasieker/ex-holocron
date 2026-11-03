@@ -291,13 +291,12 @@ class TarefaController extends Controller
         }
     }
 
+    /**
+     * Todas as tarefas vão para a lista única do escritório (Tarefas da Equipe).
+     */
     private function listaEscolhida(TarefaRequest $request): int
     {
-        $nova = trim((string) $request->validated('lista_nova'));
-
-        return $nova !== ''
-            ? $this->tarefas->listaChamada($nova, $request->user())->id
-            : (int) $request->validated('lista_id');
+        return ListaTarefa::unica()->id;
     }
 
     private function exigirVisivel(User $usuario, Tarefa $tarefa): void

@@ -209,7 +209,7 @@ class TarefasAudienciasTest extends TestCase
         $this->assertSame(OrigemTarefa::Inicial, $inicial->origem);
         $this->assertSame('Inicial', $inicial->descricao);
         $this->assertSame(PrioridadeTarefa::Alta, $inicial->prioridade);
-        $this->assertSame('Iniciais', $inicial->lista->nome);
+        $this->assertSame(ListaTarefa::NOME_UNICA, $inicial->lista->nome);
         $this->assertSame(today()->addDays(15)->toDateString(), $inicial->data->toDateString());
         $this->assertEqualsCanonicalizing([$this->responsavel->id, $outroResponsavel->id], $inicial->responsaveis()->pluck('users.id')->all());
 

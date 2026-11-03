@@ -15,6 +15,7 @@ use App\Enums\TipoSugestao;
 use App\Models\Area;
 use App\Models\Contato;
 use App\Models\Feriado;
+use App\Models\ListaTarefa;
 use App\Models\Prazo;
 use App\Models\Processo;
 use App\Models\Publicacao;
@@ -91,7 +92,7 @@ class WorkflowESugestoesTest extends TestCase
         $this->assertSame('Protocolar petição inicial', $tarefa->descricao);
         $this->assertSame(OrigemTarefa::Workflow, $tarefa->origem);
         $this->assertSame(today()->addDays(3)->toDateString(), $tarefa->data->toDateString());
-        $this->assertSame('Protocolos', $tarefa->lista->nome);
+        $this->assertSame(ListaTarefa::NOME_UNICA, $tarefa->lista->nome);
         $this->assertTrue($tarefa->responsaveis()->get()->contains($this->advogado));
 
         $execucao = $regra->execucoes()->sole();
