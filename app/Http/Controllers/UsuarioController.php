@@ -9,6 +9,7 @@ use App\Services\Auditoria;
 use App\Services\FichaDoUsuario;
 use App\Services\RemocaoUsuario;
 use App\Support\Exportacao;
+use App\Support\OrdenarLista;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -49,9 +50,14 @@ class UsuarioController extends Controller
             ->when(filled($filtros['perfil'] ?? null), fn ($consulta) => $consulta->where('perfil', $filtros['perfil']))
             ->when(($filtros['dois_fatores'] ?? null) === 'dispensado', fn ($consulta) => $consulta->where('dois_fatores_dispensado', true))
             ->when(($filtros['dois_fatores'] ?? null) === 'ativo', fn ($consulta) => $consulta->where('dois_fatores_dispensado', false)->whereNotNull('dois_fatores_confirmado_em'))
-            ->when(($filtros['dois_fatores'] ?? null) === 'pendente', fn ($consulta) => $consulta->where('dois_fatores_dispensado', false)->whereNull('dois_fatores_confirmado_em'))
-            ->orderBy('name')
-            ->orderBy('id');
+            ->when(($filtros['dois_fatores'] ?? null) === 'pendente', fn ($consulta) => $consulta->where('dois_fatores_dispensado', false)->whereNull('dois_fatores_confirmado_em'));
+
+        $consulta = OrdenarLista::aplicar($consulta, $request, [
+            'nome' => 'users.name',
+            'email' => 'users.email',
+            'perfil' => 'users.perfil',
+            'dois_fatores' => 'users.dois_fatores_confirmado_em',
+        ], 'nome');
 
         if (($formato = Exportacao::formato($request)) !== null) {
             $linhas = $consulta->get()->map(fn (User $usuario): array => [

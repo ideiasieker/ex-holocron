@@ -103,12 +103,12 @@
         <table class="w-full min-w-[56rem] text-left text-base">
             <thead class="text-base uppercase tracking-wide text-texto-secundario">
                 <tr>
-                    <th scope="col" class="px-4 py-3 font-medium">Data</th>
+                    <x-coluna-ordenavel campo="data" rotulo="Data" />
                     <th scope="col" class="px-4 py-3 font-medium">Contato</th>
                     <th scope="col" class="px-4 py-3 font-medium">Assunto</th>
-                    <th scope="col" class="px-4 py-3 font-medium">Modalidade</th>
+                    <x-coluna-ordenavel campo="modalidade" rotulo="Modalidade" />
                     <th scope="col" class="px-4 py-3 font-medium">Responsáveis</th>
-                    <th scope="col" class="px-4 py-3 font-medium">Situação</th>
+                    <x-coluna-ordenavel campo="situacao" rotulo="Situação" />
                 </tr>
             </thead>
             <tbody>

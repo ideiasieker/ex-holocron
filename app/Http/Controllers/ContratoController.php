@@ -11,6 +11,7 @@ use App\Models\Processo;
 use App\Services\Contratos;
 use App\Services\GeracaoDocumento;
 use App\Support\Exportacao;
+use App\Support\OrdenarLista;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,7 +31,13 @@ class ContratoController extends Controller
 
     public function index(Request $request): View|Response|StreamedResponse|BinaryFileResponse
     {
-        $consulta = Contrato::query()->with('contato:id,nome')->latest('id');
+        $consulta = OrdenarLista::aplicar(Contrato::query()->with('contato:id,nome'), $request, [
+            'cliente' => '(select contatos.nome from contatos where contatos.id = contratos.contato_id)',
+            'tipo' => 'contratos.tipo',
+            'inicial' => 'contratos.valor_inicial',
+            'parcelas' => 'contratos.quantidade_parcelas',
+            'situacao' => 'contratos.situacao',
+        ], 'cliente');
 
         if (($formato = Exportacao::formato($request)) !== null) {
             $linhas = $consulta->get()->map(fn (Contrato $contrato): array => [

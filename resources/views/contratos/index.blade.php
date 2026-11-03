@@ -15,11 +15,11 @@
         <table class="w-full min-w-[48rem] text-left text-base">
             <thead class="text-base uppercase tracking-wide text-texto-secundario">
                 <tr>
-                    <th scope="col" class="px-4 py-3 font-medium">Cliente</th>
-                    <th scope="col" class="px-4 py-3 font-medium">Tipo</th>
-                    <th scope="col" class="px-4 py-3 font-medium">Inicial</th>
-                    <th scope="col" class="px-4 py-3 font-medium">Parcelas</th>
-                    <th scope="col" class="px-4 py-3 font-medium">Situação</th>
+                    <x-coluna-ordenavel campo="cliente" rotulo="Cliente" />
+                    <x-coluna-ordenavel campo="tipo" rotulo="Tipo" />
+                    <x-coluna-ordenavel campo="inicial" rotulo="Inicial" />
+                    <x-coluna-ordenavel campo="parcelas" rotulo="Parcelas" />
+                    <x-coluna-ordenavel campo="situacao" rotulo="Situação" />
                     <th scope="col" class="px-4 py-3 font-medium">Ações</th>
                 </tr>
             </thead>

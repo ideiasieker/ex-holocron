@@ -44,10 +44,10 @@
         <table class="w-full min-w-[56rem] text-left text-base">
             <thead class="text-base uppercase tracking-wide text-texto-secundario">
                 <tr>
-                    <th scope="col" class="px-4 py-3 font-medium">Nome</th>
-                    <th scope="col" class="px-4 py-3 font-medium">E-mail</th>
-                    <th scope="col" class="px-4 py-3 font-medium">2FA</th>
-                    <th scope="col" class="px-4 py-3 font-medium">Função</th>
+                    <x-coluna-ordenavel campo="nome" rotulo="Nome" />
+                    <x-coluna-ordenavel campo="email" rotulo="E-mail" />
+                    <x-coluna-ordenavel campo="dois_fatores" rotulo="2FA" />
+                    <x-coluna-ordenavel campo="perfil" rotulo="Função" />
                     <th scope="col" class="px-4 py-3 font-medium">Ações</th>
                 </tr>
             </thead>

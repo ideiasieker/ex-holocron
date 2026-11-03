@@ -17,6 +17,7 @@ use App\Services\Atendimentos;
 use App\Services\MeetAtendimento;
 use App\Support\DiasUteis;
 use App\Support\Exportacao;
+use App\Support\OrdenarLista;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -69,9 +70,13 @@ class AtendimentoController extends Controller
                 ->where('modalidade', ModalidadeAtendimento::Virtual)
                 ->where(fn (Builder $semLink) => $semLink->whereNull('link_gravacao')->orWhere('link_gravacao', '')))
             ->when(filled($filtros['de'] ?? null), fn (Builder $consulta) => $consulta->whereDate('realizado_em', '>=', $filtros['de']))
-            ->when(filled($filtros['ate'] ?? null), fn (Builder $consulta) => $consulta->whereDate('realizado_em', '<=', $filtros['ate']))
-            ->orderByDesc('realizado_em')
-            ->orderByDesc('id');
+            ->when(filled($filtros['ate'] ?? null), fn (Builder $consulta) => $consulta->whereDate('realizado_em', '<=', $filtros['ate']));
+
+        $consulta = OrdenarLista::aplicar($consulta, $request, [
+            'data' => 'atendimentos.realizado_em',
+            'modalidade' => 'atendimentos.modalidade',
+            'situacao' => 'atendimentos.resultado',
+        ], 'data', 'desc');
 
         if (($formato = Exportacao::formato($request)) !== null) {
             $linhas = $consulta->get()->map(fn (Atendimento $atendimento): array => [

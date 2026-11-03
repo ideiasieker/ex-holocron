@@ -19,6 +19,7 @@ use App\Services\Publicacoes;
 use App\Support\CpfCnpj;
 use App\Support\Exportacao;
 use App\Support\NumeroCnj;
+use App\Support\OrdenarLista;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -60,9 +61,14 @@ class PublicacaoController extends Controller
         $usuario = $request->user();
         $consulta = $this->filtrar($this->visiveis($usuario), $filtros)
             ->with(['processo', 'etiquetas'])
-            ->when($filtros['etiqueta'] ?? null, fn (Builder $busca, $etiqueta) => $busca->comEtiqueta((int) $etiqueta))
-            ->orderByDesc('data_disponibilizacao')
-            ->orderByDesc('id');
+            ->when($filtros['etiqueta'] ?? null, fn (Builder $busca, $etiqueta) => $busca->comEtiqueta((int) $etiqueta));
+
+        $consulta = OrdenarLista::aplicar($consulta, $request, [
+            'divulgacao' => 'publicacoes.data_disponibilizacao',
+            'tribunal' => 'publicacoes.tribunal',
+            'tipo' => 'publicacoes.tipo_ato',
+            'situacao' => 'publicacoes.situacao',
+        ], 'divulgacao', 'desc');
 
         // Exportação com os filtros aplicados (D-109). Fica na auditoria.
         if (Exportacao::formato($request) !== null) {

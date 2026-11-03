@@ -22,12 +22,14 @@ use App\Services\CadastroContatos;
 use App\Services\ConflitosDeInteresse;
 use App\Support\Exportacao;
 use App\Support\NormalizadorBusca;
+use App\Support\OrdenarLista;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -168,8 +170,10 @@ class ContatoController extends Controller
             'tipo' => ['nullable', 'in:pf,pj'],
             'perfil' => ['nullable', 'in:contato,cliente'],
             'situacao' => ['nullable', 'in:ativos,inativos,todos'],
-            'ordem' => ['nullable', 'in:nome,recentes'],
+            'ordem' => ['nullable', 'in:nome,tipo,documento,origem,cadastro'],
+            'direcao' => ['nullable', 'in:asc,desc'],
             'letra' => ['nullable', 'regex:/^([a-z]|#)$/'],
+            'por_pagina' => ['nullable', 'in:10,25,50,100,todos'],
             'colunas' => ['nullable', 'array'],
             'colunas.*' => ['in:tipo,documento,email,telefone,perfil,situacao'],
             'formato' => ['nullable', 'in:'.implode(',', Exportacao::FORMATOS)],
@@ -186,7 +190,13 @@ class ContatoController extends Controller
             ->when(! $apenasClientes && ($filtros['perfil'] ?? null), fn (Builder $consulta) => $consulta->where('perfil', $filtros['perfil']))
             ->when(($filtros['situacao'] ?? 'ativos') !== 'todos', fn (Builder $consulta) => $consulta->where('ativo', ($filtros['situacao'] ?? 'ativos') === 'ativos'));
 
-        ($filtros['ordem'] ?? 'nome') === 'recentes' ? $consulta->latest('id') : $consulta->orderBy('nome');
+        $consulta = OrdenarLista::aplicar($consulta, $request, [
+            'nome' => 'contatos.nome',
+            'tipo' => 'contatos.tipo_pessoa',
+            'documento' => 'contatos.cpf_cnpj',
+            'origem' => 'contatos.origem',
+            'cadastro' => 'contatos.created_at',
+        ], 'nome');
 
         // Colunas exibidas: escolhidas pelo usuário na própria lista (o padrão mostra documento, e-mail, telefone e perfil).
         $colunas = $filtros['colunas'] ?? ['documento', 'email', 'telefone', 'perfil'];
@@ -199,7 +209,7 @@ class ContatoController extends Controller
         }
 
         return view('contatos.index', [
-            'contatos' => $consulta->paginate(25)->withQueryString(),
+            'contatos' => $this->paginar($consulta, (string) ($filtros['por_pagina'] ?? '25')),
             'filtros' => $filtros,
             'apenasClientes' => $apenasClientes,
             'colunas' => $colunas,
@@ -266,6 +276,16 @@ class ContatoController extends Controller
     /**
      * @return array<string, mixed>
      */
+    /**
+     * Pagina a lista pela quantidade escolhida. "todos" mostra a lista inteira em uma página.
+     */
+    private function paginar(Builder $consulta, string $porPagina): LengthAwarePaginator
+    {
+        $quantidade = $porPagina === 'todos' ? max(1, (clone $consulta)->count()) : (int) $porPagina;
+
+        return $consulta->paginate($quantidade)->withQueryString();
+    }
+
     private function dadosDoFormulario(Contato $contato): array
     {
         return [

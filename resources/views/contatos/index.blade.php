@@ -69,13 +69,6 @@
             </select>
         </div>
 
-        <div>
-            <label for="ordem" class="mb-1 block text-base font-medium">Ordem</label>
-            <select id="ordem" name="ordem" @change="$root.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
-                <option value="nome" @selected(($filtros['ordem'] ?? 'nome') === 'nome')>Nome</option>
-                <option value="recentes" @selected(($filtros['ordem'] ?? '') === 'recentes')>Mais recentes</option>
-            </select>
-        </div>
 
         {{-- Colunas exibidas na lista: marcação múltipla, salva na própria URL. --}}
         <div>
@@ -98,7 +91,8 @@
 
     {{-- Índice alfabético (como no Astrea). Mantém os outros filtros. --}}
     @php $letraAtual = $filtros['letra'] ?? null; @endphp
-    <nav class="mb-6 flex flex-wrap gap-1 print:hidden" aria-label="Filtrar pela letra inicial">
+    <div class="mb-6 flex flex-wrap items-center gap-2 print:hidden" x-data>
+    <nav class="flex flex-wrap gap-1" aria-label="Filtrar pela letra inicial">
         <a href="{{ route($rotaLista, request()->except('letra', 'page')) }}"
             @class(['rounded-pill px-3 py-1 text-base', 'bg-acento font-semibold text-titulo' => $letraAtual === null, 'bg-superficie text-texto hover:bg-acento-suave' => $letraAtual !== null])>Todas</a>
         @foreach ([...range('a', 'z'), '#'] as $letra)
@@ -108,24 +102,40 @@
         @endforeach
     </nav>
 
-    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <p class="text-base text-texto-secundario">
-            {{ $contatos->total() }} {{ $contatos->total() === 1 ? 'registro' : 'registros' }}
-        </p>
+    <x-exportar :imprimir="false" />
+    <button type="button" @click="window.print()" class="rounded-pill bg-areia-clara px-4 py-2 text-base font-medium text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" pequeno class="inline align-[-0.15em]" /> Imprimir</button>
 
-        <div class="flex items-center gap-2 text-base print:hidden" x-data>
-            <x-exportar :imprimir="false" />
-            <button type="button" @click="window.print()" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" pequeno class="inline align-[-0.15em]" /> Imprimir</button>
-        </div>
+    {{-- Quantidade por página: mantém os filtros atuais. --}}
+    <form method="GET" action="{{ route($rotaLista) }}" class="flex items-center gap-2 text-base">
+        @foreach (request()->except(['por_pagina', 'page']) as $parametro => $valorParametro)
+            @if (! is_array($valorParametro))
+                <input type="hidden" name="{{ $parametro }}" value="{{ $valorParametro }}">
+            @endif
+        @endforeach
+        <label for="por_pagina" class="text-texto-secundario">Por página</label>
+        <select id="por_pagina" name="por_pagina" onchange="this.form.submit()" class="rounded-pill bg-areia-clara px-3 py-1 text-base outline-none">
+            @foreach (['10', '25', '50', '100', 'todos'] as $opcao)
+                <option value="{{ $opcao }}" @selected(($filtros['por_pagina'] ?? '25') === $opcao)>{{ $opcao === 'todos' ? 'Todos' : $opcao }}</option>
+            @endforeach
+        </select>
+    </form>
     </div>
+
+    <p class="mb-3 text-base text-texto-secundario">
+        {{ $contatos->total() }} {{ $contatos->total() === 1 ? 'registro' : 'registros' }}
+    </p>
 
     <div class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
         <table class="w-full min-w-[48rem] text-left text-base">
             <thead class="sticky top-0 bg-superficie text-base uppercase tracking-wide text-texto-secundario">
                 <tr>
-                    <th scope="col" class="px-4 py-3 font-medium">Nome</th>
+                    <x-coluna-ordenavel campo="nome" rotulo="Nome" />
                     @foreach ($colunasEscolhidas as $chave)
-                        <th scope="col" class="px-4 py-3 font-medium">{{ $definicoes[$chave][0] }}</th>
+                        @if (in_array($chave, ['tipo', 'documento'], true))
+                            <x-coluna-ordenavel :campo="$chave" :rotulo="$definicoes[$chave][0]" />
+                        @else
+                            <th scope="col" class="px-4 py-3 font-medium">{{ $definicoes[$chave][0] }}</th>
+                        @endif
                     @endforeach
                 </tr>
             </thead>

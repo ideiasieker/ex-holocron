@@ -152,11 +152,11 @@
         <table class="w-full min-w-[60rem] text-left text-base">
             <thead class="text-base uppercase tracking-wide text-texto-secundario">
                 <tr>
-                    <th scope="col" class="px-4 py-3 font-medium">Divulgação</th>
+                    <x-coluna-ordenavel campo="divulgacao" rotulo="Divulgação" />
                     <th scope="col" class="px-4 py-3 font-medium">Processo</th>
-                    <th scope="col" class="px-4 py-3 font-medium">Tribunal · órgão</th>
-                    <th scope="col" class="px-4 py-3 font-medium">Tipo</th>
-                    <th scope="col" class="px-4 py-3 font-medium">Situação</th>
+                    <x-coluna-ordenavel campo="tribunal" rotulo="Tribunal · órgão" />
+                    <x-coluna-ordenavel campo="tipo" rotulo="Tipo" />
+                    <x-coluna-ordenavel campo="situacao" rotulo="Situação" />
                     <th scope="col" class="px-4 py-3 font-medium">Etiquetas</th>
                     <th scope="col" class="px-4 py-3 font-medium">Resumo</th>
                 </tr>
