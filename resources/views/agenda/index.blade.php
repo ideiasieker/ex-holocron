@@ -287,14 +287,14 @@
         @if ($modo === 'dia')
             @include('agenda.partes.grade-dia', ['dia' => $de, 'itens' => collect($porDia)->flatten(1)])
         @else
-        {{-- Dia ou lista: agrupado por dia, com os atrasados no topo da lista de hoje. --}}
+        {{-- Lista tabelada, ordenada pela data de cada item (do mais antigo para o mais recente). Atrasados no topo. --}}
         @if ($atrasados->isNotEmpty())
             <section class="mb-6 rounded-card bg-red-50 p-4">
                 <h3 class="mb-2 text-base font-semibold text-red-800">Atrasados</h3>
                 <div class="space-y-1">
                     @foreach ($atrasados as $item)
                         <div class="flex items-center gap-3">
-                            <span class="w-20 text-base text-red-800">{{ $item['inicio']->format('d/m/Y') }}</span>
+                            <span class="w-24 text-base text-red-800">{{ $item['inicio']->format('d/m/Y') }}</span>
                             <div class="flex-1">@include('agenda.partes.item')</div>
                         </div>
                     @endforeach
@@ -302,23 +302,43 @@
             </section>
         @endif
 
-        <section class="space-y-4">
-            @forelse ($porDia as $diaChave => $doDia)
-                @php $dia = \Illuminate\Support\Carbon::parse($diaChave); @endphp
-                <div class="rounded-card bg-superficie p-4 shadow-suave">
-                    <h3 @class(['mb-2 text-base font-semibold first-letter:uppercase', 'text-acento-forte' => $dia->isToday(), 'text-titulo' => ! $dia->isToday()])>
-                        {{ $dia->translatedFormat('l, d/m/Y') }}{{ $dia->isToday() ? ' · hoje' : '' }}
-                    </h3>
-                    <div class="space-y-1">
-                        @foreach ($doDia as $item)
-                            @include('agenda.partes.item')
-                        @endforeach
-                    </div>
-                </div>
-            @empty
-                <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nada na agenda neste período.</p>
-            @endforelse
-        </section>
+        <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
+            <table class="w-full min-w-[48rem] text-left text-base">
+                <thead class="bg-areia-clara text-texto-secundario">
+                    <tr>
+                        <th scope="col" class="px-4 py-2 font-medium">Data</th>
+                        <th scope="col" class="px-4 py-2 font-medium">Hora</th>
+                        <th scope="col" class="px-4 py-2 font-medium">Tipo</th>
+                        <th scope="col" class="px-4 py-2 font-medium">Título</th>
+                        <th scope="col" class="px-4 py-2 font-medium">Detalhe</th>
+                        <th scope="col" class="px-4 py-2 font-medium">Situação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($itens->sortBy(fn (array $item) => $item['inicio']->timestamp)->values() as $item)
+                        <tr class="border-t border-borda hover:bg-areia-clara">
+                            <td class="px-4 py-2 tabular-nums">{{ $item['inicio']->format('d/m/Y') }}</td>
+                            <td class="px-4 py-2 tabular-nums">{{ $item['dia_inteiro'] ? 'Dia inteiro' : $item['inicio']->format('H:i') }}</td>
+                            <td class="px-4 py-2">{{ \App\Services\Agenda::TIPOS[$item['tipo']] ?? $item['tipo'] }}</td>
+                            <td class="px-4 py-2">
+                                <a href="{{ $item['url'] }}" class="font-medium text-acento-forte hover:underline @if ($item['cancelado'] ?? false) line-through @endif">{{ $item['titulo'] }}</a>
+                            </td>
+                            <td class="px-4 py-2 text-texto-secundario">{{ $item['detalhe'] ?? '—' }}</td>
+                            <td class="px-4 py-2">
+                                {{ $item['situacao'] ?? '—' }}
+                                @if ($item['alerta'])
+                                    <span class="ml-1 rounded-pill bg-amber-100 px-2 text-base text-amber-900">{{ $item['alerta'] }}</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="px-4 py-6 text-center text-texto-secundario">Nada na agenda neste período.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
         @endif
     @endif
 </x-layouts.app>
