@@ -7,7 +7,7 @@
 
 <x-layouts.app titulo="Processos">
     <x-slot:direita>
-        <x-exportar :imprimir="false" />
+        <x-exportar :imprimir="true" />
         @can('processos.criar')
             <a href="{{ route('processos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo processo</a>
         @endcan
@@ -155,10 +155,6 @@
             @endif
         </p>
 
-        <div class="flex flex-wrap items-center gap-3 text-base print:hidden" x-data>
-            <div>{{ $processos->links() }}</div>
-            <button type="button" @click="window.print()" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" pequeno class="inline align-[-0.15em]" /> Imprimir</button>
-        </div>
     </div>
 
     <div class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
@@ -166,12 +162,11 @@
             <thead class="text-base uppercase tracking-wide text-texto-secundario">
                 <tr>
                     <th scope="col" class="w-10 px-3 py-3"><span class="sr-only">Selecionar</span></th>
-                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'estrela', 'rotulo' => 'Favorito'])
-                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'consulta', 'rotulo' => 'Consulta automática'])
+                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'estrela', 'rotulo' => '', 'acessivel' => 'Favorito'])
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'titulo', 'rotulo' => 'Processo'])
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'cliente', 'rotulo' => 'Cliente · pasta'])
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'foro', 'rotulo' => 'Ação/Foro'])
-                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'movimentacao', 'rotulo' => 'Última movimentação'])
+                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'movimentacao', 'rotulo' => 'Últ. mov.'])
                 </tr>
             </thead>
             <tbody>
@@ -179,7 +174,6 @@
                     @php
                         $cliente = $processo->contatos->firstWhere('pivot.principal', true) ?? $processo->contatos->first();
                         $numero = $processo->numeroCnjFormatado();
-                        $monitoramento = $processo->monitoramento;
                         $ultimaMovimentacao = $processo->andamentos()->latest('data')->first();
                     @endphp
                     <tr class="border-t border-borda hover:bg-areia-clara">
@@ -195,25 +189,26 @@
                                     @class(['text-lg leading-none', 'text-yellow-400' => $processo->importante, 'text-texto-suave hover:text-yellow-400' => ! $processo->importante])>★</button>
                             </form>
                         </td>
-                        <td class="whitespace-nowrap px-3 py-3 text-base">
-                            @if ($monitoramento?->ativo)
-                                <span class="rounded-pill bg-acento-suave px-3 py-1 text-acento-forte" title="Consulta automática no DataJud">Automática</span>
-                            @elseif ($monitoramento)
-                                <span class="rounded-pill bg-areia px-3 py-1 text-texto-secundario" title="Monitoramento pausado">Pausada</span>
-                            @else
-                                <span class="text-texto-suave">Não</span>
-                            @endif
-                        </td>
                         <td class="px-3 py-3">
-                            <div class="font-medium text-titulo">
-                                <a href="{{ route('processos.show', $processo) }}" class="hover:underline">{{ $processo->tipo_acao ?: 'Ação sem nome' }}</a>
+                            <div class="flex items-start justify-between gap-2">
+                                <a href="{{ route('processos.show', $processo) }}" class="font-medium text-titulo hover:underline">{{ $processo->tipo_acao ?: 'Ação sem nome' }}</a>
+                                @can('processos.editar')
+                                    <a href="{{ route('processos.edit', $processo) }}" title="Editar processo" aria-label="Editar processo {{ $numero ?? 'extrajudicial' }}" class="shrink-0 rounded-pill p-1 text-texto-secundario hover:bg-acento-suave hover:text-titulo"><x-icone nome="editar" pequeno /></a>
+                                @endcan
                             </div>
                             <div x-data="{ copiado: false }" class="flex items-center gap-2">
-                                <button type="button" title="Copiar número" class="whitespace-nowrap font-semibold text-titulo hover:underline"
+                                <button type="button" title="Copiar número" class="whitespace-nowrap text-titulo hover:underline"
                                     @click="navigator.clipboard.writeText(@js($numero ?? '')); copiado = true; setTimeout(() => copiado = false, 1500)">{{ $numero ?? 'Extrajudicial' }}</button>
                                 <span x-show="copiado" x-cloak class="text-base text-acento-forte">copiado</span>
                             </div>
-                            <x-etiquetas-chips :etiquetas="$processo->etiquetas" />
+                            @can('processos.editar')
+                                <form method="POST" action="{{ route('processos.etiquetas', $processo) }}" class="mt-1">
+                                    @csrf
+                                    <x-etiquetas em="processo" :selecionadas="$processo->etiquetas->pluck('id')->all()" :salvar-ao-alterar="true" compacto />
+                                </form>
+                            @else
+                                <x-etiquetas-chips :etiquetas="$processo->etiquetas" />
+                            @endcan
                         </td>
                         <td class="px-3 py-3">
                             @if ($cliente)
@@ -260,11 +255,13 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="px-3 py-6 text-center text-texto-secundario">Nenhum processo encontrado.</td>
+                        <td colspan="6" class="px-3 py-6 text-center text-texto-secundario">Nenhum processo encontrado.</td>
                     </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
+
+    <div class="mt-4 flex justify-center print:hidden">{{ $processos->links() }}</div>
 
 </x-layouts.app>

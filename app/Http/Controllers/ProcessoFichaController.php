@@ -8,6 +8,7 @@ use App\Enums\Polo;
 use App\Enums\TipoVinculoProcesso;
 use App\Models\AdvogadoVinculado;
 use App\Models\Contato;
+use App\Models\Etiqueta;
 use App\Models\Processo;
 use App\Models\ProcessoVinculo;
 use App\Models\Qualificacao;
@@ -221,6 +222,19 @@ class ProcessoFichaController extends Controller
         $marcado = $this->processos->alternarImportante($processo, $request->user());
 
         return back()->with('status', $marcado ? 'Processo marcado como importante.' : 'Marcação de importante retirada.');
+    }
+
+    /**
+     * Etiquetas aplicadas pela lista de processos. Cada mudança é salva na hora.
+     */
+    public function etiquetas(Request $request, Processo $processo): RedirectResponse
+    {
+        Gate::authorize('processos.editar');
+        Gate::authorize('ver-registro', $processo);
+
+        Etiqueta::sincronizar($processo, $request);
+
+        return back()->with('status', 'Etiquetas salvas.');
     }
 
     public function alternarFavorito(Request $request, Processo $processo): RedirectResponse
