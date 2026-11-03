@@ -9,7 +9,7 @@
     $seta = $ativo ? ($direcaoAtual === 'desc' ? '▼' : '▲') : '';
 @endphp
 
-<th scope="col" @class(['px-4 py-2 font-medium', 'text-right' => $alinhar === 'right']) @if ($ativo) aria-sort="{{ $direcaoAtual === 'desc' ? 'descending' : 'ascending' }}" @endif>
+<th scope="col" @class(['px-4 py-3 font-medium','text-right' => $alinhar === 'right']) @if ($ativo) aria-sort="{{ $direcaoAtual === 'desc' ? 'descending' : 'ascending' }}" @endif>
     <a href="{{ request()->fullUrlWithQuery(['ordem' => $campo, 'direcao' => $proxima, 'page' => null]) }}"
         @class(['inline-flex items-center gap-1 hover:underline', 'text-titulo' => $ativo, 'text-texto-secundario' => ! $ativo])>
         {{ $rotulo }}

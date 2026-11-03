@@ -11,14 +11,14 @@
             <label for="contato_id" class="mb-1 block text-base font-medium">Cliente</label>
             <select id="contato_id" name="contato_id" required class="{{ $campo }}">
                 <option value="">Escolha</option>
-                @foreach ($contatos as $contato)<option value="{{ $contato->id }}" @selected(old('contato_id') == $contato->id)>{{ $contato->nome }}</option>@endforeach
+                @foreach ($contatos as $contato)<option value="{{ $contato->id }}" @selected(old('contato_id', request('contato_id')) == $contato->id)>{{ $contato->nome }}</option>@endforeach
             </select>
         </div>
         <div>
             <label for="tipo" class="mb-1 block text-base font-medium">Documento</label>
             <select id="tipo" name="tipo" required class="{{ $campo }}">
-                <option value="contrato" @selected(old('tipo') === 'contrato')>Contrato de prestação de serviços</option>
-                <option value="procuracao" @selected(old('tipo') === 'procuracao')>Procuração</option>
+                <option value="contrato" @selected(old('tipo', request('tipo')) === 'contrato')>Contrato de prestação de serviços</option>
+                <option value="procuracao" @selected(old('tipo', request('tipo')) === 'procuracao')>Procuração</option>
             </select>
         </div>
         <div>

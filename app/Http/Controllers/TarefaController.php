@@ -18,6 +18,7 @@ use App\Services\Auditoria;
 use App\Services\Tarefas;
 use App\Support\CpfCnpj;
 use App\Support\Exportacao;
+use App\Support\OrdenarLista;
 use App\Support\Periodo;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
@@ -97,9 +98,16 @@ class TarefaController extends Controller
             ->when(filled($filtros['status'] ?? null), fn (Builder $busca) => $busca->whereIn('situacao', $filtros['status']))
             ->when($filtros['prioridade'] ?? null, fn (Builder $busca, string $prioridade) => $busca->where('prioridade', $prioridade))
             ->when($filtros['atrasadas'] ?? null, fn (Builder $busca) => $busca->whereIn('situacao', [SituacaoTarefa::Pendente, SituacaoTarefa::EmAndamento])->whereDate('data', '<', today()))
-            ->when($periodo, fn (Builder $busca) => $busca->whereBetween('data', [$periodo['de']->toDateString(), $periodo['ate']->toDateString()]))
-            ->orderBy('data')
-            ->orderByRaw("case prioridade when 'urgente' then 0 when 'alta' then 1 when 'media' then 2 else 3 end");
+            ->when($periodo, fn (Builder $busca) => $busca->whereBetween('data', [$periodo['de']->toDateString(), $periodo['ate']->toDateString()]));
+
+        $consulta = OrdenarLista::aplicar($consulta, $request, [
+            'tarefa' => 'tarefas.descricao',
+            'status' => 'tarefas.situacao',
+            'prioridade' => "case tarefas.prioridade when 'urgente' then 0 when 'alta' then 1 when 'media' then 2 else 3 end",
+            'data' => 'tarefas.data',
+            'processo' => 'tarefas.processo_id',
+            'lista' => 'tarefas.lista_id',
+        ], 'data');
 
         // Exportação da lista com os filtros atuais, sem paginação. Fica na auditoria.
         if (Exportacao::formato($request) !== null && $exibir !== 'kanban') {

@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 
 /**
@@ -16,7 +17,7 @@ final class OrdenarLista
      *
      * @param  array<string, string>  $colunas  campo da URL => expressão SQL da coluna (vinda do código)
      */
-    public static function aplicar(Builder $consulta, Request $request, array $colunas, string $padraoCampo, string $padraoDirecao = 'asc'): Builder
+    public static function aplicar(Builder|Relation $consulta, Request $request, array $colunas, string $padraoCampo, string $padraoDirecao = 'asc'): Builder|Relation
     {
         [$campo, $direcao] = self::pedido($request, $padraoCampo, $padraoDirecao);
 
@@ -24,7 +25,9 @@ final class OrdenarLista
             [$campo, $direcao] = [$padraoCampo, $padraoDirecao];
         }
 
-        return $consulta->reorder()->orderByRaw($colunas[$campo].' '.$direcao)->orderBy($consulta->getModel()->getQualifiedKeyName());
+        $modelo = $consulta instanceof Relation ? $consulta->getRelated() : $consulta->getModel();
+
+        return $consulta->reorder()->orderByRaw($colunas[$campo].' '.$direcao)->orderBy($modelo->getQualifiedKeyName());
     }
 
     /**

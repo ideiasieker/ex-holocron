@@ -59,11 +59,15 @@
         <table class="w-full min-w-[56rem] text-left text-base">
             <thead class="text-base uppercase tracking-wide text-texto-secundario">
                 <tr>
-                    <th scope="col" class="px-4 py-3 font-medium">{{ $pasta === 'enviados' ? 'Enviado em' : 'Recebido em' }}</th>
-                    <th scope="col" class="px-4 py-3 font-medium">{{ $pasta === 'enviados' ? 'Para' : 'De' }}</th>
-                    <th scope="col" class="px-4 py-3 font-medium">Assunto</th>
-                    <th scope="col" class="px-4 py-3 font-medium">Processo</th>
-                    <th scope="col" class="px-4 py-3 font-medium">{{ $pasta === 'lixeira' ? 'Arquivado em' : 'Situação' }}</th>
+                    <x-coluna-ordenavel campo="data" :rotulo="$pasta === 'enviados' ? 'Enviado em' : 'Recebido em'" />
+                    <x-coluna-ordenavel campo="de" :rotulo="$pasta === 'enviados' ? 'Para' : 'De'" />
+                    <x-coluna-ordenavel campo="assunto" rotulo="Assunto" />
+                    <x-coluna-ordenavel campo="processo" rotulo="Processo" />
+                    @if ($pasta === 'lixeira')
+                        <x-coluna-ordenavel campo="arquivado" rotulo="Arquivado em" />
+                    @else
+                        <x-coluna-ordenavel campo="situacao" rotulo="Situação" />
+                    @endif
                     <th scope="col" class="px-4 py-3 font-medium">Ações</th>
                 </tr>
             </thead>

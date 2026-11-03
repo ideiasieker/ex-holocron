@@ -1,17 +1,18 @@
 @php
     $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-base outline-none';
+    $botaoAcao = 'inline-flex items-center rounded-pill bg-areia-clara px-3 py-1 text-base font-medium text-titulo hover:bg-acento-suave';
 @endphp
 
 <x-layouts.app titulo="Atendimento">
-    <div class="mb-4 flex justify-end"><x-exportar /></div>
-    <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <p class="max-w-2xl text-texto-secundario">
-            Registro do que foi conversado com o contato. A proposta aceita abre o caso.
-        </p>
-
-        @can('atendimento.criar')
-            <a href="{{ route('atendimentos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo atendimento</a>
-        @endcan
+    {{-- Exportação centralizada; novo atendimento à direita. --}}
+    <div class="mb-6 grid grid-cols-3 items-center gap-4">
+        <div></div>
+        <div class="flex justify-center"><x-exportar /></div>
+        <div class="flex justify-end">
+            @can('atendimento.criar')
+                <a href="{{ route('atendimentos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo atendimento</a>
+            @endcan
+        </div>
     </div>
 
     {{-- Busca contínua (especificação 8.8): recarrega a página 300 ms depois da última tecla, a partir do 2º caractere. --}}
@@ -47,15 +48,6 @@
         </div>
 
         <div>
-            <label for="modalidade" class="mb-1 block text-base font-medium">Modalidade</label>
-            <select id="modalidade" name="modalidade" @change="$root.submit()" class="{{ $seletor }}">
-                <option value="">Todas</option>
-                <option value="presencial" @selected(($filtros['modalidade'] ?? '') === 'presencial')>Presencial</option>
-                <option value="virtual" @selected(($filtros['modalidade'] ?? '') === 'virtual')>Virtual</option>
-            </select>
-        </div>
-
-        <div>
             <label for="resultado" class="mb-1 block text-base font-medium">Resultado</label>
             <select id="resultado" name="resultado" @change="$root.submit()" class="{{ $seletor }}">
                 <option value="">Todos</option>
@@ -67,17 +59,6 @@
         </div>
 
         <div>
-            <label for="gravacao" class="mb-1 block text-base font-medium">Gravação</label>
-            <select id="gravacao" name="gravacao" @change="$root.submit()" class="{{ $seletor }}">
-                <option value="">Todas</option>
-                <option value="pendente" @selected(($filtros['gravacao'] ?? '') === 'pendente')>Pendente</option>
-            </select>
-        </div>
-
-        <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" />
-
-        <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
-        <div>
             <label for="de" class="mb-1 block text-base font-medium">De</label>
             <input id="de" type="date" name="de" value="{{ $filtros['de'] ?? '' }}" @change="$root.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
         </div>
@@ -85,14 +66,8 @@
             <label for="ate" class="mb-1 block text-base font-medium">Até</label>
             <input id="ate" type="date" name="ate" value="{{ $filtros['ate'] ?? '' }}" @change="$root.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
         </div>
-        <div>
-            <label for="por_pagina" class="mb-1 block text-base font-medium">Por página</label>
-            <select id="por_pagina" name="por_pagina" @change="$root.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
-                @foreach ([10, 25, 50, 100] as $opcao)
-                    <option value="{{ $opcao }}" @selected((int) ($filtros['por_pagina'] ?? 25) === $opcao)>{{ $opcao }}</option>
-                @endforeach
-            </select>
-        </div>
+
+        <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
     </form>
 
     <p class="mb-3 text-base text-texto-secundario">
@@ -104,11 +79,11 @@
             <thead class="text-base uppercase tracking-wide text-texto-secundario">
                 <tr>
                     <x-coluna-ordenavel campo="data" rotulo="Data" />
-                    <th scope="col" class="px-4 py-3 font-medium">Contato</th>
-                    <th scope="col" class="px-4 py-3 font-medium">Assunto</th>
-                    <x-coluna-ordenavel campo="modalidade" rotulo="Modalidade" />
-                    <th scope="col" class="px-4 py-3 font-medium">Responsáveis</th>
+                    <x-coluna-ordenavel campo="contato" rotulo="Contato" />
+                    <x-coluna-ordenavel campo="assunto" rotulo="Assunto" />
+                    <x-coluna-ordenavel campo="responsaveis" rotulo="Responsáveis" />
                     <x-coluna-ordenavel campo="situacao" rotulo="Situação" />
+                    <th scope="col" class="px-4 py-3 font-medium">Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -130,7 +105,6 @@
                             @endif
                         </td>
                         <td class="px-4 py-3 text-texto-secundario">{{ \Illuminate\Support\Str::limit($atendimento->descricao, 100) }}<x-etiquetas-chips :etiquetas="$atendimento->etiquetas" /></td>
-                        <td class="px-4 py-3">{{ $atendimento->modalidade->rotulo() }}</td>
                         <td class="px-4 py-3">{{ $atendimento->responsaveis->pluck('name')->implode(', ') ?: '—' }}</td>
                         <td class="px-4 py-3">
                             <div class="flex flex-wrap gap-2">
@@ -145,6 +119,20 @@
                                 @if ($atendimento->resultado)
                                     <span class="rounded-pill bg-areia-clara px-3 py-1 text-base">{{ $atendimento->resultado->rotulo() }}</span>
                                 @endif
+                            </div>
+                        </td>
+                        <td class="whitespace-nowrap px-4 py-3">
+                            <div class="flex items-center gap-2">
+                                @can('financeiro.criar')
+                                    <a href="{{ route('contratos.create', array_filter(['tipo' => 'contrato', 'contato_id' => $principal?->id])) }}" class="{{ $botaoAcao }}">Gerar contrato</a>
+                                    <a href="{{ route('contratos.create', array_filter(['tipo' => 'procuracao', 'contato_id' => $principal?->id])) }}" class="{{ $botaoAcao }}">Gerar procuração</a>
+                                @endcan
+                                @can('processos.criar')
+                                    <form method="POST" action="{{ route('atendimentos.processo.store', $atendimento) }}" class="inline">
+                                        @csrf
+                                        <button type="submit" class="{{ $botaoAcao }}">Transformar em processo (Fazer)</button>
+                                    </form>
+                                @endcan
                             </div>
                         </td>
                     </tr>

@@ -7,9 +7,11 @@ use App\Models\Etiqueta;
 use App\Models\User;
 use App\Services\Agenda;
 use App\Support\Exportacao;
+use App\Support\OrdenarLista;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -117,7 +119,7 @@ class AgendaController extends Controller
             'filtros' => $filtros,
             'tipos' => $tipos,
             'status' => $status,
-            'itens' => $itens,
+            'itens' => $this->ordenarItens($itens, $request),
             'porDia' => $itens->groupBy(fn (array $item): string => $item['inicio']->format('Y-m-d')),
             'atrasados' => $modo === 'lista' ? $agenda->atrasados($usuario, $tipos, $pessoas) : collect(),
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
@@ -131,6 +133,30 @@ class AgendaController extends Controller
      *
      * @return list<int>|null
      */
+    /**
+     * Ordena a lista pela coluna pedida. Sem pedido, vale a ordem cronológica.
+     *
+     * @param  Collection<int, array<string, mixed>>  $itens
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function ordenarItens(Collection $itens, Request $request): Collection
+    {
+        [$campo, $direcao] = OrdenarLista::pedido($request, 'data', 'asc');
+
+        $valor = match ($campo) {
+            'data', 'hora' => fn (array $item): int => $item['inicio']->timestamp,
+            'tipo' => fn (array $item): string => (string) (Agenda::TIPOS[$item['tipo']] ?? $item['tipo']),
+            'titulo' => fn (array $item): string => mb_strtolower((string) $item['titulo']),
+            'detalhe' => fn (array $item): string => mb_strtolower((string) ($item['detalhe'] ?? '')),
+            'situacao' => fn (array $item): string => mb_strtolower((string) ($item['situacao'] ?? '')),
+            default => fn (array $item): int => $item['inicio']->timestamp,
+        };
+
+        $ordenados = $itens->sortBy($valor)->values();
+
+        return $direcao === 'desc' ? $ordenados->reverse()->values() : $ordenados;
+    }
+
     private function pessoas(?string $filtro, User $usuario): ?array
     {
         return match (true) {

@@ -195,10 +195,11 @@
             <main class="px-6 pb-10">
                 {{-- Cabeçalho: título e, opcionalmente, ações ao lado (slot "acoes"). --}}
                 @unless ($embed || request()->routeIs('inicio'))
-                    <div class="mb-6 flex flex-wrap items-start justify-between gap-3">
+                    {{-- Título numa linha; as ações (slot "acoes") na linha de baixo. --}}
+                    <div class="mb-6">
                         <h1 class="text-2xl font-semibold text-titulo">{{ $titulo }}</h1>
                         @isset($acoes)
-                            <div class="flex flex-wrap items-center gap-2">{{ $acoes }}</div>
+                            <div class="mt-3 flex flex-wrap items-center gap-2">{{ $acoes }}</div>
                         @endisset
                     </div>
                 @elseif (isset($acoes))

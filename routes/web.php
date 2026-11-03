@@ -261,6 +261,7 @@ Route::middleware('auth')->group(function () {
             Route::delete('/documentos/{documento}', 'removerDocumento')->name('documentos.destroy');
             Route::post('/registros', 'adicionarRegistro')->name('registros.store');
             Route::post('/tarefas', 'criarTarefa')->name('tarefas.store');
+            Route::post('/processo', 'criarProcesso')->name('processo.store');
         });
     });
 

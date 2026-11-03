@@ -85,6 +85,18 @@
                         </div>
                     @endif
                     <div>
+                        <label for="etapa" class="{{ $rotulo }}">Etapa</label>
+                        <select id="etapa" name="etapa" class="{{ $campo }}">
+                            @foreach ($etapas as $etapa)
+                                <option value="{{ $etapa->value }}" @selected(($valor('etapa') ?: 'fazer') === $etapa->value)>{{ $etapa->rotulo() }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label for="motivo_conclusao" class="{{ $rotulo }}">Motivo da conclusão <span class="font-normal text-texto-secundario">(obrigatório ao concluir)</span></label>
+                        <input id="motivo_conclusao" name="motivo_conclusao" maxlength="255" value="{{ $valor('motivo_conclusao') }}" class="{{ $campo }}">
+                    </div>
+                    <div>
                         <label for="fase" class="{{ $rotulo }}">Fase</label>
                         <input id="fase" name="fase" list="fases" maxlength="40" value="{{ $valor('fase') }}" class="{{ $campo }}">
                         <datalist id="fases">

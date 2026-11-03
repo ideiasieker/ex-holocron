@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\LembreteEnviado;
 use App\Services\LembretesClientes;
 use App\Support\Exportacao;
+use App\Support\OrdenarLista;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -34,8 +35,12 @@ class NotificacaoController extends Controller
             ->when($aba === 'arquivadas', fn ($consulta) => $consulta->whereNotNull('arquivada_em'), fn ($consulta) => $consulta->whereNull('arquivada_em'))
             ->when(($filtros['estado'] ?? null) === 'nao_lidas', fn ($consulta) => $consulta->whereNull('read_at'))
             ->when(($filtros['estado'] ?? null) === 'lidas', fn ($consulta) => $consulta->whereNotNull('read_at'))
-            ->when(filled($filtros['q'] ?? null), fn ($consulta) => $consulta->where('data', 'like', '%'.addcslashes(trim($filtros['q']), '%_\\').'%'))
-            ->latest();
+            ->when(filled($filtros['q'] ?? null), fn ($consulta) => $consulta->where('data', 'like', '%'.addcslashes(trim($filtros['q']), '%_\\').'%'));
+
+        $notificacoes = OrdenarLista::aplicar($notificacoes, $request, [
+            'data' => 'notifications.created_at',
+            'estado' => 'notifications.read_at',
+        ], 'data', 'desc');
 
         if (($formato = Exportacao::formato($request)) !== null) {
             $linhas = $notificacoes->get()->map(fn ($notificacao): array => [

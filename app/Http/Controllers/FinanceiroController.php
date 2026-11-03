@@ -22,6 +22,7 @@ use App\Services\Financeiro;
 use App\Services\RegrasRateio;
 use App\Support\Dinheiro;
 use App\Support\Exportacao;
+use App\Support\OrdenarLista;
 use App\Support\Periodo;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
@@ -387,9 +388,16 @@ class FinanceiroController extends Controller
                 if ($valor !== null) {
                     $busca->orWhere('valor', $valor);
                 }
-            }))
-            ->orderByRaw("{$dataDoLancamento} asc")
-            ->orderBy('id');
+            }));
+
+        $consulta = OrdenarLista::aplicar($consulta, $request, [
+            'data' => $dataDoLancamento,
+            'descricao' => 'lancamentos.descricao',
+            'contato' => '(select contatos.nome from contatos where contatos.id = lancamentos.contato_id)',
+            'situacao' => 'lancamentos.situacao',
+            'entrada' => "case when lancamentos.tipo = 'receita' then lancamentos.valor else 0 end",
+            'saida' => "case when lancamentos.tipo = 'despesa' then lancamentos.valor else 0 end",
+        ], 'data');
 
         $pagos = (clone $consulta)->where('situacao', SituacaoLancamento::Pago);
 

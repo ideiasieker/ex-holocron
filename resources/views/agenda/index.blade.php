@@ -306,16 +306,16 @@
             <table class="w-full min-w-[48rem] text-left text-base">
                 <thead class="bg-areia-clara text-texto-secundario">
                     <tr>
-                        <th scope="col" class="px-4 py-2 font-medium">Data</th>
-                        <th scope="col" class="px-4 py-2 font-medium">Hora</th>
-                        <th scope="col" class="px-4 py-2 font-medium">Tipo</th>
-                        <th scope="col" class="px-4 py-2 font-medium">Título</th>
-                        <th scope="col" class="px-4 py-2 font-medium">Detalhe</th>
-                        <th scope="col" class="px-4 py-2 font-medium">Situação</th>
+                        <x-coluna-ordenavel campo="data" rotulo="Data" />
+                        <x-coluna-ordenavel campo="hora" rotulo="Hora" />
+                        <x-coluna-ordenavel campo="tipo" rotulo="Tipo" />
+                        <x-coluna-ordenavel campo="titulo" rotulo="Título" />
+                        <x-coluna-ordenavel campo="detalhe" rotulo="Detalhe" />
+                        <x-coluna-ordenavel campo="situacao" rotulo="Situação" />
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse ($itens->sortBy(fn (array $item) => $item['inicio']->timestamp)->values() as $item)
+                    @forelse ($itens as $item)
                         <tr class="cursor-pointer border-t border-borda hover:bg-areia-clara" data-href="{{ $item['url'] }}" onclick="if (! event.target.closest('a')) { window.location.href = this.dataset.href; }">
                             <td class="px-4 py-2 tabular-nums">{{ $item['inicio']->format('d/m/Y') }}</td>
                             <td class="px-4 py-2 tabular-nums">{{ $item['dia_inteiro'] ? 'Dia inteiro' : $item['inicio']->format('H:i') }}</td>

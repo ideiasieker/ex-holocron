@@ -72,13 +72,13 @@
         <table class="w-full min-w-[60rem] text-left text-base">
             <thead class="text-base uppercase tracking-wide text-texto-secundario">
                 <tr>
-                    <th scope="col" class="whitespace-nowrap px-4 py-3 font-medium">Data</th>
-                    <th scope="col" class="px-4 py-3 font-medium">Descrição</th>
-                    <th scope="col" class="px-4 py-3 font-medium">Contato</th>
+                    <x-coluna-ordenavel campo="data" rotulo="Data" />
+                    <x-coluna-ordenavel campo="descricao" rotulo="Descrição" />
+                    <x-coluna-ordenavel campo="contato" rotulo="Contato" />
                     <th scope="col" class="px-4 py-3 font-medium">Processo ou caso</th>
-                    <th scope="col" class="px-4 py-3 font-medium">Situação</th>
-                    <th scope="col" class="px-4 py-3 text-right font-medium">Entrada</th>
-                    <th scope="col" class="px-4 py-3 text-right font-medium">Saída</th>
+                    <x-coluna-ordenavel campo="situacao" rotulo="Situação" />
+                    <x-coluna-ordenavel campo="entrada" rotulo="Entrada" alinhar="right" />
+                    <x-coluna-ordenavel campo="saida" rotulo="Saída" alinhar="right" />
                 </tr>
             </thead>
             <tbody>

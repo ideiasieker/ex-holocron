@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AcaoAuditoria;
+use App\Enums\EtapaProcesso;
 use App\Enums\InstanciaProcesso;
 use App\Enums\LadoAdvogado;
 use App\Enums\MostrarEtiquetaEm;
@@ -69,6 +70,8 @@ class ProcessoController extends Controller
             'tipo.*' => ['in:judicial,extrajudicial'],
             'situacao' => ['nullable', 'array'],
             'situacao.*' => ['in:'.collect(SituacaoProcesso::cases())->pluck('value')->implode(',')],
+            'etapa' => ['nullable', 'array'],
+            'etapa.*' => ['in:'.collect(EtapaProcesso::cases())->pluck('value')->implode(',')],
             'responsavel' => ['nullable', 'array'],
             'responsavel.*' => ['integer'],
             'area' => ['nullable', 'array'],
@@ -79,7 +82,7 @@ class ProcessoController extends Controller
             'apensos' => ['nullable', 'in:1'],
             'vinculo' => ['nullable', 'in:recurso,desdobramento,apenso'],
             'etiqueta' => ['nullable', 'integer'],
-            'ordem' => ['nullable', 'in:numero,acao,area,tribunal,tipo,situacao'],
+            'ordem' => ['nullable', 'in:numero,acao,area,tribunal,tipo,situacao,etapa'],
             'direcao' => ['nullable', 'in:asc,desc'],
             'formato' => ['nullable', 'in:'.implode(',', Exportacao::FORMATOS)],
         ]);
@@ -108,6 +111,7 @@ class ProcessoController extends Controller
             // Filtros de marcação múltipla: qualquer um dos valores marcados.
             ->when(filled($filtros['tipo'] ?? null), fn (Builder $consulta) => $consulta->whereIn('tipo', $filtros['tipo']))
             ->when(filled($filtros['situacao'] ?? null), fn (Builder $consulta) => $consulta->whereIn('situacao', $filtros['situacao']))
+            ->when(filled($filtros['etapa'] ?? null), fn (Builder $consulta) => $consulta->whereIn('etapa', $filtros['etapa']))
             ->when(filled($filtros['responsavel'] ?? null), fn (Builder $consulta) => $consulta->whereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereIn('users.id', $filtros['responsavel'])))
             ->when(filled($filtros['area'] ?? null), fn (Builder $consulta) => $consulta->whereIn('area_id', $filtros['area']))
             ->when(filled($filtros['criado_por'] ?? null), fn (Builder $consulta) => $consulta->where('criado_por', (int) $filtros['criado_por']))
@@ -130,6 +134,7 @@ class ProcessoController extends Controller
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'areas' => Area::query()->orderBy('nome')->get(['id', 'nome']),
             'situacoes' => SituacaoProcesso::cases(),
+            'etapas' => EtapaProcesso::cases(),
             'etiquetas' => Etiqueta::ativas(MostrarEtiquetaEm::Processo),
         ]);
     }
@@ -384,6 +389,7 @@ class ProcessoController extends Controller
             'tipos' => TipoProcesso::cases(),
             'instancias' => InstanciaProcesso::cases(),
             'situacoes' => SituacaoProcesso::cases(),
+            'etapas' => EtapaProcesso::cases(),
             'niveis' => NivelAcesso::cases(),
         ];
     }
@@ -399,7 +405,7 @@ class ProcessoController extends Controller
             return $consulta->orderBy('area_nome', $direcao)->orderByDesc('id');
         }
 
-        $colunas = ['numero' => 'numero_cnj', 'acao' => 'tipo_acao', 'tribunal' => 'tribunal', 'tipo' => 'tipo', 'situacao' => 'situacao'];
+        $colunas = ['numero' => 'numero_cnj', 'acao' => 'tipo_acao', 'tribunal' => 'tribunal', 'tipo' => 'tipo', 'situacao' => 'situacao', 'etapa' => 'etapa'];
 
         if (! isset($colunas[$ordem])) {
             return $consulta->latest('id');

@@ -75,9 +75,9 @@
         <table class="w-full min-w-[48rem] text-left text-base">
             <thead class="text-base uppercase tracking-wide text-texto-secundario">
                 <tr>
-                    <th scope="col" class="px-4 py-3 font-medium">Data</th>
+                    <x-coluna-ordenavel campo="data" rotulo="Data" />
                     <th scope="col" class="px-4 py-3 font-medium">Aviso</th>
-                    <th scope="col" class="px-4 py-3 font-medium">Estado</th>
+                    <x-coluna-ordenavel campo="estado" rotulo="Estado" />
                     <th scope="col" class="px-4 py-3 font-medium">Ações</th>
                 </tr>
             </thead>

@@ -23,6 +23,7 @@ use App\Services\PastasOneDrive;
 use App\Support\Avisos;
 use App\Support\Exportacao;
 use App\Support\NumeroCnj;
+use App\Support\OrdenarLista;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -74,9 +75,16 @@ class MensagemController extends Controller
                 ->when(filled($filtros['ate'] ?? null), fn ($consulta) => $consulta->whereDate('data_email', '<=', $filtros['ate']))
                 ->when(mb_strlen($termoEmail) >= 2, fn ($consulta) => $consulta->where(fn ($q) => $q->where('assunto', 'like', $padraoEmail)->orWhere('corpo_texto', 'like', $padraoEmail)->orWhere('remetente', 'like', $padraoEmail)))
                 ->when($usuario->perfil !== Perfil::Administrador, fn ($consulta) => $consulta->where('usuario_id', $usuario->id))
-                ->with('processo:id,codigo_publico,numero_cnj')
-                ->orderByDesc('data_email')
-                ->orderByDesc('id');
+                ->with('processo:id,codigo_publico,numero_cnj');
+
+            $emails = OrdenarLista::aplicar($emails, $request, [
+                'data' => 'emails_sincronizados.data_email',
+                'de' => $pasta === 'enviados' ? 'emails_sincronizados.destinatarios' : 'emails_sincronizados.remetente',
+                'assunto' => 'emails_sincronizados.assunto',
+                'processo' => 'emails_sincronizados.processo_id',
+                'situacao' => 'emails_sincronizados.lido_em',
+                'arquivado' => 'emails_sincronizados.deleted_at',
+            ], 'data', 'desc');
 
             // Exportação só com cabeçalhos (data, remetente, destinatário, assunto): o corpo não sai do sistema. Fica na auditoria.
             if (($formato = Exportacao::formato($request)) !== null) {

@@ -168,13 +168,13 @@
             <table class="w-full min-w-[56rem] text-left text-base">
                 <thead class="text-base uppercase tracking-wide text-texto-secundario">
                     <tr>
-                        <th scope="col" class="px-4 py-3 font-medium">Tarefa</th>
-                        <th scope="col" class="px-4 py-3 font-medium">Status</th>
-                        <th scope="col" class="px-4 py-3 font-medium">Prioridade</th>
-                        <th scope="col" class="px-4 py-3 font-medium">Data</th>
+                        <x-coluna-ordenavel campo="tarefa" rotulo="Tarefa" />
+                        <x-coluna-ordenavel campo="status" rotulo="Status" />
+                        <x-coluna-ordenavel campo="prioridade" rotulo="Prioridade" />
+                        <x-coluna-ordenavel campo="data" rotulo="Data" />
                         <th scope="col" class="px-4 py-3 font-medium">Responsáveis</th>
-                        <th scope="col" class="px-4 py-3 font-medium">Processo ou caso</th>
-                        <th scope="col" class="px-4 py-3 font-medium">Lista</th>
+                        <x-coluna-ordenavel campo="processo" rotulo="Processo ou caso" />
+                        <x-coluna-ordenavel campo="lista" rotulo="Lista" />
                     </tr>
                 </thead>
                 <tbody>

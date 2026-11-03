@@ -2,10 +2,14 @@
 
 namespace App\Services;
 
+use App\Enums\EtapaProcesso;
 use App\Enums\EventoCaso;
 use App\Enums\GatilhoWorkflow;
+use App\Enums\NivelAcesso;
 use App\Enums\Polo;
 use App\Enums\SituacaoCaso;
+use App\Enums\SituacaoProcesso;
+use App\Enums\TipoProcesso;
 use App\Models\Atendimento;
 use App\Models\AtendimentoProposta;
 use App\Models\Caso;
@@ -90,6 +94,39 @@ class FluxoJuridico
             $caso->registrarNoHistorico(EventoCaso::Aberto, 'Caso aberto a partir do atendimento.', ['atendimento_id' => $atendimento->id]);
 
             return $caso;
+        });
+    }
+
+    /**
+     * Atendimento que vira processo na etapa Fazer. Processo extrajudicial, sem CNJ até o protocolo.
+     * A área é obrigatória em novo processo; o contato principal e os responsáveis do atendimento são copiados.
+     */
+    public function abrirProcessoDoAtendimento(Atendimento $atendimento): Processo
+    {
+        $cliente = $atendimento->contatoPrincipal() ?? $atendimento->contatos()->first();
+
+        if ($cliente === null) {
+            throw new LogicException('O atendimento não tem contato. Todo processo nasce de um contato.');
+        }
+
+        if ($atendimento->area_id === null) {
+            throw new LogicException('Defina a área do atendimento antes de transformá-lo em processo. A área é obrigatória em novo processo.');
+        }
+
+        return DB::transaction(function () use ($atendimento, $cliente): Processo {
+            $processo = Processo::create([
+                'tipo' => TipoProcesso::Extrajudicial,
+                'objeto' => $atendimento->descricao,
+                'area_id' => $atendimento->area_id,
+                'situacao' => SituacaoProcesso::Ativo,
+                'etapa' => EtapaProcesso::Fazer,
+                'nivel_acesso' => NivelAcesso::Publico,
+            ]);
+
+            $processo->vincularContato($cliente, $this->qualificacaoCliente(), principal: true);
+            $processo->responsaveis()->sync($atendimento->responsaveis()->pluck('users.id'));
+
+            return $processo;
         });
     }
 

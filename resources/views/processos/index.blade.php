@@ -1,6 +1,6 @@
 @php
     $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-base outline-none';
-    $colunasOrdenaveis = ['numero' => 'Número CNJ', 'acao' => 'Ação', 'area' => 'Área', 'tribunal' => 'Tribunal', 'tipo' => 'Tipo', 'situacao' => 'Situação'];
+    $colunasOrdenaveis = ['numero' => 'Número CNJ', 'acao' => 'Ação', 'area' => 'Área', 'tribunal' => 'Tribunal', 'tipo' => 'Tipo', 'situacao' => 'Situação', 'etapa' => 'Etapa'];
     $ordemAtual = $filtros['ordem'] ?? null;
     $direcaoAtual = $filtros['direcao'] ?? 'asc';
 @endphp
@@ -44,6 +44,8 @@
         <x-filtro-multiplo rotulo="Tipo" nome="tipo" :opcoes="['judicial' => 'Judicial', 'extrajudicial' => 'Extrajudicial']" :selecionadas="$filtros['tipo'] ?? []" />
 
         <x-filtro-multiplo rotulo="Situação" nome="situacao" :opcoes="collect($situacoes)->mapWithKeys(fn ($s) => [$s->value => $s->rotulo()])->all()" :selecionadas="$filtros['situacao'] ?? []" />
+
+        <x-filtro-multiplo rotulo="Etapa" nome="etapa" :opcoes="collect($etapas)->mapWithKeys(fn ($e) => [$e->value => $e->rotulo()])->all()" :selecionadas="$filtros['etapa'] ?? []" />
 
         <div>
             <label for="criado_por" class="mb-1 block text-base font-medium">Criado por</label>
@@ -114,6 +116,7 @@
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'tribunal', 'rotulo' => 'Tribunal'])
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'tipo', 'rotulo' => 'Tipo'])
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'situacao', 'rotulo' => 'Situação'])
+                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'etapa', 'rotulo' => 'Etapa'])
                     <th scope="col" class="px-3 py-3 font-medium">Responsáveis</th>
                     <th scope="col" class="px-3 py-3 font-medium">Restrições</th>
                 </tr>
@@ -143,6 +146,7 @@
                         <td class="px-3 py-3">{{ $processo->tribunal ?? '—' }}</td>
                         <td class="px-3 py-3">{{ $processo->tipo?->rotulo() ?? '—' }}</td>
                         <td class="px-3 py-3">{{ $processo->situacao->rotulo() }}</td>
+                        <td class="px-3 py-3">{{ $processo->etapa->rotulo() }}</td>
                         <td class="px-3 py-3">{{ $processo->responsaveis->pluck('name')->implode(', ') ?: '—' }}</td>
                         <td class="px-3 py-3">
                             <div class="flex flex-wrap gap-2">

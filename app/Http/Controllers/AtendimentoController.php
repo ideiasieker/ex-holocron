@@ -74,7 +74,9 @@ class AtendimentoController extends Controller
 
         $consulta = OrdenarLista::aplicar($consulta, $request, [
             'data' => 'atendimentos.realizado_em',
-            'modalidade' => 'atendimentos.modalidade',
+            'contato' => '(select contatos.nome from atendimento_contato inner join contatos on contatos.id = atendimento_contato.contato_id where atendimento_contato.atendimento_id = atendimentos.id order by atendimento_contato.principal desc, contatos.id limit 1)',
+            'assunto' => 'atendimentos.descricao',
+            'responsaveis' => '(select users.name from atendimento_usuario inner join users on users.id = atendimento_usuario.usuario_id where atendimento_usuario.atendimento_id = atendimentos.id order by users.name limit 1)',
             'situacao' => 'atendimentos.resultado',
         ], 'data', 'desc');
 

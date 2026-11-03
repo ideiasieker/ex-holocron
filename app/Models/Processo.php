@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EtapaProcesso;
 use App\Enums\FontePublicacao;
 use App\Enums\GatilhoWorkflow;
 use App\Enums\InstanciaProcesso;
@@ -73,6 +74,8 @@ class Processo extends Model
         'objeto',
         'valor_causa',
         'situacao',
+        'etapa',
+        'motivo_conclusao',
         'fase',
         'segredo_justica',
         'data_distribuicao',
@@ -91,6 +94,7 @@ class Processo extends Model
             'tipo' => TipoProcesso::class,
             'instancia' => InstanciaProcesso::class,
             'situacao' => SituacaoProcesso::class,
+            'etapa' => EtapaProcesso::class,
             'percentual_exito' => 'decimal:2',
             'valor_executado' => 'decimal:2',
             'mandado_pagamento_em' => 'date',

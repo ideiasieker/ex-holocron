@@ -8,6 +8,7 @@ use App\Models\Atendimento;
 use App\Models\AtendimentoDocumento;
 use App\Models\AtendimentoProposta;
 use App\Services\Atendimentos;
+use App\Services\FluxoJuridico;
 use App\Services\Tarefas;
 use App\Support\Dinheiro;
 use Illuminate\Http\RedirectResponse;
@@ -154,6 +155,22 @@ class AtendimentoFichaController extends Controller
         );
 
         return $this->voltar($atendimento, 'tarefas', 'Tarefa criada.');
+    }
+
+    /**
+     * Transforma o atendimento em processo na etapa Fazer.
+     */
+    public function criarProcesso(Atendimento $atendimento, FluxoJuridico $fluxo): RedirectResponse
+    {
+        Gate::authorize('processos.criar');
+
+        try {
+            $processo = $fluxo->abrirProcessoDoAtendimento($atendimento);
+        } catch (LogicException $erro) {
+            return back()->withErrors(['atendimento' => $erro->getMessage()]);
+        }
+
+        return redirect()->route('processos.show', $processo)->with('status', 'Processo criado na etapa Fazer.');
     }
 
     private function voltar(Atendimento $atendimento, string $aba, string $mensagem): RedirectResponse

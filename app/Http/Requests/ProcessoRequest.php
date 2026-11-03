@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\EtapaProcesso;
 use App\Enums\InstanciaProcesso;
 use App\Enums\NivelAcesso;
 use App\Enums\SituacaoProcesso;
@@ -61,7 +62,8 @@ class ProcessoRequest extends FormRequest
                 },
                 Rule::unique('processos', 'numero_cnj')->ignore($processo?->id),
             ],
-            'area_id' => ['required', Rule::exists('areas', 'id')->whereNull('deleted_at')],
+            // Novo cadastro exige área. Processos importados podem ficar sem área.
+            'area_id' => [$editando ? 'nullable' : 'required', Rule::exists('areas', 'id')->whereNull('deleted_at')],
             'tribunal' => ['nullable', 'string', 'max:30'],
             'orgao_julgador' => ['nullable', 'string', 'max:255'],
             'instancia' => ['nullable', Rule::enum(InstanciaProcesso::class)],
@@ -71,6 +73,8 @@ class ProcessoRequest extends FormRequest
             'objeto' => ['nullable', 'string', 'max:20000'],
             'valor_causa' => ['nullable', 'string', 'max:20'],
             'situacao' => [$editando ? 'required' : 'nullable', Rule::enum(SituacaoProcesso::class)],
+            'etapa' => ['nullable', Rule::enum(EtapaProcesso::class)],
+            'motivo_conclusao' => ['nullable', 'string', 'max:255', 'required_if:etapa,'.EtapaProcesso::Concluido->value],
             'fase' => ['nullable', 'string', 'max:40'],
             'segredo_justica' => ['boolean'],
             'data_distribuicao' => ['nullable', 'date'],
@@ -158,6 +162,14 @@ class ProcessoRequest extends FormRequest
 
         if (($dados['tipo'] ?? null) === TipoProcesso::Extrajudicial->value) {
             $dados['numero_cnj'] = null;
+        }
+
+        if (blank($dados['etapa'] ?? null)) {
+            unset($dados['etapa']);
+        }
+
+        if (($dados['etapa'] ?? null) !== EtapaProcesso::Concluido->value) {
+            $dados['motivo_conclusao'] = null;
         }
 
         if (blank($dados['situacao'] ?? null)) {
