@@ -129,8 +129,9 @@ class UsuariosDoAstrea
         $criados = 0;
 
         foreach ($novos as $dados) {
-            // Confere de novo no momento de gravar: a prévia pode estar desatualizada (reenvio do formulário, outro usuário criado antes).
-            if (User::query()->whereRaw('lower(email) = ?', [mb_strtolower($dados['email'])])->exists()) {
+            // Confere de novo no momento de gravar, inclusive usuários removidos (o e-mail continua reservado no banco).
+            // Quem foi removido pelo administrador não é recriado pela importação.
+            if (User::withTrashed()->whereRaw('lower(email) = ?', [mb_strtolower($dados['email'])])->exists()) {
                 continue;
             }
 

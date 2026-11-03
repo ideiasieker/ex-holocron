@@ -12,6 +12,18 @@ class UsuariosDoAstreaCriarTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_nao_recria_usuario_removido_com_o_mesmo_email(): void
+    {
+        User::factory()->semDoisFatores()->create(['email' => 'saiu@exemplo.com.br'])->excluir('Saiu do escritório');
+
+        $novos = [
+            'saiu@exemplo.com.br' => ['name' => 'Saiu', 'email' => 'saiu@exemplo.com.br', 'perfil' => Perfil::Advogado, 'ativo' => true],
+        ];
+
+        $this->assertSame(0, app(UsuariosDoAstrea::class)->criar($novos, 'Senha-forte-123!'));
+        $this->assertSame(1, User::withTrashed()->whereRaw('lower(email) = ?', ['saiu@exemplo.com.br'])->count());
+    }
+
     public function test_nao_tenta_criar_usuario_cujo_email_ja_existe(): void
     {
         User::factory()->semDoisFatores()->create(['email' => 'kathellen@exemplo.com.br']);
