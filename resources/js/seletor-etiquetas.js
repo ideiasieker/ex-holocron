@@ -2,8 +2,9 @@
  * Seletor de etiquetas: um botão abre a lista; clicar numa etiqueta aplica ou
  * retira. As escolhidas ficam como chips, cada um com um X para retirar, e há
  * a opção de retirar todas. Os valores vão para o formulário em campos ocultos.
+ * Com salvarAoAlterar, cada mudança envia o formulário na hora.
  */
-export default (opcoes, iniciais) => ({
+export default (opcoes, iniciais, salvarAoAlterar = false) => ({
     opcoes,
     selecionadas: [...iniciais],
     aberto: false,
@@ -20,13 +21,24 @@ export default (opcoes, iniciais) => ({
         }
 
         this.selecionadas.push(etiqueta);
+        this.salvar();
     },
 
     retirar(id) {
         this.selecionadas = this.selecionadas.filter((etiqueta) => etiqueta.id !== id);
+        this.salvar();
     },
 
     retirarTodas() {
         this.selecionadas = [];
+        this.salvar();
+    },
+
+    salvar() {
+        if (! salvarAoAlterar) {
+            return;
+        }
+
+        this.$nextTick(() => this.$el.closest('form')?.submit());
     },
 });

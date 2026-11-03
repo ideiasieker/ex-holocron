@@ -1,7 +1,9 @@
 {{-- Seletor de etiquetas: botão abre a lista; clicar numa etiqueta aplica ou retira. Novas etiquetas são criadas em Configurações. --}}
 {{-- $em: "processo", "evento"... Só mostra as etiquetas que podem ser usadas nesse tipo de registro. --}}
 {{-- formId: id do formulário, quando o seletor fica fora dele (ex.: no cabeçalho da página). --}}
-@props(['selecionadas' => [], 'em' => null, 'formId' => null])
+{{-- salvarAoAlterar: envia o formulário a cada etiqueta aplicada ou retirada. --}}
+{{-- compacto: sem título e com chips e botão menores (lista de processos). --}}
+@props(['selecionadas' => [], 'em' => null, 'formId' => null, 'salvarAoAlterar' => false, 'compacto' => false])
 
 @php
     $marcadas = array_map('intval', (array) old('etiquetas', $selecionadas));
@@ -15,17 +17,19 @@
     $iniciais = $opcoes->filter(fn (array $opcao): bool => in_array($opcao['id'], $marcadas, true))->values();
 @endphp
 
-<div class="mb-4" x-data="seletorEtiquetas(@js($opcoes), @js($iniciais))" @click.outside="aberto = false" @keydown.escape.window="aberto = false">
-    <p class="mb-1 block text-base font-medium">Etiquetas</p>
+<div @class(['mb-4' => ! $compacto]) x-data="seletorEtiquetas(@js($opcoes), @js($iniciais), @js((bool) $salvarAoAlterar))" @click.outside="aberto = false" @keydown.escape.window="aberto = false">
+    @unless ($compacto)
+        <p class="mb-1 block text-base font-medium">Etiquetas</p>
+    @endunless
 
     <div class="flex flex-wrap items-center gap-2">
-        <button type="button" @click="aberto = ! aberto" :aria-expanded="aberto" class="inline-flex items-center gap-2 rounded-pill bg-areia-clara px-4 py-2 text-base font-medium text-titulo hover:bg-acento-suave">
+        <button type="button" @click="aberto = ! aberto" :aria-expanded="aberto" @class(['inline-flex items-center gap-2 rounded-pill bg-areia-clara text-base font-medium text-titulo hover:bg-acento-suave', 'px-2 py-0.5' => $compacto, 'px-4 py-2' => ! $compacto])>
             <x-icone nome="etiqueta" pequeno />
-            Etiquetas
+            {{ $compacto ? 'Etiquetar' : 'Etiquetas' }}
         </button>
 
         <template x-for="etiqueta in selecionadas" :key="etiqueta.id">
-            <span class="inline-flex items-center gap-1 rounded-pill py-1 pl-3 pr-1 text-base font-medium" :style="`background-color: ${etiqueta.cor}; color: ${etiqueta.texto}`">
+            <span @class(['inline-flex items-center gap-1 rounded-pill text-base font-medium', 'py-0.5 pl-2 pr-0.5' => $compacto, 'py-1 pl-3 pr-1' => ! $compacto]) :style="`background-color: ${etiqueta.cor}; color: ${etiqueta.texto}`">
                 <span x-text="etiqueta.nome"></span>
                 <button type="button" @click="retirar(etiqueta.id)" class="rounded-pill p-0.5 hover:opacity-80" :aria-label="`Retirar a etiqueta ${etiqueta.nome}`" title="Retirar">
                     <x-icone nome="cancelar" pequeno />

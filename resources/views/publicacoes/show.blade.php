@@ -21,8 +21,7 @@
         @can('publicacoes.editar')
             <form method="POST" action="{{ route('publicacoes.etiquetas', $publicacao) }}" class="flex flex-wrap items-end gap-2">
                 @csrf
-                <x-etiquetas em="publicacao" :selecionadas="$publicacao->etiquetas->pluck('id')->all()" />
-                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Salvar etiquetas</button>
+                <x-etiquetas em="publicacao" :selecionadas="$publicacao->etiquetas->pluck('id')->all()" :salvar-ao-alterar="true" />
             </form>
         @endcan
         <a href="{{ route('publicacoes.index') }}" class="ml-auto rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar à lista</a>
