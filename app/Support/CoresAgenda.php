@@ -104,15 +104,32 @@ final class CoresAgenda
     public static function estiloDoItem(array $item): string
     {
         $estado = self::estadoDoItem($item);
+        $corDoTexto = self::corDoTextoDoItem($item);
 
         // Concluído ou cancelado: sem cor de prazo, só um tom neutro.
         if ($estado === null) {
-            return 'background-color: #F2F2EE; color: #595956;';
+            return 'background-color: #F2F2EE; color: '.($corDoTexto ?? '#595956').';';
         }
 
         $fundo = self::atuais()[$item['tipo']][$estado] ?? '#EFEEE3';
 
-        return 'background-color: '.$fundo.'; color: '.self::textoPara($fundo).';';
+        return 'background-color: '.$fundo.'; color: '.($corDoTexto ?? self::textoPara($fundo)).';';
+    }
+
+    /**
+     * Cor do texto pela situação: vermelho para atrasado, verde para o dia de hoje e azul para resolvido
+     * (concluído, encerrado ou cancelado). Nos demais casos, null: segue a fonte normal.
+     *
+     * @param  array{inicio: Carbon, status?: string}  $item
+     */
+    public static function corDoTextoDoItem(array $item): ?string
+    {
+        return match (self::estadoDoItem($item)) {
+            null => '#1D4ED8',
+            'atrasado' => '#B91C1C',
+            'hoje' => '#15803D',
+            default => null,
+        };
     }
 
     /**

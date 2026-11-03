@@ -84,7 +84,7 @@
                     </dd>
                 </div>
                 {!! $dado('Órgão', $audiencia->orgao) !!}
-                {!! $dado('Local', $audiencia->local) !!}
+                {!! \App\Support\MapaLocal::bloco('Local', $audiencia->local) !!}
                 {!! $dado('Responsáveis', $audiencia->responsaveis->pluck('name')->implode(', ')) !!}
                 {!! $dado('Observações', $audiencia->observacoes) !!}
                 @if ($audiencia->resultado)

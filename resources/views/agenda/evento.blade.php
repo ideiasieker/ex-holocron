@@ -56,7 +56,7 @@
         <x-etiquetas-chips :etiquetas="$evento->etiquetas" class="mb-4" />
         <dl class="grid gap-4 sm:grid-cols-3">
             {!! $dado('Quando', $quando) !!}
-            {!! $dado('Local', $evento->local) !!}
+            {!! \App\Support\MapaLocal::bloco('Local', $evento->local) !!}
             {!! $dado('Responsáveis', $evento->responsaveis->pluck('name')->implode(', ')) !!}
             <div>
                 <dt class="text-base text-texto-secundario">Vínculo</dt>

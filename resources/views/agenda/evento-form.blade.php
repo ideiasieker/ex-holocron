@@ -11,7 +11,11 @@
     $diaInteiro = (bool) old('dia_inteiro', $evento->dia_inteiro);
 @endphp
 
-<x-layouts.app :titulo="$editando ? 'Editar evento' : 'Novo evento'">
+<x-layouts.app :titulo="$editando ? 'Editar evento' : 'Adicionar Evento'">
+    <x-slot:acoes>
+        <x-etiquetas em="evento" form-id="form-evento" :selecionadas="$evento->exists ? $evento->etiquetas->pluck('id')->all() : []" />
+    </x-slot:acoes>
+
     @if ($errors->any())
         <div class="mb-6 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">
             <ul class="list-inside list-disc">
@@ -22,7 +26,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ $editando ? route('eventos.update', $evento) : route('eventos.store') }}"
+    <form id="form-evento" method="POST" action="{{ $editando ? route('eventos.update', $evento) : route('eventos.store') }}"
         x-data="{ vinculo: @js($vinculoTipo), diaInteiro: @js($diaInteiro) }" class="space-y-6">
         @csrf
         @if ($editando)
@@ -97,10 +101,6 @@
                 </div>
             </section>
         </div>
-
-        <section class="rounded-card bg-superficie p-6 shadow-suave">
-            <x-etiquetas em="evento" :selecionadas="$evento->exists ? $evento->etiquetas->pluck('id')->all() : []" />
-        </section>
 
         <div class="flex flex-wrap items-center gap-3">
             <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">{{ $editando ? 'Salvar' : 'Agendar' }}</button>

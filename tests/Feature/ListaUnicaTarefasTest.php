@@ -33,6 +33,17 @@ class ListaUnicaTarefasTest extends TestCase
         $this->assertSame(1, ListaTarefa::withTrashed()->count());
     }
 
+    public function test_formulario_de_tarefa_tem_o_titulo_adicionar_tarefa_e_o_seletor_de_etiquetas(): void
+    {
+        $advogado = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
+
+        $this->actingAs($advogado)->get(route('tarefas.create'))
+            ->assertOk()
+            ->assertSee('Adicionar Tarefa')
+            ->assertSee('id="form-tarefa"', false)
+            ->assertSee('form="form-tarefa"', false);
+    }
+
     public function test_formulario_nao_oferece_criar_lista(): void
     {
         $advogado = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\AcaoAuditoria;
 use App\Jobs\GravarLogAuditoria;
+use App\Support\Importacao;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 
@@ -27,7 +28,7 @@ class Auditoria
         ?int $usuarioId = null,
         ?string $emailInformado = null,
     ): void {
-        GravarLogAuditoria::dispatch([
+        $dados = [
             'ambiente' => (string) config('app.env'),
             'usuario_id' => $usuarioId ?? Auth::id(),
             'email_informado' => $emailInformado,
@@ -39,7 +40,17 @@ class Auditoria
             'dados_depois' => $dadosDepois,
             'ip' => request()?->ip(),
             'criado_em' => now()->toDateTimeString(),
-        ])->afterCommit();
+        ];
+
+        // Durante a importação do Astrea, a auditoria é gravada na hora: milhares de jobs na fila
+        // atrasariam a própria importação.
+        if (Importacao::emCurso()) {
+            GravarLogAuditoria::dispatchSync($dados);
+
+            return;
+        }
+
+        GravarLogAuditoria::dispatch($dados)->afterCommit();
     }
 
     /**

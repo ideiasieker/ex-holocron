@@ -7,6 +7,7 @@ use App\Enums\Perfil;
 use App\Models\User;
 use App\Services\Auditoria;
 use App\Services\FichaDoUsuario;
+use App\Services\RemocaoUsuario;
 use App\Support\Exportacao;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -132,6 +133,27 @@ class UsuarioController extends Controller
         }
 
         return redirect()->route('usuarios.index')->with('status', "{$usuario->name} atualizado.".($senha !== null ? ' Senha definida.' : ''));
+    }
+
+    /**
+     * Remove o usuário. O que estiver ligado à conta dele vai para o advogado principal.
+     */
+    public function destroy(Request $request, User $usuario): RedirectResponse
+    {
+        $dados = $request->validate(['motivo' => ['required', 'string', 'max:255']], ['motivo.required' => 'Informe o motivo da remoção.']);
+
+        try {
+            $resultado = app(RemocaoUsuario::class)->remover($usuario, $request->user(), $dados['motivo']);
+        } catch (\LogicException $erro) {
+            return back()->withErrors(['usuario' => $erro->getMessage()]);
+        }
+
+        $mensagem = "{$usuario->name} removido.";
+        if ($resultado['transferidos'] > 0) {
+            $mensagem .= " {$resultado['transferidos']} vínculo(s) transferido(s) para o advogado principal.";
+        }
+
+        return redirect()->route('usuarios.index')->with('status', $mensagem);
     }
 
     /**

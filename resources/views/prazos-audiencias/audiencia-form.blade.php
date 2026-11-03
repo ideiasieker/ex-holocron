@@ -5,7 +5,10 @@
     $escolhidos = array_map('intval', (array) old('responsaveis', [auth()->id()]));
 @endphp
 
-<x-layouts.app titulo="Nova audiência">
+<x-layouts.app titulo="Nova Audiência">
+    <x-slot:acoes>
+        <x-etiquetas em="audiencia" form-id="form-audiencia" />
+    </x-slot:acoes>
     @if ($errors->any())
         <div class="mb-6 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">
             <ul class="list-inside list-disc">
@@ -16,7 +19,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('audiencias.store') }}" x-data="{ vinculo: @js($tipoVinculo), repetir: @js((int) old('ocorrencias', 1) > 1) }" class="space-y-6">
+    <form id="form-audiencia" method="POST" action="{{ route('audiencias.store') }}" x-data="{ vinculo: @js($tipoVinculo), repetir: @js((int) old('ocorrencias', 1) > 1) }" class="space-y-6">
         @csrf
         <div class="grid gap-6 lg:grid-cols-2">
             <section class="rounded-card bg-superficie p-6 shadow-suave">
@@ -104,7 +107,6 @@
             </div>
         </section>
 
-        <x-etiquetas em="audiencia" />
 
         <div class="flex flex-wrap items-center gap-3">
             <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Cadastrar audiência</button>

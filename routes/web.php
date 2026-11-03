@@ -321,6 +321,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
         Route::get('/usuarios/{usuario}/editar', [UsuarioController::class, 'edit'])->name('usuarios.edit');
         Route::put('/usuarios/{usuario}', [UsuarioController::class, 'update'])->name('usuarios.update');
+        Route::delete('/usuarios/{usuario}', [UsuarioController::class, 'destroy'])->name('usuarios.destroy');
         Route::get('/usuarios/{usuario}/pastas', [UsuarioPastasController::class, 'index'])->name('usuarios.pastas');
         Route::post('/usuarios/{usuario}/pastas', [UsuarioPastasController::class, 'store'])->name('usuarios.pastas.liberar');
         Route::delete('/usuarios/{usuario}/pastas/{pastaLiberada}', [UsuarioPastasController::class, 'destroy'])->name('usuarios.pastas.revogar');
@@ -388,6 +389,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/{revisao}/aprovar', 'aprovar')->whereNumber('revisao')->name('aprovar');
             Route::post('/{revisao}/revisar', 'revisar')->whereNumber('revisao')->name('revisar');
             Route::get('/banco/exportar', 'exportarBanco')->name('banco.exportar');
+            Route::get('/sistema/exportar', 'exportarCompleto')->name('sistema.exportar');
             Route::post('/banco/limpar', 'limparBanco')->name('banco.limpar');
             Route::post('/astrea/importar', 'importarAstrea')->name('astrea.importar');
         });

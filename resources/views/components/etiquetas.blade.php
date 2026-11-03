@@ -1,6 +1,7 @@
 {{-- Seletor de etiquetas: botão abre a lista; clicar numa etiqueta aplica ou retira. Novas etiquetas são criadas em Configurações. --}}
 {{-- $em: "processo", "evento"... Só mostra as etiquetas que podem ser usadas nesse tipo de registro. --}}
-@props(['selecionadas' => [], 'em' => null])
+{{-- formId: id do formulário, quando o seletor fica fora dele (ex.: no cabeçalho da página). --}}
+@props(['selecionadas' => [], 'em' => null, 'formId' => null])
 
 @php
     $marcadas = array_map('intval', (array) old('etiquetas', $selecionadas));
@@ -33,7 +34,7 @@
         </template>
 
         <template x-for="etiqueta in selecionadas" :key="'campo-' + etiqueta.id">
-            <input type="hidden" name="etiquetas[]" :value="etiqueta.id">
+            <input type="hidden" name="etiquetas[]" :value="etiqueta.id" @if ($formId) form="{{ $formId }}" @endif>
         </template>
     </div>
 

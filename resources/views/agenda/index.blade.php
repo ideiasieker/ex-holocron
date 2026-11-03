@@ -316,12 +316,12 @@
                 </thead>
                 <tbody>
                     @forelse ($itens->sortBy(fn (array $item) => $item['inicio']->timestamp)->values() as $item)
-                        <tr class="border-t border-borda hover:bg-areia-clara">
+                        <tr class="cursor-pointer border-t border-borda hover:bg-areia-clara" data-href="{{ $item['url'] }}" onclick="if (! event.target.closest('a')) { window.location.href = this.dataset.href; }">
                             <td class="px-4 py-2 tabular-nums">{{ $item['inicio']->format('d/m/Y') }}</td>
                             <td class="px-4 py-2 tabular-nums">{{ $item['dia_inteiro'] ? 'Dia inteiro' : $item['inicio']->format('H:i') }}</td>
                             <td class="px-4 py-2">{{ \App\Services\Agenda::TIPOS[$item['tipo']] ?? $item['tipo'] }}</td>
                             <td class="px-4 py-2">
-                                <a href="{{ $item['url'] }}" class="font-medium text-acento-forte hover:underline @if ($item['cancelado'] ?? false) line-through @endif">{{ $item['titulo'] }}</a>
+                                <a href="{{ $item['url'] }}" style="color: {{ \App\Support\CoresAgenda::corDoTextoDoItem($item) ?? '#595956' }}" class="font-medium hover:underline @if (($item['status'] ?? 'aberto') !== 'aberto' || ($item['cancelado'] ?? false)) line-through @endif">{{ $item['titulo'] }}</a>
                             </td>
                             <td class="px-4 py-2 text-texto-secundario">{{ $item['detalhe'] ?? '—' }}</td>
                             <td class="px-4 py-2">

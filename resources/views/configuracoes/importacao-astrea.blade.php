@@ -92,7 +92,12 @@
         <section class="rounded-card bg-superficie p-5 shadow-suave">
             <h2 class="mb-1 text-base font-semibold text-titulo">Exportar banco do Holocron</h2>
             <p class="mb-4 text-base text-texto-secundario">Baixa um zip com todas as tabelas (um arquivo .jsonl por tabela) e um manifesto com as contagens. Contém dados de clientes: guarde no seu computador.</p>
-            <a href="{{ route('configuracoes.importacao-astrea.banco.exportar') }}" class="inline-block rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Exportar banco</a>
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('configuracoes.importacao-astrea.banco.exportar') }}" class="inline-block rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Exportar banco</a>
+            </div>
+            <h3 class="mb-1 mt-6 text-base font-semibold text-titulo">Exportação completa do sistema</h3>
+            <p class="mb-4 text-base text-texto-secundario">Zip com o banco, o código, os arquivos do armazenamento e o .env, para instalar em outro servidor ou testar localmente. Contém dados de clientes e senhas: guarde no seu computador e não envie por canais abertos.</p>
+            <a href="{{ route('configuracoes.importacao-astrea.sistema.exportar') }}" class="inline-block rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Exportar sistema completo</a>
         </section>
 
         <section class="rounded-card bg-superficie p-5 shadow-suave">

@@ -11,7 +11,10 @@
     ];
 @endphp
 
-<x-layouts.app :titulo="$editando ? 'Editar tarefa' : 'Nova tarefa'">
+<x-layouts.app :titulo="$editando ? 'Editar tarefa' : 'Adicionar Tarefa'">
+    <x-slot:acoes>
+        <x-etiquetas em="tarefa" form-id="form-tarefa" :selecionadas="$tarefa->exists ? $tarefa->etiquetas->pluck('id')->all() : []" />
+    </x-slot:acoes>
     @if ($errors->any())
         <div class="mb-6 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">
             <p class="font-medium">Confira os campos:</p>
@@ -29,7 +32,7 @@
         </p>
     @endif
 
-    <form
+    <form id="form-tarefa"
         method="POST"
         action="{{ $editando ? route('tarefas.update', $tarefa) : route('tarefas.store') }}"
         x-data="{ vinculo: @js($vinculoTipo) }"
@@ -103,10 +106,6 @@
                 </div>
             </section>
         </div>
-
-        <section class="rounded-card bg-superficie p-6 shadow-suave">
-            <x-etiquetas em="tarefa" :selecionadas="$tarefa->exists ? $tarefa->etiquetas->pluck('id')->all() : []" />
-        </section>
 
         <div class="flex flex-wrap items-center gap-3">
             <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">{{ $editando ? 'Salvar' : 'Criar tarefa' }}</button>

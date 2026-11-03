@@ -193,8 +193,16 @@
             @endunless
 
             <main class="px-6 pb-10">
+                {{-- Cabeçalho: título e, opcionalmente, ações ao lado (slot "acoes"). --}}
                 @unless ($embed || request()->routeIs('inicio'))
-                    <h1 class="mb-6 text-2xl font-semibold text-titulo">{{ $titulo }}</h1>
+                    <div class="mb-6 flex flex-wrap items-start justify-between gap-3">
+                        <h1 class="text-2xl font-semibold text-titulo">{{ $titulo }}</h1>
+                        @isset($acoes)
+                            <div class="flex flex-wrap items-center gap-2">{{ $acoes }}</div>
+                        @endisset
+                    </div>
+                @elseif (isset($acoes))
+                    <div class="mb-6 flex flex-wrap justify-end gap-2">{{ $acoes }}</div>
                 @endunless
 
                 @if (session('status'))

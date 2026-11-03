@@ -11,6 +11,7 @@ use App\Services\AreasHolocron;
 use App\Services\Auditoria;
 use App\Services\BancoHolocron;
 use App\Services\EstadoImportacaoAstrea;
+use App\Services\ExportacaoCompletaSistema;
 use App\Services\UsuariosDoAstrea;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -128,6 +129,20 @@ class ImportacaoAstreaController extends Controller
         $caminho = $banco->exportar();
 
         app(Auditoria::class)->registrar(acao: AcaoAuditoria::Exportar, entidade: 'banco_holocron', dadosDepois: ['arquivo' => basename($caminho)]);
+
+        return response()->download($caminho, basename($caminho))->deleteFileAfterSend();
+    }
+
+    /**
+     * Exportação completa: banco, código, arquivos do armazenamento e .env, para instalar em outro lugar.
+     * O arquivo contém dados de clientes e senhas: só administradores, e é apagado do servidor após o download.
+     */
+    public function exportarCompleto(Request $request, BancoHolocron $banco): BinaryFileResponse
+    {
+        $this->exigirAdministrador($request);
+        $caminho = app(ExportacaoCompletaSistema::class)->gerar($banco);
+
+        app(Auditoria::class)->registrar(acao: AcaoAuditoria::Exportar, entidade: 'sistema_completo', dadosDepois: ['arquivo' => basename($caminho)]);
 
         return response()->download($caminho, basename($caminho))->deleteFileAfterSend();
     }

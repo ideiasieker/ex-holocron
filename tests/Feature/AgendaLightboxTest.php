@@ -82,6 +82,17 @@ class AgendaLightboxTest extends TestCase
             ->assertSee('<option value="'.$usuario->id.'"', false);
     }
 
+    public function test_formulario_de_evento_tem_o_titulo_adicionar_evento_e_o_seletor_de_etiquetas_no_cabecalho(): void
+    {
+        $usuario = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
+
+        $this->actingAs($usuario)->get(route('eventos.create'))
+            ->assertOk()
+            ->assertSee('Adicionar Evento')
+            ->assertSee('id="form-evento"', false)
+            ->assertSee('form="form-evento"', false);
+    }
+
     public function test_agenda_abre_em_lista_no_ano_vigente_por_padrao(): void
     {
         $usuario = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
