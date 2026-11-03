@@ -12,6 +12,7 @@ use App\Enums\TipoAcaoWorkflow;
 use App\Enums\TipoDiaSemExpediente;
 use App\Http\Controllers\Controller;
 use App\Models\Equipe;
+use App\Models\EscritorioDados;
 use App\Models\Feriado;
 use App\Models\PermissaoPerfil;
 use App\Models\PreferenciaVisual;
@@ -19,6 +20,7 @@ use App\Models\User;
 use App\Models\WorkflowRegra;
 use App\Services\FluxosDeTarefas;
 use App\Services\Permissoes;
+use App\Support\CoresAgenda;
 use App\Support\PainelInicial;
 use App\Support\TemaVisual;
 use Illuminate\Http\RedirectResponse;
@@ -206,6 +208,10 @@ class SistemaController extends Controller
             'temas' => TemaVisual::TEMAS,
             'temaAtivo' => TemaVisual::temaDoUsuario($usuario),
             'painel' => PainelInicial::ordem($usuario),
+            'coresAgenda' => CoresAgenda::atuais(),
+            'podeGerirAgenda' => CoresAgenda::podeGerir($usuario),
+            'tiposAgenda' => CoresAgenda::TIPOS,
+            'estadosAgenda' => CoresAgenda::ESTADOS,
         ]);
     }
 
@@ -259,9 +265,56 @@ class SistemaController extends Controller
             'visivel' => (bool) ($bloco['visivel'] ?? false),
         ])->values()->all();
 
-        PreferenciaVisual::query()->updateOrCreate(['user_id' => $request->user()->id], ['painel' => ['blocos' => $blocos]]);
+        // Mantém as outras chaves do painel (ex.: cores da agenda).
+        $preferencia = PreferenciaVisual::query()->firstOrNew(['user_id' => $request->user()->id]);
+        $preferencia->painel = [...($preferencia->painel ?? []), 'blocos' => $blocos];
+        $preferencia->save();
 
         return redirect()->route('configuracoes.aparencia')->with('status', 'Tela inicial salva.');
+    }
+
+    /**
+     * Cores da agenda do usuário: tipo (evento, audiência, prazo, tarefa) por estado (atrasado, dia da execução, futuro).
+     */
+    public function salvarCoresAgenda(Request $request): RedirectResponse
+    {
+        abort_unless(CoresAgenda::podeGerir($request->user()), 403);
+
+        $dados = $request->validate([
+            'agenda' => ['required', 'array'],
+            'agenda.*' => ['required', 'array'],
+            'agenda.*.*' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+        ], ['agenda.*.*.regex' => 'Escolha uma cor válida.']);
+
+        $cores = collect($dados['agenda'])
+            ->only(array_keys(CoresAgenda::TIPOS))
+            ->map(fn (array $estados): array => collect($estados)
+                ->only(array_keys(CoresAgenda::ESTADOS))
+                ->map(fn (string $cor): string => strtoupper($cor))
+                ->all())
+            ->all();
+
+        $escritorio = EscritorioDados::atual();
+        $escritorio->cores_agenda = $cores;
+        $escritorio->save();
+        CoresAgenda::esquecer();
+
+        return redirect()->route('configuracoes.aparencia')->with('status', 'Cores da agenda salvas para todo o escritório.');
+    }
+
+    /**
+     * Volta as cores da agenda do escritório aos padrões.
+     */
+    public function restaurarCoresAgenda(Request $request): RedirectResponse
+    {
+        abort_unless(CoresAgenda::podeGerir($request->user()), 403);
+
+        $escritorio = EscritorioDados::atual();
+        $escritorio->cores_agenda = null;
+        $escritorio->save();
+        CoresAgenda::esquecer();
+
+        return redirect()->route('configuracoes.aparencia')->with('status', 'Cores da agenda voltaram ao padrão.');
     }
 
     /**

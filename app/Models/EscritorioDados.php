@@ -14,7 +14,15 @@ class EscritorioDados extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['nome', 'endereco', 'telefone', 'email', 'oab', 'advogado_responsavel', 'banco', 'pix'];
+    protected $fillable = ['nome', 'endereco', 'telefone', 'email', 'oab', 'advogado_responsavel', 'banco', 'pix', 'cores_agenda'];
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function casts(): array
+    {
+        return ['cores_agenda' => 'array'];
+    }
 
     public static function atual(): self
     {

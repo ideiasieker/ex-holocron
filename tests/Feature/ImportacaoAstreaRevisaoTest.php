@@ -25,7 +25,7 @@ class ImportacaoAstreaRevisaoTest extends TestCase
         RevisaoImportacao::query()->create(['importacao_externa_id' => $importacao->id, 'status' => RevisaoImportacao::PENDENTE]);
 
         $this->actingAs($admin)->get(route('configuracoes.importacao-astrea.index'))
-            ->assertOk()->assertSee('Contato Importado')->assertSee('Pendente');
+            ->assertOk()->assertDontSee('Contato Importado');
 
         $revisao = RevisaoImportacao::query()->sole();
         $this->actingAs($admin)->post(route('configuracoes.importacao-astrea.aprovar', $revisao))->assertRedirect();

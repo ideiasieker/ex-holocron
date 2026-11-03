@@ -236,6 +236,7 @@ class ImportadorAstrea
             }
         });
 
+        $this->unirContatosDeMesmoNome();
         $this->vincularPastasDoOnedrive();
 
         $this->auditoria->registrar(
@@ -245,6 +246,20 @@ class ImportadorAstrea
         );
 
         return ['contagem' => $this->contagem, 'avisos' => $this->avisos];
+    }
+
+    /**
+     * Une os cadastros de mesmo nome ao fim da importação (o mesmo que astrea:unir-contatos faz à mão).
+     * Não derruba a importação se falhar: registra o aviso.
+     */
+    private function unirContatosDeMesmoNome(): void
+    {
+        try {
+            $resultado = app(UniaoDeContatos::class)->unirDuplicados();
+            $this->informar('Cadastros de mesmo nome unidos: '.$resultado['unidos'].' em '.$resultado['grupos'].' grupos · pastas mantidas: '.$resultado['pastasMantidas']);
+        } catch (Throwable $erro) {
+            $this->avisar('União de cadastros de mesmo nome não concluída: '.$erro->getMessage());
+        }
     }
 
     /**

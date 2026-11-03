@@ -10,7 +10,6 @@
             @if ($apenasClientes)
                 Contatos vinculados como cliente a um caso ou processo.
             @else
-                Toda pessoa ou empresa com relacionamento com o escritório. O contato vira Cliente ao ser vinculado como cliente a um caso ou processo.
             @endif
         </p>
 

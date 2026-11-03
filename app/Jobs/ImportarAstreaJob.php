@@ -46,6 +46,8 @@ class ImportarAstreaJob implements ShouldQueue
                 'concluido_em' => now()->toIso8601String(),
                 'contagem' => $resultado['contagem'],
                 'avisos' => count($resultado['avisos']),
+                // Textos dos avisos, para conferir na tela (limitados para não crescer sem fim).
+                'lista_avisos' => array_slice(array_map('strval', $resultado['avisos']), 0, 1000),
             ]);
         } catch (Throwable $erro) {
             // Mensagem genérica: o erro pode trazer dados de processos.
