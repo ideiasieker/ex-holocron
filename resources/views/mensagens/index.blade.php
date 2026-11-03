@@ -1,9 +1,12 @@
 <x-layouts.app titulo="Mensagens">
     <div class="mb-4 flex justify-end"><x-exportar /></div>
     <div class="mb-4 flex flex-wrap items-center gap-2 text-base">
-        @foreach (['internas' => 'Mensagens internas', 'email' => 'E-mail'] as $chave => $rotulo)
-            <a href="{{ route('mensagens.index', ['aba' => $chave]) }}" @class(['rounded-pill px-4 py-2', 'bg-acento font-medium text-titulo' => $aba === $chave, 'bg-superficie hover:bg-acento-suave' => $aba !== $chave])>{{ $rotulo }}</a>
-        @endforeach
+        {{-- No widget flutuante só aparecem as mensagens internas: as abas ficam de fora. --}}
+        @unless (request()->boolean('embed'))
+            @foreach (['internas' => 'Mensagens internas', 'email' => 'E-mail'] as $chave => $rotulo)
+                <a href="{{ route('mensagens.index', ['aba' => $chave]) }}" @class(['rounded-pill px-4 py-2', 'bg-acento font-medium text-titulo' => $aba === $chave, 'bg-superficie hover:bg-acento-suave' => $aba !== $chave])>{{ $rotulo }}</a>
+            @endforeach
+        @endunless
         <a href="{{ route('mensagens.create') }}" class="ml-auto rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">+ Nova mensagem</a>
     </div>
 

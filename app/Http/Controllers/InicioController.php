@@ -3,11 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Enums\SituacaoPublicacao;
+use App\Enums\SituacaoRateio;
 use App\Enums\SituacaoTarefa;
+use App\Enums\TipoBeneficiario;
+use App\Models\CategoriaLancamento;
+use App\Models\LancamentoRateio;
 use App\Models\Publicacao;
 use App\Models\Tarefa;
+use App\Models\User;
 use App\Services\Agenda;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
@@ -30,6 +36,15 @@ class InicioController extends Controller
 
         $prazosEAudiencias = $proximos->whereIn('tipo', ['prazo', 'audiencia']);
 
+        $honorarios = $this->honorariosAReceber($usuario);
+
+        $kpisHonorarios = $honorarios['relacionado'] ? [[
+            'rotulo' => 'A receber (honorários)',
+            'valor' => 'R$ '.number_format($honorarios['total'], 2, ',', '.'),
+            'subtitulo' => 'não pagos ou sem baixa',
+            'url' => Gate::allows('financeiro.acessar') ? route('financeiro.honorarios') : null,
+        ]] : [];
+
         return view('inicio', [
             'kpis' => [
                 [
@@ -51,10 +66,36 @@ class InicioController extends Controller
                     'alerta' => $atrasados->count() > 0,
                     'url' => route('prazos-audiencias.index'),
                 ],
+                ...$kpisHonorarios,
             ],
             'tarefasAbertas' => (clone $tarefasAbertas)->orderBy('data')->limit(10)->get(['id', 'codigo_publico', 'descricao', 'data', 'situacao']),
             'agenda' => $proximos->take(10),
             'notificacoes' => $usuario->notifications()->limit(8)->get(),
         ]);
+    }
+
+    /**
+     * Honorários do usuário que ainda não foram pagos ou dados como baixa (previsto, retido ou liberado).
+     * Pagamentos de salário ficam de fora. "relacionado" indica se há algum honorário dele, pago ou não.
+     *
+     * @return array{total: float, relacionado: bool}
+     */
+    private function honorariosAReceber(User $usuario): array
+    {
+        $honorarios = LancamentoRateio::query()
+            ->where('beneficiario_tipo', TipoBeneficiario::Usuario)
+            ->where('beneficiario_id', $usuario->id)
+            ->whereHas('lancamento', fn ($consulta) => $consulta
+                ->where('honorario', true)
+                ->where(fn ($categoria) => $categoria
+                    ->whereNull('categoria')
+                    ->orWhereNotIn('categoria', CategoriaLancamento::query()->where('eh_salario', true)->pluck('nome'))));
+
+        return [
+            'total' => (float) (clone $honorarios)
+                ->whereIn('situacao', [SituacaoRateio::Previsto, SituacaoRateio::Retido, SituacaoRateio::Liberado])
+                ->sum('valor_aplicado'),
+            'relacionado' => $honorarios->exists(),
+        ];
     }
 }

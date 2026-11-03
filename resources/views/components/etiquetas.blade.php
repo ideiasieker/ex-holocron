@@ -58,6 +58,14 @@
                     <button type="button" @click="retirarTodas()" x-show="selecionadas.length > 0" class="text-acento-forte hover:underline">Retirar todas</button>
                 </div>
             @endif
+
+            @can('configuracoes.editar')
+                <div class="mt-2 border-t border-borda px-3 pt-2 text-base">
+                    <a href="{{ route('configuracoes.listas.index', 'etiquetas') }}" class="inline-flex items-center gap-2 text-acento-forte hover:underline">
+                        <x-icone nome="engrenagem" pequeno /> Gerenciar etiquetas
+                    </a>
+                </div>
+            @endcan
         </div>
     </div>
 

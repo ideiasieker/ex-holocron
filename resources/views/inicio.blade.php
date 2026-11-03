@@ -1,15 +1,28 @@
 <x-layouts.app titulo="Área de Trabalho">
     {{-- KPIs clicáveis: cada cartão abre o módulo correspondente. --}}
-    <div class="mb-6 grid gap-4 md:grid-cols-3">
+    {{-- Espaço no topo e nas bordas para o contorno dos cartões (ring) não ser cortado. --}}
+    <div class="mb-6 grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] gap-4 px-1 pt-3">
         @foreach ($kpis as $kpi)
-            <a href="{{ $kpi['url'] }}" @class([
-                'block rounded-card bg-superficie p-5 shadow-suave transition hover:ring-1 hover:ring-acento',
-                'ring-1 ring-red-300' => $kpi['alerta'] ?? false,
-            ])>
-                <p class="text-base font-medium uppercase tracking-wide text-texto-secundario">{{ $kpi['rotulo'] }}</p>
-                <p @class(['mt-2 text-3xl font-semibold tabular-nums', 'text-red-700' => $kpi['alerta'] ?? false, 'text-titulo' => ! ($kpi['alerta'] ?? false)])>{{ $kpi['valor'] }}</p>
-                <p @class(['mt-1 text-base', 'text-red-700' => $kpi['alerta'] ?? false, 'text-texto-secundario' => ! ($kpi['alerta'] ?? false)])>{{ $kpi['subtitulo'] }}</p>
-            </a>
+            @php
+                $classes = [
+                    'block rounded-card bg-superficie p-5 shadow-suave transition',
+                    'hover:ring-1 hover:ring-acento' => $kpi['url'] !== null,
+                    'ring-1 ring-red-300' => $kpi['alerta'] ?? false,
+                ];
+            @endphp
+            @if ($kpi['url'] !== null)
+                <a href="{{ $kpi['url'] }}" @class($classes)>
+                    <p class="text-base font-medium uppercase tracking-wide text-texto-secundario">{{ $kpi['rotulo'] }}</p>
+                    <p @class(['mt-2 text-3xl font-semibold tabular-nums', 'text-red-700' => $kpi['alerta'] ?? false, 'text-titulo' => ! ($kpi['alerta'] ?? false)])>{{ $kpi['valor'] }}</p>
+                    <p @class(['mt-1 text-base', 'text-red-700' => $kpi['alerta'] ?? false, 'text-texto-secundario' => ! ($kpi['alerta'] ?? false)])>{{ $kpi['subtitulo'] }}</p>
+                </a>
+            @else
+                <div @class($classes)>
+                    <p class="text-base font-medium uppercase tracking-wide text-texto-secundario">{{ $kpi['rotulo'] }}</p>
+                    <p class="mt-2 text-3xl font-semibold tabular-nums text-titulo">{{ $kpi['valor'] }}</p>
+                    <p class="mt-1 text-base text-texto-secundario">{{ $kpi['subtitulo'] }}</p>
+                </div>
+            @endif
         @endforeach
     </div>
 

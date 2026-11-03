@@ -42,7 +42,8 @@ class AgendaController extends Controller
         ]);
 
         $usuario = $request->user();
-        $modo = ($filtros['modo'] ?? 'semana') === 'periodo' ? 'lista' : ($filtros['modo'] ?? 'semana');
+        // Padrão: lista do ano vigente (1º de janeiro a 31 de dezembro).
+        $modo = ($filtros['modo'] ?? 'lista') === 'periodo' ? 'lista' : ($filtros['modo'] ?? 'lista');
         $data = Carbon::parse($filtros['data'] ?? today())->startOfDay();
         $tipos = $filtros['tipos'] ?? array_keys(Agenda::TIPOS);
         // Padrão: todos os status marcados. "Todos" (valor vazio) em De quem não volta para o usuário.

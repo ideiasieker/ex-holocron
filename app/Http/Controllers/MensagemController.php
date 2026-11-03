@@ -46,7 +46,8 @@ class MensagemController extends Controller
         $usuario = $request->user();
         // Mensagens internas numa página só (recebidas e enviadas juntas). Links antigos continuam válidos.
         $abaPedida = (string) $request->query('aba', 'internas');
-        $aba = $abaPedida === 'email' ? 'email' : 'internas';
+        // O widget flutuante (embed) mostra só as mensagens internas.
+        $aba = $abaPedida === 'email' && ! $request->boolean('embed') ? 'email' : 'internas';
 
         // E-mail: cada um vê os próprios aliases; o administrador vê todos (D26, D28).
         if ($aba === 'email') {

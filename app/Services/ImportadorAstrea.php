@@ -236,6 +236,8 @@ class ImportadorAstrea
             }
         });
 
+        $this->vincularPastasDoOnedrive();
+
         $this->auditoria->registrar(
             acao: AcaoAuditoria::Criar,
             entidade: 'importacao_astrea',
@@ -243,6 +245,31 @@ class ImportadorAstrea
         );
 
         return ['contagem' => $this->contagem, 'avisos' => $this->avisos];
+    }
+
+    /**
+     * Liga a pasta de cada cliente no OneDrive ao fim da importação, sem depender de comando manual.
+     * Sem OneDrive conectado, só registra o aviso: a importação não falha por isso.
+     */
+    private function vincularPastasDoOnedrive(): void
+    {
+        try {
+            $resultado = app(VinculoPastasAstrea::class)->vincular();
+
+            if ($resultado === null) {
+                $this->avisar('Pastas do OneDrive não ligadas: o OneDrive não está conectado neste ambiente.');
+
+                return;
+            }
+
+            $this->informar('Pastas do OneDrive ligadas: '.$resultado['ligados'].' · já ligadas: '.$resultado['jaLigados'].' · sem pasta: '.count($resultado['semPasta']));
+
+            if ($resultado['semNomeCorrespondente'] !== []) {
+                $this->avisar('Pasta sem cliente de mesmo nome (ligar à mão): '.implode(', ', array_slice($resultado['semNomeCorrespondente'], 0, 50)));
+            }
+        } catch (Throwable $erro) {
+            $this->avisar('Pastas do OneDrive não ligadas: '.$erro->getMessage());
+        }
     }
 
     // ---------------------------------------------------------------- etapas

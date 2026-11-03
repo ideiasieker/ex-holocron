@@ -2,12 +2,12 @@
 
 namespace Tests\Feature;
 
-use App\Console\Commands\VincularPastasAstrea;
 use App\Models\Contato;
 use App\Models\PastaOneDrive;
 use App\Models\Processo;
 use App\Models\Qualificacao;
 use App\Services\PastasOneDrive;
+use App\Services\VinculoPastasAstrea;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -26,8 +26,8 @@ class VincularPastasAstreaTest extends TestCase
 
     public function test_codigo_da_pasta_do_processo_e_a_raiz(): void
     {
-        $this->assertSame('N090', VincularPastasAstrea::raizDoCodigo('N090.1'));
-        $this->assertSame('N101', VincularPastasAstrea::raizDoCodigo('N101'));
+        $this->assertSame('N090', VinculoPastasAstrea::raizDoCodigo('N090.1'));
+        $this->assertSame('N101', VinculoPastasAstrea::raizDoCodigo('N101'));
     }
 
     public function test_liga_a_pasta_ao_cliente_de_mesmo_nome_e_mantem_a_pasta_do_processo(): void

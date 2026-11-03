@@ -235,24 +235,54 @@
             @endfor
         </div>
     @elseif ($modo === 'semana')
-        {{-- Semana: cada dia em sequência vertical, com a mesma grade do Dia (dia inteiro e 30 em 30 minutos). --}}
+        {{-- Semana: sete colunas lado a lado, separadas por linhas verticais. Dia inteiro no topo e uma linha a cada 30 minutos. --}}
         @php
             $dias = collect();
             for ($dia = $de->copy(); $dia->lte($ate); $dia->addDay()) {
                 $dias->push($dia->copy());
             }
+            $porDiaHora = $dias->mapWithKeys(fn ($dia) => [$dia->format('Y-m-d') => ($porDia->get($dia->format('Y-m-d'), collect()))
+                ->reject(fn (array $item): bool => $item['dia_inteiro'])
+                ->groupBy(fn (array $item): string => $item['inicio']->format('H').':'.($item['inicio']->minute >= 30 ? '30' : '00'))]);
+            $inteirosPorDia = $dias->mapWithKeys(fn ($dia) => [$dia->format('Y-m-d') => ($porDia->get($dia->format('Y-m-d'), collect()))->filter(fn (array $item): bool => $item['dia_inteiro'])]);
+            $criarEm = fn ($dia, ?string $horario) => route('eventos.create', ['data' => $horario ? $dia->format('Y-m-d').' '.$horario : $dia->format('Y-m-d')]);
         @endphp
 
-        <section class="space-y-6">
-            @foreach ($dias as $dia)
-                <div>
-                    <h3 @class(['mb-2 text-base font-semibold first-letter:uppercase', 'text-acento-forte' => $dia->isToday(), 'text-titulo' => ! $dia->isToday()])>
-                        <a href="{{ $link(['modo' => 'dia', 'data' => $dia->format('Y-m-d')]) }}" class="hover:underline">{{ $dia->translatedFormat('l, d/m') }}</a>{{ $dia->isToday() ? ' · hoje' : '' }}
-                    </h3>
-                    @include('agenda.partes.grade-dia', ['dia' => $dia, 'itens' => $porDia->get($dia->format('Y-m-d'), collect())])
-                </div>
-            @endforeach
-        </section>
+        <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
+            <div class="grid min-w-[56rem]" style="grid-template-columns: 3.5rem repeat({{ $dias->count() }}, minmax(0, 1fr));">
+                {{-- Cabeçalho com o dia: abre a visualização do dia --}}
+                <div class="border-b border-borda bg-areia-clara"></div>
+                @foreach ($dias as $dia)
+                    <a href="{{ $link(['modo' => 'dia', 'data' => $dia->format('Y-m-d')]) }}"
+                       @class(['border-b border-l border-borda bg-areia-clara px-2 py-2 text-center text-base font-semibold hover:underline', 'text-acento-forte' => $dia->isToday(), 'text-titulo' => ! $dia->isToday()])>
+                        {{ $diasDaSemana[$dia->dayOfWeekIso - 1] }} {{ $dia->format('d/m') }}
+                    </a>
+                @endforeach
+
+                {{-- Dia inteiro --}}
+                <div class="border-b border-borda px-2 py-2 text-base text-texto-secundario">Dia</div>
+                @foreach ($dias as $dia)
+                    <div class="space-y-1 border-b border-l border-borda px-2 py-2 hover:bg-areia-clara" data-agenda-slot="{{ $criarEm($dia, null) }}" title="Criar evento de dia inteiro">
+                        @foreach ($inteirosPorDia->get($dia->format('Y-m-d'), collect()) as $item)
+                            @include('agenda.partes.item', ['compacto' => true])
+                        @endforeach
+                    </div>
+                @endforeach
+
+                {{-- Grade de 30 em 30 minutos --}}
+                @for ($minutos = 0; $minutos < 24 * 60; $minutos += 30)
+                    @php $chave = sprintf('%02d:%02d', intdiv($minutos, 60), $minutos % 60); @endphp
+                    <div class="border-t border-borda px-2 py-1 font-mono text-base text-texto-secundario">{{ $chave }}</div>
+                    @foreach ($dias as $dia)
+                        <div class="min-h-8 space-y-1 border-l border-t border-borda px-1 py-1 hover:bg-areia-clara" data-agenda-slot="{{ $criarEm($dia, $chave) }}" title="Criar evento às {{ $chave }}">
+                            @foreach ($porDiaHora->get($dia->format('Y-m-d'), collect())->get($chave, collect()) as $item)
+                                @include('agenda.partes.item', ['compacto' => true])
+                            @endforeach
+                        </div>
+                    @endforeach
+                @endfor
+            </div>
+        </div>
     @else
         @if ($modo === 'dia')
             @include('agenda.partes.grade-dia', ['dia' => $de, 'itens' => collect($porDia)->flatten(1)])
