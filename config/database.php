@@ -71,6 +71,16 @@ return [
             'database' => env('AUDITORIA_DB_DATABASE', 'holocron_auditoria'),
             'username' => env('AUDITORIA_DB_USERNAME', ''),
             'password' => env('AUDITORIA_DB_PASSWORD', ''),
+            // Banco remoto: sem tempo limite, uma conexão travada prende o worker para sempre (importação parada).
+            'options' => (function (): array {
+                $opcoes = [PDO::ATTR_TIMEOUT => 30];
+
+                if (defined('PDO::MYSQL_ATTR_READ_TIMEOUT')) {
+                    $opcoes[constant('PDO::MYSQL_ATTR_READ_TIMEOUT')] = 60;
+                }
+
+                return $opcoes;
+            })(),
             'charset' => env('DB_CHARSET', 'utf8mb4'),
             'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
             'prefix' => '',
