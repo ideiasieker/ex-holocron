@@ -496,7 +496,7 @@
                 <div class="mb-4 flex items-center justify-between">
                     <h2 class="font-semibold text-titulo">Prazos</h2>
                     @can('prazos_audiencias.criar')
-                        <a href="{{ route('prazos.create', ['processo' => $processo->codigo_publico]) }}" class="text-base text-acento-forte hover:underline">+ Novo prazo</a>
+                        <a data-lightbox href="{{ route('prazos.create', ['processo' => $processo->codigo_publico]) }}" class="text-base text-acento-forte hover:underline">+ Novo prazo</a>
                     @endcan
                 </div>
                 <ul class="space-y-2 text-base">
@@ -514,7 +514,7 @@
                 <div class="mb-4 flex items-center justify-between">
                     <h2 class="font-semibold text-titulo">Audiências</h2>
                     @can('prazos_audiencias.criar')
-                        <a href="{{ route('audiencias.create', ['processo' => $processo->codigo_publico]) }}" class="text-base text-acento-forte hover:underline">+ Nova audiência</a>
+                        <a data-lightbox href="{{ route('audiencias.create', ['processo' => $processo->codigo_publico]) }}" class="text-base text-acento-forte hover:underline">+ Nova audiência</a>
                     @endcan
                 </div>
                 <ul class="space-y-2 text-base">
@@ -533,7 +533,7 @@
         {{-- Tarefas --}}
         <div x-show="aba === 'tarefas'" x-cloak class="space-y-2">
             @can('tarefas.criar')
-                <div class="flex justify-end"><a href="{{ route('tarefas.create', ['processo' => $processo->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Nova tarefa</a></div>
+                <div class="flex justify-end"><a data-lightbox href="{{ route('tarefas.create', ['processo' => $processo->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Nova tarefa</a></div>
             @endcan
             @forelse ($processo->tarefas as $tarefa)
                 <a href="{{ route('tarefas.show', $tarefa) }}" class="flex flex-wrap items-center gap-4 rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">

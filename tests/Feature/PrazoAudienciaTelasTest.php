@@ -7,11 +7,13 @@ use App\Enums\Perfil;
 use App\Enums\SituacaoAudiencia;
 use App\Enums\SituacaoPrazo;
 use App\Enums\SituacaoSolicitacao;
+use App\Enums\TipoEtiqueta;
 use App\Enums\TipoProcesso;
 use App\Models\Area;
 use App\Models\Audiencia;
 use App\Models\Contato;
 use App\Models\EstadoPrazo;
+use App\Models\Etiqueta;
 use App\Models\Prazo;
 use App\Models\Processo;
 use App\Models\SolicitacaoRemarcacao;
@@ -83,6 +85,24 @@ class PrazoAudienciaTelasTest extends TestCase
         $this->assertSame('2026-11-12', $prazo->data_fim->toDateString());
         $this->assertTrue($prazo->estaEm(SituacaoPrazo::Aberto));
         $this->assertSame(1, $prazo->historico()->count());
+    }
+
+    public function test_prazo_cadastrado_grava_as_etiquetas_escolhidas(): void
+    {
+        $etiqueta = Etiqueta::query()->create(['nome' => 'Urgente', 'cor' => '#8A8444', 'tipo' => TipoEtiqueta::Geral, 'mostrar_em' => null, 'ativo' => true]);
+
+        $this->actingAs($this->advogado)->post(route('prazos.store'), [
+            'processo_id' => $this->processo->id,
+            'descricao' => 'Contestação',
+            'tipo' => 'legal',
+            'data_inicio' => '2026-11-05',
+            'dias' => 5,
+            'tipo_contagem' => 'dias_uteis',
+            'responsavel_id' => $this->advogado->id,
+            'etiquetas' => [$etiqueta->id],
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame([$etiqueta->id], Prazo::query()->sole()->etiquetas()->pluck('etiquetas.id')->all());
     }
 
     public function test_quem_nao_decide_pede_e_quem_decide_aprova_nova_versao(): void

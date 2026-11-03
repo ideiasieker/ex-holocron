@@ -25,7 +25,7 @@ class AreasHolocron
             'processo_vinculos', 'processos_monitorados', 'advogados_vinculados', 'andamentos', 'estados_prazo',
             'prazos', 'prazo_historico', 'solicitacoes_remarcacao', 'pastas_liberadas', 'pastas_onedrive', 'sequencias_pasta',
         ]],
-        'contatos' => ['Contatos', ['contatos', 'contato_emails', 'contato_empresa', 'contato_enderecos', 'contato_telefones']],
+        'contatos' => ['Contatos', ['contatos', 'contato_emails', 'contato_empresa', 'contato_enderecos', 'contato_telefones', 'tipos_telefone', 'tipos_email', 'tipos_endereco']],
         'casos' => ['Casos', ['casos', 'caso_contato', 'caso_linha_tempo', 'caso_usuario']],
         'atendimentos' => ['Atendimentos', ['atendimentos', 'atendimento_contato', 'atendimento_documentos', 'atendimento_propostas', 'atendimento_registros', 'atendimento_usuario']],
         'agenda' => ['Agenda e equipes', [

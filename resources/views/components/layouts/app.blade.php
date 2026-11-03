@@ -214,6 +214,7 @@
         </div>
         @unless ($embed)
             <x-mensagens-flutuante />
+            <x-lightbox />
         @endunless
     </body>
 </html>

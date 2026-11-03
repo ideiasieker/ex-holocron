@@ -18,7 +18,7 @@ class ContatoEmail extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['contato_id', 'email', 'descricao', 'principal'];
+    protected $fillable = ['contato_id', 'tipo_email_id', 'email', 'descricao', 'principal'];
 
     /**
      * @return array<string, string>

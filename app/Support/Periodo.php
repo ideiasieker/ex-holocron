@@ -28,8 +28,9 @@ class Periodo
             ],
             'ano' => [$data->copy()->startOfYear(), $data->copy()->endOfYear()->startOfDay(), $data->copy()->subYear(), $data->copy()->addYear(), (string) $data->year],
             'lista' => (function () use ($data, $de, $ate): array {
-                $inicio = Carbon::parse($de ?? $data)->startOfDay();
-                $fim = Carbon::parse($ate ?? $inicio->copy()->addDays(29))->startOfDay();
+                // Padrão: do 1º dia ao último dia do ano vigente.
+                $inicio = Carbon::parse($de ?? $data->copy()->startOfYear())->startOfDay();
+                $fim = Carbon::parse($ate ?? $data->copy()->endOfYear())->startOfDay();
                 $dias = (int) $inicio->diffInDays($fim) + 1;
 
                 return [$inicio, $fim, $inicio->copy()->subDays($dias), $inicio->copy()->addDays($dias), 'De '.$inicio->format('d/m/Y').' a '.$fim->format('d/m/Y')];

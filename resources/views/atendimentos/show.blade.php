@@ -46,7 +46,7 @@
                 <a href="{{ $atendimento->link_meet }}" target="_blank" rel="noopener" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="video" pequeno class="inline align-[-0.15em]" /> Entrar no Meet</a>
             @endif
             @can('agenda.criar')
-                <a href="{{ route('eventos.create', ['atendimento' => $atendimento->codigo_publico]) }}" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave">Agendar</a>
+                <a data-lightbox href="{{ route('eventos.create', ['atendimento' => $atendimento->codigo_publico]) }}" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave">Agendar</a>
             @endcan
             @can('atendimento.editar')
                 <a href="{{ route('atendimentos.edit', $atendimento) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="editar" pequeno class="inline align-[-0.15em]" /> Editar</a>

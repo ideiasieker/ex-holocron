@@ -18,7 +18,7 @@ class ContatoEndereco extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['contato_id', 'cep', 'logradouro', 'numero', 'complemento', 'bairro', 'cidade', 'uf', 'descricao', 'principal'];
+    protected $fillable = ['contato_id', 'tipo_endereco_id', 'cep', 'logradouro', 'numero', 'complemento', 'bairro', 'cidade', 'uf', 'descricao', 'principal'];
 
     /**
      * @return array<string, string>

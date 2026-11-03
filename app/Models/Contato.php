@@ -11,6 +11,7 @@ use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\NormalizaBusca;
 use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
+use App\Models\Concerns\TemEtiquetas;
 use App\Support\CpfCnpj;
 use App\Support\NomeProprio;
 use Database\Factories\ContatoFactory;
@@ -30,7 +31,7 @@ use Illuminate\Support\Facades\DB;
 class Contato extends Model
 {
     /** @use HasFactory<ContatoFactory> */
-    use Auditavel, HasFactory, NormalizaBusca, RegistraExclusao, TemCodigoPublico;
+    use Auditavel, HasFactory, NormalizaBusca, RegistraExclusao, TemCodigoPublico, TemEtiquetas;
 
     /**
      * @var list<string>
@@ -39,6 +40,20 @@ class Contato extends Model
         'tipo_pessoa',
         'perfil',
         'nome',
+        'apelido',
+        'sites_redes',
+        'conta_tipo',
+        'local_obito',
+        'cartorio_obito',
+        'livro_obito',
+        'pagina_obito',
+        'termo_obito',
+        'testamento',
+        'bens_inventariar',
+        'descricao_bens',
+        'inventariante_nome',
+        'inventariante_contato',
+        'herdeiros',
         'nome_fantasia',
         'cpf_cnpj',
         'tratamento_id',
@@ -92,6 +107,8 @@ class Contato extends Model
             'data_nascimento' => 'date',
             'ativo' => 'boolean',
             'falecido' => 'boolean',
+            'sites_redes' => 'array',
+            'herdeiros' => 'array',
         ];
     }
 

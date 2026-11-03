@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\TipoContagem;
 use App\Enums\TipoPrazo;
 use App\Models\EstadoPrazo;
+use App\Models\Etiqueta;
 use App\Models\Prazo;
 use App\Models\Processo;
 use App\Models\User;
@@ -63,6 +64,8 @@ class PrazoController extends Controller
             'tipo' => $dados['tipo'],
             ...$this->contagem($dados, $processo->tribunal),
         ], $request->user());
+
+        Etiqueta::sincronizar($prazo, $request);
 
         return redirect()->route('prazos.show', $prazo)->with('status', 'Prazo cadastrado.');
     }

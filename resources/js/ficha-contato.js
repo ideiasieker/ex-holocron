@@ -4,9 +4,9 @@
  * página, como as demais ações.
  */
 const linhaVazia = {
-    telefones: () => ({ id: null, numero: '', descricao: '', whatsapp: false, principal: false }),
-    emails: () => ({ id: null, email: '', descricao: '', principal: false }),
-    enderecos: () => ({ id: null, cep: '', logradouro: '', numero: '', complemento: '', bairro: '', cidade: '', uf: '', descricao: '', principal: false }),
+    telefones: () => ({ id: null, tipo_telefone_id: null, numero: '', descricao: '', whatsapp: false, principal: false }),
+    emails: () => ({ id: null, tipo_email_id: null, email: '', descricao: '', principal: false }),
+    enderecos: () => ({ id: null, tipo_endereco_id: null, cep: '', logradouro: '', numero: '', complemento: '', bairro: '', cidade: '', uf: '', descricao: '', principal: false }),
 };
 
 export default (inicial) => ({

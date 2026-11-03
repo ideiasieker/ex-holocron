@@ -60,6 +60,20 @@ class MensagemEmailTelaTest extends TestCase
         $this->actingAs($ana)->get(route('mensagens.email.show', $daAna))->assertOk();
     }
 
+    public function test_administrador_nao_tem_aba_todas_e_filtra_por_usuario_no_e_mail(): void
+    {
+        $admin = User::factory()->administrador()->semDoisFatores()->create();
+
+        $this->actingAs($admin)->get(route('mensagens.index'))
+            ->assertOk()
+            ->assertDontSee('Todas (administrador)');
+
+        $this->actingAs($admin)->get(route('mensagens.index', ['aba' => 'email']))
+            ->assertOk()
+            ->assertSee('name="usuario"', false)
+            ->assertDontSee('Todas (administrador)');
+    }
+
     public function test_administrador_abrir_email_alheio_gera_auditoria(): void
     {
         Bus::fake();

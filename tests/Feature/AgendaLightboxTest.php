@@ -1,0 +1,74 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\Perfil;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AgendaLightboxTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_semana_mostra_cada_dia_em_bloco_vertical_com_dia_inteiro_e_meias_horas(): void
+    {
+        $usuario = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
+
+        $this->actingAs($usuario)->get(route('agenda.index', ['modo' => 'semana', 'data' => '2026-11-02']))
+            ->assertOk()
+            ->assertSee('Sem compromissos de dia inteiro')
+            ->assertSee('09:30')
+            ->assertSee('23:30')
+            ->assertSee('segunda-feira, 02/11')
+            ->assertSee('domingo, 08/11');
+    }
+
+    public function test_clicar_num_horario_aponta_para_criar_evento_naquele_horario(): void
+    {
+        $usuario = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
+
+        $this->actingAs($usuario)->get(route('agenda.index', ['modo' => 'dia', 'data' => '2026-11-02']))
+            ->assertOk()
+            ->assertSee('data-agenda-slot="'.route('eventos.create', ['data' => '2026-11-02 09:30']).'"', false);
+    }
+
+    public function test_paginas_normais_tem_a_janela_de_formularios_e_o_modo_embed_nao(): void
+    {
+        $usuario = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
+
+        $this->actingAs($usuario)->get(route('tarefas.index'))
+            ->assertOk()
+            ->assertSee('aria-label="Formulário"', false)
+            ->assertSee('data-lightbox href="'.route('tarefas.create').'"', false);
+
+        $this->actingAs($usuario)->get(route('tarefas.create', ['embed' => 1]))
+            ->assertOk()
+            ->assertDontSee('aria-label="Formulário"', false)
+            ->assertDontSee('aria-label="Menu principal"', false);
+    }
+
+    public function test_lista_comeca_no_ano_vigente_com_o_proprio_usuario_e_todos_os_status(): void
+    {
+        $usuario = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
+
+        $this->actingAs($usuario)->get(route('agenda.index', ['modo' => 'lista']))
+            ->assertOk()
+            ->assertSee('value="'.now()->year.'-01-01"', false)
+            ->assertSee('value="'.now()->year.'-12-31"', false)
+            ->assertSee('Ano vigente ('.now()->year.')')
+            ->assertSee('Status: todos')
+            ->assertSee('<option value="'.$usuario->id.'"', false);
+    }
+
+    public function test_casos_e_processos_continuam_como_pagina_propria(): void
+    {
+        $usuario = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
+
+        $this->actingAs($usuario)->get(route('inicio'))
+            ->assertOk()
+            ->assertSee('href="'.route('processos.create').'"', false)
+            ->assertDontSee('data-lightbox href="'.route('processos.create').'"', false)
+            ->assertDontSee('data-lightbox href="'.route('casos.create').'"', false);
+    }
+}

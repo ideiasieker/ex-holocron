@@ -38,6 +38,20 @@ class ContatoRequest extends FormRequest
             }
         }
 
+        // Contato não falecido: os dados do óbito são zerados, para não ficarem gravados por engano.
+        if ($this->input('contato_falecido') === '0') {
+            foreach (['data_obito', 'local_obito', 'cartorio_obito', 'livro_obito', 'pagina_obito', 'termo_obito', 'testamento', 'bens_inventariar', 'descricao_bens', 'inventariante_nome', 'inventariante_contato', 'herdeiros'] as $campo) {
+                $dados[$campo] = null;
+            }
+        }
+
+        // Herdeiros: linhas sem nome são descartadas.
+        $dados['herdeiros'] = collect((array) $this->input('herdeiros', []))
+            ->filter(fn ($herdeiro): bool => is_array($herdeiro) && trim((string) ($herdeiro['nome'] ?? '')) !== '')
+            ->map(fn (array $herdeiro): array => ['nome' => trim($herdeiro['nome']), 'parentesco' => trim((string) ($herdeiro['parentesco'] ?? ''))])
+            ->values()
+            ->all();
+
         $dados['telefones'] = $this->linhas('telefones', ['numero'], fn (array $linha): array => [
             ...$linha,
             'numero' => CpfCnpj::digitos($linha['numero'] ?? ''),
@@ -63,6 +77,9 @@ class ContatoRequest extends FormRequest
         return [
             'tipo_pessoa' => ['required', Rule::enum(TipoPessoa::class)],
             'nome' => ['required', 'string', 'max:255'],
+            'apelido' => ['nullable', 'string', 'max:100'],
+            'sites_redes' => ['nullable', 'array', 'max:20'],
+            'sites_redes.*' => ['nullable', 'string', 'max:255'],
             'nome_fantasia' => ['nullable', 'string', 'max:255'],
             'cpf_cnpj' => [
                 'nullable',
@@ -90,6 +107,7 @@ class ContatoRequest extends FormRequest
             'telefones' => ['array', 'max:20'],
             'telefones.*.id' => ['nullable', 'integer'],
             'telefones.*.numero' => ['required', 'digits_between:10,11'],
+            'telefones.*.tipo_telefone_id' => ['nullable', 'integer', Rule::exists('tipos_telefone', 'id')->whereNull('deleted_at')],
             'telefones.*.descricao' => ['nullable', 'string', 'max:40'],
             'telefones.*.whatsapp' => ['boolean'],
             'telefones.*.principal' => ['boolean'],
@@ -97,11 +115,13 @@ class ContatoRequest extends FormRequest
             'emails' => ['array', 'max:20'],
             'emails.*.id' => ['nullable', 'integer'],
             'emails.*.email' => ['required', 'email', 'max:255'],
+            'emails.*.tipo_email_id' => ['nullable', 'integer', Rule::exists('tipos_email', 'id')->whereNull('deleted_at')],
             'emails.*.descricao' => ['nullable', 'string', 'max:40'],
             'emails.*.principal' => ['boolean'],
 
             'enderecos' => ['array', 'max:10'],
             'enderecos.*.id' => ['nullable', 'integer'],
+            'enderecos.*.tipo_endereco_id' => ['nullable', 'integer', Rule::exists('tipos_endereco', 'id')->whereNull('deleted_at')],
             'enderecos.*.cep' => ['nullable', 'digits:8'],
             'enderecos.*.logradouro' => ['nullable', 'string', 'max:255'],
             'enderecos.*.numero' => ['nullable', 'string', 'max:20'],
@@ -135,6 +155,20 @@ class ContatoRequest extends FormRequest
             'certificado_reservista' => ['nullable', 'string', 'max:30'],
 
             'data_obito' => ['nullable', 'date', 'before_or_equal:today'],
+            'local_obito' => ['nullable', 'string', 'max:255'],
+            'cartorio_obito' => ['nullable', 'string', 'max:255'],
+            'livro_obito' => ['nullable', 'string', 'max:30'],
+            'pagina_obito' => ['nullable', 'string', 'max:30'],
+            'termo_obito' => ['nullable', 'string', 'max:30'],
+            'testamento' => ['nullable', 'in:sim,nao,nao_sabe'],
+            'bens_inventariar' => ['nullable', 'in:sim,nao,nao_sabe'],
+            'descricao_bens' => ['nullable', 'string', 'max:5000'],
+            'inventariante_nome' => ['nullable', 'string', 'max:255'],
+            'inventariante_contato' => ['nullable', 'string', 'max:255'],
+            'herdeiros' => ['nullable', 'array', 'max:30'],
+            'herdeiros.*.nome' => ['nullable', 'string', 'max:255'],
+            'herdeiros.*.parentesco' => ['nullable', 'string', 'max:60'],
+            'conta_tipo' => ['nullable', 'in:corrente,poupanca'],
             'responsavel_espolio_id' => ['nullable', $this->outroContato($contato)],
             'responsavel_espolio_nome' => ['nullable', 'string', 'max:255'],
         ];

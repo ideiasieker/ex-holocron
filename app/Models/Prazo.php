@@ -9,6 +9,7 @@ use App\Enums\TipoPrazo;
 use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
+use App\Models\Concerns\TemEtiquetas;
 use Database\Factories\PrazoFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -26,7 +27,7 @@ use LogicException;
 class Prazo extends Model
 {
     /** @use HasFactory<PrazoFactory> */
-    use Auditavel, HasFactory, RegistraExclusao, TemCodigoPublico;
+    use Auditavel, HasFactory, RegistraExclusao, TemCodigoPublico, TemEtiquetas;
 
     /**
      * @var list<string>

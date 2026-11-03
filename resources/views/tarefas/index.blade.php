@@ -25,7 +25,7 @@
             <a href="{{ route('tarefas.index', [...request()->except(['exibir', 'page']), 'exibir' => 'lista']) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-acento-suave font-medium text-acento-forte' => $exibir === 'lista', 'bg-superficie hover:bg-acento-suave' => $exibir !== 'lista'])>Lista</a>
             <a href="{{ route('tarefas.index', [...request()->except(['exibir', 'page']), 'exibir' => 'kanban']) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-acento-suave font-medium text-acento-forte' => $exibir === 'kanban', 'bg-superficie hover:bg-acento-suave' => $exibir !== 'kanban'])>Quadro</a>
             @can('tarefas.criar')
-                <a href="{{ route('tarefas.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Nova tarefa</a>
+                <a data-lightbox href="{{ route('tarefas.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Nova tarefa</a>
             @endcan
         </div>
     </div>
@@ -48,6 +48,11 @@
             @endif
         @endforeach
 
+        {{-- Ordem: Status, Quem criou, Responsável e campo de busca. Os três primeiros aceitam mais de um usuário. --}}
+        <x-filtro-multiplo rotulo="Status" nome="status" :opcoes="$statusOpcoes" :selecionadas="$filtros['status'] ?? []" />
+        <x-filtro-multiplo rotulo="Quem criou" nome="criado_por" :opcoes="$usuarios->mapWithKeys(fn ($u) => [(string) $u->id => $u->name])->all()" :selecionadas="array_map('strval', (array) ($filtros['criado_por'] ?? []))" />
+        <x-filtro-multiplo rotulo="Responsável" nome="responsavel" :opcoes="$usuarios->mapWithKeys(fn ($u) => [(string) $u->id => $u->name])->all()" :selecionadas="array_map('strval', (array) ($filtros['responsavel'] ?? []))" />
+
         <div class="min-w-64 flex-1">
             <label for="q" class="mb-1 block text-base font-medium">Buscar</label>
             <input
@@ -62,12 +67,6 @@
                 class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto"
             >
         </div>
-
-        <x-filtro-multiplo rotulo="Responsável" nome="responsavel" :opcoes="$usuarios->mapWithKeys(fn ($u) => [(string) $u->id => $u->name])->all()" :selecionadas="array_map('strval', (array) ($filtros['responsavel'] ?? []))" />
-        <x-filtro-multiplo rotulo="Quem criou" nome="criado_por" :opcoes="$usuarios->mapWithKeys(fn ($u) => [(string) $u->id => $u->name])->all()" :selecionadas="array_map('strval', (array) ($filtros['criado_por'] ?? []))" />
-        </div>
-
-        <x-filtro-multiplo rotulo="Status" nome="status" :opcoes="$statusOpcoes" :selecionadas="$filtros['status'] ?? []" />
 
         <div>
             <label for="prioridade" class="mb-1 block text-base font-medium">Prioridade</label>

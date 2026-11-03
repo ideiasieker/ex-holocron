@@ -442,7 +442,7 @@ class OneDriveTest extends TestCase
         $this->assertSame('MOD', ConexaoOneDrive::atual()->modelos_item_id);
         $this->assertSame('DJURIC ADVOCACIA/MODELOS', ConexaoOneDrive::atual()->modelos_caminho);
 
-        $this->actingAs($this->administrador)->get(route('documentos.modelos'))->assertOk()->assertSee('pasta=MOD', false);
+        $this->actingAs($this->administrador)->get(route('documentos.modelos'))->assertOk()->assertSee('exploradorModelos(', false)->assertSee('MOD', false);
     }
 
     public function test_areas_dividem_n_novos_e_numero_parte_do_maior_existente(): void

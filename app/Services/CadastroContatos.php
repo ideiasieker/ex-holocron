@@ -78,6 +78,15 @@ class CadastroContatos
     {
         $nomeEspolio = trim((string) ($dados['responsavel_espolio_nome'] ?? ''));
 
+        // Sites e redes sociais: sem linhas em branco.
+        if (array_key_exists('sites_redes', $dados)) {
+            $dados['sites_redes'] = collect((array) $dados['sites_redes'])
+                ->map(fn ($site): string => trim((string) $site))
+                ->filter(fn (string $site): bool => $site !== '')
+                ->values()
+                ->all();
+        }
+
         // Responsável pelo espólio cadastrado na própria ficha do falecido (D-100).
         if ($nomeEspolio !== '' && empty($dados['responsavel_espolio_id'])) {
             $dados['responsavel_espolio_id'] = Contato::query()->create([

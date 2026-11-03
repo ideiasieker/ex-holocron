@@ -18,7 +18,7 @@ class ContatoTelefone extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['contato_id', 'numero', 'descricao', 'whatsapp', 'principal'];
+    protected $fillable = ['contato_id', 'tipo_telefone_id', 'numero', 'descricao', 'whatsapp', 'principal'];
 
     /**
      * @return array<string, string>

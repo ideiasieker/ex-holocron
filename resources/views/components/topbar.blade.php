@@ -65,9 +65,9 @@
 
             <hr class="my-2 border-areia">
 
-            <a href="{{ route('tarefas.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Tarefa</a>
-            <a href="{{ route('eventos.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Evento</a>
-            <a href="{{ route('audiencias.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Audiência</a>
+            <a data-lightbox href="{{ route('tarefas.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Tarefa</a>
+            <a data-lightbox href="{{ route('eventos.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Evento</a>
+            <a data-lightbox href="{{ route('audiencias.create') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Audiência</a>
 
             <hr class="my-2 border-areia">
 

@@ -10,7 +10,11 @@ use App\Enums\TipoChavePix;
 use App\Enums\TipoPessoa;
 use App\Http\Requests\ContatoRequest;
 use App\Models\Contato;
+use App\Models\Etiqueta;
 use App\Models\Qualificacao;
+use App\Models\TipoEmail;
+use App\Models\TipoEndereco;
+use App\Models\TipoTelefone;
 use App\Models\Tratamento;
 use App\Models\User;
 use App\Services\Auditoria;
@@ -65,6 +69,7 @@ class ContatoController extends Controller
     public function store(ContatoRequest $request): RedirectResponse
     {
         $contato = $this->cadastro->criar($request->dadosDoContato());
+        Etiqueta::sincronizar($contato, $request);
 
         return redirect()->route('contatos.show', $contato)->with('status', "Contato \"{$contato->nome}\" cadastrado.");
     }
@@ -110,6 +115,7 @@ class ContatoController extends Controller
     public function update(ContatoRequest $request, Contato $contato): RedirectResponse
     {
         $this->cadastro->atualizar($contato, $request->dadosDoContato());
+        Etiqueta::sincronizar($contato, $request);
 
         return redirect()->route('contatos.show', $contato)->with('status', 'Contato atualizado.');
     }
@@ -272,6 +278,9 @@ class ContatoController extends Controller
             'origens' => OrigemContato::cases(),
             'estadosCivis' => EstadoCivil::cases(),
             'tiposChavePix' => TipoChavePix::cases(),
+            'tiposTelefone' => TipoTelefone::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
+            'tiposEmail' => TipoEmail::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
+            'tiposEndereco' => TipoEndereco::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
         ];
     }
 }

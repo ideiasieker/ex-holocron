@@ -39,6 +39,8 @@
             </div>
         </section>
 
+        <x-etiquetas em="prazo" />
+
         <div class="flex flex-wrap items-center gap-3">
             <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Cadastrar prazo</button>
             <a href="{{ route('prazos-audiencias.index') }}" class="rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>

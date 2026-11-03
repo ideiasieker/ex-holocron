@@ -291,7 +291,7 @@
         {{-- Tarefas do caso --}}
         <div x-show="aba === 'tarefas'" x-cloak class="space-y-2">
             @can('tarefas.criar')
-                <div class="flex justify-end"><a href="{{ route('tarefas.create', ['caso' => $caso->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Nova tarefa</a></div>
+                <div class="flex justify-end"><a data-lightbox href="{{ route('tarefas.create', ['caso' => $caso->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Nova tarefa</a></div>
             @endcan
             @forelse ($caso->tarefas as $tarefa)
                 <a href="{{ route('tarefas.show', $tarefa) }}" class="flex flex-wrap items-center gap-4 rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">

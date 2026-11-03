@@ -12,6 +12,9 @@ import seletorContato from './seletor-contato';
 import seletorEmpresas from './seletor-empresas';
 import tamanhoFonte from './tamanho-fonte';
 import seletorEtiquetas from './seletor-etiquetas';
+import registrarLightbox from './lightbox';
+import exploradorModelos from './explorador-modelos';
+import dataDividida from './data-dividida';
 
 window.Alpine = Alpine;
 
@@ -26,4 +29,7 @@ Alpine.data('seletorEmpresas', seletorEmpresas);
 Alpine.data('participantesAtendimento', participantesAtendimento);
 Alpine.data('quadroTarefas', quadroTarefas);
 Alpine.data('envioOneDrive', envioOneDrive);
+Alpine.data('exploradorModelos', exploradorModelos);
+Alpine.data('dataDividida', dataDividida);
+registrarLightbox(Alpine);
 Alpine.start();

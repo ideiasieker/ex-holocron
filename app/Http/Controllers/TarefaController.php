@@ -63,12 +63,13 @@ class TarefaController extends Controller
         ]);
 
         // Período por data da tarefa: lista (início e fim), dia, semana, mês ou ano; sem período, todas.
-        $modo = $filtros['modo'] ?? 'todas';
+        // Lista sem período escolhido: do 1º dia ao último dia do ano vigente.
+        $exibir = $filtros['exibir'] ?? 'lista';
+        $modo = $filtros['modo'] ?? ($exibir === 'lista' ? 'lista' : 'todas');
         $periodo = $modo === 'todas' ? null : Periodo::calcular($modo, Carbon::parse($filtros['data'] ?? today())->startOfDay(), $filtros['de'] ?? null, $filtros['ate'] ?? null);
 
         $usuario = $request->user();
         $grupo = $filtros['grupo'] ?? 'a_concluir';
-        $exibir = $filtros['exibir'] ?? 'lista';
         $termo = trim((string) ($filtros['q'] ?? ''));
         $digitos = CpfCnpj::digitos($termo);
 

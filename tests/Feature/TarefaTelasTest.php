@@ -249,6 +249,35 @@ class TarefaTelasTest extends TestCase
         $this->assertSoftDeleted($tarefa);
     }
 
+    public function test_barra_de_busca_mostra_status_quem_criou_responsavel_e_busca_nessa_ordem(): void
+    {
+        $html = $this->actingAs($this->advogado)->get(route('tarefas.index'))->assertOk()->getContent();
+
+        $posicoes = [
+            strpos($html, '>Status:'),
+            strpos($html, '>Quem criou:'),
+            strpos($html, '>Responsável:'),
+            strpos($html, 'id="q"'),
+        ];
+
+        $this->assertNotFalse(min($posicoes));
+        $this->assertSame($posicoes, collect($posicoes)->sort()->values()->all());
+    }
+
+    public function test_responsavel_aceita_mais_de_um_usuario_ao_mesmo_tempo(): void
+    {
+        $outro = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado, 'name' => 'Outra Pessoa Teste']);
+        $this->tarefa(['descricao' => 'Tarefa do estagiário'], [$this->estagiario->id]);
+        $this->tarefa(['descricao' => 'Tarefa de outra pessoa'], [$outro->id]);
+        $this->tarefa(['descricao' => 'Tarefa de terceiro'], [$this->advogado->id]);
+
+        $this->actingAs($this->advogado)->get(route('tarefas.index', ['responsavel' => [$this->estagiario->id, $outro->id]]))
+            ->assertOk()
+            ->assertSee('Tarefa do estagiário')
+            ->assertSee('Tarefa de outra pessoa')
+            ->assertDontSee('Tarefa de terceiro');
+    }
+
     public function test_tarefas_por_periodo(): void
     {
         $this->tarefa(['descricao' => 'Daqui a três dias']);
@@ -260,6 +289,8 @@ class TarefaTelasTest extends TestCase
             ->assertSee('Daqui a três dias')->assertDontSee('No ano que vem');
         $this->actingAs($this->advogado)->get(route('tarefas.index', ['modo' => 'ano', 'data' => today()->addYear()->toDateString()]))
             ->assertSee('No ano que vem')->assertDontSee('Daqui a três dias');
-        $this->actingAs($this->advogado)->get(route('tarefas.index'))->assertSee('Daqui a três dias')->assertSee('No ano que vem');
+        // Lista padrão: do 1º dia ao último dia do ano vigente.
+        $this->actingAs($this->advogado)->get(route('tarefas.index'))->assertSee('Daqui a três dias')->assertDontSee('No ano que vem');
+        $this->actingAs($this->advogado)->get(route('tarefas.index', ['modo' => 'todas']))->assertSee('Daqui a três dias')->assertSee('No ano que vem');
     }
 }

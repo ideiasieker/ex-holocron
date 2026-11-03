@@ -222,53 +222,90 @@
                     <p x-show="enviando" x-cloak class="mb-2 text-base">Enviando… <span x-text="progresso"></span>%</p>
                     <p x-show="mensagem" x-cloak x-text="mensagem" class="mb-2 text-base text-red-700"></p>
 
-                    <ul class="space-y-1">
-                        @forelse ($itens as $item)
-                            @php
-                                $pasta = isset($item['folder']);
-                                $arrastavel = $podeEditar && ! in_array($item['id'], $estruturais, true);
-                            @endphp
-                            <li class="flex flex-wrap items-center gap-3 rounded-pill px-3 py-2 text-base hover:bg-areia-clara"
-                                @if ($arrastavel) draggable="true" @dragstart="arrastar($event, @js($item['id']), @js($item['name']))" @endif
-                                @if ($pasta) :class="{ 'bg-acento-suave': alvo === @js($item['id']) }" @dragover.stop="sobre($event, @js($item['id']))" @dragleave="alvo = null" @drop="soltar($event, @js($item['id']), @js($item['name']))" @endif>
-                                @if ($pasta)
-                                    <a href="{{ route('arquivos.index', [...$contexto, 'pasta' => $item['id']]) }}" class="min-w-64 flex-1 font-medium text-acento-forte hover:underline" draggable="false">📁 {{ $item['name'] }}</a>
-                                    @unless ($raizVirtual)
-                                        <span class="text-base text-texto-secundario">{{ $item['folder']['childCount'] ?? '' }}</span>
-                                    @endunless
-                                @else
-                                    <a href="{{ route('arquivos.abrir', [...$contexto, 'item' => $item['id'], 'pasta' => $atual['id']]) }}" class="min-w-64 flex-1 hover:underline" draggable="false">📄 {{ $item['name'] }}</a>
-                                    <span class="w-20 text-base text-texto-secundario">{{ $tamanho($item['size'] ?? null) }}</span>
-                                    <span class="w-44 text-base text-texto-secundario">{{ $quando($item) }}</span>
-                                    {{-- Office: editar online ou no programa instalado, salvando no mesmo arquivo do OneDrive (versões guardadas lá). --}}
-                                    @if ($podeEditar && ($programa = $office($item)) && ! empty($item['webUrl']))
-                                        <a href="{{ $item['webUrl'] }}" target="_blank" rel="noopener" class="text-base text-acento-forte hover:underline"><x-icone nome="editar" pequeno class="inline align-[-0.15em]" /> Editar online</a>
-                                        <a href="{{ $programa }}:ofe|u|{{ $item['webUrl'] }}" class="text-base text-acento-forte hover:underline"><x-icone nome="editar" pequeno class="inline align-[-0.15em]" /> Editar no computador</a>
-                                    @endif
-                                    <a href="{{ route('arquivos.baixar', [...$contexto, 'item' => $item['id']]) }}" class="text-base text-acento-forte hover:underline"><x-icone nome="baixar" pequeno class="inline align-[-0.15em]" /> Baixar</a>
-                                    <a href="{{ route('arquivos.versoes', [...$contexto, 'item' => $item['id'], 'pasta' => $atual['id']]) }}" class="text-base text-acento-forte hover:underline">Versões</a>
-                                @endif
-                                @if ($veRaiz)
-                                    <a href="{{ route('arquivos.compartilhar', [...$contexto, 'item' => $item['id'], 'pasta' => $atual['id']]) }}" class="text-base text-acento-forte hover:underline">Compartilhar</a>
-                                @endif
-                                {{-- Renomear (a estrutura do escritório é protegida). Não existe excluir. --}}
-                                @if ($arrastavel)
-                                    <details class="relative">
-                                        <summary class="cursor-pointer list-none text-base text-acento-forte hover:underline">Renomear</summary>
-                                        <form method="POST" action="{{ route('arquivos.renomear', $contexto) }}" class="absolute right-0 z-10 mt-2 flex w-80 gap-2 rounded-card bg-superficie p-3 shadow-suave">
-                                            @csrf
-                                            <input type="hidden" name="item" value="{{ $item['id'] }}">
-                                            <input type="hidden" name="pasta" value="{{ $atual['id'] }}">
-                                            <input name="nome" required maxlength="200" value="{{ $item['name'] }}" aria-label="Novo nome" class="flex-1 rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
-                                            <button type="submit" class="rounded-pill bg-acento px-3 py-2 text-base font-semibold text-titulo"><x-icone nome="salvar" pequeno class="inline align-[-0.15em]" /> Salvar</button>
-                                        </form>
-                                    </details>
-                                @endif
-                            </li>
-                        @empty
-                            <li class="text-base text-texto-suave">Pasta vazia.</li>
-                        @endforelse
-                    </ul>
+                    {{-- Lista no estilo do OneDrive: nome com ícone por tipo, modificado, tamanho e um menu de ações por item. --}}
+                    <div class="overflow-x-auto rounded-card ring-1 ring-borda">
+                        <table class="w-full text-left text-base">
+                            <thead class="bg-areia-clara text-texto-secundario">
+                                <tr>
+                                    <th scope="col" class="px-4 py-2 font-medium">Nome</th>
+                                    <th scope="col" class="hidden px-4 py-2 font-medium md:table-cell">Modificado</th>
+                                    <th scope="col" class="hidden px-4 py-2 font-medium sm:table-cell">Tamanho</th>
+                                    <th scope="col" class="w-12 px-4 py-2"><span class="sr-only">Ações</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($itens as $item)
+                                    @php
+                                        $pasta = isset($item['folder']);
+                                        $arrastavel = $podeEditar && ! in_array($item['id'], $estruturais, true);
+                                        $extensao = strtolower(pathinfo($item['name'], PATHINFO_EXTENSION));
+                                        $icone = match (true) {
+                                            $extensao === 'pdf' => 'pdf',
+                                            in_array($extensao, ['xls', 'xlsx', 'xlsm', 'csv', 'ods'], true) => 'planilha',
+                                            default => 'documento',
+                                        };
+                                    @endphp
+                                    <tr class="group border-b border-borda last:border-0 hover:bg-areia-clara"
+                                        @if ($arrastavel) draggable="true" @dragstart="arrastar($event, @js($item['id']), @js($item['name']))" @endif
+                                        @if ($pasta) :class="{ 'bg-acento-suave': alvo === @js($item['id']) }" @dragover.stop="sobre($event, @js($item['id']))" @dragleave="alvo = null" @drop="soltar($event, @js($item['id']), @js($item['name']))" @endif>
+                                        <td class="px-4 py-2">
+                                            @if ($pasta)
+                                                <a href="{{ route('arquivos.index', [...$contexto, 'pasta' => $item['id']]) }}" class="flex items-center gap-3 font-medium text-titulo hover:underline" draggable="false">
+                                                    <x-icone nome="pasta" class="size-6 shrink-0 text-acento-forte" />
+                                                    <span>{{ $item['name'] }}</span>
+                                                </a>
+                                            @else
+                                                <a href="{{ route('arquivos.abrir', [...$contexto, 'item' => $item['id'], 'pasta' => $atual['id']]) }}" class="flex items-center gap-3 text-titulo hover:underline" draggable="false">
+                                                    <x-icone :nome="$icone" class="size-6 shrink-0 text-texto-secundario" />
+                                                    <span>{{ $item['name'] }}</span>
+                                                </a>
+                                            @endif
+                                        </td>
+                                        <td class="hidden px-4 py-2 text-texto-secundario md:table-cell">{{ $quando($item) }}</td>
+                                        <td class="hidden px-4 py-2 text-texto-secundario sm:table-cell">
+                                            {{ $pasta ? (! $raizVirtual ? ($item['folder']['childCount'] ?? 0).' itens' : '') : $tamanho($item['size'] ?? null) }}
+                                        </td>
+                                        <td class="px-4 py-2 text-right">
+                                            <details class="relative inline-block text-left">
+                                                <summary class="flex cursor-pointer list-none items-center justify-center rounded-pill px-2 py-1 text-texto-secundario hover:bg-superficie hover:text-titulo" aria-label="Ações de {{ $item['name'] }}">⋯</summary>
+                                                <div class="absolute right-0 z-20 mt-1 w-60 space-y-1 rounded-card bg-superficie p-2 shadow-suave ring-1 ring-borda">
+                                                    @unless ($pasta)
+                                                        {{-- Office: editar online ou no programa instalado, salvando no mesmo arquivo do OneDrive (versões guardadas lá). --}}
+                                                        @if ($podeEditar && ($programa = $office($item)) && ! empty($item['webUrl']))
+                                                            <a href="{{ $item['webUrl'] }}" target="_blank" rel="noopener" class="flex items-center gap-2 rounded-pill px-3 py-2 hover:bg-areia-clara"><x-icone nome="editar" pequeno /> Editar online</a>
+                                                            <a href="{{ $programa }}:ofe|u|{{ $item['webUrl'] }}" class="flex items-center gap-2 rounded-pill px-3 py-2 hover:bg-areia-clara"><x-icone nome="editar" pequeno /> Editar no computador</a>
+                                                        @endif
+                                                        <a href="{{ route('arquivos.baixar', [...$contexto, 'item' => $item['id']]) }}" class="flex items-center gap-2 rounded-pill px-3 py-2 hover:bg-areia-clara"><x-icone nome="baixar" pequeno /> Baixar</a>
+                                                        <a href="{{ route('arquivos.versoes', [...$contexto, 'item' => $item['id'], 'pasta' => $atual['id']]) }}" class="flex items-center gap-2 rounded-pill px-3 py-2 hover:bg-areia-clara"><x-icone nome="ver" pequeno /> Versões</a>
+                                                    @endunless
+                                                    @if ($veRaiz)
+                                                        <a href="{{ route('arquivos.compartilhar', [...$contexto, 'item' => $item['id'], 'pasta' => $atual['id']]) }}" class="flex items-center gap-2 rounded-pill px-3 py-2 hover:bg-areia-clara"><x-icone nome="enviar" pequeno /> Compartilhar</a>
+                                                    @endif
+                                                    {{-- Renomear (a estrutura do escritório é protegida). Não existe excluir. --}}
+                                                    @if ($arrastavel)
+                                                        <details class="relative">
+                                                            <summary class="flex cursor-pointer list-none items-center gap-2 rounded-pill px-3 py-2 hover:bg-areia-clara"><x-icone nome="editar" pequeno /> Renomear</summary>
+                                                            <form method="POST" action="{{ route('arquivos.renomear', $contexto) }}" class="mt-2 flex gap-2">
+                                                                @csrf
+                                                                <input type="hidden" name="item" value="{{ $item['id'] }}">
+                                                                <input type="hidden" name="pasta" value="{{ $atual['id'] }}">
+                                                                <input name="nome" required maxlength="200" value="{{ $item['name'] }}" aria-label="Novo nome" class="min-w-0 flex-1 rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
+                                                                <button type="submit" class="rounded-pill bg-acento px-3 py-2 text-base font-semibold text-titulo"><x-icone nome="salvar" pequeno class="inline align-[-0.15em]" /> Salvar</button>
+                                                            </form>
+                                                        </details>
+                                                    @endif
+                                                </div>
+                                            </details>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="4" class="px-4 py-6 text-center text-texto-suave">Pasta vazia.</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
 
                     @if ($podeEnviar && ! $erro)
                         <p class="mt-6 text-base text-texto-secundario">Arraste arquivos do computador para esta área (ou para uma pasta) para enviar. Arraste um arquivo ou pasta sobre outra pasta, na lista, na árvore ou no caminho, para mover. Com o mesmo nome, o arquivo é sobrescrito e o OneDrive guarda a versão anterior. Nada é apagado pelo Holocron.</p>

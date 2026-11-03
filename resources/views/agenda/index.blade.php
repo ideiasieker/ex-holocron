@@ -61,7 +61,7 @@
             @endif
 
             @can('agenda.criar')
-                <a href="{{ route('eventos.create', ['data' => $data->format('Y-m-d')]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Novo evento</a>
+                <a data-lightbox href="{{ route('eventos.create', ['data' => $data->format('Y-m-d')]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Novo evento</a>
             @endcan
         </div>
     </div>
@@ -76,7 +76,7 @@
             <div>
                 <label for="periodo_rapido" class="mb-1 block text-base font-medium">Período</label>
                 <select id="periodo_rapido" name="periodo_rapido" @change="$root.submit()" class="{{ $seletor }}">
-                    <option value="" @selected(blank($filtros['periodo_rapido'] ?? null))>Próximos 30 dias</option>
+                    <option value="" @selected(blank($filtros['periodo_rapido'] ?? null))>Ano vigente ({{ now()->year }})</option>
                     <optgroup label="Próximos">
                         @foreach (['hoje', 'amanha', 'esta_semana', 'este_mes', 'proximos_3_dias', 'proxima_semana', 'proximo_mes'] as $chave)
                             <option value="{{ $chave }}" @selected(($filtros['periodo_rapido'] ?? '') === $chave)>{{ \App\Services\Agenda::PERIODOS_RAPIDOS[$chave] }}</option>
@@ -124,7 +124,7 @@
         <div>
             <span class="mb-1 block text-base font-medium">Status</span>
             <details class="relative">
-                <summary class="{{ $seletor }} cursor-pointer list-none">Status: {{ $status === [] ? 'todos' : count($status).' selecionado(s)' }}</summary>
+                <summary class="{{ $seletor }} cursor-pointer list-none">Status: {{ count($status) === count(\App\Services\Agenda::STATUS) ? 'todos' : count($status).' selecionado(s)' }}</summary>
                 <div class="absolute z-10 mt-2 w-56 space-y-2 rounded-card bg-superficie p-3 text-base shadow-suave">
                     @foreach (\App\Services\Agenda::STATUS as $chave => $rotulo)
                         <label class="flex items-center gap-2">
@@ -235,98 +235,27 @@
             @endfor
         </div>
     @elseif ($modo === 'semana')
-        {{-- Semana: tabela com os 7 dias e uma linha a cada 30 minutos (00:00 às 23:30). Dia inteiro no topo. --}}
+        {{-- Semana: cada dia em sequência vertical, com a mesma grade do Dia (dia inteiro e 30 em 30 minutos). --}}
         @php
             $dias = collect();
             for ($dia = $de->copy(); $dia->lte($ate); $dia->addDay()) {
                 $dias->push($dia->copy());
             }
-            $porDiaHora = $dias->mapWithKeys(fn ($dia) => [$dia->format('Y-m-d') => ($porDia->get($dia->format('Y-m-d'), collect()))
-                ->reject(fn (array $item): bool => $item['dia_inteiro'])
-                ->groupBy(fn (array $item): string => $item['inicio']->format('H').':'.($item['inicio']->minute >= 30 ? '30' : '00'))]);
-            $inteirosPorDia = $dias->mapWithKeys(fn ($dia) => [$dia->format('Y-m-d') => ($porDia->get($dia->format('Y-m-d'), collect()))->filter(fn (array $item): bool => $item['dia_inteiro'])]);
         @endphp
 
-        <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
-            <table class="w-full min-w-[60rem] table-fixed text-left text-base">
-                <thead class="text-texto-secundario">
-                    <tr>
-                        <th scope="col" class="w-14 px-2 py-2 font-medium"></th>
-                        @foreach ($dias as $dia)
-                            <th scope="col" @class(['px-2 py-2 font-semibold text-base', 'text-acento-forte' => $dia->isToday(), 'text-titulo' => ! $dia->isToday()])>
-                                <a href="{{ $link(['modo' => 'dia', 'data' => $dia->format('Y-m-d')]) }}" class="hover:underline">{{ $diasDaSemana[$dia->dayOfWeekIso - 1] }} {{ $dia->format('d/m') }}</a>
-                            </th>
-                        @endforeach
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr class="border-t border-borda align-top">
-                        <td class="px-2 py-2 text-texto-secundario">Dia</td>
-                        @foreach ($dias as $dia)
-                            <td class="px-2 py-2">
-                                <div class="space-y-1">
-                                    @foreach ($inteirosPorDia->get($dia->format('Y-m-d'), collect()) as $item)
-                                        @include('agenda.partes.item', ['compacto' => true])
-                                    @endforeach
-                                </div>
-                            </td>
-                        @endforeach
-                    </tr>
-                    @for ($minutos = 0; $minutos < 24 * 60; $minutos += 30)
-                        @php $chave = sprintf('%02d:%02d', intdiv($minutos, 60), $minutos % 60); @endphp
-                        <tr class="border-t border-borda align-top hover:bg-areia-clara">
-                            <td class="px-2 py-2 font-mono text-texto-secundario">{{ $chave }}</td>
-                            @foreach ($dias as $dia)
-                                <td class="px-2 py-2">
-                                    <div class="space-y-1">
-                                        @foreach ($porDiaHora->get($dia->format('Y-m-d'), collect())->get($chave, collect()) as $item)
-                                            @include('agenda.partes.item', ['compacto' => true])
-                                        @endforeach
-                                    </div>
-                                </td>
-                            @endforeach
-                        </tr>
-                    @endfor
-                </tbody>
-            </table>
-        </div>
+        <section class="space-y-6">
+            @foreach ($dias as $dia)
+                <div>
+                    <h3 @class(['mb-2 text-base font-semibold first-letter:uppercase', 'text-acento-forte' => $dia->isToday(), 'text-titulo' => ! $dia->isToday()])>
+                        <a href="{{ $link(['modo' => 'dia', 'data' => $dia->format('Y-m-d')]) }}" class="hover:underline">{{ $dia->translatedFormat('l, d/m') }}</a>{{ $dia->isToday() ? ' · hoje' : '' }}
+                    </h3>
+                    @include('agenda.partes.grade-dia', ['dia' => $dia, 'itens' => $porDia->get($dia->format('Y-m-d'), collect())])
+                </div>
+            @endforeach
+        </section>
     @else
         @if ($modo === 'dia')
-            {{-- Dia: agenda de papel, uma linha a cada 30 minutos, de 00:00 às 23:30. Itens de dia inteiro no topo. --}}
-            @php
-                $itensDoDia = collect($porDia)->flatten(1);
-                $diaInteiro = $itensDoDia->filter(fn (array $item): bool => $item['dia_inteiro']);
-                $comHora = $itensDoDia->reject(fn (array $item): bool => $item['dia_inteiro'])
-                    ->groupBy(fn (array $item): string => $item['inicio']->format('H').':'.($item['inicio']->minute >= 30 ? '30' : '00'));
-            @endphp
-
-            <section class="rounded-card bg-superficie shadow-suave">
-                <div class="flex gap-3 border-b border-borda px-4 py-3">
-                    <span class="w-14 shrink-0 text-base font-medium text-texto-secundario">Dia</span>
-                    <div class="flex-1 space-y-1">
-                        @forelse ($diaInteiro as $item)
-                            @include('agenda.partes.item')
-                        @empty
-                            <span class="text-base text-texto-suave">Sem compromissos de dia inteiro</span>
-                        @endforelse
-                    </div>
-                </div>
-
-                @for ($minutos = 0; $minutos < 24 * 60; $minutos += 30)
-                    @php
-                        $chave = sprintf('%02d:%02d', intdiv($minutos, 60), $minutos % 60);
-                        $noHorario = $comHora->get($chave, collect());
-                    @endphp
-                    <div class="flex gap-3 border-t border-borda px-4 py-2 hover:bg-areia-clara">
-                        <span class="w-14 shrink-0 font-mono text-base text-texto-secundario">{{ $chave }}</span>
-                        <div class="flex-1 space-y-1">
-                            @foreach ($noHorario as $item)
-                                @include('agenda.partes.item')
-                            @endforeach
-                        </div>
-                    </div>
-                @endfor
-            </section>
+            @include('agenda.partes.grade-dia', ['dia' => $de, 'itens' => collect($porDia)->flatten(1)])
         @else
         {{-- Dia ou lista: agrupado por dia, com os atrasados no topo da lista de hoje. --}}
         @if ($atrasados->isNotEmpty())

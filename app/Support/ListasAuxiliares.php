@@ -8,6 +8,9 @@ use App\Models\CategoriaLancamento;
 use App\Models\EstadoPrazo;
 use App\Models\Etiqueta;
 use App\Models\Qualificacao;
+use App\Models\TipoEmail;
+use App\Models\TipoEndereco;
+use App\Models\TipoTelefone;
 use App\Models\Tratamento;
 use Illuminate\Database\Eloquent\Model;
 
@@ -28,6 +31,9 @@ class ListasAuxiliares
         'etiquetas' => ['model' => Etiqueta::class, 'rotulo' => 'Etiquetas', 'singular' => 'etiqueta'],
         'caixas' => ['model' => Caixa::class, 'rotulo' => 'Caixas', 'singular' => 'caixa'],
         'categorias-lancamento' => ['model' => CategoriaLancamento::class, 'rotulo' => 'Categorias de lançamento', 'singular' => 'categoria'],
+        'tipos-telefone' => ['model' => TipoTelefone::class, 'rotulo' => 'Tipos de telefone', 'singular' => 'tipo de telefone'],
+        'tipos-email' => ['model' => TipoEmail::class, 'rotulo' => 'Tipos de e-mail', 'singular' => 'tipo de e-mail'],
+        'tipos-endereco' => ['model' => TipoEndereco::class, 'rotulo' => 'Tipos de endereço', 'singular' => 'tipo de endereço'],
     ];
 
     /**

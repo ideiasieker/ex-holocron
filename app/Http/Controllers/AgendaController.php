@@ -45,7 +45,11 @@ class AgendaController extends Controller
         $modo = ($filtros['modo'] ?? 'semana') === 'periodo' ? 'lista' : ($filtros['modo'] ?? 'semana');
         $data = Carbon::parse($filtros['data'] ?? today())->startOfDay();
         $tipos = $filtros['tipos'] ?? array_keys(Agenda::TIPOS);
-        $status = $filtros['status'] ?? [];
+        // Padrão: todos os status marcados. "Todos" (valor vazio) em De quem não volta para o usuário.
+        $status = array_key_exists('status', $request->query()) ? ($filtros['status'] ?? []) : array_keys(Agenda::STATUS);
+        if ($modo === 'lista' && ! array_key_exists('pessoa', $request->query())) {
+            $filtros['pessoa'] = (string) $usuario->id;
+        }
 
         [$de, $ate, $anterior, $proxima, $titulo] = match ($modo) {
             'dia' => [$data, $data, $data->copy()->subDay(), $data->copy()->addDay(), $data->translatedFormat('l, d \d\e F \d\e Y')],
@@ -58,7 +62,7 @@ class AgendaController extends Controller
             ],
             'ano' => [$data->copy()->startOfYear(), $data->copy()->endOfYear()->startOfDay(), $data->copy()->subYear(), $data->copy()->addYear(), (string) $data->year],
             // Lista: de uma data a outra, escolhidas pelo usuário (padrão: 30 dias a partir de hoje).
-            'lista', 'periodo' => (function () use ($filtros, $data): array {
+            'lista', 'periodo' => (function () use ($filtros): array {
                 $rapido = $filtros['periodo_rapido'] ?? null;
 
                 if ($rapido !== null && $rapido !== 'definir') {
@@ -68,8 +72,9 @@ class AgendaController extends Controller
                     return [$de, $ate, $de->copy()->subDays($dias), $de->copy()->addDays($dias), $rotulo.' · '.$de->format('d/m/Y').($de->isSameDay($ate) ? '' : ' a '.$ate->format('d/m/Y'))];
                 }
 
-                $de = Carbon::parse($filtros['de'] ?? $data)->startOfDay();
-                $ate = Carbon::parse($filtros['ate'] ?? $de->copy()->addDays(29))->startOfDay();
+                // Padrão: do 1º dia ao último dia do ano vigente.
+                $de = Carbon::parse($filtros['de'] ?? now()->startOfYear())->startOfDay();
+                $ate = Carbon::parse($filtros['ate'] ?? now()->endOfYear())->startOfDay();
                 $dias = (int) $de->diffInDays($ate) + 1;
 
                 return [$de, $ate, $de->copy()->subDays($dias), $de->copy()->addDays($dias), 'De '.$de->format('d/m/Y').' a '.$ate->format('d/m/Y')];
@@ -113,7 +118,7 @@ class AgendaController extends Controller
             'status' => $status,
             'itens' => $itens,
             'porDia' => $itens->groupBy(fn (array $item): string => $item['inicio']->format('Y-m-d')),
-            'atrasados' => $modo === 'lista' && $de->isToday() ? $agenda->atrasados($usuario, $tipos, $pessoas) : collect(),
+            'atrasados' => $modo === 'lista' ? $agenda->atrasados($usuario, $tipos, $pessoas) : collect(),
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'etiquetas' => Etiqueta::ativas(),
             'equipes' => Equipe::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
