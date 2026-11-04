@@ -316,7 +316,7 @@
                 </thead>
                 <tbody>
                     @forelse ($itens as $item)
-                        <tr class="cursor-pointer border-t border-borda hover:bg-areia-clara" data-href="{{ $item['url'] }}" onclick="if (! event.target.closest('a')) { window.location.href = this.dataset.href; }">
+                        <tr class="cursor-pointer hover:bg-areia-clara" data-href="{{ $item['url'] }}" onclick="if (! event.target.closest('a')) { window.location.href = this.dataset.href; }">
                             <td class="px-4 py-2 tabular-nums">{{ $item['inicio']->format('d/m/Y') }}</td>
                             <td class="px-4 py-2 tabular-nums">{{ $item['dia_inteiro'] ? 'Dia inteiro' : $item['inicio']->format('H:i') }}</td>
                             <td class="px-4 py-2">{{ \App\Services\Agenda::TIPOS[$item['tipo']] ?? $item['tipo'] }}</td>

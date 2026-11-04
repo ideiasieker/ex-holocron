@@ -73,7 +73,7 @@
             </thead>
             <tbody>
                 @forelse ($emails as $email)
-                    <tr class="border-t border-borda hover:bg-areia-clara">
+                    <tr class="hover:bg-areia-clara">
                         <td class="whitespace-nowrap px-4 py-3">{{ $email->data_email?->format('d/m/Y H:i') }}</td>
                         <td class="px-4 py-3">{{ $pasta === 'enviados' ? implode(', ', $email->destinatarios ?? []) : $email->remetente }}</td>
                         <td class="px-4 py-3">

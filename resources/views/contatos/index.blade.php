@@ -141,7 +141,7 @@
             </thead>
             <tbody>
                 @forelse ($contatos as $contato)
-                    <tr class="border-t border-borda hover:bg-areia-clara">
+                    <tr class="hover:bg-areia-clara">
                         <td class="px-4 py-3">
                             <a href="{{ route('contatos.show', $contato) }}" @class(['font-semibold hover:underline', 'text-titulo' => $contato->ativo, 'text-texto-suave' => ! $contato->ativo])>
                                 {{ $contato->nome }}

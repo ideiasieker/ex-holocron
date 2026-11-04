@@ -85,7 +85,7 @@
                     </thead>
                     <tbody>
                         @foreach ($pendencias as $pendencia)
-                            <tr class="border-t border-borda">
+                            <tr>
                                 <td class="whitespace-nowrap px-4 py-2 tabular-nums">{{ $pendencia->inicio->format('d/m/Y H:i') }}</td>
                                 <td class="px-4 py-2 font-semibold text-titulo">
                                     {{ $pendencia->contato->nome }}
@@ -141,7 +141,7 @@
                         $aceita = $atendimento->propostaAceita();
                         $ultima = $atendimento->ultimaProposta();
                     @endphp
-                    <tr class="border-t border-borda hover:bg-areia-clara">
+                    <tr class="hover:bg-areia-clara">
                         <td class="whitespace-nowrap px-4 py-3">
                             <a href="{{ route('atendimentos.show', $atendimento) }}" class="hover:underline">{{ $atendimento->realizado_em?->format('d/m/Y H:i') ?? 'Sem data' }}</a>
                         </td>

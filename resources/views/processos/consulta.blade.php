@@ -106,7 +106,7 @@
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-base">
                         <thead class="text-texto-suave">
-                            <tr class="border-b border-borda">
+                            <tr>
                                 <th class="py-2 pr-4 font-medium">Tribunal</th>
                                 <th class="py-2 pr-4 font-medium">Processo</th>
                                 <th class="py-2 pr-4 font-medium">Classe</th>
@@ -118,7 +118,7 @@
                         </thead>
                         <tbody>
                             @foreach ($resultado['por_oab'] as $linha)
-                                <tr class="border-b border-borda hover:bg-areia-clara/60">
+                                <tr class="hover:bg-areia-clara/60">
                                     <td class="py-2 pr-4">{{ $linha['tribunal'] }}</td>
                                     <td class="py-2 pr-4 whitespace-nowrap">{{ $linha['numero_formatado'] }}</td>
                                     <td class="py-2 pr-4">{{ $linha['classe'] }}</td>

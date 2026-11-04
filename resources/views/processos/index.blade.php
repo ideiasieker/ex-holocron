@@ -176,7 +176,7 @@
                         $numero = $processo->numeroCnjFormatado();
                         $ultimaMovimentacao = $processo->andamentos()->latest('data')->first();
                     @endphp
-                    <tr class="border-t border-borda hover:bg-areia-clara">
+                    <tr class="hover:bg-areia-clara">
                         <td class="px-3 py-3">
                             <input type="checkbox" name="selecionados[]" value="{{ $processo->id }}" aria-label="Selecionar {{ $numero ?? 'processo extrajudicial' }}" class="accent-acento-forte">
                         </td>

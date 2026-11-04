@@ -46,7 +46,7 @@
             </thead>
             <tbody>
                 @forelse ($lancamentos as $lancamento)
-                    <tr class="border-t border-borda hover:bg-areia-clara">
+                    <tr class="hover:bg-areia-clara">
                         <td class="px-4 py-3">{{ $lancamento->estagiario?->name }}</td>
                         <td class="px-4 py-3">{{ $lancamento->data_competencia?->format('d/m/Y') }}</td>
                         <td class="px-4 py-3">{{ $lancamento->descricao }}</td>

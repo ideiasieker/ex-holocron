@@ -177,7 +177,7 @@
                 </thead>
                 <tbody>
                     @forelse ($tarefas as $tarefa)
-                        <tr class="border-t border-borda hover:bg-areia-clara">
+                        <tr class="hover:bg-areia-clara">
                             <td class="px-4 py-3">
                                 <a href="{{ route('tarefas.show', $tarefa) }}" class="font-semibold text-titulo hover:underline">{{ $tarefa->descricao }}</a>
                             </td>

@@ -245,7 +245,7 @@
                                             default => 'documento',
                                         };
                                     @endphp
-                                    <tr class="group border-b border-borda last:border-0 hover:bg-areia-clara"
+                                    <tr class="group hover:bg-areia-clara"
                                         @if ($arrastavel) draggable="true" @dragstart="arrastar($event, @js($item['id']), @js($item['name']))" @endif
                                         @if ($pasta) :class="{ 'bg-acento-suave': alvo === @js($item['id']) }" @dragover.stop="sobre($event, @js($item['id']))" @dragleave="alvo = null" @drop="soltar($event, @js($item['id']), @js($item['name']))" @endif>
                                         <td class="px-4 py-2">

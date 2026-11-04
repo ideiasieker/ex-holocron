@@ -53,7 +53,7 @@
             </thead>
             <tbody>
                 @forelse ($usuarios as $usuario)
-                    <tr class="border-t border-borda hover:bg-areia-clara">
+                    <tr class="hover:bg-areia-clara">
                         <td class="px-4 py-3">
                             <span @class(['font-semibold text-titulo', 'text-texto-suave line-through' => ! $usuario->ativo])>{{ $usuario->name }}</span>
                             @unless ($usuario->ativo)

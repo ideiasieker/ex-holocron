@@ -137,7 +137,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-base">
                 <thead>
-                    <tr class="border-b border-borda text-left text-texto-secundario">
+                    <tr class="text-left text-texto-secundario">
                         <th class="px-3 py-2 font-medium">Área</th>
                         <th class="px-3 py-2 text-right font-medium">Registros</th>
                         <th class="px-3 py-2 font-medium">Exportar</th>
@@ -147,7 +147,7 @@
                 </thead>
                 <tbody>
                     @foreach ($areas as $area)
-                        <tr class="border-b border-borda hover:bg-areia-clara">
+                        <tr class="hover:bg-areia-clara">
                             <td class="px-3 py-3 font-medium text-titulo">{{ $area['rotulo'] }}</td>
                             <td class="px-3 py-3 text-right tabular-nums">{{ number_format($area['registros'], 0, ',', '.') }}</td>
                             <td class="px-3 py-3">

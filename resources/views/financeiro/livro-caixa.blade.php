@@ -87,7 +87,7 @@
                         $entrada = $lancamento->tipo === \App\Enums\TipoLancamento::Receita;
                         $dataLancamento = $lancamento->data_pagamento ?? $lancamento->data_vencimento ?? $lancamento->data_competencia;
                     @endphp
-                    <tr class="border-t border-borda hover:bg-areia-clara">
+                    <tr class="hover:bg-areia-clara">
                         <td class="whitespace-nowrap px-4 py-3">{{ $dataLancamento?->format('d/m/Y') ?? '—' }}</td>
                         <td class="px-4 py-3">
                             <a href="{{ route('financeiro.lancamentos.show', $lancamento) }}" class="font-semibold text-titulo hover:underline">{{ $lancamento->descricao }}</a>

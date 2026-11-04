@@ -58,7 +58,7 @@
             </thead>
             <tbody>
                 @forelse ($linhas as $linha)
-                    <tr class="border-t border-borda hover:bg-areia-clara">
+                    <tr class="hover:bg-areia-clara">
                         <td class="whitespace-nowrap px-3 py-3 text-texto-secundario">{{ $linha['tipo'] }}</td>
                         <td class="px-3 py-3">
                             <a href="{{ $linha['url'] }}" class="font-medium text-titulo hover:underline">{!! \App\Services\BuscaGlobal::destacar($linha['titulo'], $termo) !!}</a>

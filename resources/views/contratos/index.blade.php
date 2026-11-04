@@ -25,7 +25,7 @@
             </thead>
             <tbody>
                 @forelse ($contratos as $contrato)
-                    <tr class="border-t border-borda hover:bg-areia-clara">
+                    <tr class="hover:bg-areia-clara">
                         <td class="px-4 py-3 font-semibold text-titulo">{{ $contrato->contato?->nome ?? '—' }}</td>
                         <td class="px-4 py-3">{{ $contrato->tipo === 'procuracao' ? 'Procuração' : 'Contrato' }}</td>
                         <td class="px-4 py-3">{{ $contrato->valor_inicial ? 'R$ '.number_format((float) $contrato->valor_inicial, 2, ',', '.') : '—' }}</td>

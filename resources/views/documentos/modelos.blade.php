@@ -31,7 +31,7 @@
             <p x-show="carregando" x-cloak class="px-4 py-3 text-base text-texto-secundario">Carregando…</p>
 
             <table x-show="!carregando && !erro" x-cloak class="w-full text-left text-base">
-                <thead class="border-b border-borda text-texto-secundario">
+                <thead class="text-texto-secundario">
                     <tr>
                         <th scope="col" class="px-4 py-2 font-medium">Nome</th>
                         <th scope="col" class="hidden px-4 py-2 font-medium md:table-cell">Modificado</th>
@@ -41,7 +41,7 @@
                 </thead>
                 <tbody>
                     <template x-for="item in itens" :key="item.id">
-                        <tr class="border-b border-borda last:border-0 hover:bg-areia-clara">
+                        <tr class="hover:bg-areia-clara">
                             <td class="px-4 py-2">
                                 <button x-show="item.pasta" type="button" @click="entrar(item)" class="flex items-center gap-3 text-left font-medium text-titulo hover:underline">
                                     <x-icone nome="pasta" class="size-5 text-acento-forte" />

@@ -40,7 +40,7 @@
                 <div class="sm:col-span-3"><dt class="text-base text-texto-secundario">Encontrada pela OAB</dt><dd class="text-base">{{ $publicacao->oabs->map(fn ($oab) => $oab->nomeExibido().' · '.$oab->inscricao())->implode('; ') ?: '—' }}</dd></div>
             </dl>
             {{-- HTML da publicação, limpo pelo sanitizador (só tags de formatação e tabelas). --}}
-            <div class="text-base leading-relaxed [&_p]:mb-2 [&_table]:my-2 [&_table]:w-full [&_td]:border-t [&_td]:border-borda [&_td]:px-2 [&_td]:py-1 [&_th]:px-2 [&_th]:py-1 [&_th]:text-left">{!! \App\Support\ConteudoPublicacao::limpar($publicacao->conteudo) !!}</div>
+            <div class="text-base leading-relaxed [&_p]:mb-2 [&_table]:my-2 [&_table]:w-full [&_td]:px-2 [&_td]:py-1 [&_th]:px-2 [&_th]:py-1 [&_th]:text-left">{!! \App\Support\ConteudoPublicacao::limpar($publicacao->conteudo) !!}</div>
         </section>
 
         {{-- Processo: tratar exige o vínculo (D-105a) --}}

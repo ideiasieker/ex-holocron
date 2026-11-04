@@ -103,7 +103,7 @@
                     </thead>
                     <tbody>
                         @foreach ($tiposAgenda as $tipo => $rotuloTipo)
-                            <tr class="border-t border-borda">
+                            <tr>
                                 <th scope="row" class="px-3 py-3 font-medium text-titulo">{{ $rotuloTipo }}</th>
                                 @foreach ($estadosAgenda as $estado => $rotuloEstado)
                                     <td class="px-3 py-3">

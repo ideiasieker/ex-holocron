@@ -60,7 +60,7 @@
                     </thead>
                     <tbody>
                         @foreach ($analise as $linha)
-                            <tr class="border-t border-borda hover:bg-areia-clara">
+                            <tr class="hover:bg-areia-clara">
                                 <td class="px-4 py-3">
                                     @if ($linha['status'] === 'aplicavel' && $linha['manual'])
                                         <input type="checkbox" name="aprovados[]" value="{{ $linha['chave'] }}" class="accent-acento-forte" aria-label="Aprovar {{ $linha['chave'] }}">

@@ -79,7 +79,7 @@ Documentos de referência (fonte de verdade, nesta ordem em caso de conflito):
 - Sem preto na interface, exceto em textos (D36). Sidebar fixa na cor areia, `#E5E5DF`. Tela de entrada no mesmo areia.
 - Acento `#A8A254` só para preenchimento. Texto oliva usa `#8A8444` ou `#6F6A32`. Nunca `#A8A254` puro como cor de texto.
 - Cards com raio 14px. Pills do menu com raio 9px. Cards e painéis sem borda dura.
-- Listas em tabela (contatos, casos, processos, atendimentos, publicações): cabeçalho com colunas, linhas separadoras finas (`border-borda`) e destaque ao passar o mouse. Decisão do administrador em 2026-10-31, mudando a regra anterior sem linhas divisórias.
+- Listas em tabela (contatos, processos, atendimentos, publicações, tarefas etc.): cabeçalho com colunas e destaque ao passar o mouse, sem linhas separadoras entre as linhas. Linhas (bordas) só na topbar e no menu. Decisão de 03/11/2026, revertendo a de 31/10/2026 (linhas finas entre as linhas da tabela).
 - Tokens completos em `docs/contexto-v0.2.docx`, seção 4.
 - Fonte mínima de 16px em todo texto da interface. Tamanho menor só quando o usuário pedir para um lugar específico; nesse caso, comentar no código o pedido.
 

@@ -17,7 +17,7 @@
                     </thead>
                     <tbody>
                         @foreach ($lembretesComFalha as $lembrete)
-                            <tr class="border-t border-borda hover:bg-areia-clara">
+                            <tr class="hover:bg-areia-clara">
                                 <td class="whitespace-nowrap px-3 py-2">{{ ucfirst($lembrete->tipo) }} · {{ $lembrete->inicio_registro->format('d/m/Y H:i') }}</td>
                                 <td class="px-3 py-2">{{ $lembrete->contato?->nome ?? 'Cliente removido' }}</td>
                                 <td class="px-3 py-2">
@@ -84,7 +84,7 @@
             <tbody>
                 @forelse ($notificacoes as $notificacao)
                     @php $naoLida = $notificacao->read_at === null; @endphp
-                    <tr @class(['border-t border-borda hover:bg-areia-clara', 'bg-acento-suave' => $naoLida])>
+                    <tr @class(['hover:bg-areia-clara', 'bg-acento-suave' => $naoLida])>
                         <td class="whitespace-nowrap px-4 py-3">{{ $notificacao->created_at->format('d/m/Y H:i') }}</td>
                         <td class="px-4 py-3">
                             @if (! empty($notificacao->data['url']))

@@ -163,7 +163,7 @@
             </thead>
             <tbody>
                 @forelse ($publicacoes as $publicacao)
-                    <tr class="border-t border-borda hover:bg-areia-clara">
+                    <tr class="hover:bg-areia-clara">
                         <td class="whitespace-nowrap px-4 py-3">{{ $publicacao->data_disponibilizacao?->format('d/m/Y') ?? '—' }}</td>
                         <td class="whitespace-nowrap px-4 py-3">
                             <a href="{{ route('publicacoes.show', $publicacao) }}" class="font-semibold text-titulo hover:underline">
