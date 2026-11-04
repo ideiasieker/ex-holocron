@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\Agenda;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
@@ -38,8 +39,9 @@ class InicioController extends Controller
         return view('inicio', [
             'tarefas' => $this->tarefasDoFiltro($usuario, $filtros)->orderBy('data')->limit(10)->get(),
             'filtrosTarefas' => $filtros,
-            'situacoesFiltro' => self::SITUACOES_FILTRO,
+            'situacoesFiltro' => $this->opcoesEmOrdemAlfabetica(self::SITUACOES_FILTRO),
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
+            'responsaveisFiltro' => $this->opcoesEmOrdemAlfabetica(User::query()->where('ativo', true)->pluck('name', 'id')->all()),
             'etiquetasTarefa' => Etiqueta::ativas(MostrarEtiquetaEm::Tarefa),
             'agenda' => $proximos->take(10),
             'notificacoes' => $usuario->notifications()->limit(8)->get(),
@@ -47,8 +49,21 @@ class InicioController extends Controller
     }
 
     /**
+     * Opções do filtro em ordem alfabética pelo texto (sem diferenciar acento nem maiúscula).
+     *
+     * @param  array<int|string, string>  $opcoes
+     * @return array<int|string, string>
+     */
+    private function opcoesEmOrdemAlfabetica(array $opcoes): array
+    {
+        uasort($opcoes, fn (string $a, string $b): int => strcmp(Str::lower(Str::ascii($a)), Str::lower(Str::ascii($b))));
+
+        return $opcoes;
+    }
+
+    /**
      * Sem filtro enviado, o padrão é o próprio usuário e as situações a concluir. Com o filtro enviado,
-     * lista vazia significa "todos".
+     * cada campo mostra só o que está marcado; nada marcado em um campo não mostra tarefa alguma.
      *
      * @return array{responsaveis: list<int>, situacoes: list<string>}
      */
@@ -72,6 +87,7 @@ class InicioController extends Controller
         return Tarefa::query()
             ->visiveisPara($usuario)
             ->with(['responsaveis', 'etiquetas', 'processo.contatos'])
+            ->when($filtros['responsaveis'] === [] || $filtros['situacoes'] === [], fn (Builder $consulta) => $consulta->whereRaw('1 = 0'))
             ->when($filtros['responsaveis'] !== [], fn (Builder $consulta) => $consulta
                 ->whereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereIn('users.id', $filtros['responsaveis'])))
             ->when($filtros['situacoes'] !== [], fn (Builder $consulta) => $consulta

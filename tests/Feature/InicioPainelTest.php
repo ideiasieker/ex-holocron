@@ -68,7 +68,7 @@ class InicioPainelTest extends TestCase
         $this->tarefaDe($usuario, 'Tarefa feita', SituacaoTarefa::Feita, today()->addDays(30));
         $this->tarefaDe($usuario, 'Tarefa concluida', SituacaoTarefa::Concluida, today()->addDays(30));
 
-        $this->actingAs($usuario)->get(route('inicio', ['filtrado' => 1, 'situacao' => ['feita', 'concluida']]))
+        $this->actingAs($usuario)->get(route('inicio', ['filtrado' => 1, 'responsavel' => [$usuario->id], 'situacao' => ['feita', 'concluida']]))
             ->assertOk()
             ->assertSee('Tarefa feita')
             ->assertSee('Tarefa concluida')
@@ -81,7 +81,7 @@ class InicioPainelTest extends TestCase
         $this->tarefaDe($usuario, 'Tarefa vencida', SituacaoTarefa::Pendente, today()->subDay());
         $this->tarefaDe($usuario, 'Tarefa no prazo', SituacaoTarefa::Pendente, today()->addDays(30));
 
-        $this->actingAs($usuario)->get(route('inicio', ['filtrado' => 1, 'situacao' => ['atrasada']]))
+        $this->actingAs($usuario)->get(route('inicio', ['filtrado' => 1, 'responsavel' => [$usuario->id], 'situacao' => ['atrasada']]))
             ->assertOk()
             ->assertSee('Tarefa vencida')
             ->assertDontSee('Tarefa no prazo');
@@ -94,20 +94,41 @@ class InicioPainelTest extends TestCase
         $this->tarefaDe($outro, 'Tarefa do colega', SituacaoTarefa::Pendente, today()->addDays(30));
         $this->tarefaDe($usuario, 'Minha tarefa', SituacaoTarefa::Pendente, today()->addDays(30));
 
-        $this->actingAs($usuario)->get(route('inicio', ['filtrado' => 1, 'responsavel' => [$outro->id]]))
+        $this->actingAs($usuario)->get(route('inicio', ['filtrado' => 1, 'responsavel' => [$outro->id], 'situacao' => ['pendente']]))
             ->assertOk()
             ->assertSee('Tarefa do colega')
             ->assertDontSee('Minha tarefa');
     }
 
-    public function test_sem_situacao_marcada_mostra_todas(): void
+    public function test_sem_situacao_marcada_nao_mostra_tarefas(): void
     {
         $usuario = User::factory()->semDoisFatores()->create();
         $this->tarefaDe($usuario, 'Tarefa concluida', SituacaoTarefa::Concluida, today()->addDays(30));
 
         $this->actingAs($usuario)->get(route('inicio', ['filtrado' => 1]))
             ->assertOk()
-            ->assertSee('Tarefa concluida');
+            ->assertDontSee('Tarefa concluida')
+            ->assertSee('Nenhuma tarefa com esses filtros');
+    }
+
+    public function test_filtros_tem_texto_inicial_e_marcar_todos(): void
+    {
+        $usuario = User::factory()->semDoisFatores()->create();
+
+        $this->actingAs($usuario)->get(route('inicio'))
+            ->assertOk()
+            ->assertSee('Filtrar por:')
+            ->assertSee('Marcar todos');
+    }
+
+    public function test_situacoes_do_filtro_em_ordem_alfabetica(): void
+    {
+        $usuario = User::factory()->semDoisFatores()->create();
+
+        $html = $this->actingAs($usuario)->get(route('inicio'))->assertOk()->getContent();
+
+        $posicoes = array_map(fn (string $texto): int => strpos($html, 'value="'.$texto.'"'), ['atrasada', 'concluida', 'feita', 'pendente']);
+        $this->assertSame($posicoes, collect($posicoes)->sort()->values()->all());
     }
 
     private function tarefaDe(User $responsavel, string $descricao, SituacaoTarefa $situacao, $data): Tarefa

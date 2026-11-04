@@ -8,36 +8,23 @@
                 <a href="{{ route('tarefas.index') }}" class="text-base text-acento-forte hover:underline"><x-icone nome="ver" pequeno class="inline align-[-0.15em]" /> Ver todas</a>
             </div>
 
-            <form method="GET" action="{{ route('inicio') }}" class="mb-4 flex flex-wrap items-center gap-2 text-base">
+            <form method="GET" action="{{ route('inicio') }}" class="mb-4 flex flex-wrap items-center gap-3 text-base">
                 <input type="hidden" name="filtrado" value="1">
+                <span class="font-medium text-titulo">Filtrar por:</span>
 
-                <details class="relative">
-                    <summary class="cursor-pointer list-none rounded-pill bg-areia-clara px-4 py-2 text-titulo">
-                        Responsável: {{ count($filtrosTarefas['responsaveis']) === 0 ? 'todos' : count($filtrosTarefas['responsaveis']).' selecionado(s)' }}
-                    </summary>
-                    <div class="absolute left-0 z-10 mt-2 max-h-72 w-64 space-y-1 overflow-y-auto rounded-card bg-superficie p-3 shadow-suave ring-1 ring-borda">
-                        @foreach ($usuarios as $usuarioFiltro)
-                            <label class="flex items-center gap-2 rounded-pill px-2 py-1 hover:bg-areia-clara">
-                                <input type="checkbox" name="responsavel[]" value="{{ $usuarioFiltro->id }}" @checked(in_array($usuarioFiltro->id, $filtrosTarefas['responsaveis'], true)) @change="$el.form.submit()" class="accent-acento-forte">
-                                {{ $usuarioFiltro->name }}
-                            </label>
-                        @endforeach
-                    </div>
-                </details>
+                @include('inicio.partes.filtro', [
+                    'rotulo' => 'Responsável',
+                    'nome' => 'responsavel',
+                    'opcoes' => $responsaveisFiltro,
+                    'marcados' => $filtrosTarefas['responsaveis'],
+                ])
 
-                <details class="relative">
-                    <summary class="cursor-pointer list-none rounded-pill bg-areia-clara px-4 py-2 text-titulo">
-                        Situação: {{ count($filtrosTarefas['situacoes']) === 0 ? 'todas' : count($filtrosTarefas['situacoes']).' selecionada(s)' }}
-                    </summary>
-                    <div class="absolute left-0 z-10 mt-2 w-56 space-y-1 rounded-card bg-superficie p-3 shadow-suave ring-1 ring-borda">
-                        @foreach ($situacoesFiltro as $chave => $rotulo)
-                            <label class="flex items-center gap-2 rounded-pill px-2 py-1 hover:bg-areia-clara">
-                                <input type="checkbox" name="situacao[]" value="{{ $chave }}" @checked(in_array($chave, $filtrosTarefas['situacoes'], true)) @change="$el.form.submit()" class="accent-acento-forte">
-                                {{ $rotulo }}
-                            </label>
-                        @endforeach
-                    </div>
-                </details>
+                @include('inicio.partes.filtro', [
+                    'rotulo' => 'Situação',
+                    'nome' => 'situacao',
+                    'opcoes' => $situacoesFiltro,
+                    'marcados' => $filtrosTarefas['situacoes'],
+                ])
             </form>
 
             <ul class="space-y-2 text-base">
