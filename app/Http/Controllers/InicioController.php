@@ -41,6 +41,11 @@ class InicioController extends Controller
         return view('inicio', [
             'tarefas' => (clone $consultaTarefas)->orderBy('data')->limit(10)->get(),
             'totalTarefas' => (clone $consultaTarefas)->count(),
+            'tarefasAtrasadas' => Tarefa::query()
+                ->whereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereKey($usuario->id))
+                ->where('situacao', SituacaoTarefa::Pendente)
+                ->whereDate('data', '<', today())
+                ->count(),
             'filtrosTarefas' => $filtros,
             'situacoesFiltro' => $this->opcoesEmOrdemAlfabetica(self::SITUACOES_FILTRO),
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),

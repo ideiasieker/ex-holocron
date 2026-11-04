@@ -29,7 +29,8 @@
             </form>
 
             <p class="mb-4 mt-3 text-base text-texto-secundario">
-                Mostrando <span class="text-[1.25rem] font-bold text-titulo">{{ $tarefas->count() }}</span> de <span class="text-[1.25rem] font-bold text-titulo">{{ $totalTarefas }}</span> tarefas
+                Mostrando <span class="text-[1.25rem] font-bold text-titulo">{{ $tarefas->count() }}</span> de <span class="text-[1.25rem] font-bold text-titulo">{{ $totalTarefas }}</span> tarefas.
+                Você tem <span class="text-[1.25rem] font-bold text-red-700">{{ $tarefasAtrasadas }}</span> tarefas atrasadas.
             </p>
 
             <ul class="space-y-2 text-base">
