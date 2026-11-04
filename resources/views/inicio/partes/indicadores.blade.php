@@ -9,7 +9,7 @@
 @endphp
 
 <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-indicadores">
-    <h2 id="titulo-indicadores" class="mb-4 text-base font-medium uppercase tracking-wide text-texto-secundario">Indicadores</h2>
+    <h2 id="titulo-indicadores" class="mb-4 text-base font-medium uppercase tracking-wide text-texto-secundario">INDICADORES</h2>
 
     <div class="mb-4 flex flex-wrap items-center gap-2 text-base">
         <nav class="flex gap-2" aria-label="Escopo do gráfico">
