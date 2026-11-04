@@ -126,7 +126,7 @@
     </p>
 
     <div class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
-        <table class="w-full min-w-[48rem] text-left text-base">
+        <table class="lista-cartoes w-full min-w-[48rem] text-left text-base">
             <thead class="sticky top-0 bg-superficie text-base uppercase tracking-wide text-texto-secundario">
                 <tr>
                     <x-coluna-ordenavel campo="nome" rotulo="Nome" />

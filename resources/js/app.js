@@ -15,6 +15,7 @@ import seletorEtiquetas from './seletor-etiquetas';
 import registrarLightbox from './lightbox';
 import exploradorModelos from './explorador-modelos';
 import dataDividida from './data-dividida';
+import iniciarTabelasCartoes from './tabelas-cartoes';
 
 window.Alpine = Alpine;
 
@@ -32,4 +33,5 @@ Alpine.data('envioOneDrive', envioOneDrive);
 Alpine.data('exploradorModelos', exploradorModelos);
 Alpine.data('dataDividida', dataDividida);
 registrarLightbox(Alpine);
+iniciarTabelasCartoes();
 Alpine.start();

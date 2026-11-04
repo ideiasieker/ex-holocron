@@ -4,7 +4,7 @@
     <form method="POST" action="{{ route('configuracoes.permissoes.salvar') }}">
         @csrf
         <div class="overflow-x-auto rounded-card bg-superficie p-4 shadow-suave">
-            <table class="w-full text-base">
+            <table class="lista-cartoes w-full text-base">
                 <thead>
                     <tr class="text-left text-base text-texto-secundario">
                         <th class="p-2">Módulo</th>

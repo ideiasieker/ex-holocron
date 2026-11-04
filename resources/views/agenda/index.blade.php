@@ -303,7 +303,7 @@
         @endif
 
         <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
-            <table class="w-full min-w-[48rem] text-left text-base">
+            <table class="lista-cartoes w-full min-w-[48rem] text-left text-base">
                 <thead class="bg-areia-clara text-texto-secundario">
                     <tr>
                         <x-coluna-ordenavel campo="data" rotulo="Data" />

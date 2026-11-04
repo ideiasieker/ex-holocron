@@ -74,7 +74,7 @@
         <section class="mb-6 rounded-card bg-superficie p-4 shadow-suave" aria-labelledby="pendencias">
             <h2 id="pendencias" class="mb-3 text-lg font-semibold text-titulo">Em aberto: compromissos sem atendimento registrado</h2>
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-base">
+                <table class="lista-cartoes w-full text-left text-base">
                     <thead class="text-base uppercase tracking-wide text-texto-secundario">
                         <tr>
                             <th scope="col" class="px-4 py-2 font-medium">Data</th>
@@ -122,7 +122,7 @@
     </p>
 
     <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
-        <table class="w-full min-w-[56rem] text-left text-base">
+        <table class="lista-cartoes w-full min-w-[56rem] text-left text-base">
             <thead class="text-base uppercase tracking-wide text-texto-secundario">
                 <tr>
                     <x-coluna-ordenavel campo="data" rotulo="Data" />

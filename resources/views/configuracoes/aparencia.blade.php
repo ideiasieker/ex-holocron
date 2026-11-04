@@ -91,7 +91,7 @@
             @csrf
             @method('PUT')
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-base">
+                <table class="lista-cartoes w-full text-left text-base">
                     <thead class="text-texto-secundario">
                         <tr>
                             <th scope="col" class="px-3 py-2 font-medium">Tipo</th>

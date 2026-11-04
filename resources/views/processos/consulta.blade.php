@@ -104,7 +104,7 @@
                 <p class="text-base text-texto-secundario">Nenhuma comunicação no período. A busca só encontra processos que tiveram publicação no DJEN.</p>
             @else
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left text-base">
+                    <table class="lista-cartoes w-full text-left text-base">
                         <thead class="text-texto-suave">
                             <tr>
                                 <th class="py-2 pr-4 font-medium">Tribunal</th>

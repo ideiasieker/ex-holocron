@@ -54,3 +54,57 @@
 [x-cloak] {
     display: none !important;
 }
+
+/*
+ * Tabelas no celular (pedido de 04/11/2026): sem rolagem lateral. Abaixo de 768px,
+ * cada linha vira um cartão empilhado; o título da coluna aparece acima do valor
+ * (preenchido por resources/js/tabelas-cartoes.js). Acima de 768px, nada muda.
+ */
+@media (max-width: 767px) {
+    .lista-cartoes,
+    .lista-cartoes thead,
+    .lista-cartoes tbody,
+    .lista-cartoes tr,
+    .lista-cartoes th,
+    .lista-cartoes td {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    .lista-cartoes thead {
+        display: none !important;
+    }
+
+    .lista-cartoes tbody tr {
+        margin-bottom: 0.5rem;
+        border-radius: var(--radius-card);
+        background-color: var(--color-areia-clara);
+        padding: 0.75rem 1rem;
+    }
+
+    .lista-cartoes tbody tr:last-child {
+        margin-bottom: 0;
+    }
+
+    .lista-cartoes td {
+        padding: 0.125rem 0 !important;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .lista-cartoes td[data-rotulo]::before {
+        content: attr(data-rotulo);
+        display: block;
+        font-size: 0.875rem;
+        color: var(--color-texto-secundario);
+    }
+
+    .lista-cartoes td[data-rotulo=''] {
+        padding-top: 0 !important;
+    }
+
+    .lista-cartoes td[colspan] {
+        text-align: center;
+    }
+}

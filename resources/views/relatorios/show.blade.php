@@ -11,7 +11,7 @@
     </form>
 
     <div class="overflow-x-auto rounded-card bg-superficie p-4 shadow-suave">
-        <table class="w-full text-base">
+        <table class="lista-cartoes w-full text-base">
             <thead>
                 <tr class="text-left text-base text-texto-secundario">
                     @foreach ($colunas as $coluna)<th class="p-2">{{ $coluna }}</th>@endforeach

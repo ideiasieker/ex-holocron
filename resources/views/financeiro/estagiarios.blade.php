@@ -34,7 +34,7 @@
     </section>
 
     <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
-        <table class="w-full min-w-[40rem] text-left text-base">
+        <table class="lista-cartoes w-full min-w-[40rem] text-left text-base">
             <thead class="text-base uppercase tracking-wide text-texto-secundario">
                 <tr>
                     <th class="px-4 py-3 font-medium">Estagiário</th>

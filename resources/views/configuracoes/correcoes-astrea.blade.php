@@ -47,7 +47,7 @@
         <form method="POST" action="{{ route('configuracoes.correcoes-astrea.aplicar') }}">
             @csrf
             <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
-                <table class="w-full min-w-[56rem] text-left text-base">
+                <table class="lista-cartoes w-full min-w-[56rem] text-left text-base">
                     <thead class="text-base uppercase tracking-wide text-texto-secundario">
                         <tr>
                             <th scope="col" class="px-4 py-3 font-medium">Aprovar</th>

@@ -158,7 +158,7 @@
     </div>
 
     <div class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
-        <table class="w-full min-w-[60rem] text-left text-base">
+        <table class="lista-cartoes w-full min-w-[60rem] text-left text-base">
             <thead class="text-base uppercase tracking-wide text-texto-secundario">
                 <tr>
                     <th scope="col" class="w-10 px-3 py-3"><span class="sr-only">Selecionar</span></th>

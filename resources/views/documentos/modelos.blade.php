@@ -30,7 +30,7 @@
             <p x-show="erro" x-cloak class="px-4 py-3 text-base text-red-700" role="alert" x-text="erro"></p>
             <p x-show="carregando" x-cloak class="px-4 py-3 text-base text-texto-secundario">Carregando…</p>
 
-            <table x-show="!carregando && !erro" x-cloak class="w-full text-left text-base">
+            <table class="lista-cartoes w-full text-left text-base" x-show="!carregando && !erro" x-cloak>
                 <thead class="text-texto-secundario">
                     <tr>
                         <th scope="col" class="px-4 py-2 font-medium">Nome</th>

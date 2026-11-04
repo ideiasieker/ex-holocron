@@ -135,7 +135,7 @@
         @error('area')<p class="mb-3 text-base text-red-700">{{ $message }}</p>@enderror
 
         <div class="overflow-x-auto">
-            <table class="w-full text-base">
+            <table class="lista-cartoes w-full text-base">
                 <thead>
                     <tr class="text-left text-texto-secundario">
                         <th class="px-3 py-2 font-medium">Área</th>

@@ -224,7 +224,7 @@
 
                     {{-- Lista no estilo do OneDrive: nome com ícone por tipo, modificado, tamanho e um menu de ações por item. --}}
                     <div class="overflow-x-auto rounded-card ring-1 ring-borda">
-                        <table class="w-full text-left text-base">
+                        <table class="lista-cartoes w-full text-left text-base">
                             <thead class="bg-areia-clara text-texto-secundario">
                                 <tr>
                                     <th scope="col" class="px-4 py-2 font-medium">Nome</th>
