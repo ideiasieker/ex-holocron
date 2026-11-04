@@ -9,7 +9,7 @@
             </div>
 
             {{-- Bloco de filtros. --}}
-            <form method="GET" action="{{ route('inicio') }}" class="flex flex-wrap items-center gap-3 rounded-card border border-gray-300 bg-superficie p-3 text-base">
+            <form method="GET" action="{{ route('inicio') }}" class="mb-4 flex flex-wrap items-center gap-3 rounded-card border border-gray-300 bg-superficie p-3 text-base">
                 <input type="hidden" name="filtrado" value="1">
                 <span class="font-medium text-titulo">Filtrar por:</span>
 
@@ -53,7 +53,7 @@
                 <button type="submit" class="rounded-pill bg-acento px-4 py-2 font-medium text-titulo hover:bg-acento-texto">Aplicar</button>
             </form>
 
-            <p class="mb-4 mt-3 text-base text-texto-secundario">
+            <p class="mb-4 text-base text-texto-secundario">
                 Mostrando <span class="text-[1.25rem] font-bold text-titulo">{{ $tarefas->count() }}</span> de <span class="text-[1.25rem] font-bold text-titulo">{{ $totalTarefas }}</span> tarefas.
                 Você tem <span class="text-[1.25rem] font-bold text-red-700">{{ $tarefasAtrasadas }}</span> tarefas atrasadas.
             </p>
