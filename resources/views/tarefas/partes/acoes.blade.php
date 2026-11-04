@@ -65,14 +65,14 @@
                 @csrf
                 <input type="hidden" name="voltar" value="{{ $voltar }}">
                 <p class="font-medium text-titulo">Reagendar</p>
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="submit" name="opcao" value="hoje" class="rounded-pill bg-areia-clara px-3 py-2 text-titulo hover:bg-acento-suave">Hoje</button>
-                    <button type="submit" name="opcao" value="amanha" class="rounded-pill bg-areia-clara px-3 py-2 text-titulo hover:bg-acento-suave">Amanhã</button>
-                    <button type="submit" name="opcao" value="proxima_segunda" class="col-span-2 rounded-pill bg-areia-clara px-3 py-2 text-titulo hover:bg-acento-suave">Próxima segunda</button>
+                <div class="space-y-2">
+                    <button type="submit" name="opcao" value="hoje" class="block w-full rounded-pill bg-areia-clara px-4 py-2 text-left text-titulo hover:bg-acento-suave">Reagendar para hoje</button>
+                    <button type="submit" name="opcao" value="amanha" class="block w-full rounded-pill bg-areia-clara px-4 py-2 text-left text-titulo hover:bg-acento-suave">Reagendar para amanhã</button>
+                    <button type="submit" name="opcao" value="proxima_segunda" class="block w-full rounded-pill bg-areia-clara px-4 py-2 text-left text-titulo hover:bg-acento-suave">Reagendar para próxima segunda</button>
                 </div>
-                <div class="flex items-center gap-2">
-                    <input type="date" name="data" class="min-w-0 flex-1 rounded-pill bg-areia-clara px-3 py-2 outline-none">
-                    <button type="submit" name="opcao" value="data" class="rounded-pill bg-acento px-3 py-2 text-titulo hover:bg-acento-texto">Usar data</button>
+                <div class="space-y-2">
+                    <input type="date" name="data" aria-label="Outra data" class="block w-full rounded-pill bg-areia-clara px-4 py-2 outline-none">
+                    <button type="submit" name="opcao" value="data" class="block w-full rounded-pill bg-acento px-4 py-2 text-left text-titulo hover:bg-acento-texto">Reagendar para outra data</button>
                 </div>
             </form>
         </details>
