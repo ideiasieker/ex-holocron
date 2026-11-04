@@ -20,7 +20,7 @@ class InicioPainelTest extends TestCase
             ->assertOk()
             ->assertSee('TAREFAS')
             ->assertSee('Movimentação Processual')
-            ->assertSee('Indicadores por status')
+            ->assertSee('INDICADORES')
             ->assertSee('Agenda')
             ->assertDontSee('Agenda dos próximos 7 dias');
     }
