@@ -4,7 +4,7 @@
 @if ($etiquetas->isNotEmpty())
     <span {{ $attributes->merge(['class' => 'inline-flex flex-wrap gap-1 align-middle']) }}>
         @foreach ($etiquetas as $etiqueta)
-            <span class="rounded-pill px-2 py-0.5 text-base font-medium" style="background-color: {{ $etiqueta->cor ?: \App\Models\Etiqueta::COR_PADRAO }}; color: {{ $etiqueta->corDoTexto() }}">{{ $etiqueta->nome }}</span>
+            <span class="rounded-pill px-2 py-0.5 font-medium [font-size:inherit]" style="background-color: {{ $etiqueta->cor ?: \App\Models\Etiqueta::COR_PADRAO }}; color: {{ $etiqueta->corDoTexto() }}">{{ $etiqueta->nome }}</span>
         @endforeach
     </span>
 @endif

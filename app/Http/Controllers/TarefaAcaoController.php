@@ -107,7 +107,7 @@ class TarefaAcaoController extends Controller
     {
         $voltar = (string) request()->input('voltar');
 
-        return str_starts_with($voltar, '/tarefas?') || $voltar === '/tarefas'
+        return str_starts_with($voltar, '/tarefas?') || $voltar === '/tarefas' || $voltar === '/' || str_starts_with($voltar, '/?')
             ? url($voltar)
             : route('tarefas.show', $tarefa);
     }
