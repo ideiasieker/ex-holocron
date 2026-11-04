@@ -1,8 +1,12 @@
-{{-- Agenda do período e do escopo do gráfico, agrupada por dia. Mostra até 30 itens e avisa quando há mais. --}}
+{{-- Agenda do usuário logado, agrupada por dia, com período próprio (dia, semana ou mês; padrão: mês). Independe do gráfico. --}}
 @php
-    $itens = $indicadores['itens'];
-    $limite = 30;
+    $itens = $agenda['itens'];
+    $limite = 100;
     $porDia = $itens->take($limite)->groupBy(fn (array $item): string => $item['inicio']->format('Y-m-d'));
+    $periodo = $agenda['periodo'];
+    $parametrosDaPagina = \Illuminate\Support\Arr::except(request()->query(), ['agenda_modo', 'agenda_data']);
+    $linkAgenda = fn (array $extra) => route('inicio', [...$parametrosDaPagina, 'agenda_modo' => $agenda['modo'], 'agenda_data' => $agenda['data']->format('Y-m-d'), ...$extra]);
+    $linkDataAgenda = fn (\Illuminate\Support\Carbon $data) => $linkAgenda(['agenda_data' => $data->format('Y-m-d')]);
 @endphp
 
 <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-agenda">
@@ -11,7 +15,20 @@
         <a href="{{ route('agenda.index') }}" class="text-base text-acento-forte hover:underline">Ver agenda</a>
     </div>
 
-    <p class="mb-4 text-base text-texto-secundario first-letter:uppercase">{{ $indicadores['periodo']['titulo'] }}</p>
+    <div class="mb-4 flex flex-wrap items-center gap-2 text-base">
+        <nav class="flex gap-2" aria-label="Período da agenda">
+            @foreach (\App\Http\Controllers\InicioController::MODOS_AGENDA as $chave => $rotulo)
+                <a href="{{ $linkAgenda(['agenda_modo' => $chave]) }}" @class(['rounded-pill px-3 py-1', 'bg-acento-suave font-medium text-acento-forte' => $agenda['modo'] === $chave, 'bg-superficie hover:bg-acento-suave' => $agenda['modo'] !== $chave])>{{ $rotulo }}</a>
+            @endforeach
+        </nav>
+        <div class="flex items-center gap-2">
+            <a href="{{ $linkDataAgenda($periodo['anterior']) }}" class="rounded-pill bg-areia-clara px-3 py-1 hover:bg-acento-suave" aria-label="Anterior">‹</a>
+            <a href="{{ $linkDataAgenda(today()) }}" class="rounded-pill bg-areia-clara px-3 py-1 hover:bg-acento-suave">Hoje</a>
+            <a href="{{ $linkDataAgenda($periodo['proxima']) }}" class="rounded-pill bg-areia-clara px-3 py-1 hover:bg-acento-suave" aria-label="Próximo">›</a>
+        </div>
+    </div>
+
+    <p class="mb-4 text-base font-semibold text-titulo first-letter:uppercase">{{ $periodo['titulo'] }}</p>
 
     @forelse ($porDia as $data => $doDia)
         <div class="mb-5 last:mb-0">

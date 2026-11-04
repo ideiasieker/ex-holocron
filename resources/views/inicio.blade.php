@@ -119,7 +119,7 @@
         {{-- Terceira coluna: gráfico de indicadores e lista de eventos da agenda, no mesmo período e usuário. --}}
         <div class="space-y-6">
             @include('inicio.partes.indicadores', ['indicadores' => $indicadores])
-            @include('inicio.partes.agenda', ['indicadores' => $indicadores])
+            @include('inicio.partes.agenda', ['agenda' => $agenda])
         </div>
     </div>
 </x-layouts.app>

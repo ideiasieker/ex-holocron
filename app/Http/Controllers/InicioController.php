@@ -68,6 +68,11 @@ class InicioController extends Controller
      */
     public const MODOS_INDICADORES = ['dia' => 'Dia', 'semana' => 'Semana', 'mes' => 'Mês'];
 
+    /**
+     * Períodos da lista da agenda. O padrão é o mês.
+     */
+    public const MODOS_AGENDA = ['dia' => 'Dia', 'semana' => 'Semana', 'mes' => 'Mês'];
+
     public function __invoke(Request $request, Agenda $agenda): View
     {
         $usuario = $request->user();
@@ -90,14 +95,15 @@ class InicioController extends Controller
             'responsaveisFiltro' => $this->opcoesEmOrdemAlfabetica(User::query()->where('ativo', true)->pluck('name', 'id')->all()),
             'etiquetasTarefa' => Etiqueta::ativas(MostrarEtiquetaEm::Tarefa),
             'indicadores' => $indicadores,
+            'agenda' => $this->agenda($request, $usuario, $agenda),
         ]);
     }
 
     /**
-     * Gráfico de indicadores e lista da agenda, pelo período e pelo escopo escolhidos na própria tela.
+     * Gráfico de indicadores, pelo período e pelo escopo escolhidos no próprio bloco.
      * Padrão: a semana atual e os dados do próprio usuário. "escritorio" mostra o total do escritório.
      *
-     * @return array{modo: string, data: Carbon, periodo: array{de: Carbon, ate: Carbon, anterior: Carbon, proxima: Carbon, titulo: string}, escolhido: 'meu'|'escritorio', linhas: list<array{tipo: string, rotulo: string, contagens: array<string, int>, total: int}>, maximo: int, itens: Collection<int, array<string, mixed>>}
+     * @return array{modo: string, data: Carbon, periodo: array{de: Carbon, ate: Carbon, anterior: Carbon, proxima: Carbon, titulo: string}, escolhido: 'meu'|'escritorio', linhas: list<array{tipo: string, rotulo: string, contagens: array<string, int>, total: int}>, maximo: int}
      */
     private function indicadores(Request $request, User $usuario, Agenda $agenda): array
     {
@@ -111,12 +117,7 @@ class InicioController extends Controller
         $escolhido = $request->input('indicadores_usuario') === 'escritorio' ? 'escritorio' : 'meu';
         $pessoas = $escolhido === 'meu' ? [$usuario->id] : null;
 
-        // O escopo afeta só o gráfico. A lista da agenda é sempre a do próprio usuário.
-        $tipos = array_keys(self::TIPOS_INDICADORES);
-        $itens = $agenda->itens($usuario, $periodo['de'], $periodo['ate'], $tipos, $pessoas);
-        $itensDaAgenda = $escolhido === 'meu'
-            ? $itens
-            : $agenda->itens($usuario, $periodo['de'], $periodo['ate'], $tipos, [$usuario->id]);
+        $itens = $agenda->itens($usuario, $periodo['de'], $periodo['ate'], array_keys(self::TIPOS_INDICADORES), $pessoas);
 
         $hoje = today()->startOfDay();
         $situacaoDoItem = fn (array $item): ?string => match (true) {
@@ -144,8 +145,33 @@ class InicioController extends Controller
             'escolhido' => $escolhido,
             'linhas' => $linhas,
             'maximo' => $maximo,
-            'itens' => $itensDaAgenda->values(),
         ];
+    }
+
+    /**
+     * Lista da agenda do usuário logado, com período próprio (dia, semana ou mês; padrão: mês).
+     * Independe do gráfico: não usa nem altera os parâmetros de indicadores.
+     *
+     * @return array{modo: string, data: Carbon, periodo: array{de: Carbon, ate: Carbon, anterior: Carbon, proxima: Carbon, titulo: string}, itens: Collection<int, array<string, mixed>>}
+     */
+    private function agenda(Request $request, User $usuario, Agenda $agenda): array
+    {
+        $modo = array_key_exists((string) $request->input('agenda_modo'), self::MODOS_AGENDA)
+            ? (string) $request->input('agenda_modo')
+            : 'mes';
+        $data = $this->dataDoFiltro($request->input('agenda_data')) ?? today();
+        $periodo = Periodo::calcular($modo, $data);
+
+        // Intervalo exato do modo: a grade do mês da Periodo inclui dias de meses vizinhos.
+        [$de, $ate] = match ($modo) {
+            'dia' => [$data->copy()->startOfDay(), $data->copy()->endOfDay()],
+            'semana' => [$data->copy()->startOfWeek(Carbon::MONDAY), $data->copy()->endOfWeek(Carbon::SUNDAY)],
+            default => [$data->copy()->startOfMonth(), $data->copy()->endOfMonth()],
+        };
+
+        $itens = $agenda->itens($usuario, $de, $ate, array_keys(self::TIPOS_INDICADORES), [$usuario->id]);
+
+        return ['modo' => $modo, 'data' => $data, 'periodo' => $periodo, 'itens' => $itens->values()];
     }
 
     /**

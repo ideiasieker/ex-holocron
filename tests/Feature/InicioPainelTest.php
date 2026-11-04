@@ -72,13 +72,29 @@ class InicioPainelTest extends TestCase
         $this->tarefaDe($outro, 'Do colega', SituacaoTarefa::Pendente, today());
 
         $pessoal = $this->actingAs($usuario)->get(route('inicio', ['indicadores_modo' => 'dia', 'indicadores_data' => today()->format('Y-m-d')]))->viewData('indicadores');
-        $escritorio = $this->actingAs($usuario)->get(route('inicio', ['indicadores_modo' => 'dia', 'indicadores_data' => today()->format('Y-m-d'), 'indicadores_usuario' => 'escritorio']))->viewData('indicadores');
+        $resposta = $this->actingAs($usuario)->get(route('inicio', ['indicadores_modo' => 'dia', 'indicadores_data' => today()->format('Y-m-d'), 'indicadores_usuario' => 'escritorio']));
+        $escritorio = $resposta->viewData('indicadores');
 
         $this->assertSame(1, collect($pessoal['linhas'])->firstWhere('tipo', 'tarefa')['total']);
         $this->assertSame(2, collect($escritorio['linhas'])->firstWhere('tipo', 'tarefa')['total']);
 
-        // O escopo do escritório muda só o gráfico: a lista da agenda continua com os itens do próprio usuário.
-        $this->assertSame(['Tarefa: Minha'], collect($escritorio['itens'])->pluck('titulo')->all());
+        // O escopo do escritório muda só o gráfico: a agenda continua com os itens do próprio usuário.
+        $this->assertSame(['Tarefa: Minha'], collect($resposta->viewData('agenda')['itens'])->pluck('titulo')->all());
+    }
+
+    public function test_agenda_tem_periodo_proprio_e_padrao_mensal_sem_afetar_o_grafico(): void
+    {
+        $usuario = User::factory()->semDoisFatores()->create();
+        $this->tarefaDe($usuario, 'Tarefa de amanhã', SituacaoTarefa::Pendente, today()->addDay());
+
+        // Mudar a agenda para o dia de hoje não mexe no período do gráfico.
+        $resposta = $this->actingAs($usuario)->get(route('inicio', ['agenda_modo' => 'dia', 'agenda_data' => today()->format('Y-m-d')]));
+        $this->assertSame([], collect($resposta->viewData('agenda')['itens'])->pluck('titulo')->all());
+        $this->assertSame('semana', $resposta->viewData('indicadores')['modo']);
+
+        // Sem parâmetro, a agenda abre no mês.
+        $padrao = $this->actingAs($usuario)->get(route('inicio'));
+        $this->assertSame('mes', $padrao->viewData('agenda')['modo']);
     }
 
     public function test_inicio_nao_tem_saudacao_nem_personalizacao(): void
