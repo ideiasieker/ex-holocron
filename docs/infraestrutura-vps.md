@@ -95,7 +95,8 @@ Regras:
 - Migrações rodam sozinhas no deploy do `app` (`AUTORUN_ENABLED=true`). Toda migração precisa funcionar com a versão anterior do código (só acrescentar; remover coluna ou tabela em uma publicação seguinte).
 - Para voltar atrás: reverter o merge na `main` e refazer o deploy. Se uma migração alterou dados, restaurar o backup do passo 5.
 - Mudança no `.env` de produção é feita no painel e anotada no pull request da publicação.
-- Dados de produção nunca são copiados para o `dev`.
+- Dados do `dev` são reais (decisão do administrador, 04/11/2026). O teste roda sempre com os dados reais do escritório.
+- Cópia de dados do `dev` para a `prod` acontece somente na primeira publicação da produção. A cópia leva conteúdo, configurações e contas conectadas. Tokens do Google e do OneDrive, senhas de e-mail e segredos de 2FA são criptografados com a `APP_KEY`: são recriptografados com a chave da produção (ou a mesma chave é usada), para que as contas continuem conectadas sem novo login. Nenhum segredo vai para o repositório ou para o chat. Depois dessa primeira cópia, teste e produção têm dados separados.
 
 ## 7. Backups
 Decisão de 30/10/2026: três destinos.
