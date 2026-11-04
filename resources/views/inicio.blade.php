@@ -37,7 +37,7 @@
                         $podeMarcarFeita = $tarefa->situacao === \App\Enums\SituacaoTarefa::Pendente && ($responsavelDaTarefa || $usuarioAtual->perfil === \App\Enums\Perfil::Administrador);
                         $podeConcluir = $tarefa->situacao === \App\Enums\SituacaoTarefa::Feita && $usuarioAtual->can('conferir-tarefas');
                     @endphp
-                    <li class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-card px-3 py-3 {{ $tarefa->classeDeFundo() }}">
+                    <li class="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-card px-3 py-3 {{ $tarefa->classeDeFundo() }}">
                         {{-- Coluna 1: marcar feita (responsável ou administrador) e confirmar conclusão (advogado principal ou administrador). --}}
                         <div class="flex flex-col items-center gap-2 pt-0.5">
                             @if ($podeMarcarFeita)

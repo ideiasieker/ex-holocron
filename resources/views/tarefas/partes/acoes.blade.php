@@ -9,7 +9,7 @@
     $icone = 'list-none cursor-pointer rounded-pill p-1 hover:text-acento-forte';
 @endphp
 
-<div class="flex items-center gap-1 self-center text-texto-secundario">
+<div class="flex items-center gap-1 self-center text-texto-secundario opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
     {{-- Responsável: troca quem responde pela tarefa. --}}
     @if ($podeEditar)
         <details class="relative">
