@@ -7,6 +7,7 @@ use App\Services\ComunicaPje;
 use App\Services\ImportadorComunica;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Carbon;
@@ -52,7 +53,14 @@ class ColetarPublicacoesDosProcessos implements ShouldQueue
                     $itens
                         ->filter(fn (array $item): bool => filled($item['data_disponibilizacao'] ?? null)
                             && Carbon::parse($item['data_disponibilizacao'])->gte($limite))
-                        ->each(fn (array $item) => $importador->importar($item));
+                        ->each(function (array $item) use ($importador, $monitorado): void {
+                            // Mesma publicação já gravada (chave de deduplicação): ignora, sem parar a coleta.
+                            try {
+                                $importador->importar($item);
+                            } catch (QueryException $erro) {
+                                Log::info('Publicação já existente ignorada na coleta por processo', ['processo_id' => $monitorado->processo_id, 'id_externo' => $item['id'] ?? null, 'erro' => $erro->getMessage()]);
+                            }
+                        });
 
                     usleep(self::ESPACAMENTO_US);
                 }
