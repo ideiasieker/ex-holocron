@@ -47,6 +47,19 @@ class InicioMovimentacaoProcessualTest extends TestCase
             ->assertSee('aria-label="Ver publicação do DJEN"', false);
     }
 
+    public function test_olho_aparece_mesmo_quando_a_movimentacao_do_datajud_e_mais_nova(): void
+    {
+        $admin = User::factory()->administrador()->semDoisFatores()->create();
+        $processo = Processo::factory()->create();
+        $publicacao = Publicacao::factory()->create(['processo_id' => $processo->id, 'data_disponibilizacao' => now()->subDays(2)]);
+        Andamento::factory()->create(['processo_id' => $processo->id, 'data' => now()->subDay()]);
+
+        $this->actingAs($admin)->get(route('inicio'))
+            ->assertOk()
+            ->assertViewHas('movimentacoes', fn ($movimentacoes): bool => $movimentacoes->first()['publicacao']?->id === $publicacao->id)
+            ->assertSee('aria-label="Ver publicação do DJEN"', false);
+    }
+
     public function test_mostra_so_os_ultimos_5_dias(): void
     {
         $usuario = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);

@@ -277,7 +277,16 @@ class InicioController extends Controller
         return $publicacoes->concat($andamentos)
             ->filter(fn (array $item): bool => $item['processo'] !== null && $item['data'] !== null)
             ->groupBy(fn (array $item): int => $item['processo']->id)
-            ->map(fn (Collection $grupo): array => $grupo->sortByDesc(fn (array $item): int => $item['data']->getTimestamp())->first())
+            // A linha segue o item mais recente, mas o olho aponta para a publicação mais recente do processo,
+            // mesmo quando uma movimentação do DataJud é mais nova.
+            ->map(function (Collection $grupo): array {
+                $publicacao = $grupo
+                    ->filter(fn (array $item): bool => $item['publicacao'] !== null)
+                    ->sortByDesc(fn (array $item): int => $item['data']->getTimestamp())
+                    ->first()['publicacao'] ?? null;
+
+                return [...$grupo->sortByDesc(fn (array $item): int => $item['data']->getTimestamp())->first(), 'publicacao' => $publicacao];
+            })
             ->sortByDesc(fn (array $item): int => $item['data']->getTimestamp())
             ->take(30)
             ->map(fn (array $item): array => [...$item, 'pode_ver' => $item['processo']->visivelPara($usuario)])
