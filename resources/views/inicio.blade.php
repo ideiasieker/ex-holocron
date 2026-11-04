@@ -9,10 +9,10 @@
             </div>
 
             {{-- Bloco de filtros. --}}
-            <form method="GET" action="{{ route('inicio') }}" class="mb-4 flex flex-wrap items-center gap-3 rounded-card border border-gray-300 bg-superficie p-3 text-base">
+            <form method="GET" action="{{ route('inicio') }}" class="mb-4 flex flex-wrap items-center gap-2 rounded-card border border-gray-300 bg-superficie p-3 text-base md:flex-nowrap">
                 <input type="hidden" name="filtrado" value="1">
                 @include('inicio.partes.parametros-ocultos', ['excecoes' => ['filtrado', 'responsavel', 'situacao', 'periodo_modo', 'de', 'ate']])
-                <span class="font-medium text-titulo">Filtrar por:</span>
+                <span class="whitespace-nowrap font-medium text-titulo">Filtrar por:</span>
 
                 @include('inicio.partes.filtro', [
                     'rotulo' => 'Responsável',
@@ -27,8 +27,8 @@
                     'opcoes' => $situacoesFiltro,
                     'marcados' => $filtrosTarefas['situacoes'],
                 ])
-                <details class="relative">
-                    <summary class="w-40 cursor-pointer list-none rounded-pill bg-areia-clara px-4 py-2 text-center whitespace-nowrap text-titulo">
+                <details class="relative shrink-0">
+                    <summary class="cursor-pointer list-none rounded-pill bg-areia-clara px-3 py-1.5 text-center whitespace-nowrap text-titulo">
                         Data
                     </summary>
                     <div class="absolute left-0 z-10 mt-2 min-w-max space-y-1 whitespace-nowrap rounded-card bg-superficie p-3 shadow-suave ring-1 ring-borda">

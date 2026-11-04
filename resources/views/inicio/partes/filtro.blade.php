@@ -10,8 +10,8 @@
     };
 @endphp
 
-<details class="relative">
-    <summary class="w-40 cursor-pointer list-none rounded-pill bg-areia-clara px-4 py-2 text-center whitespace-nowrap text-titulo">
+<details class="relative shrink-0">
+    <summary class="cursor-pointer list-none rounded-pill bg-areia-clara px-3 py-1.5 text-center whitespace-nowrap text-titulo">
         {{ $rotulo }}
     </summary>
     <div class="absolute left-0 z-10 mt-2 min-w-max space-y-1 whitespace-nowrap rounded-card bg-superficie p-3 shadow-suave ring-1 ring-borda">
