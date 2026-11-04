@@ -12,15 +12,12 @@ class InicioPainelTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_inicio_mostra_tres_kpis_clicaveis_e_as_tres_colunas(): void
+    public function test_inicio_mostra_as_tres_colunas_sem_kpis(): void
     {
         $usuario = User::factory()->semDoisFatores()->create();
 
         $this->actingAs($usuario)->get(route('inicio'))
             ->assertOk()
-            ->assertSee('href="'.route('tarefas.index').'"', false)
-            ->assertSee('href="'.route('publicacoes.index').'"', false)
-            ->assertSee('href="'.route('prazos-audiencias.index').'"', false)
             ->assertSee('Tarefas abertas')
             ->assertSee('Agenda dos próximos 7 dias')
             ->assertSee('Notificações');
