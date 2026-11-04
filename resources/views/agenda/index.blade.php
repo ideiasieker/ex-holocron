@@ -27,6 +27,9 @@
         </div>
 
         <div class="ml-auto flex items-center gap-2">
+            {{-- Exportação da lista atual, ao lado do endereço do Google Agenda. São links. --}}
+            <x-exportar />
+
             {{-- Google Agenda (.ics), com endereço secreto por usuário (D57). Só em produção. --}}
             @if (config('app.agenda_assinatura'))
                 @if (session('endereco_assinatura'))
@@ -166,18 +169,13 @@
             </select>
         </div>
 
-        {{-- Busca e exportação formam um bloco só: quando a linha de filtros quebra, os dois vão juntos para a mesma linha. --}}
-        <div class="flex min-w-[30rem] flex-1 items-end gap-3">
-            <div class="min-w-0 flex-1">
-                <label for="q" class="mb-1 block text-base font-medium">Buscar</label>
-                <input id="q" name="q" x-ref="termo" value="{{ $filtros['q'] ?? '' }}" placeholder="Título, descrição ou local" autocomplete="off"
-                    @if (filled($filtros['q'] ?? null)) autofocus onfocus="this.setSelectionRange(this.value.length, this.value.length)" @endif
-                    @input.debounce.300ms="enviar()" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
-            </div>
-            <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="filtrar" pequeno class="inline align-[-0.15em]" /> Filtrar</button></noscript>
-            {{-- Exportação: são links, então ficam dentro do formulário sem enviá-lo. --}}
-            <div class="shrink-0"><x-exportar /></div>
+        <div class="min-w-48 flex-1">
+            <label for="q" class="mb-1 block text-base font-medium">Buscar</label>
+            <input id="q" name="q" x-ref="termo" value="{{ $filtros['q'] ?? '' }}" placeholder="Título, descrição ou local" autocomplete="off"
+                @if (filled($filtros['q'] ?? null)) autofocus onfocus="this.setSelectionRange(this.value.length, this.value.length)" @endif
+                @input.debounce.300ms="enviar()" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
         </div>
+        <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="filtrar" pequeno class="inline align-[-0.15em]" /> Filtrar</button></noscript>
     </form>
 
     @if ($modo === 'ano')
