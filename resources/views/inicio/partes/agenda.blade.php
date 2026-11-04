@@ -1,4 +1,5 @@
-{{-- Agenda do usuário logado, agrupada por dia, com período próprio (dia, semana ou mês; padrão: mês). Independe do gráfico. --}}
+{{-- Agenda do usuário logado, agrupada por dia, com período próprio (dia, semana ou mês; padrão: mês). Independe do gráfico.
+     Cada tipo tem uma cor de fundo (legenda) e um ícone. Horário só para evento e audiência. Clicar abre em lightbox. --}}
 @php
     $itens = $agenda['itens'];
     $limite = 100;
@@ -7,6 +8,9 @@
     $parametrosDaPagina = \Illuminate\Support\Arr::except(request()->query(), ['agenda_modo', 'agenda_data']);
     $linkAgenda = fn (array $extra) => route('inicio', [...$parametrosDaPagina, 'agenda_modo' => $agenda['modo'], 'agenda_data' => $agenda['data']->format('Y-m-d'), ...$extra]);
     $linkDataAgenda = fn (\Illuminate\Support\Carbon $data) => $linkAgenda(['agenda_data' => $data->format('Y-m-d')]);
+    $cores = \App\Http\Controllers\InicioController::CORES_TIPOS_AGENDA;
+    $icones = ['evento' => 'calendario', 'audiencia' => 'juridico', 'prazo' => 'prazos', 'tarefa' => 'tarefa'];
+    $mostraHorario = fn (string $tipo): bool => in_array($tipo, ['evento', 'audiencia'], true);
 @endphp
 
 <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-agenda">
@@ -15,7 +19,7 @@
         <a href="{{ route('agenda.index') }}" class="text-base text-acento-forte hover:underline">Ver agenda</a>
     </div>
 
-    <div class="mb-4 flex flex-wrap items-center gap-2 text-base">
+    <div class="mb-4 flex flex-wrap items-center justify-center gap-2 text-base">
         <nav class="flex gap-2" aria-label="Período da agenda">
             @foreach (\App\Http\Controllers\InicioController::MODOS_AGENDA as $chave => $rotulo)
                 <a href="{{ $linkAgenda(['agenda_modo' => $chave]) }}" @class(['rounded-pill px-3 py-1', 'bg-acento-suave font-medium text-acento-forte' => $agenda['modo'] === $chave, 'bg-superficie hover:bg-acento-suave' => $agenda['modo'] !== $chave])>{{ $rotulo }}</a>
@@ -28,31 +32,42 @@
         </div>
     </div>
 
-    <p class="mb-4 text-base font-semibold text-titulo first-letter:uppercase">{{ $periodo['titulo'] }}</p>
+    <p class="mb-4 text-center text-base font-semibold text-titulo first-letter:uppercase">{{ $periodo['titulo'] }}</p>
 
+    <ul class="mb-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-base text-texto-secundario" aria-label="Legenda por tipo">
+        @foreach (\App\Services\Agenda::TIPOS as $tipo => $rotulo)
+            <li class="flex items-center gap-2"><span class="inline-block size-4 rounded-[4px]" style="background-color: {{ $cores[$tipo] }}" aria-hidden="true"></span>{{ $rotulo }}</li>
+        @endforeach
+    </ul>
+
+    <div class="divide-y divide-acento">
     @forelse ($porDia as $data => $doDia)
-        <div class="mb-5 last:mb-0">
-            <p class="mb-2 flex items-baseline gap-3 text-base">
-                <span class="font-medium text-titulo first-letter:uppercase">{{ \Illuminate\Support\Carbon::parse($data)->translatedFormat('l') }}</span>
-                <span class="text-texto-secundario">{{ \Illuminate\Support\Carbon::parse($data)->format('d/m') }}</span>
-                @if (\Illuminate\Support\Carbon::parse($data)->isToday())
-                    <span class="rounded-pill bg-acento-suave px-2 text-acento-forte">Hoje</span>
-                @endif
-            </p>
+            <div class="py-4 first:pt-0 last:pb-0">
+                <p class="mb-2 flex items-baseline gap-3 text-base">
+                    <span class="font-medium text-titulo first-letter:uppercase">{{ \Illuminate\Support\Carbon::parse($data)->translatedFormat('l') }}</span>
+                    <span class="text-texto-secundario">{{ \Illuminate\Support\Carbon::parse($data)->format('d/m') }}</span>
+                    @if (\Illuminate\Support\Carbon::parse($data)->isToday())
+                        <span class="rounded-pill bg-acento-suave px-2 text-acento-forte">Hoje</span>
+                    @endif
+                </p>
 
-            <ul class="space-y-1 text-base">
-                @foreach ($doDia as $item)
-                    <li class="flex gap-3 rounded-pill px-3 py-1.5 hover:bg-areia-clara">
-                        <span class="w-16 shrink-0 tabular-nums text-texto-secundario">{{ $item['dia_inteiro'] ? 'Dia' : $item['inicio']->format('H:i') }}</span>
-                        <a href="{{ $item['url'] }}" @if (in_array($item['tipo'], ['evento', 'tarefa'], true)) data-lightbox @endif class="min-w-0 flex-1 truncate hover:underline">{{ $item['titulo'] }}</a>
-                        <span class="shrink-0 text-texto-secundario">{{ $item['situacao'] }}</span>
-                    </li>
-                @endforeach
-            </ul>
-        </div>
+                <ul class="space-y-1 text-base">
+                    @foreach ($doDia as $item)
+                        <li class="flex items-center gap-3 rounded-[9px] px-3 py-2" style="background-color: {{ $cores[$item['tipo']] }}">
+                            @if ($mostraHorario($item['tipo']))
+                                <span class="w-16 shrink-0 tabular-nums text-titulo">{{ $item['dia_inteiro'] ? 'Dia' : $item['inicio']->format('H:i') }}</span>
+                            @endif
+                            <x-icone :nome="$icones[$item['tipo']]" pequeno class="shrink-0 text-titulo" />
+                            <a href="{{ $item['url'] }}" data-lightbox class="min-w-0 flex-1 truncate text-titulo hover:underline">{{ $item['titulo'] }}</a>
+                            <span class="shrink-0 text-titulo">{{ $item['situacao'] }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
     @empty
         <p class="px-3 py-2 text-base text-texto-suave">Nenhum evento neste período.</p>
     @endforelse
+    </div>
 
     @if ($itens->count() > $limite)
         <p class="mt-4 text-base text-texto-secundario">Mostrando {{ $limite }} de {{ $itens->count() }} itens.</p>

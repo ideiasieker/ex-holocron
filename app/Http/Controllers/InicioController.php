@@ -73,6 +73,16 @@ class InicioController extends Controller
      */
     public const MODOS_AGENDA = ['dia' => 'Dia', 'semana' => 'Semana', 'mes' => 'Mês'];
 
+    /**
+     * Cor de fundo da linha de cada tipo na agenda da Início (e do indicador da legenda).
+     */
+    public const CORES_TIPOS_AGENDA = [
+        'evento' => '#86CDBF',
+        'audiencia' => '#EE9C84',
+        'prazo' => '#9DB4E8',
+        'tarefa' => '#E9CF62',
+    ];
+
     public function __invoke(Request $request, Agenda $agenda): View
     {
         $usuario = $request->user();
