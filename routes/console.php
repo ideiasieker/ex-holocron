@@ -1,5 +1,6 @@
 <?php
 
+use App\Jobs\ColetarPublicacoesDosProcessos;
 use Illuminate\Support\Facades\Schedule;
 
 // Atraso de tarefa ou prazo bloqueia honorários (D20). Todo dia às 7h (horário de Brasília).
@@ -73,6 +74,13 @@ Schedule::command('emails:resumo manha')
 // Leitura das publicações em horário aleatório na madrugada (sorteado todo dia às 00h05).
 Schedule::command('publicacoes:agendar-coleta')
     ->dailyAt('00:05')
+    ->timezone('America/Sao_Paulo')
+    ->withoutOverlapping()
+    ->onOneServer();
+
+// Publicações do DJEN por número CNJ dos processos monitorados (complementa a coleta por OAB).
+Schedule::job(new ColetarPublicacoesDosProcessos)
+    ->dailyAt('01:30')
     ->timezone('America/Sao_Paulo')
     ->withoutOverlapping()
     ->onOneServer();

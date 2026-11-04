@@ -16,7 +16,7 @@ class ImportadorComunica
     /**
      * @param  array<string, mixed>  $item  comunicação como vem da API
      */
-    public function importar(array $item, OabMonitorada $oab): Publicacao
+    public function importar(array $item, ?OabMonitorada $oab = null): Publicacao
     {
         $idExterno = (string) ($item['id'] ?? '');
         $dadosEstruturados = $this->dadosEstruturados($item);
@@ -45,7 +45,10 @@ class ImportadorComunica
             ]);
         }
 
-        $publicacao->oabs()->syncWithoutDetaching([$oab->id]);
+        // Sem OAB (coleta por processo), a publicação fica ligada só ao processo.
+        if ($oab !== null) {
+            $publicacao->oabs()->syncWithoutDetaching([$oab->id]);
+        }
 
         return $publicacao;
     }
