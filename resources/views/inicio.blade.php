@@ -47,7 +47,7 @@
                         {{-- Coluna 2: título; pasta e processo; responsável e etiquetas. --}}
                         <div class="min-w-0">
                             <div class="flex items-baseline gap-3">
-                                <a href="{{ route('tarefas.show', $tarefa) }}" class="min-w-0 flex-1 truncate font-medium {{ $tarefa->classeDoTitulo() }} hover:underline">{{ $tarefa->descricao }}</a>
+                                <a href="{{ route('tarefas.show', $tarefa) }}" class="min-w-0 flex-1 truncate text-lg font-medium {{ $tarefa->classeDoTitulo() }} hover:underline">{{ $tarefa->descricao }}</a>
                             </div>
 
                             <div class="mt-1 flex flex-wrap items-center gap-x-3 text-base">
@@ -59,17 +59,15 @@
                                 @endif
                             </div>
 
-                            <div class="mt-2 flex flex-wrap items-center gap-2 text-base">
+                            <div class="mt-2 flex flex-wrap items-center gap-2 text-[0.75rem]">
                                 <span class="rounded-pill bg-gray-200 px-3 py-0.5 text-titulo">{{ $tarefa->responsaveis->pluck('name')->implode(', ') ?: 'Sem responsável' }}</span>
-                                <x-etiquetas-chips :etiquetas="$tarefa->etiquetas" />
+                                <span class="text-[0.75rem]"><x-etiquetas-chips :etiquetas="$tarefa->etiquetas" /></span>
                             </div>
                         </div>
 
-                        {{-- Coluna 3: ícones de ação (responsável, etiquetas, data, editar, excluir e lixeira). --}}
+                        {{-- Coluna 3: check de feito e ícone de concluído. --}}
                         @include('tarefas.partes.acoes', [
                             'tarefa' => $tarefa,
-                            'usuarios' => $usuarios,
-                            'etiquetasTarefa' => $etiquetasTarefa,
                             'voltar' => request()->getRequestUri(),
                         ])
                     </li>

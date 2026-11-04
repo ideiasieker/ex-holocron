@@ -122,20 +122,19 @@ class TarefaAcoesIniciaisTest extends TestCase
         $this->assertDatabaseHas('tarefas', ['id' => $tarefa->id]);
     }
 
-    public function test_inicio_mostra_os_icones_de_acao_e_a_lixeira_so_para_administrador(): void
+    public function test_inicio_mostra_check_de_feito_e_concluido_so_para_conferente(): void
     {
         $administrador = User::factory()->administrador()->semDoisFatores()->create();
         $advogado = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
-        $this->tarefa($administrador, ['descricao' => 'Revisar petição']);
-        $this->tarefa($advogado, ['descricao' => 'Outra']);
+        $this->tarefa($administrador, ['descricao' => 'Revisar petição', 'situacao' => SituacaoTarefa::Feita]);
 
         $this->actingAs($administrador)->get(route('inicio'))
             ->assertOk()
-            ->assertSee('Excluir definitivamente');
+            ->assertSee('Confirmar tarefa concluída');
 
         $this->actingAs($advogado)->get(route('inicio'))
             ->assertOk()
-            ->assertDontSee('Excluir definitivamente');
+            ->assertDontSee('Confirmar tarefa concluída');
     }
 
     /**
