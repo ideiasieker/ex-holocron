@@ -32,45 +32,22 @@
                     @php
                         $processo = $tarefa->processo;
                         $cliente = $processo?->contatos->firstWhere('pivot.principal', true) ?? $processo?->contatos->first();
-                        $usuarioAtual = auth()->user();
-                        $responsavelDaTarefa = $tarefa->responsaveis->contains('id', $usuarioAtual->id);
-                        $podeMarcarFeita = $tarefa->situacao === \App\Enums\SituacaoTarefa::Pendente && ($responsavelDaTarefa || $usuarioAtual->perfil === \App\Enums\Perfil::Administrador);
-                        $podeConcluir = $tarefa->situacao === \App\Enums\SituacaoTarefa::Feita && $usuarioAtual->can('conferir-tarefas');
                     @endphp
                     <li class="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-card px-3 py-3 {{ $tarefa->classeDeFundo() }}">
-                        {{-- Coluna 1: marcar feita (responsável ou administrador) e confirmar conclusão (advogado principal ou administrador). --}}
-                        <div class="flex flex-col items-center gap-2 pt-0.5">
-                            @if ($podeMarcarFeita)
-                                <form method="POST" action="{{ route('tarefas.feita', $tarefa) }}">
-                                    @csrf
-                                    <input type="hidden" name="voltar" value="{{ request()->getRequestUri() }}">
-                                    <button type="submit" title="Marcar como feita" aria-label="Marcar como feita" class="rounded-pill p-1 text-texto-secundario hover:text-acento-forte">
-                                        <x-icone nome="aprovar" />
-                                    </button>
-                                </form>
-                            @else
-                                <span class="p-1 {{ $tarefa->situacao === \App\Enums\SituacaoTarefa::Pendente ? 'text-texto-suave' : 'text-acento-forte' }}" title="{{ $tarefa->situacao->rotulo() }}">
-                                    <x-icone nome="aprovar" />
-                                </span>
-                            @endif
-
-                            @if ($podeConcluir)
-                                <form method="POST" action="{{ route('tarefas.concluir', $tarefa) }}">
-                                    @csrf
-                                    <button type="submit" title="Confirmar tarefa concluída" aria-label="Confirmar tarefa concluída" class="size-6 rounded-md ring-1 ring-acento hover:bg-acento-suave"></button>
-                                </form>
-                            @elseif ($tarefa->situacao === \App\Enums\SituacaoTarefa::Concluida)
-                                <span class="flex size-6 items-center justify-center rounded-md bg-acento text-titulo" title="Concluída">
-                                    <x-icone nome="aprovar" pequeno />
-                                </span>
-                            @endif
+                        {{-- Coluna 1: dia da semana, data por extenso e prioridade (ícone e texto, 4px menor). --}}
+                        <div class="flex w-52 shrink-0 flex-col gap-1">
+                            <span class="text-base font-medium text-titulo">{{ ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'][$tarefa->data?->dayOfWeek ?? 0] }}</span>
+                            <span class="text-base text-texto-secundario">{{ $tarefa->data?->locale('pt_BR')->isoFormat('D [de] MMMM [de] YYYY') }}</span>
+                            <span class="inline-flex items-center gap-1.5 text-[0.75rem] text-texto-secundario" title="Prioridade {{ $tarefa->prioridade->rotulo() }}">
+                                <span class="inline-flex size-4 items-center justify-center rounded-full text-[0.625rem] font-bold leading-none {{ $tarefa->prioridade->classesDoIcone() }}" aria-hidden="true">!</span>
+                                {{ $tarefa->prioridade->rotulo() }}
+                            </span>
                         </div>
 
-                        {{-- Coluna 2: título e data (vermelho); pasta e processo; prioridade, responsáveis e etiquetas. --}}
+                        {{-- Coluna 2: título; pasta e processo; responsável e etiquetas. --}}
                         <div class="min-w-0">
                             <div class="flex items-baseline gap-3">
                                 <a href="{{ route('tarefas.show', $tarefa) }}" class="min-w-0 flex-1 truncate font-medium {{ $tarefa->classeDoTitulo() }} hover:underline">{{ $tarefa->descricao }}</a>
-                                <span class="shrink-0 text-red-700">{{ $tarefa->data?->format('d/m') ?? '—' }}</span>
                             </div>
 
                             <div class="mt-1 flex flex-wrap items-center gap-x-3 text-base">
@@ -82,12 +59,7 @@
                                 @endif
                             </div>
 
-                            {{-- Linha 3 com texto 4px menor que o padrão (pedido do usuário). --}}
-                            <div class="mt-2 flex flex-wrap items-center gap-2 text-[0.75rem]">
-                                <span class="inline-flex items-center gap-1.5 text-texto-secundario" title="Prioridade {{ $tarefa->prioridade->rotulo() }}">
-                                    <span class="inline-flex size-4 items-center justify-center rounded-full text-[0.625rem] font-bold leading-none {{ $tarefa->prioridade->classesDoIcone() }}" aria-hidden="true">!</span>
-                                    {{ $tarefa->prioridade->rotulo() }}
-                                </span>
+                            <div class="mt-2 flex flex-wrap items-center gap-2 text-base">
                                 <span class="rounded-pill bg-gray-200 px-3 py-0.5 text-titulo">{{ $tarefa->responsaveis->pluck('name')->implode(', ') ?: 'Sem responsável' }}</span>
                                 <x-etiquetas-chips :etiquetas="$tarefa->etiquetas" />
                             </div>
