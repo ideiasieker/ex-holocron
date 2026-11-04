@@ -30,8 +30,8 @@ class ColetarPublicacoesDosProcessos implements ShouldQueue
     {
         $limite = now('America/Sao_Paulo')->subDays(2)->startOfDay();
 
+        // Todo processo com número CNJ entra, vinculado ao DataJud ou não: o vínculo só liga a consulta de movimentações.
         ProcessoMonitorado::query()
-            ->where('ativo', true)
             ->whereHas('processo')
             ->with('processo')
             ->chunkById(100, function ($monitorados) use ($comunica, $importador, $limite): void {

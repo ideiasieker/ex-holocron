@@ -114,12 +114,20 @@
                 <h2 class="mb-2 font-semibold text-titulo">Monitoramento</h2>
                 @if ($monitoramento)
                     <p class="text-base text-texto-secundario">
-                        {{ $monitoramento->ativo ? 'Monitorado no DataJud' : 'Monitoramento pausado' }}
+                        {{ $monitoramento->ativo ? 'Vinculado ao DataJud' : 'Não vinculado ao DataJud' }}
                         · última consulta: {{ $monitoramento->ultima_consulta_em?->format('d/m/Y H:i') ?? 'ainda não consultado' }}
                         @if ($monitoramento->ultimo_erro)
                             · <span class="text-red-700">erro na última consulta: {{ $monitoramento->ultimo_erro }}</span>
                         @endif
                     </p>
+                    <p class="mt-1 text-base text-texto-secundario">As publicações do DJEN chegam sempre, vinculado ou não. O vínculo liga a consulta de movimentações no DataJud.</p>
+                    @if ($podeEditar)
+                        <form method="POST" action="{{ route('processos.monitoramento', $processo) }}" class="mt-3">
+                            @csrf
+                            <input type="hidden" name="vinculado" value="{{ $monitoramento->ativo ? '0' : '1' }}">
+                            <button type="submit" class="rounded-pill bg-superficie px-4 py-2 ring-1 ring-acento hover:bg-acento-suave">{{ $monitoramento->ativo ? 'Desvincular do DataJud' : 'Vincular ao DataJud' }}</button>
+                        </form>
+                    @endif
                 @else
                     <p class="text-base text-texto-secundario">Sem monitoramento automático: só processos judiciais com número CNJ válido entram no DataJud.</p>
                 @endif
@@ -396,11 +404,9 @@
             @endif
 
             @if ($podeEditar)
-                <form method="POST" action="{{ route('processos.datajud', $processo) }}" class="flex flex-wrap items-center gap-3 text-base">
-                    @csrf
-                    <button type="submit" class="rounded-pill bg-superficie px-4 py-2 ring-1 ring-acento hover:bg-acento-suave">Atualizar pelo DataJud</button>
-                    <span class="text-texto-secundario">Busca as movimentações do processo na base pública do CNJ e acrescenta as novas.</span>
-                </form>
+                @if ($monitoramento?->ativo)
+                    <p class="text-base text-texto-secundario">As movimentações do DataJud são atualizadas automaticamente, entre 18h e 6h, pelo menos duas vezes por semana.</p>
+                @endif
 
                 <form method="POST" action="{{ route('processos.andamentos.store', $processo) }}" class="grid gap-3 rounded-card bg-superficie p-6 shadow-suave sm:grid-cols-4">
                     @csrf

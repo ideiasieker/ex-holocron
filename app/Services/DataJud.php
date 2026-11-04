@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\DataJudBloqueado;
 use App\Support\AliasDataJud;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
@@ -43,8 +44,12 @@ class DataJud
             throw new RuntimeException('Não consegui falar com o DataJud: '.$erro->getMessage());
         }
 
+        if ($resposta->status() === 429) {
+            throw new DataJudBloqueado('O DataJud pediu para diminuir o ritmo de consultas (erro 429). A rodada parou.');
+        }
+
         if ($resposta->status() === 401 || $resposta->status() === 403) {
-            throw new RuntimeException('O DataJud recusou a chave de acesso. Verifique DATAJUD_API_KEY.');
+            throw new DataJudBloqueado('O DataJud recusou a chave de acesso. Verifique DATAJUD_API_KEY.');
         }
 
         if ($resposta->failed()) {

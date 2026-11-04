@@ -9,8 +9,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Processo acompanhado pelo coletor de andamentos (DataJud, Comunica).
- * A consulta em si entra na Fase 4.
+ * Monitoramento de um processo judicial com número CNJ.
+ * ativo = vinculado ao DataJud: liga ou desliga a consulta automática de movimentações (ConsultaAgendadaDataJud).
+ * As publicações do DJEN são coletadas sempre, vinculado ou não (ColetarPublicacoesDosProcessos).
  */
 class ProcessoMonitorado extends Model
 {

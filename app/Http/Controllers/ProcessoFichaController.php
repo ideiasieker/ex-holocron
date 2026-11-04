@@ -12,7 +12,6 @@ use App\Models\Etiqueta;
 use App\Models\Processo;
 use App\Models\ProcessoVinculo;
 use App\Models\Qualificacao;
-use App\Services\AndamentosDataJud;
 use App\Services\CapaDataJud;
 use App\Services\Processos;
 use Illuminate\Http\RedirectResponse;
@@ -134,22 +133,6 @@ class ProcessoFichaController extends Controller
     }
 
     /**
-     * Busca as movimentações no DataJud e grava como andamentos (linha do tempo).
-     */
-    public function sincronizarDataJud(Request $request, Processo $processo, AndamentosDataJud $andamentos): RedirectResponse
-    {
-        $this->exigirEdicao($processo);
-
-        try {
-            $quantidade = $andamentos->sincronizar($processo);
-        } catch (LogicException|\RuntimeException $erro) {
-            return $this->voltar($processo, 'andamentos', $erro->getMessage());
-        }
-
-        return $this->voltar($processo, 'andamentos', $quantidade > 0 ? "{$quantidade} movimentação(ões) do DataJud na linha do tempo." : 'O DataJud não tem movimentações para este processo.');
-    }
-
-    /**
      * Aprova ou recusa a troca de um dado da capa que veio do DataJud. Só administrador ou advogado principal.
      */
     public function decidirPendenciaDataJud(Request $request, Processo $processo, string $pendencia): RedirectResponse
@@ -245,6 +228,31 @@ class ProcessoFichaController extends Controller
         $favoritado = $resultado['attached'] !== [];
 
         return back()->with('status', $favoritado ? 'Processo favoritado.' : 'Processo removido dos favoritos.');
+    }
+
+    /**
+     * Vincula ou desvincula o processo ao DataJud. Vinculado: as movimentações são consultadas automaticamente.
+     * Não afeta as publicações do DJEN, que continuam entrando sempre.
+     */
+    public function alternarVinculoDataJud(Request $request, Processo $processo): RedirectResponse
+    {
+        $this->exigirEdicao($processo);
+
+        $monitorado = $processo->monitoramento;
+
+        if ($monitorado === null) {
+            return $this->voltar($processo, 'informacoes', 'Este processo não tem número CNJ, então não pode ser vinculado ao DataJud.');
+        }
+
+        $vinculado = $request->boolean('vinculado');
+
+        // Ao vincular, a próxima consulta cai em um horário sorteado nos próximos dias, dentro da janela.
+        $monitorado->update([
+            'ativo' => $vinculado,
+            'proxima_consulta_em' => null,
+        ]);
+
+        return $this->voltar($processo, 'informacoes', $vinculado ? 'Processo vinculado ao DataJud.' : 'Processo desvinculado do DataJud. As publicações do DJEN continuam chegando.');
     }
 
     private function exigirEdicao(Processo $processo): void

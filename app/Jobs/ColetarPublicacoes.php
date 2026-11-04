@@ -22,13 +22,11 @@ class ColetarPublicacoes implements ShouldQueue
     {
         $inicio = now('America/Sao_Paulo')->subDay()->startOfDay();
         $fim = now('America/Sao_Paulo')->startOfDay();
-        $processos = [];
-
         OabMonitorada::query()
             ->where('ativo', true)
             ->with('usuario')
             ->get()
-            ->each(function (OabMonitorada $oab) use ($comunica, $importador, $inicio, $fim, &$processos): void {
+            ->each(function (OabMonitorada $oab) use ($comunica, $importador, $inicio, $fim): void {
                 if (blank($oab->numero()) || blank($oab->uf())) {
                     return;
                 }
@@ -42,15 +40,10 @@ class ColetarPublicacoes implements ShouldQueue
                 }
 
                 foreach ($itens as $item) {
-                    $publicacao = $importador->importar($item, $oab);
-
-                    if ($publicacao->processo_id !== null) {
-                        $processos[$publicacao->processo_id] = true;
-                    }
+                    $importador->importar($item, $oab);
                 }
             });
 
-        // Uma atualização do DataJud por processo, uma por segundo (limite de 120 requisições por minuto).
-        collect(array_keys($processos))->values()->each(fn (int $processoId, int $posicao) => SincronizarDataJudDoProcesso::dispatch($processoId)->delay(now()->addSeconds($posicao)));
+        // O DataJud não é consultado aqui: as consultas seguem a agenda própria (ConsultaAgendadaDataJud), na janela da madrugada.
     }
 }

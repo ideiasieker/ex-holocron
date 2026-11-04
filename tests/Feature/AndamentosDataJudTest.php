@@ -70,22 +70,13 @@ class AndamentosDataJudTest extends TestCase
         }
     }
 
-    public function test_botao_da_linha_do_tempo_grava_os_andamentos(): void
-    {
-        $administrador = User::factory()->administrador()->semDoisFatores()->create();
-
-        $this->actingAs($administrador)->post(route('processos.datajud', $this->processo))
-            ->assertRedirect();
-
-        $this->assertSame(2, Andamento::query()->where('processo_id', $this->processo->id)->count());
-    }
-
-    public function test_tela_do_processo_mostra_o_botao_do_datajud_para_quem_pode_editar(): void
+    public function test_tela_do_processo_nao_tem_mais_botao_manual_do_datajud(): void
     {
         $administrador = User::factory()->administrador()->semDoisFatores()->create();
 
         $this->actingAs($administrador)->get(route('processos.show', $this->processo))
             ->assertOk()
-            ->assertSee('Atualizar pelo DataJud');
+            ->assertDontSee('Atualizar pelo DataJud')
+            ->assertSee('atualizadas automaticamente, entre 18h e 6h');
     }
 }

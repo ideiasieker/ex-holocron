@@ -91,3 +91,11 @@ Schedule::command('backup:executar')
     ->timezone('America/Sao_Paulo')
     ->withoutOverlapping()
     ->onOneServer();
+
+// Consulta automática do DataJud dos processos monitorados: rodadas a cada 15 minutos, só entre 18h e 6h (ver ConsultaAgendadaDataJud).
+Schedule::command('datajud:consultar-processos')
+    ->everyFifteenMinutes()
+    ->between('18:00', '06:00')
+    ->timezone('America/Sao_Paulo')
+    ->withoutOverlapping()
+    ->onOneServer();
