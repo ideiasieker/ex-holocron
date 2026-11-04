@@ -121,7 +121,6 @@ class AgendaController extends Controller
             'status' => $status,
             'itens' => $this->ordenarItens($itens, $request),
             'porDia' => $itens->groupBy(fn (array $item): string => $item['inicio']->format('Y-m-d')),
-            'atrasados' => $modo === 'lista' ? $agenda->atrasados($usuario, $tipos, $pessoas) : collect(),
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'etiquetas' => Etiqueta::ativas(),
             'equipes' => Equipe::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),

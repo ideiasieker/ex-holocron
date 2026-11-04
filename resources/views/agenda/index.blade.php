@@ -302,21 +302,7 @@
         @if ($modo === 'dia')
             @include('agenda.partes.grade-dia', ['dia' => $de, 'itens' => collect($porDia)->flatten(1)])
         @else
-        {{-- Lista tabelada, ordenada pela data de cada item (do mais antigo para o mais recente). Atrasados no topo. --}}
-        @if ($atrasados->isNotEmpty())
-            <section class="mb-6 rounded-card bg-red-50 p-4">
-                <h3 class="mb-2 text-base font-semibold text-red-800">Atrasados</h3>
-                <div class="space-y-1">
-                    @foreach ($atrasados as $item)
-                        <div class="flex items-center gap-3">
-                            <span class="w-24 text-base text-red-800">{{ $item['inicio']->format('d/m/Y') }}</span>
-                            <div class="flex-1">@include('agenda.partes.item')</div>
-                        </div>
-                    @endforeach
-                </div>
-            </section>
-        @endif
-
+        {{-- Lista tabelada, ordenada pela data de cada item (do mais antigo para o mais recente). --}}
         <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
             <table class="lista-cartoes w-full min-w-[48rem] text-left text-base">
                 <thead class="bg-areia-clara text-texto-secundario">

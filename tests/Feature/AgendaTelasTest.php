@@ -121,14 +121,14 @@ class AgendaTelasTest extends TestCase
         $this->actingAs($this->advogado)->get(route('agenda.index', ['modo' => 'semana']))->assertDontSee('No mês');
     }
 
-    public function test_atrasados_no_topo_da_lista(): void
+    public function test_lista_da_agenda_nao_tem_bloco_de_atrasados(): void
     {
         app(Tarefas::class)->criar([
             'descricao' => 'Tarefa esquecida', 'data' => '2026-10-30', 'lista_id' => ListaTarefa::query()->create(['nome' => 'Geral'])->id,
             'prioridade' => PrioridadeTarefa::Alta,
         ], [$this->advogado->id], $this->advogado);
 
-        $this->actingAs($this->advogado)->get(route('agenda.index', ['modo' => 'lista']))->assertOk()->assertSee('Atrasados')->assertSee('Tarefa esquecida');
+        $this->actingAs($this->advogado)->get(route('agenda.index', ['modo' => 'lista']))->assertOk()->assertDontSee('Atrasados');
     }
 
     public function test_agenda_evento_de_atendimento_e_meet(): void
