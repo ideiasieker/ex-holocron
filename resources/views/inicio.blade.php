@@ -37,10 +37,10 @@
                         {{-- Coluna 1: dia da semana, data por extenso e prioridade (ícone e texto, 4px menor). --}}
                         <div class="flex w-52 shrink-0 flex-col gap-1">
                             <span class="text-base font-medium text-titulo">{{ ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'][$tarefa->data?->dayOfWeek ?? 0] }}</span>
-                            <span class="text-base text-texto-secundario">{{ $tarefa->data?->locale('pt_BR')->isoFormat('D [de] MMMM [de] YYYY') }}</span>
+                            <span class="text-base text-texto-secundario">{{ $tarefa->data?->format('d/m/Y') }}</span>
                             <span class="inline-flex items-center gap-1.5 text-[0.75rem] text-texto-secundario" title="Prioridade {{ $tarefa->prioridade->rotulo() }}">
                                 <span class="inline-flex size-4 items-center justify-center rounded-full text-[0.625rem] font-bold leading-none {{ $tarefa->prioridade->classesDoIcone() }}" aria-hidden="true">!</span>
-                                {{ $tarefa->prioridade->rotulo() }}
+                                Prioridade {{ $tarefa->prioridade->rotulo() }}
                             </span>
                         </div>
 
