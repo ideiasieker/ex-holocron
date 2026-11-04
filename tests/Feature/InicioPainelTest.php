@@ -39,14 +39,29 @@ class InicioPainelTest extends TestCase
         $this->assertSame(['aberto' => 1, 'concluido' => 1, 'cancelado' => 0], $tarefas['contagens']);
     }
 
-    public function test_indicadores_navegam_para_o_dia_anterior_e_todos_os_usuarios(): void
+    public function test_indicadores_navegam_para_o_dia_anterior_e_para_o_escritorio(): void
     {
         $usuario = User::factory()->semDoisFatores()->create();
 
         $this->actingAs($usuario)->get(route('inicio', ['indicadores_modo' => 'dia', 'indicadores_data' => today()->format('Y-m-d')]))
             ->assertOk()
             ->assertSee('indicadores_data='.today()->subDay()->format('Y-m-d'), false)
-            ->assertSee('value="todos"', false);
+            ->assertSee('indicadores_usuario=escritorio', false)
+            ->assertDontSee('indicadores-usuario', false);
+    }
+
+    public function test_escritorio_mostra_tarefas_de_outros_usuarios_e_meus_dados_nao(): void
+    {
+        $usuario = User::factory()->semDoisFatores()->create();
+        $outro = User::factory()->semDoisFatores()->create();
+        $this->tarefaDe($usuario, 'Minha', SituacaoTarefa::Pendente, today());
+        $this->tarefaDe($outro, 'Do colega', SituacaoTarefa::Pendente, today());
+
+        $pessoal = $this->actingAs($usuario)->get(route('inicio', ['indicadores_modo' => 'dia', 'indicadores_data' => today()->format('Y-m-d')]))->viewData('indicadores');
+        $escritorio = $this->actingAs($usuario)->get(route('inicio', ['indicadores_modo' => 'dia', 'indicadores_data' => today()->format('Y-m-d'), 'indicadores_usuario' => 'escritorio']))->viewData('indicadores');
+
+        $this->assertSame(1, collect($pessoal['linhas'])->firstWhere('tipo', 'tarefa')['contagens']['aberto']);
+        $this->assertSame(2, collect($escritorio['linhas'])->firstWhere('tipo', 'tarefa')['contagens']['aberto']);
     }
 
     public function test_inicio_nao_tem_saudacao_nem_personalizacao(): void

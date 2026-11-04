@@ -86,7 +86,6 @@ class InicioController extends Controller
             'filtrosTarefas' => $filtros,
             'situacoesFiltro' => $this->opcoesEmOrdemAlfabetica(self::SITUACOES_FILTRO),
             'periodosFiltro' => self::PERIODOS_FILTRO,
-            'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'responsaveisFiltro' => $this->opcoesEmOrdemAlfabetica(User::query()->where('ativo', true)->pluck('name', 'id')->all()),
             'etiquetasTarefa' => Etiqueta::ativas(MostrarEtiquetaEm::Tarefa),
             'indicadores' => $indicadores,
@@ -94,10 +93,10 @@ class InicioController extends Controller
     }
 
     /**
-     * Gráfico de indicadores e lista da agenda, pelo período e pelo usuário escolhidos na própria tela.
-     * Padrão: a semana atual e o próprio usuário. "todos" lista a agenda de todos os usuários ativos.
+     * Gráfico de indicadores e lista da agenda, pelo período e pelo escopo escolhidos na própria tela.
+     * Padrão: a semana atual e os dados do próprio usuário. "escritorio" mostra o total do escritório.
      *
-     * @return array{modo: string, data: Carbon, periodo: array{de: Carbon, ate: Carbon, anterior: Carbon, proxima: Carbon, titulo: string}, escolhido: string, linhas: list<array{tipo: string, rotulo: string, contagens: array<string, int>}>, maximo: int, itens: Collection<int, array<string, mixed>>}
+     * @return array{modo: string, data: Carbon, periodo: array{de: Carbon, ate: Carbon, anterior: Carbon, proxima: Carbon, titulo: string}, escolhido: 'meu'|'escritorio', linhas: list<array{tipo: string, rotulo: string, contagens: array<string, int>}>, maximo: int, itens: Collection<int, array<string, mixed>>}
      */
     private function indicadores(Request $request, User $usuario, Agenda $agenda): array
     {
@@ -107,9 +106,9 @@ class InicioController extends Controller
         $data = $this->dataDoFiltro($request->input('indicadores_data')) ?? today();
         $periodo = Periodo::calcular($modo, $data);
 
-        $escolhido = (string) $request->input('indicadores_usuario', (string) $usuario->id);
-        $pessoa = $escolhido === 'todos' ? null : $this->usuarioAtivo($escolhido) ?? $usuario->id;
-        $pessoas = $pessoa === null ? null : [$pessoa];
+        // Cada um vê os próprios dados ou o total do escritório (o que o perfil permite ver).
+        $escolhido = $request->input('indicadores_usuario') === 'escritorio' ? 'escritorio' : 'meu';
+        $pessoas = $escolhido === 'meu' ? [$usuario->id] : null;
 
         $itens = $agenda->itens($usuario, $periodo['de'], $periodo['ate'], array_keys(self::TIPOS_INDICADORES), $pessoas);
 
@@ -127,23 +126,11 @@ class InicioController extends Controller
             'modo' => $modo,
             'data' => $data,
             'periodo' => $periodo,
-            'escolhido' => $pessoa === null ? 'todos' : (string) $pessoa,
+            'escolhido' => $escolhido,
             'linhas' => $linhas,
             'maximo' => $maximo,
             'itens' => $itens->values(),
         ];
-    }
-
-    /**
-     * O id do usuário, se for de alguém ativo; senão, null.
-     */
-    private function usuarioAtivo(string $valor): ?int
-    {
-        if (! ctype_digit($valor)) {
-            return null;
-        }
-
-        return User::query()->where('ativo', true)->whereKey((int) $valor)->value('id');
     }
 
     /**
