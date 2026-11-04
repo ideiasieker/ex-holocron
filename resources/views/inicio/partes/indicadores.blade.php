@@ -7,11 +7,7 @@
     $linkPeriodo = fn (\Illuminate\Support\Carbon $data) => $linkIndicadores(['indicadores_data' => $data->format('Y-m-d')]);
 @endphp
 
-<section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-indicadores">
-    <div class="mb-4 flex items-center">
-        <h2 id="titulo-indicadores" class="flex-1 text-base font-medium uppercase tracking-wide text-texto-secundario">Indicadores</h2>
-    </div>
-
+<section class="rounded-card bg-superficie p-6 shadow-suave" aria-label="Indicadores por status">
     <form method="GET" action="{{ route('inicio') }}" class="mb-4 flex flex-wrap items-center gap-2 text-base">
         @include('inicio.partes.parametros-ocultos', ['excecoes' => ['indicadores_modo', 'indicadores_data', 'indicadores_usuario']])
         <input type="hidden" name="indicadores_modo" value="{{ $indicadores['modo'] }}">
