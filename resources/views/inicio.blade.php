@@ -126,8 +126,16 @@
                     @forelse ($movimentacoes as $movimentacao)
                         @php
                             $numero = $movimentacao['processo']->numeroCnjFormatado() ?? 'Processo sem número';
+                        // Publicação não lida e publicação tratada (ou descartada) têm cores diferentes. Andamentos seguem sem cor.
+                        $publicacaoDaLinha = $movimentacao['publicacao'];
+                        $tratada = $publicacaoDaLinha !== null && $publicacaoDaLinha->situacao !== \App\Enums\SituacaoPublicacao::NaoTratada;
+                        $naoLida = $publicacaoDaLinha !== null && ! $tratada;
                         @endphp
-                        <tr class="hover:bg-gray-200">
+                        <tr @class([
+                            'hover:bg-gray-200' => ! $naoLida && ! $tratada,
+                            'bg-acento-suave hover:bg-acento-suave/70' => $naoLida,
+                            'bg-superficie text-texto-secundario hover:bg-areia-clara' => $tratada,
+                        ])>
                             <td class="py-2 pr-4 tabular-nums text-titulo">{{ $movimentacao['data']->format('d/m/Y') }}</td>
                             <td class="py-2">
                                 @if ($movimentacao['pode_ver'])
@@ -136,11 +144,11 @@
                                     <span class="text-titulo">{{ $numero }}</span>
                                 @endif
 
-                                {{-- Olho: abre a publicação do DJEN em lightbox. Só para linhas que vêm de publicação, e só para quem pode abri-la. --}}
-                                @if ($movimentacao['publicacao'] !== null)
+                                {{-- Ícone abre a publicação do DJEN em lightbox. Não lida: olho. Tratada: tarefa. Só para linhas que vêm de publicação, e só para quem pode abri-la. --}}
+                                @if ($publicacaoDaLinha !== null)
                                     @can('publicacoes.acessar')
-                                        <a data-lightbox href="{{ route('publicacoes.show', $movimentacao['publicacao']) }}" class="ml-2 inline-flex align-[-0.15em] text-texto-secundario hover:text-titulo" aria-label="Ver publicação do DJEN">
-                                            <x-icone nome="ver" pequeno />
+                                        <a data-lightbox href="{{ route('publicacoes.show', $publicacaoDaLinha) }}" class="ml-2 inline-flex align-[-0.15em] {{ $naoLida ? 'text-acento-forte hover:text-titulo' : 'text-texto-secundario hover:text-titulo' }}" aria-label="{{ $naoLida ? 'Ver publicação não lida do DJEN' : 'Ver publicação tratada do DJEN' }}">
+                                            <x-icone :nome="$naoLida ? 'ver' : 'tarefa'" pequeno />
                                         </a>
                                     @endcan
                                 @endif

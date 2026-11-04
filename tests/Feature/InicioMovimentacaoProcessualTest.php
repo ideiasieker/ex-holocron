@@ -44,7 +44,26 @@ class InicioMovimentacaoProcessualTest extends TestCase
             ->assertOk()
             ->assertViewHas('movimentacoes', fn ($movimentacoes): bool => $movimentacoes->first()['publicacao']?->id === $publicacao->id)
             ->assertSee('data-lightbox href="'.route('publicacoes.show', $publicacao).'"', false)
-            ->assertSee('aria-label="Ver publicação do DJEN"', false);
+            ->assertSee('aria-label="Ver publicação não lida do DJEN"', false)
+            ->assertSee('hover:bg-acento-suave/70', false);
+    }
+
+    public function test_publicacao_tratada_mostra_icone_de_tarefa_e_cor_de_lida(): void
+    {
+        $admin = User::factory()->administrador()->semDoisFatores()->create();
+        $publicacao = Publicacao::factory()->create([
+            'processo_id' => Processo::factory()->create()->id,
+            'data_disponibilizacao' => now()->subDay(),
+            'situacao' => \App\Enums\SituacaoPublicacao::Tratada,
+        ]);
+
+        $this->actingAs($admin)->get(route('inicio'))
+            ->assertOk()
+            ->assertSee('data-lightbox href="'.route('publicacoes.show', $publicacao).'"', false)
+            ->assertSee('aria-label="Ver publicação tratada do DJEN"', false)
+            ->assertDontSee('aria-label="Ver publicação não lida do DJEN"', false)
+            ->assertDontSee('hover:bg-acento-suave/70', false)
+            ->assertSee('bg-superficie text-texto-secundario', false);
     }
 
     public function test_olho_aparece_mesmo_quando_a_movimentacao_do_datajud_e_mais_nova(): void
@@ -57,7 +76,7 @@ class InicioMovimentacaoProcessualTest extends TestCase
         $this->actingAs($admin)->get(route('inicio'))
             ->assertOk()
             ->assertViewHas('movimentacoes', fn ($movimentacoes): bool => $movimentacoes->first()['publicacao']?->id === $publicacao->id)
-            ->assertSee('aria-label="Ver publicação do DJEN"', false);
+            ->assertSee('aria-label="Ver publicação não lida do DJEN"', false);
     }
 
     public function test_mostra_so_os_ultimos_5_dias(): void
