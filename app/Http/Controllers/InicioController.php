@@ -58,9 +58,9 @@ class InicioController extends Controller
      * Cancelados não entram na contagem.
      */
     public const STATUS_INDICADORES = [
-        'concluido' => 'Concluídas',
-        'atrasado' => 'Atrasadas',
-        'a_concluir' => 'A concluir',
+        'concluido' => ['rotulo' => 'Concluídas', 'cor' => '#2D8F6F'],
+        'atrasado' => ['rotulo' => 'Atrasadas', 'cor' => '#B5523B'],
+        'a_concluir' => ['rotulo' => 'A concluir', 'cor' => '#A8A254'],
     ];
 
     /**
@@ -122,7 +122,7 @@ class InicioController extends Controller
         };
 
         $linhas = collect(self::TIPOS_INDICADORES)->map(function (string $rotulo, string $tipo) use ($itens, $situacaoDoItem): array {
-            $contagens = collect(self::STATUS_INDICADORES)->map(fn (string $rotuloStatus, string $chave): int => $itens
+            $contagens = collect(self::STATUS_INDICADORES)->map(fn (array $status, string $chave): int => $itens
                 ->where('tipo', $tipo)
                 ->filter(fn (array $item): bool => $situacaoDoItem($item) === $chave)
                 ->count())->all();
