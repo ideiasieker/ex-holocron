@@ -12,7 +12,8 @@ Documentos de referência (fonte de verdade, nesta ordem em caso de conflito):
 - Todo desenvolvimento acontece na branch `develop`, com deploy no ambiente de testes (`dev`), com banco e `.env` próprios.
 - Nenhum código é escrito direto na `main`, nem no servidor de produção.
 - Só depois de funcional e aprovado, a `develop` é mesclada na `main` (pull request), e a `main` é publicada em produção.
-- Dados de produção nunca são copiados para o ambiente de testes. Usar seeders com dados fictícios.
+- Dados do ambiente de testes são reais (decisão do administrador, 04/11/2026). O teste roda sempre com os dados reais do escritório.
+- Migração de conteúdo do teste para a produção acontece somente na primeira publicação, feita a partir da `main`. Depois dela, teste e produção têm dados separados. A migração leva conteúdo, configurações e contas conectadas juntos, sem perda de conteúdo. Tokens do Google e do OneDrive, senhas de e-mail e segredos de 2FA são criptografados com a `APP_KEY`: a migração os recriptografa com a chave da produção (ou usa a mesma chave), para que as contas continuem conectadas sem novo login. Nenhum segredo vai para o repositório ou para o chat.
 - Mudanças de configuração que afetam produção (`.env`, filas, Reverb, domínio) passam pelo mesmo fluxo.
 
 ## Ambientes
