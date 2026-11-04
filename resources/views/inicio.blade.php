@@ -8,7 +8,8 @@
                 <a href="{{ route('tarefas.index') }}" class="text-base text-acento-forte hover:underline"><x-icone nome="ver" pequeno class="inline align-[-0.15em]" /> Ver todas</a>
             </div>
 
-            <form method="GET" action="{{ route('inicio') }}" class="mb-4 flex flex-wrap items-center gap-3 text-base">
+            {{-- Bloco de filtros. --}}
+            <form method="GET" action="{{ route('inicio') }}" class="flex flex-wrap items-center gap-3 rounded-card bg-areia-clara p-3 text-base">
                 <input type="hidden" name="filtrado" value="1">
                 <span class="font-medium text-titulo">Filtrar por:</span>
 
@@ -27,6 +28,10 @@
                 ])
             </form>
 
+            <p class="mb-4 mt-3 text-base text-texto-secundario">
+                Mostrando <span class="text-[1.25rem] font-bold text-titulo">{{ $tarefas->count() }}</span> de <span class="text-[1.25rem] font-bold text-titulo">{{ $totalTarefas }}</span> tarefas
+            </p>
+
             <ul class="space-y-2 text-base">
                 @forelse ($tarefas as $tarefa)
                     @php
@@ -35,9 +40,9 @@
                     @endphp
                     <li class="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-card px-3 py-3 {{ $tarefa->classeDeFundo() }}">
                         {{-- Coluna 1: dia da semana, data por extenso e prioridade (ícone e texto, 4px menor). --}}
-                        <div class="flex w-52 shrink-0 flex-col gap-1">
-                            <span class="text-base font-medium text-titulo">{{ ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'][$tarefa->data?->dayOfWeek ?? 0] }}</span>
-                            <span class="text-base text-texto-secundario">{{ $tarefa->data?->format('d/m/Y') }}</span>
+                        <div class="flex w-52 shrink-0 flex-col items-center gap-1 text-center">
+                            <span class="text-base font-medium {{ $tarefa->classeDoTitulo() }}">{{ ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'][$tarefa->data?->dayOfWeek ?? 0] }}</span>
+                            <span class="text-base font-medium {{ $tarefa->classeDoTitulo() }}">{{ $tarefa->data?->format('d/m/Y') }}</span>
                             <span class="inline-flex items-center gap-1.5 text-[0.75rem] text-texto-secundario" title="Prioridade {{ $tarefa->prioridade->rotulo() }}">
                                 <span class="inline-flex size-4 items-center justify-center rounded-full text-[0.625rem] font-bold leading-none {{ $tarefa->prioridade->classesDoIcone() }}" aria-hidden="true">!</span>
                                 Prioridade {{ $tarefa->prioridade->rotulo() }}

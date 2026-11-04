@@ -36,8 +36,11 @@ class InicioController extends Controller
         $proximos = $agenda->itens($usuario, today(), today()->addDays(7), $tipos, [$usuario->id]);
         $filtros = $this->filtrosDasTarefas($request, $usuario);
 
+        $consultaTarefas = $this->tarefasDoFiltro($usuario, $filtros);
+
         return view('inicio', [
-            'tarefas' => $this->tarefasDoFiltro($usuario, $filtros)->orderBy('data')->limit(10)->get(),
+            'tarefas' => (clone $consultaTarefas)->orderBy('data')->limit(10)->get(),
+            'totalTarefas' => (clone $consultaTarefas)->count(),
             'filtrosTarefas' => $filtros,
             'situacoesFiltro' => $this->opcoesEmOrdemAlfabetica(self::SITUACOES_FILTRO),
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
