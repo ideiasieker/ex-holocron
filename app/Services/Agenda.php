@@ -164,31 +164,6 @@ class Agenda
     }
 
     /**
-     * Prazos e tarefas atrasados, para o topo da lista (especificação 8.1).
-     *
-     * @param  list<string>  $tipos
-     * @param  list<int>|null  $pessoas
-     * @return Collection<int, array<string, mixed>>
-     */
-    public function atrasados(User $usuario, array $tipos, ?array $pessoas = null): Collection
-    {
-        $ontem = today()->subDay()->endOfDay();
-        $inicio = Carbon::parse('2000-01-01');
-        $itens = collect();
-
-        if (in_array('prazo', $tipos, true)) {
-            $itens = $itens->concat($this->prazos($usuario, $inicio, $ontem, $pessoas, ''));
-        }
-
-        if (in_array('tarefa', $tipos, true)) {
-            // D-54: o painel de atrasos conta só tarefas em aberto (pendente ou em andamento) com data passada.
-            $itens = $itens->concat($this->tarefas($usuario, $inicio, $ontem, $pessoas, '')->filter(fn (array $item): bool => $item['alerta'] === 'Atrasada'));
-        }
-
-        return $itens->sortBy(fn (array $item): string => $item['inicio']->format('Y-m-d'))->values();
-    }
-
-    /**
      * @param  list<int>|null  $pessoas
      * @return Collection<int, array<string, mixed>>
      */
