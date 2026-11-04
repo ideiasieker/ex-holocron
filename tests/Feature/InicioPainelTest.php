@@ -76,6 +76,9 @@ class InicioPainelTest extends TestCase
 
         $this->assertSame(1, collect($pessoal['linhas'])->firstWhere('tipo', 'tarefa')['total']);
         $this->assertSame(2, collect($escritorio['linhas'])->firstWhere('tipo', 'tarefa')['total']);
+
+        // O escopo do escritório muda só o gráfico: a lista da agenda continua com os itens do próprio usuário.
+        $this->assertSame(['Tarefa: Minha'], collect($escritorio['itens'])->pluck('titulo')->all());
     }
 
     public function test_inicio_nao_tem_saudacao_nem_personalizacao(): void

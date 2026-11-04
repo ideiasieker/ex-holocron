@@ -111,7 +111,12 @@ class InicioController extends Controller
         $escolhido = $request->input('indicadores_usuario') === 'escritorio' ? 'escritorio' : 'meu';
         $pessoas = $escolhido === 'meu' ? [$usuario->id] : null;
 
-        $itens = $agenda->itens($usuario, $periodo['de'], $periodo['ate'], array_keys(self::TIPOS_INDICADORES), $pessoas);
+        // O escopo afeta só o gráfico. A lista da agenda é sempre a do próprio usuário.
+        $tipos = array_keys(self::TIPOS_INDICADORES);
+        $itens = $agenda->itens($usuario, $periodo['de'], $periodo['ate'], $tipos, $pessoas);
+        $itensDaAgenda = $escolhido === 'meu'
+            ? $itens
+            : $agenda->itens($usuario, $periodo['de'], $periodo['ate'], $tipos, [$usuario->id]);
 
         $hoje = today()->startOfDay();
         $situacaoDoItem = fn (array $item): ?string => match (true) {
@@ -139,7 +144,7 @@ class InicioController extends Controller
             'escolhido' => $escolhido,
             'linhas' => $linhas,
             'maximo' => $maximo,
-            'itens' => $itens->values(),
+            'itens' => $itensDaAgenda->values(),
         ];
     }
 
