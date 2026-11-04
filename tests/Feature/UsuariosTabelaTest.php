@@ -31,4 +31,20 @@ class UsuariosTabelaTest extends TestCase
         $this->actingAs($admin)->get(route('usuarios.index', ['perfil' => 'estagiario']))
             ->assertSee('Ana Lima')->assertDontSee('Zélia Souza');
     }
+
+    public function test_busca_por_oab_e_filtro_de_situacao(): void
+    {
+        $admin = User::factory()->administrador()->semDoisFatores()->create(['name' => 'Administrador Teste', 'email' => 'admin@exemplo.test']);
+        User::factory()->semDoisFatores()->create(['name' => 'Bruno Alves', 'email' => 'bruno@exemplo.test', 'oab_numero' => '987654', 'oab_uf' => 'SP']);
+        User::factory()->semDoisFatores()->create(['name' => 'Carla Dias', 'email' => 'carla@exemplo.test', 'ativo' => false]);
+
+        $this->actingAs($admin)->get(route('usuarios.index', ['q' => '987654']))
+            ->assertSee('Bruno Alves')->assertDontSee('Carla Dias');
+
+        $this->actingAs($admin)->get(route('usuarios.index', ['situacao' => 'inativo']))
+            ->assertSee('Carla Dias')->assertDontSee('Bruno Alves');
+
+        $this->actingAs($admin)->get(route('usuarios.index', ['situacao' => 'ativo']))
+            ->assertSee('Bruno Alves')->assertDontSee('Carla Dias');
+    }
 }

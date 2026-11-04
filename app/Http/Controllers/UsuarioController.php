@@ -31,7 +31,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class UsuarioController extends Controller
 {
     /**
-     * Lista em ordem alfabética, com busca por nome ou e-mail, função e situação do 2FA.
+     * Lista em ordem alfabética, com busca por nome, e-mail ou OAB, função, situação e 2FA.
      */
     public function index(Request $request): View|Response|StreamedResponse|BinaryFileResponse
     {
@@ -39,6 +39,7 @@ class UsuarioController extends Controller
             'q' => ['nullable', 'string', 'max:100'],
             'perfil' => ['nullable', Rule::enum(Perfil::class)],
             'dois_fatores' => ['nullable', 'in:ativo,pendente,dispensado'],
+            'situacao' => ['nullable', 'in:ativo,inativo'],
             'formato' => ['nullable', 'in:'.implode(',', Exportacao::FORMATOS)],
         ]);
 
@@ -46,8 +47,13 @@ class UsuarioController extends Controller
         $like = '%'.addcslashes($termo, '%_\\').'%';
 
         $consulta = User::query()
-            ->when(mb_strlen($termo) >= 2, fn ($consulta) => $consulta->where(fn ($busca) => $busca->pesquisar($termo)->orWhere('email', 'like', $like)))
+            ->when(mb_strlen($termo) >= 2, fn ($consulta) => $consulta->where(fn ($busca) => $busca
+                ->pesquisar($termo)
+                ->orWhere('email', 'like', $like)
+                ->orWhere('oab_numero', 'like', $like)))
             ->when(filled($filtros['perfil'] ?? null), fn ($consulta) => $consulta->where('perfil', $filtros['perfil']))
+            ->when(($filtros['situacao'] ?? null) === 'ativo', fn ($consulta) => $consulta->where('ativo', true))
+            ->when(($filtros['situacao'] ?? null) === 'inativo', fn ($consulta) => $consulta->where('ativo', false))
             ->when(($filtros['dois_fatores'] ?? null) === 'dispensado', fn ($consulta) => $consulta->where('dois_fatores_dispensado', true))
             ->when(($filtros['dois_fatores'] ?? null) === 'ativo', fn ($consulta) => $consulta->where('dois_fatores_dispensado', false)->whereNotNull('dois_fatores_confirmado_em'))
             ->when(($filtros['dois_fatores'] ?? null) === 'pendente', fn ($consulta) => $consulta->where('dois_fatores_dispensado', false)->whereNull('dois_fatores_confirmado_em'));

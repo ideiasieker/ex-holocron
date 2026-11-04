@@ -1,17 +1,18 @@
 <x-layouts.app titulo="Usuários">
     <div class="mb-4 flex justify-end"><x-exportar /></div>
-    @php $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-base outline-none'; @endphp
+    @php $seletor = 'w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none'; @endphp
 
     @if ($errors->any())
         <p class="mb-6 rounded-pill bg-red-50 px-4 py-3 text-base text-red-700">{{ $errors->first() }}</p>
     @endif
 
-    <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <form method="GET" action="{{ route('usuarios.index') }}" class="flex flex-wrap items-end gap-3"
+    <section class="mb-4 rounded-card bg-superficie p-4 shadow-suave print:hidden" aria-label="Busca de usuários">
+        <form method="GET" action="{{ route('usuarios.index') }}"
+            class="grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]"
             x-data="{ enviar() { const termo = this.$refs.termo.value.trim(); if (termo.length === 0 || termo.length >= 2) { this.$root.submit(); } } }">
-            <div class="min-w-64">
-                <label for="q" class="mb-1 block text-base font-medium">Buscar</label>
-                <input id="q" name="q" x-ref="termo" value="{{ $filtros['q'] ?? '' }}" placeholder="Nome ou e-mail" autocomplete="off"
+            <div>
+                <label for="q" class="mb-1 block text-base font-medium">Buscar por dados do usuário</label>
+                <input id="q" name="q" x-ref="termo" value="{{ $filtros['q'] ?? '' }}" placeholder="Nome, e-mail ou OAB" autocomplete="off"
                     @input.debounce.300ms="enviar()" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
             </div>
             <div>
@@ -21,6 +22,14 @@
                     @foreach (\App\Enums\Perfil::cases() as $perfil)
                         <option value="{{ $perfil->value }}" @selected(($filtros['perfil'] ?? '') === $perfil->value)>{{ $perfil->rotulo() }}</option>
                     @endforeach
+                </select>
+            </div>
+            <div>
+                <label for="situacao" class="mb-1 block text-base font-medium">Situação</label>
+                <select id="situacao" name="situacao" @change="$root.submit()" class="{{ $seletor }}">
+                    <option value="">Todas</option>
+                    <option value="ativo" @selected(($filtros['situacao'] ?? '') === 'ativo')>Ativo</option>
+                    <option value="inativo" @selected(($filtros['situacao'] ?? '') === 'inativo')>Inativo</option>
                 </select>
             </div>
             <div>
@@ -34,11 +43,12 @@
             </div>
             <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
         </form>
+    </section>
 
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-base text-texto-secundario">{{ $usuarios->total() }} {{ $usuarios->total() === 1 ? 'usuário' : 'usuários' }}</p>
         <a href="{{ route('usuarios.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">+ Novo usuário</a>
     </div>
-
-    <p class="mb-3 text-base text-texto-secundario">{{ $usuarios->total() }} {{ $usuarios->total() === 1 ? 'usuário' : 'usuários' }}</p>
 
     <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
         <table class="lista-cartoes w-full min-w-[56rem] text-left text-base">
