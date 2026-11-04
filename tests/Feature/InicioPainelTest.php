@@ -19,8 +19,34 @@ class InicioPainelTest extends TestCase
         $this->actingAs($usuario)->get(route('inicio'))
             ->assertOk()
             ->assertSee('TAREFAS')
-            ->assertSee('Agenda dos próximos 7 dias')
-            ->assertSee('Notificações');
+            ->assertSee('Movimentação Processual')
+            ->assertSee('Indicadores')
+            ->assertSee('Eventos da agenda')
+            ->assertDontSee('Agenda dos próximos 7 dias');
+    }
+
+    public function test_indicadores_contam_tarefas_por_status_no_dia_escolhido(): void
+    {
+        $usuario = User::factory()->semDoisFatores()->create();
+        $this->tarefaDe($usuario, 'Tarefa em aberto', SituacaoTarefa::Pendente, today());
+        $this->tarefaDe($usuario, 'Tarefa feita', SituacaoTarefa::Feita, today());
+        $this->tarefaDe($usuario, 'Tarefa de outro dia', SituacaoTarefa::Pendente, today()->addDays(30));
+
+        $resposta = $this->actingAs($usuario)->get(route('inicio', ['indicadores_modo' => 'dia', 'indicadores_data' => today()->format('Y-m-d')]))
+            ->assertOk();
+
+        $tarefas = collect($resposta->viewData('indicadores')['linhas'])->firstWhere('tipo', 'tarefa');
+        $this->assertSame(['aberto' => 1, 'concluido' => 1, 'cancelado' => 0], $tarefas['contagens']);
+    }
+
+    public function test_indicadores_navegam_para_o_dia_anterior_e_todos_os_usuarios(): void
+    {
+        $usuario = User::factory()->semDoisFatores()->create();
+
+        $this->actingAs($usuario)->get(route('inicio', ['indicadores_modo' => 'dia', 'indicadores_data' => today()->format('Y-m-d')]))
+            ->assertOk()
+            ->assertSee('indicadores_data='.today()->subDay()->format('Y-m-d'), false)
+            ->assertSee('value="todos"', false);
     }
 
     public function test_inicio_nao_tem_saudacao_nem_personalizacao(): void

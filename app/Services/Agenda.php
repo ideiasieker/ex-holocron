@@ -293,7 +293,9 @@ class Agenda
             ->visiveisPara($usuario)
             ->with(['responsaveis', 'processo'])
             ->whereIn('situacao', Tarefa::aConcluir())
-            ->whereBetween('data', [$de->toDateString(), $ate->toDateString()])
+            // whereDate: a coluna é date, mas o SQLite dos testes guarda com hora e o between falharia no dia exato.
+            ->whereDate('data', '>=', $de->toDateString())
+            ->whereDate('data', '<=', $ate->toDateString())
             ->when($pessoas !== null, fn (Builder $consulta) => $consulta->whereHas('responsaveis', fn (Builder $r) => $r->whereIn('users.id', $pessoas)))
             ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->pesquisar($termo))
             ->when($this->etiqueta, fn (Builder $consulta, int $etiqueta) => $consulta->comEtiqueta($etiqueta))

@@ -43,14 +43,37 @@ class InicioController extends Controller
         'periodo' => 'Definir período',
     ];
 
+    /**
+     * Tipos de registro do gráfico de indicadores e da lista da agenda, com o rótulo de cada um.
+     */
+    public const TIPOS_INDICADORES = [
+        'tarefa' => 'Tarefas',
+        'evento' => 'Eventos',
+        'prazo' => 'Prazos',
+        'audiencia' => 'Audiências',
+    ];
+
+    /**
+     * Status do gráfico de indicadores, com o rótulo de cada um e a cor da barra.
+     */
+    public const STATUS_INDICADORES = [
+        'aberto' => ['rotulo' => 'Em aberto', 'cor' => 'bg-acento'],
+        'concluido' => ['rotulo' => 'Concluídos', 'cor' => 'bg-gray-400'],
+        'cancelado' => ['rotulo' => 'Cancelados', 'cor' => 'bg-red-300'],
+    ];
+
+    /**
+     * Períodos do gráfico de indicadores e da lista da agenda.
+     */
+    public const MODOS_INDICADORES = ['dia' => 'Dia', 'semana' => 'Semana', 'mes' => 'Mês'];
+
     public function __invoke(Request $request, Agenda $agenda): View
     {
         $usuario = $request->user();
-        $tipos = ['audiencia', 'prazo', 'tarefa', 'evento'];
-        $proximos = $agenda->itens($usuario, today(), today()->addDays(7), $tipos, [$usuario->id]);
         $filtros = $this->filtrosDasTarefas($request, $usuario);
 
         $consultaTarefas = $this->tarefasDoFiltro($usuario, $filtros);
+        $indicadores = $this->indicadores($request, $usuario, $agenda);
 
         return view('inicio', [
             'tarefas' => (clone $consultaTarefas)->orderBy('data')->limit(10)->get(),
@@ -66,9 +89,61 @@ class InicioController extends Controller
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'responsaveisFiltro' => $this->opcoesEmOrdemAlfabetica(User::query()->where('ativo', true)->pluck('name', 'id')->all()),
             'etiquetasTarefa' => Etiqueta::ativas(MostrarEtiquetaEm::Tarefa),
-            'agenda' => $proximos->take(10),
-            'notificacoes' => $usuario->notifications()->limit(8)->get(),
+            'indicadores' => $indicadores,
         ]);
+    }
+
+    /**
+     * Gráfico de indicadores e lista da agenda, pelo período e pelo usuário escolhidos na própria tela.
+     * Padrão: a semana atual e o próprio usuário. "todos" lista a agenda de todos os usuários ativos.
+     *
+     * @return array{modo: string, data: Carbon, periodo: array{de: Carbon, ate: Carbon, anterior: Carbon, proxima: Carbon, titulo: string}, escolhido: string, linhas: list<array{tipo: string, rotulo: string, contagens: array<string, int>}>, maximo: int, itens: Collection<int, array<string, mixed>>}
+     */
+    private function indicadores(Request $request, User $usuario, Agenda $agenda): array
+    {
+        $modo = array_key_exists((string) $request->input('indicadores_modo'), self::MODOS_INDICADORES)
+            ? (string) $request->input('indicadores_modo')
+            : 'semana';
+        $data = $this->dataDoFiltro($request->input('indicadores_data')) ?? today();
+        $periodo = Periodo::calcular($modo, $data);
+
+        $escolhido = (string) $request->input('indicadores_usuario', (string) $usuario->id);
+        $pessoa = $escolhido === 'todos' ? null : $this->usuarioAtivo($escolhido) ?? $usuario->id;
+        $pessoas = $pessoa === null ? null : [$pessoa];
+
+        $itens = $agenda->itens($usuario, $periodo['de'], $periodo['ate'], array_keys(self::TIPOS_INDICADORES), $pessoas);
+
+        $linhas = collect(self::TIPOS_INDICADORES)->map(fn (string $rotulo, string $tipo): array => [
+            'tipo' => $tipo,
+            'rotulo' => $rotulo,
+            'contagens' => collect(self::STATUS_INDICADORES)->map(
+                fn (array $status, string $chave): int => $itens->where('tipo', $tipo)->where('status', $chave)->count(),
+            )->all(),
+        ])->values()->all();
+
+        $maximo = max(1, ...array_map(fn (array $linha): int => max($linha['contagens']), $linhas));
+
+        return [
+            'modo' => $modo,
+            'data' => $data,
+            'periodo' => $periodo,
+            'escolhido' => $pessoa === null ? 'todos' : (string) $pessoa,
+            'linhas' => $linhas,
+            'maximo' => $maximo,
+            'itens' => $itens->values(),
+        ];
+    }
+
+    /**
+     * O id do usuário, se for de alguém ativo; senão, null.
+     */
+    private function usuarioAtivo(string $valor): ?int
+    {
+        if (! ctype_digit($valor)) {
+            return null;
+        }
+
+        return User::query()->where('ativo', true)->whereKey((int) $valor)->value('id');
     }
 
     /**

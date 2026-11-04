@@ -5,7 +5,8 @@
     $tachado = ($item['status'] ?? 'aberto') !== 'aberto' || ($item['cancelado'] ?? false);
 @endphp
 
-<a href="{{ $item['url'] }}" style="{{ \App\Support\CoresAgenda::estiloDoItem($item) }}" @class(['block rounded-pill px-3 py-1 text-base hover:ring-2 hover:ring-acento-texto', 'line-through opacity-60' => $tachado]) title="{{ $item['titulo'] }}{{ $item['detalhe'] ? ' · '.$item['detalhe'] : '' }}">
+{{-- Evento e tarefa abrem em lightbox; prazo e audiência seguem para a própria tela. --}}
+<a href="{{ $item['url'] }}" @if (in_array($item['tipo'], ['evento', 'tarefa'], true)) data-lightbox @endif style="{{ \App\Support\CoresAgenda::estiloDoItem($item) }}" @class(['block rounded-pill px-3 py-1 text-base hover:ring-2 hover:ring-acento-texto', 'line-through opacity-60' => $tachado]) title="{{ $item['titulo'] }}{{ $item['detalhe'] ? ' · '.$item['detalhe'] : '' }}">
     <span class="font-medium">{{ $item['dia_inteiro'] ? 'O dia inteiro · ' : $item['inicio']->format('H:i').' ' }}{{ $compacto ? \Illuminate\Support\Str::limit($item['titulo'], 24) : $item['titulo'] }}</span>
     @if (! $compacto && $item['detalhe'])
         <span class="block opacity-80">{{ $item['detalhe'] }}</span>

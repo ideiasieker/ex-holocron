@@ -11,6 +11,7 @@
             {{-- Bloco de filtros. --}}
             <form method="GET" action="{{ route('inicio') }}" class="mb-4 flex flex-wrap items-center gap-3 rounded-card border border-gray-300 bg-superficie p-3 text-base">
                 <input type="hidden" name="filtrado" value="1">
+                @include('inicio.partes.parametros-ocultos', ['excecoes' => ['filtrado', 'responsavel', 'situacao', 'periodo_modo', 'de', 'ate']])
                 <span class="font-medium text-titulo">Filtrar por:</span>
 
                 @include('inicio.partes.filtro', [
@@ -107,41 +108,17 @@
             </ul>
         </section>
 
-        <section class="rounded-card bg-superficie p-6 shadow-suave">
+        {{-- Movimentação processual: só o título por enquanto. --}}
+        <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-movimentacao">
             <div class="mb-4 flex items-center">
-                <h2 class="flex-1 text-base font-medium uppercase tracking-wide text-texto-secundario">Agenda dos próximos 7 dias</h2>
-                <a href="{{ route('agenda.index') }}" class="text-base text-acento-forte hover:underline">Agenda</a>
+                <h2 id="titulo-movimentacao" class="flex-1 text-base font-medium uppercase tracking-wide text-texto-secundario">Movimentação Processual</h2>
             </div>
-            <ul class="space-y-1 text-base">
-                @forelse ($agenda as $item)
-                    <li class="flex gap-3 rounded-pill px-3 py-2 hover:bg-areia-clara">
-                        <span class="w-20 shrink-0 text-texto-secundario">{{ $item['inicio']->isToday() ? 'Hoje' : $item['inicio']->format('d/m') }}{{ $item['dia_inteiro'] ? '' : ' '.$item['inicio']->format('H:i') }}</span>
-                        <a href="{{ $item['url'] }}" class="flex-1 truncate hover:underline">{{ $item['titulo'] }}</a>
-                        @if ($item['alerta'])
-                            <span class="rounded-pill bg-amber-100 px-2 text-base text-amber-900">{{ $item['alerta'] }}</span>
-                        @endif
-                    </li>
-                @empty
-                    <li class="px-3 py-2 text-texto-suave">Nada nos próximos 7 dias.</li>
-                @endforelse
-            </ul>
         </section>
 
-        <section class="rounded-card bg-superficie p-6 shadow-suave">
-            <div class="mb-4 flex items-center">
-                <h2 class="flex-1 text-base font-medium uppercase tracking-wide text-texto-secundario">Notificações</h2>
-                <a href="{{ route('notificacoes.index') }}" class="text-base text-acento-forte hover:underline">Todas</a>
-            </div>
-            <ul class="space-y-1 text-base">
-                @forelse ($notificacoes as $notificacao)
-                    <li @class(['rounded-pill px-3 py-2', 'bg-acento-suave' => $notificacao->read_at === null])>
-                        <span class="font-medium">{{ $notificacao->data['titulo'] ?? 'Aviso' }}</span>
-                        <span class="text-texto-secundario">· {{ $notificacao->created_at->format('d/m H:i') }}</span>
-                    </li>
-                @empty
-                    <li class="px-3 py-2 text-texto-suave">Nenhuma notificação.</li>
-                @endforelse
-            </ul>
-        </section>
+        {{-- Terceira coluna: gráfico de indicadores e lista de eventos da agenda, no mesmo período e usuário. --}}
+        <div class="space-y-6">
+            @include('inicio.partes.indicadores', ['indicadores' => $indicadores])
+            @include('inicio.partes.agenda', ['indicadores' => $indicadores])
+        </div>
     </div>
 </x-layouts.app>
