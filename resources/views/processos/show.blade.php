@@ -122,10 +122,19 @@
                     </p>
                     <p class="mt-1 text-base text-texto-secundario">As publicações do DJEN chegam sempre, vinculado ou não. O vínculo liga a consulta de movimentações no DataJud.</p>
                     @if ($podeEditar)
+                        {{-- Ícone de wi-fi: verde quando vinculado ao DataJud, sem cor quando não. Clicar troca o estado. --}}
                         <form method="POST" action="{{ route('processos.monitoramento', $processo) }}" class="mt-3">
                             @csrf
                             <input type="hidden" name="vinculado" value="{{ $monitoramento->ativo ? '0' : '1' }}">
-                            <button type="submit" class="rounded-pill bg-superficie px-4 py-2 ring-1 ring-acento hover:bg-acento-suave">{{ $monitoramento->ativo ? 'Desvincular do DataJud' : 'Vincular ao DataJud' }}</button>
+                            <button
+                                type="submit"
+                                class="inline-flex items-center gap-2 rounded-pill px-3 py-2 text-base hover:bg-areia-clara {{ $monitoramento->ativo ? 'text-green-700' : 'text-texto-secundario' }}"
+                                title="{{ $monitoramento->ativo ? 'Vinculado ao DataJud. Clique para desvincular' : 'Não vinculado ao DataJud. Clique para vincular' }}"
+                                aria-label="{{ $monitoramento->ativo ? 'Vinculado ao DataJud. Clique para desvincular' : 'Não vinculado ao DataJud. Clique para vincular' }}"
+                            >
+                                <x-icone nome="wifi" />
+                                {{ $monitoramento->ativo ? 'Vinculado ao DataJud' : 'Vincular ao DataJud' }}
+                            </button>
                         </form>
                     @endif
                 @else
