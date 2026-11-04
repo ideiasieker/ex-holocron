@@ -31,7 +31,7 @@
                     <form method="POST" action="{{ route('tarefas.destroy', $tarefa) }}" class="absolute right-0 z-10 mt-2 w-80 rounded-card bg-superficie p-4 shadow-suave">
                         @csrf
                         @method('DELETE')
-                        <p class="mb-2 text-base text-texto">Excluir é para tarefa criada por engano. Para desistir de uma tarefa, use Cancelar. Só o administrador restaura.</p>
+                        <p class="mb-2 text-base text-texto">Excluir é para tarefa criada por engano. Só o administrador restaura.</p>
                         <input name="motivo" required maxlength="500" placeholder="Motivo da exclusão" class="mb-2 {{ $campo }}">
                         <button type="submit" class="w-full {{ $botao }} bg-red-700 text-superficie hover:bg-red-800">Excluir tarefa</button>
                     </form>
@@ -82,9 +82,6 @@
 
             {{-- Ações conforme a situação (núcleo D-44, D-52; D44) --}}
             <div class="mt-6 flex flex-wrap gap-2">
-                @if ($pode['iniciar'])
-                    <form method="POST" action="{{ route('tarefas.iniciar', $tarefa) }}">@csrf<button type="submit" class="{{ $botao }} bg-superficie font-normal ring-1 ring-acento hover:bg-acento-suave">Iniciar</button></form>
-                @endif
                 @if ($pode['feita'])
                     <form method="POST" action="{{ route('tarefas.feita', $tarefa) }}">@csrf<button type="submit" class="{{ $botao }} bg-acento text-titulo hover:bg-acento-texto">Marcar como feita</button></form>
                 @endif
@@ -104,17 +101,6 @@
                         </form>
                     </details>
                 @endif
-                @if ($pode['cancelar'])
-                    <details class="relative">
-                        <summary class="cursor-pointer list-none rounded-pill px-4 py-2 text-base text-red-700 hover:bg-red-50">Cancelar</summary>
-                        <form method="POST" action="{{ route('tarefas.cancelar', $tarefa) }}" class="absolute left-0 z-10 mt-2 w-80 rounded-card bg-superficie p-4 shadow-suave">
-                            @csrf
-                            <p class="mb-2 text-base text-texto">O motivo fica visível para quem vê a tarefa.</p>
-                            <input name="motivo" required maxlength="500" placeholder="Motivo do cancelamento" class="mb-2 {{ $campo }}">
-                            <button type="submit" class="w-full {{ $botao }} bg-red-700 text-superficie hover:bg-red-800">Cancelar tarefa</button>
-                        </form>
-                    </details>
-                @endif
             </div>
             @if ($tarefa->situacao === \App\Enums\SituacaoTarefa::Feita && ! $pode['concluir'])
                 <p class="mt-3 text-base text-texto-secundario">Aguardando a conferência de um administrador ou advogado principal.</p>
@@ -130,9 +116,6 @@
                 @endif
                 @if ($tarefa->concluida_em)
                     <li>Concluída por {{ $tarefa->concluidaPor?->name }} em {{ $tarefa->concluida_em->format('d/m/Y H:i') }}</li>
-                @endif
-                @if ($tarefa->cancelada_em)
-                    <li>Cancelada em {{ $tarefa->cancelada_em->format('d/m/Y H:i') }}. Motivo: {{ $tarefa->motivo_cancelamento }}</li>
                 @endif
                 @if ($tarefa->tarefaAnterior)
                     <li>Depois de <a href="{{ route('tarefas.show', $tarefa->tarefaAnterior) }}" class="text-acento-forte hover:underline">{{ $tarefa->tarefaAnterior->descricao }}</a></li>

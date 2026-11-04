@@ -22,7 +22,7 @@ class InicioController extends Controller
 
         $tarefasAbertas = Tarefa::query()
             ->whereHas('responsaveis', fn ($consulta) => $consulta->whereKey($usuario->id))
-            ->whereIn('situacao', [SituacaoTarefa::Pendente, SituacaoTarefa::EmAndamento]);
+            ->where('situacao', SituacaoTarefa::Pendente);
 
         return view('inicio', [
             'tarefasAbertas' => (clone $tarefasAbertas)->orderBy('data')->limit(10)->get(['id', 'codigo_publico', 'descricao', 'data', 'situacao']),

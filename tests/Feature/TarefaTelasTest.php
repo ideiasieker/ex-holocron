@@ -140,7 +140,7 @@ class TarefaTelasTest extends TestCase
         $this->assertTrue($proxima->tarefaAnterior->is($tarefa));
     }
 
-    public function test_reabrir_e_cancelar_exigem_motivo_e_permissao(): void
+    public function test_reabrir_exige_motivo_e_permissao(): void
     {
         $tarefa = $this->tarefa();
         app(Tarefas::class)->marcarFeita($tarefa, $this->estagiario);
@@ -151,12 +151,9 @@ class TarefaTelasTest extends TestCase
         $this->actingAs($this->administrador)->post(route('tarefas.reabrir', $tarefa), ['motivo' => 'Faltou anexo'])->assertSessionHasNoErrors();
         $this->assertSame(SituacaoTarefa::Pendente, $tarefa->fresh()->situacao);
 
-        // Cancela quem criou (o advogado), não o responsável.
-        $this->actingAs($this->estagiario)->post(route('tarefas.cancelar', $tarefa), ['motivo' => 'Não precisa mais'])->assertSessionHasErrors('acao', null, 'acao');
-        $this->actingAs($this->advogado)->post(route('tarefas.cancelar', $tarefa), ['motivo' => 'Não precisa mais'])->assertSessionHasNoErrors();
-        $this->assertSame('Não precisa mais', $tarefa->fresh()->motivo_cancelamento);
-
-        // Cancelada não é editada.
+        // Concluída não é editada: reabre antes.
+        app(Tarefas::class)->marcarFeita($tarefa->fresh(), $this->estagiario);
+        app(Tarefas::class)->concluir($tarefa->fresh(), $this->administrador);
         $this->actingAs($this->advogado)->get(route('tarefas.edit', $tarefa))->assertRedirect(route('tarefas.show', $tarefa));
     }
 

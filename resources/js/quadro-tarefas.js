@@ -4,9 +4,7 @@
  * página"). Quem pode cada movimento é conferido no servidor.
  */
 const MOVIMENTOS = {
-    'pendente>em_andamento': 'iniciar',
     'pendente>feita': 'feita',
-    'em_andamento>feita': 'feita',
     'feita>pendente': 'pendente',
     'feita>concluida': 'concluir',
     'concluida>pendente': 'reabrir',
@@ -40,7 +38,7 @@ export default (token, voltar) => ({
         const acao = MOVIMENTOS[`${tarefa.situacao}>${coluna}`];
 
         if (! acao) {
-            this.aviso = 'Esse movimento não existe. Pendente vai para em andamento ou feita; feita volta a pendente ou é concluída; concluída é reaberta.';
+            this.aviso = 'Esse movimento não existe. Pendente vai para feita; feita volta a pendente ou é concluída; concluída é reaberta.';
 
             return;
         }

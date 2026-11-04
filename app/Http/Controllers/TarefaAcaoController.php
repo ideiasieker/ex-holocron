@@ -13,18 +13,13 @@ use Illuminate\Validation\Rule;
 use LogicException;
 
 /**
- * Ações da tarefa: iniciar, marcar feita, voltar a pendente, concluir,
- * reabrir, cancelar e comentar (núcleo D-44 a D-53; D44). Quem pode cada uma
+ * Ações da tarefa: marcar feita, voltar a pendente, concluir, reabrir
+ * e comentar (núcleo D-44 a D-53; D44). Quem pode cada uma
  * é conferido no serviço App\Services\Tarefas.
  */
 class TarefaAcaoController extends Controller
 {
     public function __construct(private Tarefas $tarefas) {}
-
-    public function iniciar(Request $request, Tarefa $tarefa): RedirectResponse
-    {
-        return $this->executar($request->user(), $tarefa, fn () => $this->tarefas->iniciar($tarefa, $request->user()), 'Tarefa em andamento.');
-    }
 
     public function feita(Request $request, Tarefa $tarefa): RedirectResponse
     {
@@ -37,7 +32,8 @@ class TarefaAcaoController extends Controller
     }
 
     /**
-     * Ao concluir, o sistema pergunta se deve criar a próxima tarefa (núcleo D-46).
+     * Ao concluir, a ficha abre perguntando se deve criar a próxima tarefa (núcleo D-46),
+     * inclusive quando a conclusão veio do quadro.
      */
     public function concluir(Request $request, Tarefa $tarefa): RedirectResponse
     {
@@ -48,7 +44,13 @@ class TarefaAcaoController extends Controller
             $concluiu = true;
         }, 'Tarefa concluída.');
 
-        return $concluiu && ! $request->filled('voltar') ? $resposta->with('sugerir_proxima', true) : $resposta;
+        if (! $concluiu) {
+            return $resposta;
+        }
+
+        return redirect()->route('tarefas.show', $tarefa)
+            ->with('status', 'Tarefa concluída.')
+            ->with('sugerir_proxima', true);
     }
 
     public function reabrir(Request $request, Tarefa $tarefa): RedirectResponse
@@ -56,13 +58,6 @@ class TarefaAcaoController extends Controller
         $motivo = $this->motivo($request, 'reabrir');
 
         return $this->executar($request->user(), $tarefa, fn () => $this->tarefas->reabrir($tarefa, $request->user(), $motivo), 'Tarefa reaberta.');
-    }
-
-    public function cancelar(Request $request, Tarefa $tarefa): RedirectResponse
-    {
-        $motivo = $this->motivo($request, 'cancelar');
-
-        return $this->executar($request->user(), $tarefa, fn () => $this->tarefas->cancelar($tarefa, $request->user(), $motivo), 'Tarefa cancelada.');
     }
 
     public function comentar(Request $request, Tarefa $tarefa): RedirectResponse

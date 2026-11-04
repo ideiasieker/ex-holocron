@@ -116,23 +116,26 @@ class Tarefa extends Model
     }
 
     /**
-     * A concluir: pendente, em andamento ou feita (núcleo D-51).
+     * A concluir: pendente ou feita (núcleo D-51).
      *
      * @return list<SituacaoTarefa>
      */
     public static function aConcluir(): array
     {
-        return [SituacaoTarefa::Pendente, SituacaoTarefa::EmAndamento, SituacaoTarefa::Feita];
+        return [SituacaoTarefa::Pendente, SituacaoTarefa::Feita];
     }
 
     public function encerrada(): bool
     {
-        return in_array($this->situacao, [SituacaoTarefa::Concluida, SituacaoTarefa::Cancelada], true);
+        return $this->situacao === SituacaoTarefa::Concluida;
     }
 
+    /**
+     * Atrasada: pendente com data de vencimento já passada. Não é gravada.
+     */
     public function estaAtrasada(): bool
     {
-        return in_array($this->situacao, [SituacaoTarefa::Pendente, SituacaoTarefa::EmAndamento], true)
+        return $this->situacao === SituacaoTarefa::Pendente
             && $this->data->isBefore(today());
     }
 

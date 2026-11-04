@@ -235,12 +235,10 @@ Route::middleware('auth')->group(function () {
         Route::resource('tarefas', TarefaController::class);
 
         Route::prefix('/tarefas/{tarefa}')->name('tarefas.')->controller(TarefaAcaoController::class)->group(function () {
-            Route::post('/iniciar', 'iniciar')->name('iniciar');
             Route::post('/feita', 'feita')->name('feita');
             Route::post('/pendente', 'pendente')->name('pendente');
             Route::post('/concluir', 'concluir')->name('concluir');
             Route::post('/reabrir', 'reabrir')->name('reabrir');
-            Route::post('/cancelar', 'cancelar')->name('cancelar');
             Route::post('/comentarios', 'comentar')->name('comentarios.store');
         });
     });

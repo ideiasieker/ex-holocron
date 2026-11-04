@@ -1,9 +1,8 @@
 @php
     $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-base outline-none';
-    $grupos = ['a_concluir' => 'A concluir', 'concluidas' => 'Concluídas', 'canceladas' => 'Canceladas', 'todas' => 'Todas'];
+    $grupos = ['a_concluir' => 'A concluir', 'concluidas' => 'Concluídas', 'todas' => 'Todas'];
     $colunas = [
         'pendente' => 'Pendente',
-        'em_andamento' => 'Em andamento',
         'feita' => 'Feita, aguardando conferência',
         'concluida' => 'Concluída',
     ];
@@ -116,7 +115,6 @@
                                     @dragstart="comecar($event, @js([
                                         'situacao' => $tarefa->situacao->value,
                                         'acoes' => [
-                                            'iniciar' => route('tarefas.iniciar', $tarefa),
                                             'feita' => route('tarefas.feita', $tarefa),
                                             'pendente' => route('tarefas.pendente', $tarefa),
                                             'concluir' => route('tarefas.concluir', $tarefa),

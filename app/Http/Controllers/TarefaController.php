@@ -45,7 +45,7 @@ class TarefaController extends Controller
     {
         $filtros = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
-            'grupo' => ['nullable', 'in:a_concluir,concluidas,canceladas,todas'],
+            'grupo' => ['nullable', 'in:a_concluir,concluidas,todas'],
             'responsavel' => ['nullable', 'array'],
             'responsavel.*' => ['integer'],
             'criado_por' => ['nullable', 'array'],
@@ -89,13 +89,12 @@ class TarefaController extends Controller
             }))
             ->when($grupo === 'a_concluir', fn (Builder $busca) => $busca->whereIn('situacao', Tarefa::aConcluir()))
             ->when($grupo === 'concluidas', fn (Builder $busca) => $busca->where('situacao', SituacaoTarefa::Concluida))
-            ->when($grupo === 'canceladas', fn (Builder $busca) => $busca->where('situacao', SituacaoTarefa::Cancelada))
             ->when(filled($filtros['responsavel'] ?? null), fn (Builder $busca) => $busca->whereHas('responsaveis', fn (Builder $r) => $r->whereIn('users.id', $filtros['responsavel'])))
             ->when(filled($filtros['criado_por'] ?? null), fn (Builder $busca) => $busca->whereIn('criado_por', $filtros['criado_por']))
             ->when($filtros['lista'] ?? null, fn (Builder $busca, $lista) => $busca->where('lista_id', (int) $lista))
             ->when(filled($filtros['status'] ?? null), fn (Builder $busca) => $busca->whereIn('situacao', $filtros['status']))
             ->when($filtros['prioridade'] ?? null, fn (Builder $busca, string $prioridade) => $busca->where('prioridade', $prioridade))
-            ->when($filtros['atrasadas'] ?? null, fn (Builder $busca) => $busca->whereIn('situacao', [SituacaoTarefa::Pendente, SituacaoTarefa::EmAndamento])->whereDate('data', '<', today()))
+            ->when($filtros['atrasadas'] ?? null, fn (Builder $busca) => $busca->where('situacao', SituacaoTarefa::Pendente)->whereDate('data', '<', today()))
             ->when($periodo, fn (Builder $busca) => $busca->whereBetween('data', [$periodo['de']->toDateString(), $periodo['ate']->toDateString()]));
 
         $consulta = OrdenarLista::aplicar($consulta, $request, [
@@ -224,12 +223,10 @@ class TarefaController extends Controller
             'tarefa' => $tarefa,
             'proximas' => Tarefa::query()->where('tarefa_anterior_id', $tarefa->id)->get(),
             'pode' => [
-                'iniciar' => $responsavel && $tarefa->situacao === SituacaoTarefa::Pendente,
-                'feita' => $responsavel && in_array($tarefa->situacao, [SituacaoTarefa::Pendente, SituacaoTarefa::EmAndamento], true),
+                'feita' => $responsavel && $tarefa->situacao === SituacaoTarefa::Pendente,
                 'pendente' => $tarefa->situacao === SituacaoTarefa::Feita && ($responsavel || $tarefa->criado_por === $usuario->id || $conferente),
                 'concluir' => $conferente && $tarefa->situacao === SituacaoTarefa::Feita,
                 'reabrir' => $conferente && $tarefa->situacao === SituacaoTarefa::Concluida,
-                'cancelar' => ! $tarefa->encerrada() && ($tarefa->criado_por === $usuario->id || $conferente),
                 'editar' => ! $tarefa->encerrada() && $usuario->can('tarefas.editar'),
             ],
             'sugerirProxima' => (bool) $request->session()->get('sugerir_proxima'),
@@ -242,7 +239,7 @@ class TarefaController extends Controller
         $this->exigirVisivel($request->user(), $tarefa);
 
         if ($tarefa->encerrada()) {
-            return redirect()->route('tarefas.show', $tarefa)->withErrors(['acao' => 'Tarefa concluída ou cancelada não é editada.']);
+            return redirect()->route('tarefas.show', $tarefa)->withErrors(['acao' => 'Tarefa concluída não é editada.']);
         }
 
         return view('tarefas.form', [...$this->dadosDoFormulario($tarefa, $tarefa->responsaveis()->pluck('users.id')->all()), 'anterior' => null]);

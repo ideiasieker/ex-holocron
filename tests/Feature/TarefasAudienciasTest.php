@@ -71,7 +71,6 @@ class TarefasAudienciasTest extends TestCase
 
         $this->assertSame(SituacaoTarefa::Pendente, $tarefa->situacao);
 
-        $this->tarefas->iniciar($tarefa, $this->responsavel);
         $this->tarefas->marcarFeita($tarefa, $this->responsavel);
 
         $this->assertSame(SituacaoTarefa::Feita, $tarefa->fresh()->situacao);
@@ -152,31 +151,6 @@ class TarefasAudienciasTest extends TestCase
             LogAuditoria::query()->where('acao', AcaoAuditoria::Editar)->where('entidade', 'tarefas')->where('entidade_id', $tarefa->id)->get()
                 ->contains(fn (LogAuditoria $registro): bool => $registro->dados_depois === ['tarefa' => 'reaberta', 'motivo' => 'Faltou anexar documento.']),
         );
-    }
-
-    public function test_cancelar_exige_motivo_e_permissao(): void
-    {
-        $tarefa = $this->novaTarefa();
-        $outro = User::factory()->create(['perfil' => Perfil::Estagiario]);
-
-        try {
-            $this->tarefas->cancelar($tarefa, $outro, 'Não precisa mais.');
-            $this->fail('Estagiário que não criou cancelou a tarefa.');
-        } catch (AuthorizationException) {
-        }
-
-        try {
-            $this->tarefas->cancelar($tarefa, $this->responsavel, ' ');
-            $this->fail('Cancelou sem motivo.');
-        } catch (LogicException) {
-        }
-
-        $this->tarefas->cancelar($tarefa, $this->responsavel, 'Cliente desistiu.');
-
-        $tarefa->refresh();
-        $this->assertSame(SituacaoTarefa::Cancelada, $tarefa->situacao);
-        $this->assertSame('Cliente desistiu.', $tarefa->motivo_cancelamento);
-        $this->assertNotSoftDeleted($tarefa);
     }
 
     public function test_tarefa_tem_ao_menos_um_responsavel_e_no_maximo_um_vinculo(): void

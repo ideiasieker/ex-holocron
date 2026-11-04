@@ -165,12 +165,12 @@ class RelatorioController extends Controller
         $linhas = User::query()->where('ativo', true)->orderBy('name')->get()->map(function (User $usuario) use ($de, $ate): array {
             $tarefas = Tarefa::query()->whereHas('responsaveis', fn ($consulta) => $consulta->whereKey($usuario->id))->whereBetween('data', [$de, $ate]);
             $porSituacao = (clone $tarefas)->selectRaw('situacao, count(*) as total')->groupBy('situacao')->pluck('total', 'situacao');
-            $atrasadas = (clone $tarefas)->where('data', '<', today())->whereIn('situacao', [SituacaoTarefa::Pendente, SituacaoTarefa::EmAndamento])->count();
+            $atrasadas = (clone $tarefas)->where('data', '<', today())->where('situacao', SituacaoTarefa::Pendente)->count();
 
-            return [$usuario->name, (int) ($porSituacao['pendente'] ?? 0), (int) ($porSituacao['em_andamento'] ?? 0), (int) ($porSituacao['feita'] ?? 0), (int) ($porSituacao['concluida'] ?? 0), $atrasadas];
-        })->filter(fn (array $linha): bool => array_sum(array_slice($linha, 1, 4)) > 0)->values()->all();
+            return [$usuario->name, (int) ($porSituacao['pendente'] ?? 0), (int) ($porSituacao['feita'] ?? 0), (int) ($porSituacao['concluida'] ?? 0), $atrasadas];
+        })->filter(fn (array $linha): bool => array_sum(array_slice($linha, 1, 3)) > 0)->values()->all();
 
-        return [['Responsável', 'Pendentes', 'Em andamento', 'Feitas', 'Concluídas', 'Atrasadas'], $linhas];
+        return [['Responsável', 'Pendentes', 'Feitas', 'Concluídas', 'Atrasadas'], $linhas];
     }
 
     private function atendimentos(Carbon $de, Carbon $ate): array

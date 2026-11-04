@@ -52,7 +52,7 @@ class BloqueiosHonorario
         $criados = 0;
 
         Tarefa::query()
-            ->whereIn('situacao', [SituacaoTarefa::Pendente, SituacaoTarefa::EmAndamento])
+            ->where('situacao', SituacaoTarefa::Pendente)
             ->whereDate('data', '<', today())
             ->with('responsaveis')
             ->each(function (Tarefa $tarefa) use (&$criados): void {

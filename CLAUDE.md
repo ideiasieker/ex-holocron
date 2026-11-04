@@ -61,7 +61,7 @@ Documentos de referência (fonte de verdade, nesta ordem em caso de conflito):
   - Cada outro usuário vê apenas os próprios e-mails, pelo alias cadastrado.
   - Mensagens internas e e-mails podem ser vinculados a processo. Sugestão automática por número CNJ nunca é aplicada sem confirmação.
   - Enviados é gravado pelo próprio sistema. Recebidos e Enviados são agrupados por conversa.
-- Tarefas: estados `pendente`, `em_andamento`, `feita`, `concluida`, `cancelada` (D06). `cancelada` é evento de negócio, não exclusão.
+- Tarefas: estados gravados `pendente`, `feita`, `concluida` (D06, revisada em 03/11/2026: `em_andamento` e `cancelada` foram removidos). Atrasada é calculada: pendente com data passada. Feita é marcada pelo responsável e conferida por Advogado Principal ou Administrador, que conclui. Ao concluir, o sistema pergunta se deve criar a próxima tarefa do mesmo processo.
 - Tarefas automáticas são geradas por workflow regrado, executado por worker de fila (D10). IA pode sugerir, mas um humano confirma. IA nunca cria prazo sozinha (D15).
 - Prazo tem responsável único. Recálculo gera nova versão em `prazo_historico` (D08). Nunca sobrescreve.
 - Processo tem número CNJ de 20 dígitos, normalizado e único (D09). Partes pessoas jurídicas são identificadas por CNPJ.

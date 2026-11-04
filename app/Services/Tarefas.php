@@ -33,10 +33,10 @@ use LogicException;
 /**
  * Ciclo da tarefa (D06, D44; núcleo D-44, D-52, D-53; especificação 7.4):
  *
- * pendente → em andamento → feita (responsável) → concluída (Administrador
+ * pendente → feita (responsável ou administrador) → concluída (Administrador
  * ou Advogado Principal). Feita volta a pendente por qualquer envolvido.
  * Concluída só é reaberta por Administrador ou Advogado Principal, com motivo.
- * Cancelamento por quem criou, Administrador ou Advogado Principal, com motivo.
+ * Atrasada não é um estado gravado: é a pendente com data passada.
  */
 class Tarefas
 {
@@ -93,22 +93,12 @@ class Tarefas
         ], $responsaveis, $autor);
     }
 
-    public function iniciar(Tarefa $tarefa, User $usuario): Tarefa
-    {
-        $this->exigirSituacao($tarefa, [SituacaoTarefa::Pendente]);
-        $this->exigirResponsavel($tarefa, $usuario);
-
-        $tarefa->update(['situacao' => SituacaoTarefa::EmAndamento]);
-
-        return $tarefa;
-    }
-
     /**
      * Marcar como feita é do responsável e avisa quem confere (núcleo D-44, D-53).
      */
     public function marcarFeita(Tarefa $tarefa, User $usuario): Tarefa
     {
-        $this->exigirSituacao($tarefa, [SituacaoTarefa::Pendente, SituacaoTarefa::EmAndamento]);
+        $this->exigirSituacao($tarefa, [SituacaoTarefa::Pendente]);
         $this->exigirResponsavelOuAdministrador($tarefa, $usuario);
 
         $tarefa->update([
@@ -212,28 +202,6 @@ class Tarefas
     }
 
     /**
-     * Cancelar é evento de negócio, não exclusão (D06; núcleo D-52).
-     */
-    public function cancelar(Tarefa $tarefa, User $usuario, string $motivo): Tarefa
-    {
-        $this->exigirSituacao($tarefa, [SituacaoTarefa::Pendente, SituacaoTarefa::EmAndamento, SituacaoTarefa::Feita]);
-        $this->exigirMotivo($motivo, 'cancelar a tarefa');
-
-        if ($tarefa->criado_por !== $usuario->id && ! $this->confere($usuario)) {
-            throw new AuthorizationException('Só quem criou a tarefa, o Administrador ou o Advogado Principal cancela (núcleo D-52).');
-        }
-
-        $tarefa->update([
-            'situacao' => SituacaoTarefa::Cancelada,
-            'cancelada_por' => $usuario->id,
-            'cancelada_em' => now(),
-            'motivo_cancelamento' => $motivo,
-        ]);
-
-        return $tarefa;
-    }
-
-    /**
      * Tarefa sugerida ao salvar o atendimento, criada só se o usuário
      * confirmar (núcleo D-81). Fica na lista "Atendimentos".
      *
@@ -288,7 +256,7 @@ class Tarefas
     }
 
     /**
-     * Edição: concluída ou cancelada não muda (reabra antes, D44).
+     * Edição: concluída não muda (reabra antes, D44).
      *
      * @param  array<string, mixed>  $dados
      * @param  list<int>  $responsaveis
@@ -296,7 +264,7 @@ class Tarefas
     public function atualizar(Tarefa $tarefa, array $dados, array $responsaveis): Tarefa
     {
         if ($tarefa->encerrada()) {
-            throw new LogicException('Tarefa concluída ou cancelada não é editada.');
+            throw new LogicException('Tarefa concluída não é editada.');
         }
 
         if ($responsaveis === []) {
@@ -376,16 +344,6 @@ class Tarefas
     {
         if (! $this->confere($usuario)) {
             throw new AuthorizationException('Só Administrador ou Advogado Principal conclui ou reabre tarefa (núcleo D-44).');
-        }
-    }
-
-    /**
-     * @throws AuthorizationException
-     */
-    private function exigirResponsavel(Tarefa $tarefa, User $usuario): void
-    {
-        if (! $tarefa->temResponsavel($usuario)) {
-            throw new AuthorizationException('Só um responsável pela tarefa faz este passo (núcleo D-44).');
         }
     }
 
