@@ -78,7 +78,7 @@
     {{-- Tamanho da fonte, sem limite --}}
     <div class="hidden items-center rounded-pill bg-superficie shadow-suave sm:flex" x-data="tamanhoFonte()" aria-label="Tamanho da fonte">
         <button type="button" @click="mudar(-1)" class="rounded-l-pill px-2.5 py-1.5 text-base text-titulo hover:bg-areia-clara" aria-label="Diminuir a fonte" title="Diminuir a fonte">A−</button>
-        <button type="button" @click="padrao()" class="px-2 py-1.5 text-base text-texto-secundario tabular-nums hover:bg-areia-clara" title="Voltar ao tamanho normal" x-text="tamanho + 'px'">13px</button>
+        <button type="button" @click="padrao()" class="px-2 py-1.5 text-base text-texto-secundario tabular-nums hover:bg-areia-clara" title="Voltar ao tamanho normal" x-text="tamanho + 'px'">14px</button>
         <button type="button" @click="mudar(1)" class="rounded-r-pill px-2.5 py-1.5 text-base text-titulo hover:bg-areia-clara" aria-label="Aumentar a fonte" title="Aumentar a fonte">A+</button>
     </div>
 

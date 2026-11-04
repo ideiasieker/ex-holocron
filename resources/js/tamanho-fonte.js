@@ -5,9 +5,9 @@
  */
 export const CHAVE_FONTE = 'holocron.fonte';
 export const CHAVE_VERSAO_FONTE = 'holocron.fonte.versao';
-// Versão 3: padrão de 13px. Ao mudar, valores salvos antes são descartados.
-export const VERSAO_FONTE = '3';
-export const FONTE_PADRAO = 13;
+// Versão 4: padrão de 14px. Ao mudar, valores salvos antes são descartados.
+export const VERSAO_FONTE = '4';
+export const FONTE_PADRAO = 14;
 
 // Sem mínimo (pedido de 04/11/2026). Só valores positivos: 0 ou negativo quebraria a página.
 export function tamanhoValido(valor) {
