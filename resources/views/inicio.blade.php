@@ -114,6 +114,36 @@
             <div class="mb-4 flex items-center">
                 <h2 id="titulo-movimentacao" class="flex-1 text-base font-medium uppercase tracking-wide text-titulo">Movimentação Processual</h2>
             </div>
+
+            <table class="w-full text-base">
+                <thead>
+                    <tr class="text-left text-texto-secundario">
+                        <th scope="col" class="w-32 pb-2 font-medium">Data</th>
+                        <th scope="col" class="pb-2 font-medium">Processo</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-300">
+                    @forelse ($movimentacoes as $movimentacao)
+                        @php
+                            $numero = $movimentacao['processo']->numeroCnjFormatado() ?? 'Processo sem número';
+                        @endphp
+                        <tr class="hover:bg-gray-200">
+                            <td class="py-2 pr-4 tabular-nums text-titulo">{{ $movimentacao['data']->format('d/m/Y') }}</td>
+                            <td class="py-2">
+                                @if ($movimentacao['pode_ver'])
+                                    <a href="{{ route('processos.show', $movimentacao['processo']) }}" class="font-medium text-acento-forte hover:underline">{{ $numero }}</a>
+                                @else
+                                    <span class="text-titulo">{{ $numero }}</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="2" class="py-2 text-texto-suave">Nenhuma movimentação registrada.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </section>
 
         {{-- Terceira coluna: gráfico de indicadores e lista de eventos da agenda, no mesmo período e usuário. --}}

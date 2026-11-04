@@ -28,7 +28,7 @@
     <button
         type="button"
         @click="aberto = ! aberto"
-        class="flex size-14 items-center justify-center rounded-full bg-acento text-titulo shadow-suave hover:bg-acento-texto"
+        class="flex size-14 items-center justify-center rounded-full bg-superficie text-titulo shadow-suave hover:bg-acento-suave"
         :aria-expanded="aberto"
         aria-label="Abrir mensagens"
     >

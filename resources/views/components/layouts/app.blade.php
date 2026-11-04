@@ -44,7 +44,7 @@
         {{-- Sidebar preta fixa (fora do modo embed, usado no widget de mensagens) --}}
         @unless ($embed)
         <aside
-            class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-sidebar transition-transform print:hidden lg:translate-x-0"
+            class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-superficie transition-transform print:hidden lg:translate-x-0"
             :class="menuMovel && 'translate-x-0'"
         >
             <a href="{{ route('inicio') }}" class="flex h-24 shrink-0 items-center px-5" title="Ir para o Início">

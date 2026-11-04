@@ -5,7 +5,7 @@
 @endphp
 
 {{-- Topbar (tarefa D2): busca global, atalho "+", tamanho da fonte, notificações e usuário. --}}
-<header class="sticky top-0 z-20 flex h-16 items-center gap-2 bg-superficie/90 px-4 backdrop-blur print:hidden md:gap-3 md:px-6">
+<header class="sticky top-0 z-20 flex h-16 items-center gap-2 bg-superficie px-4 print:hidden md:gap-3 md:px-6">
     <button type="button" class="rounded-pill p-2 text-titulo hover:bg-areia lg:hidden" @click="menuMovel = true" aria-label="Abrir menu">
         <x-icone nome="menu" />
     </button>

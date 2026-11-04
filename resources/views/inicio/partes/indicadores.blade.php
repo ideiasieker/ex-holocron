@@ -5,18 +5,19 @@
     $parametrosDaPagina = \Illuminate\Support\Arr::except(request()->query(), ['indicadores_modo', 'indicadores_data', 'indicadores_usuario']);
     $linkIndicadores = fn (array $extra) => route('inicio', [...$parametrosDaPagina, 'indicadores_modo' => $indicadores['modo'], 'indicadores_data' => $indicadores['data']->format('Y-m-d'), 'indicadores_usuario' => $indicadores['escolhido'], ...$extra]);
     $linkPeriodo = fn (\Illuminate\Support\Carbon $data) => $linkIndicadores(['indicadores_data' => $data->format('Y-m-d')]);
-    $escopos = ['meu' => 'Meus dados', 'escritorio' => 'Escritório'];
 @endphp
 
-<section class="rounded-card bg-acento-suave p-6 shadow-suave" aria-labelledby="titulo-indicadores">
-    <h2 id="titulo-indicadores" class="mb-4 text-base font-medium uppercase tracking-wide text-texto-secundario">INDICADORES</h2>
-
+{{-- Sem título. Só administrador e advogado principal têm o seletor de usuário, equipe ou escritório. --}}
+<section class="rounded-card bg-acento-suave p-6 shadow-suave" aria-label="Indicadores">
     <div class="mb-4 flex flex-wrap items-center gap-2 text-base">
-        <nav class="flex gap-2" aria-label="Escopo do gráfico">
-            @foreach ($escopos as $chave => $rotulo)
-                <a href="{{ $linkIndicadores(['indicadores_usuario' => $chave]) }}" @class(['rounded-pill px-3 py-1', 'bg-acento-suave font-medium text-acento-forte' => $indicadores['escolhido'] === $chave, 'bg-superficie hover:bg-acento-suave' => $indicadores['escolhido'] !== $chave])>{{ $rotulo }}</a>
-            @endforeach
-        </nav>
+        @if ($indicadores['opcoes'] !== [])
+            <label class="sr-only" for="escopo-indicadores">Mostrar</label>
+            <select id="escopo-indicadores" class="rounded-pill bg-superficie px-4 py-2 text-titulo outline-none" onchange="window.location = this.value">
+                @foreach ($indicadores['opcoes'] as $valor => $rotuloOpcao)
+                    <option value="{{ $linkIndicadores(['indicadores_usuario' => $valor]) }}" @selected($indicadores['escolhido'] === (string) $valor)>{{ $rotuloOpcao }}</option>
+                @endforeach
+            </select>
+        @endif
         <nav class="flex gap-2" aria-label="Período do gráfico">
             @foreach (\App\Http\Controllers\InicioController::MODOS_INDICADORES as $chave => $rotulo)
                 <a href="{{ $linkIndicadores(['indicadores_modo' => $chave]) }}" @class(['rounded-pill px-3 py-1', 'bg-acento-suave font-medium text-acento-forte' => $indicadores['modo'] === $chave, 'bg-superficie hover:bg-acento-suave' => $indicadores['modo'] !== $chave])>{{ $rotulo }}</a>

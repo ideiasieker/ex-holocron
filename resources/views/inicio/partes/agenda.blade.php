@@ -13,10 +13,12 @@
     $mostraHorario = fn (string $tipo): bool => in_array($tipo, ['evento', 'audiencia'], true);
 @endphp
 
-<section class="rounded-card bg-areia p-6 shadow-suave" aria-labelledby="titulo-agenda">
-    <div class="mb-4 flex items-center">
-        <h2 id="titulo-agenda" class="flex-1 text-base font-medium uppercase tracking-wide text-texto-secundario">Agenda</h2>
-        <a href="{{ route('agenda.index') }}" class="text-base text-acento-forte hover:underline">Ver agenda</a>
+<section class="rounded-card bg-areia p-6 shadow-suave" aria-label="Agenda">
+    {{-- Título do período no lugar do nome do bloco, centralizado na linha. --}}
+    <div class="mb-4 grid grid-cols-[1fr_auto_1fr] items-center">
+        <span></span>
+        <p class="text-center text-base font-semibold text-titulo first-letter:uppercase">{{ $periodo['titulo'] }}</p>
+        <a href="{{ route('agenda.index') }}" class="justify-self-end text-base text-acento-forte hover:underline">Ver agenda</a>
     </div>
 
     <div class="mb-4 flex flex-wrap items-center justify-center gap-2 text-base">
@@ -32,9 +34,8 @@
         </div>
     </div>
 
-    <p class="mb-4 text-center text-base font-semibold text-titulo first-letter:uppercase">{{ $periodo['titulo'] }}</p>
-
-    <ul class="mb-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-base text-texto-secundario" aria-label="Legenda por tipo">
+    {{-- Legenda em uma linha só: pedido do usuário, com fonte de 14px (menor que o padrão de 16px). --}}
+    <ul class="mb-5 flex flex-nowrap items-center justify-center gap-4 whitespace-nowrap text-[14px] text-texto-secundario" aria-label="Legenda por tipo">
         @foreach (\App\Services\Agenda::TIPOS as $tipo => $rotulo)
             <li class="flex items-center gap-2"><span class="inline-block size-4 rounded-[4px]" style="background-color: {{ $cores[$tipo] }}" aria-hidden="true"></span>{{ $rotulo }}</li>
         @endforeach

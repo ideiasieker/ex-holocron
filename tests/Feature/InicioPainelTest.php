@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Perfil;
 use App\Enums\SituacaoTarefa;
 use App\Models\Tarefa;
 use App\Models\User;
@@ -20,7 +21,7 @@ class InicioPainelTest extends TestCase
             ->assertOk()
             ->assertSee('TAREFAS')
             ->assertSee('Movimentação Processual')
-            ->assertSee('INDICADORES')
+            ->assertSee('aria-label="Indicadores"', false)
             ->assertSee('Agenda')
             ->assertDontSee('Agenda dos próximos 7 dias');
     }
@@ -40,15 +41,25 @@ class InicioPainelTest extends TestCase
         $this->assertSame(2, $tarefas['total']);
     }
 
-    public function test_indicadores_navegam_para_o_dia_anterior_e_para_o_escritorio(): void
+    public function test_indicadores_navegam_para_o_dia_anterior_e_nao_mostram_seletor_para_quem_nao_e_gestor(): void
     {
-        $usuario = User::factory()->semDoisFatores()->create();
+        $usuario = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
 
         $this->actingAs($usuario)->get(route('inicio', ['indicadores_modo' => 'dia', 'indicadores_data' => today()->format('Y-m-d')]))
             ->assertOk()
             ->assertSee('indicadores_data='.today()->subDay()->format('Y-m-d'), false)
-            ->assertSee('indicadores_usuario=escritorio', false)
-            ->assertDontSee('indicadores-usuario', false);
+            ->assertDontSee('escopo-indicadores', false)
+            ->assertDontSee('indicadores_usuario=escritorio', false);
+    }
+
+    public function test_administrador_escolhe_escritorio_no_seletor_de_indicadores(): void
+    {
+        $admin = User::factory()->administrador()->semDoisFatores()->create();
+
+        $this->actingAs($admin)->get(route('inicio'))
+            ->assertOk()
+            ->assertSee('escopo-indicadores', false)
+            ->assertSee('indicadores_usuario=escritorio', false);
     }
 
     public function test_agenda_agrupa_os_itens_por_dia(): void
@@ -66,7 +77,7 @@ class InicioPainelTest extends TestCase
 
     public function test_escritorio_mostra_tarefas_de_outros_usuarios_e_meus_dados_nao(): void
     {
-        $usuario = User::factory()->semDoisFatores()->create();
+        $usuario = User::factory()->administrador()->semDoisFatores()->create();
         $outro = User::factory()->semDoisFatores()->create();
         $this->tarefaDe($usuario, 'Minha', SituacaoTarefa::Pendente, today());
         $this->tarefaDe($outro, 'Do colega', SituacaoTarefa::Pendente, today());
@@ -92,9 +103,9 @@ class InicioPainelTest extends TestCase
         $this->assertSame([], collect($resposta->viewData('agenda')['itens'])->pluck('titulo')->all());
         $this->assertSame('semana', $resposta->viewData('indicadores')['modo']);
 
-        // Sem parâmetro, a agenda abre no mês.
+        // Sem parâmetro, a agenda abre de hoje até mais 7 dias.
         $padrao = $this->actingAs($usuario)->get(route('inicio'));
-        $this->assertSame('mes', $padrao->viewData('agenda')['modo']);
+        $this->assertSame('proximos', $padrao->viewData('agenda')['modo']);
     }
 
     public function test_inicio_nao_tem_saudacao_nem_personalizacao(): void
