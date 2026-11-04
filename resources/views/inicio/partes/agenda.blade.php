@@ -13,7 +13,7 @@
     $mostraHorario = fn (string $tipo): bool => in_array($tipo, ['evento', 'audiencia'], true);
 @endphp
 
-<section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-agenda">
+<section class="rounded-card bg-areia p-6 shadow-suave" aria-labelledby="titulo-agenda">
     <div class="mb-4 flex items-center">
         <h2 id="titulo-agenda" class="flex-1 text-base font-medium uppercase tracking-wide text-texto-secundario">Agenda</h2>
         <a href="{{ route('agenda.index') }}" class="text-base text-acento-forte hover:underline">Ver agenda</a>

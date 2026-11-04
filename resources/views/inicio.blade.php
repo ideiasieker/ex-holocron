@@ -110,9 +110,9 @@
         </section>
 
         {{-- Movimentação processual: só o título por enquanto. --}}
-        <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-movimentacao">
+        <section class="rounded-card bg-gray-100 p-6 shadow-suave" aria-labelledby="titulo-movimentacao">
             <div class="mb-4 flex items-center">
-                <h2 id="titulo-movimentacao" class="flex-1 text-base font-medium uppercase tracking-wide text-texto-secundario">Movimentação Processual</h2>
+                <h2 id="titulo-movimentacao" class="flex-1 text-base font-medium uppercase tracking-wide text-titulo">Movimentação Processual</h2>
             </div>
         </section>
 
