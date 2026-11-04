@@ -32,7 +32,8 @@ export default function registrarLightbox(Alpine) {
                 const localAtual = quadro.contentWindow.location;
 
                 // Saiu do modo embed (ação salva ou concluída): fecha e atualiza a página de trás.
-                if (localAtual.pathname !== this.caminho || ! new URLSearchParams(localAtual.search).has('embed')) {
+                // Navegar entre telas embed (ex.: ficha → editar) mantém a janela aberta.
+                if (! new URLSearchParams(localAtual.search).has('embed')) {
                     this.fechar(true);
                 }
             } catch (erro) {
