@@ -513,7 +513,7 @@
                 <div class="flex justify-end"><a data-lightbox href="{{ route('tarefas.create', ['processo' => $processo->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Nova tarefa</a></div>
             @endcan
             @forelse ($processo->tarefas as $tarefa)
-                <a href="{{ route('tarefas.show', $tarefa) }}" class="flex flex-wrap items-center gap-4 rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
+                <a data-lightbox href="{{ route('tarefas.show', $tarefa) }}" class="flex flex-wrap items-center gap-4 rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
                     <div class="min-w-64 flex-1">
                         <p class="font-medium">{{ $tarefa->descricao }}</p>
                         <p class="text-base text-texto-secundario">{{ $tarefa->responsaveis->pluck('name')->implode(', ') }}</p>

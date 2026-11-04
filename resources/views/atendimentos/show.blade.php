@@ -341,7 +341,7 @@
         {{-- Tarefas do atendimento --}}
         <div x-show="aba === 'tarefas'" x-cloak class="space-y-4">
             @forelse ($atendimento->tarefas as $tarefa)
-                <a href="{{ route('tarefas.show', $tarefa) }}" class="flex flex-wrap items-center gap-4 rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
+                <a data-lightbox href="{{ route('tarefas.show', $tarefa) }}" class="flex flex-wrap items-center gap-4 rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
                     <div class="min-w-64 flex-1">
                         <p class="font-medium">{{ $tarefa->descricao }}</p>
                         <p class="text-base text-texto-secundario">{{ $tarefa->responsaveis->pluck('name')->implode(', ') }}</p>

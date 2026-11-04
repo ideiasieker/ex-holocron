@@ -8,7 +8,7 @@
     };
 @endphp
 
-<a href="{{ route('tarefas.show', $tarefa) }}" class="block rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
+<a data-lightbox href="{{ route('tarefas.show', $tarefa) }}" class="block rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
     <div class="mb-1 flex flex-wrap items-center gap-2 text-base">
         <span @class(['font-medium', 'text-red-700' => $tarefa->estaAtrasada(), 'text-texto-secundario' => ! $tarefa->estaAtrasada()])>
             {{ $tarefa->data->format('d/m/Y') }}{{ $tarefa->estaAtrasada() ? ' · atrasada' : '' }}

@@ -29,7 +29,10 @@ export default function registrarLightbox(Alpine) {
 
         aoCarregar(quadro) {
             try {
-                if (quadro.contentWindow.location.pathname !== this.caminho) {
+                const localAtual = quadro.contentWindow.location;
+
+                // Saiu do modo embed (ação salva ou concluída): fecha e atualiza a página de trás.
+                if (localAtual.pathname !== this.caminho || ! new URLSearchParams(localAtual.search).has('embed')) {
                     this.fechar(true);
                 }
             } catch (erro) {
@@ -46,6 +49,21 @@ export default function registrarLightbox(Alpine) {
         const alvo = evento.target;
 
         if (! (alvo instanceof Element)) {
+            return;
+        }
+
+        // Dentro da janela (modo embed), os links ficam na janela: seguem com embed=1.
+        if (new URLSearchParams(window.location.search).has('embed') && window.frameElement) {
+            const linkInterno = alvo.closest('a[href]');
+
+            if (linkInterno && linkInterno.origin === window.location.origin && linkInterno.target !== '_blank') {
+                evento.preventDefault();
+
+                const destino = new URL(linkInterno.href);
+                destino.searchParams.set('embed', '1');
+                window.location.href = destino.toString();
+            }
+
             return;
         }
 

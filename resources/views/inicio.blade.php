@@ -77,7 +77,7 @@
                         {{-- Coluna 2: título; pasta e processo; responsável e etiquetas. --}}
                         <div class="min-w-0">
                             <div class="flex items-baseline gap-3">
-                                <a href="{{ route('tarefas.show', $tarefa) }}" class="min-w-0 flex-1 truncate text-[1.125rem] font-medium {{ $tarefa->classeDoTitulo() }} hover:underline">{{ $tarefa->descricao }}</a>
+                                <a data-lightbox href="{{ route('tarefas.show', $tarefa) }}" class="min-w-0 flex-1 truncate text-[1.125rem] font-medium {{ $tarefa->classeDoTitulo() }} hover:underline">{{ $tarefa->descricao }}</a>
                             </div>
 
                             <div class="mt-1 flex flex-wrap items-center gap-x-3 text-base">
