@@ -3,7 +3,8 @@
 {{-- formId: id do formulário, quando o seletor fica fora dele (ex.: no cabeçalho da página). --}}
 {{-- salvarAoAlterar: envia o formulário a cada etiqueta aplicada ou retirada. --}}
 {{-- compacto: sem título e com chips e botão menores (lista de processos). --}}
-@props(['selecionadas' => [], 'em' => null, 'formId' => null, 'salvarAoAlterar' => false, 'compacto' => false])
+{{-- apenasIcone: sem título e sem texto no botão, só o ícone (leitura da publicação, pedido de 04/11/2026). --}}
+@props(['selecionadas' => [], 'em' => null, 'formId' => null, 'salvarAoAlterar' => false, 'compacto' => false, 'apenasIcone' => false])
 
 @php
     $marcadas = array_map('intval', (array) old('etiquetas', $selecionadas));
@@ -18,14 +19,17 @@
 @endphp
 
 <div @class(['mb-4' => ! $compacto]) x-data="seletorEtiquetas(@js($opcoes), @js($iniciais), @js((bool) $salvarAoAlterar))" @click.outside="aberto = false" @keydown.escape.window="aberto = false">
-    @unless ($compacto)
+    @unless ($compacto || $apenasIcone)
         <p class="mb-1 block text-base font-medium">Etiquetas</p>
     @endunless
 
     <div class="flex flex-wrap items-center gap-2">
-        <button type="button" @click="aberto = ! aberto" :aria-expanded="aberto" @class(['inline-flex items-center gap-2 rounded-pill bg-areia-clara text-base font-medium text-titulo hover:bg-acento-suave', 'px-2 py-0.5' => $compacto, 'px-4 py-2' => ! $compacto])>
+        <button type="button" @click="aberto = ! aberto" :aria-expanded="aberto" @class(['inline-flex items-center gap-2 rounded-pill bg-areia-clara text-base font-medium text-titulo hover:bg-acento-suave', 'px-2 py-0.5' => $compacto, 'px-4 py-2' => ! $compacto && ! $apenasIcone, 'p-2' => $apenasIcone])
+            @if ($apenasIcone) aria-label="Etiquetas" title="Etiquetas" @endif>
             <x-icone nome="etiqueta" pequeno />
-            {{ $compacto ? 'Etiquetar' : 'Etiquetas' }}
+            @unless ($apenasIcone)
+                {{ $compacto ? 'Etiquetar' : 'Etiquetas' }}
+            @endunless
         </button>
 
         <template x-for="etiqueta in selecionadas" :key="etiqueta.id">

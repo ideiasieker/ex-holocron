@@ -85,7 +85,6 @@ class Publicacoes
      *     prazo?: array{descricao: string, tipo: string, data_inicio: string, dias: int, tipo_contagem: string, data_fim?: ?string, responsavel_id: int}|null,
      *     tarefa?: array{descricao: string, data: string, responsaveis: list<int>, detalhes?: ?string}|null,
      *     audiencia?: array{tipo: string, data_hora: string, modalidade: string, local?: ?string, link?: ?string, responsaveis: list<int>}|null,
-     *     historico?: bool,
      *     sem_acao?: bool,
      * }  $acoes
      */
@@ -99,7 +98,7 @@ class Publicacoes
             throw new LogicException('Esta publicação já foi tratada ou descartada.');
         }
 
-        $temAcao = ! empty($acoes['prazo']) || ! empty($acoes['tarefa']) || ! empty($acoes['audiencia']) || ! empty($acoes['historico']);
+        $temAcao = ! empty($acoes['prazo']) || ! empty($acoes['tarefa']) || ! empty($acoes['audiencia']);
 
         if (! $temAcao && empty($acoes['sem_acao'])) {
             throw new LogicException('Escolha ao menos uma ação, ou confirme que a publicação não pede nenhuma.');
@@ -137,17 +136,31 @@ class Publicacoes
                 $audiencia->responsaveis()->sync($acoes['audiencia']['responsaveis']);
             }
 
-            // Histórico: o texto da publicação entra como andamento do processo.
-            if (! empty($acoes['historico'])) {
+            // Sempre: o texto da publicação entra como andamento (linha do tempo) do processo.
+            try {
+                $this->processos->registrarAndamento(
+                    $processo,
+                    Carbon::parse($publicacao->data_disponibilizacao ?? $publicacao->coletado_em),
+                    trim(($publicacao->tipo_ato ? $publicacao->tipo_ato.': ' : '').$publicacao->conteudo),
+                    $publicacao->fonte,
+                );
+            } catch (LogicException) {
+                // Já está no histórico do processo: nada a acrescentar.
+            }
+
+            // Sem ação: a linha do tempo guarda quem marcou, com data e hora.
+            if (! empty($acoes['sem_acao'])) {
+                $momento = now();
+
                 try {
                     $this->processos->registrarAndamento(
                         $processo,
-                        Carbon::parse($publicacao->data_disponibilizacao ?? $publicacao->coletado_em),
-                        trim(($publicacao->tipo_ato ? $publicacao->tipo_ato.': ' : '').$publicacao->conteudo),
+                        $momento,
+                        'Publicação lida, sem ação necessária. Marcado por '.$autor->name.' em '.$momento->format('d/m/Y').' às '.$momento->format('H:i').'.',
                         $publicacao->fonte,
                     );
                 } catch (LogicException) {
-                    // Já está no histórico do processo: nada a acrescentar.
+                    // Mesmo registro já existe no mesmo minuto: nada a acrescentar.
                 }
             }
 

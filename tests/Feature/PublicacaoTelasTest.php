@@ -112,7 +112,22 @@ class PublicacaoTelasTest extends TestCase
         $this->assertSame(SituacaoPublicacao::Tratada, $publicacao->fresh()->situacao);
     }
 
-    public function test_tratar_com_prazo_tarefa_audiencia_e_historico(): void
+    public function test_sem_acao_registra_no_historico_quem_marcou_com_data_e_hora(): void
+    {
+        $publicacao = $this->publicacao(['processo_id' => $this->processo->id, 'data_disponibilizacao' => '2026-11-04']);
+
+        $this->actingAs($this->advogado)->post(route('publicacoes.tratar', $publicacao), ['sem_acao' => 1])
+            ->assertSessionHasNoErrors()->assertRedirect(route('publicacoes.index'));
+
+        // O texto da publicação entra sempre; a marcação "sem ação" entra como segundo andamento.
+        $descricoes = Andamento::query()->pluck('descricao')->all();
+        $this->assertCount(2, $descricoes);
+        $this->assertStringContainsString('Marcado por '.$this->advogado->name.' em ', implode(' ', $descricoes));
+        $this->assertSame($this->advogado->id, $publicacao->fresh()->tratada_por);
+        $this->assertNotNull($publicacao->fresh()->tratada_em);
+    }
+
+    public function test_tratar_com_prazo_tarefa_e_audiencia(): void
     {
         $publicacao = $this->publicacao(['processo_id' => $this->processo->id, 'data_disponibilizacao' => '2026-11-04']);
 
@@ -123,7 +138,6 @@ class PublicacaoTelasTest extends TestCase
             'tarefa' => ['descricao' => 'Redigir manifestação', 'data' => '2026-11-09', 'responsaveis' => [$this->advogado->id]],
             'com_audiencia' => 1,
             'audiencia' => ['tipo' => 'conciliacao', 'data_hora' => '2026-12-01T14:00', 'modalidade' => 'presencial', 'responsaveis' => [$this->advogado->id]],
-            'historico' => 1,
         ])->assertSessionHasNoErrors()->assertRedirect(route('publicacoes.index'));
 
         // 5 dias úteis a partir de quinta, 05/11: sexta, segunda, terça, quarta, quinta (12/11).

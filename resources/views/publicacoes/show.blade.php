@@ -21,7 +21,7 @@
         @can('publicacoes.editar')
             <form method="POST" action="{{ route('publicacoes.etiquetas', $publicacao) }}" class="flex flex-wrap items-end gap-2">
                 @csrf
-                <x-etiquetas em="publicacao" :selecionadas="$publicacao->etiquetas->pluck('id')->all()" :salvar-ao-alterar="true" />
+                <x-etiquetas em="publicacao" :selecionadas="$publicacao->etiquetas->pluck('id')->all()" :salvar-ao-alterar="true" apenas-icone />
             </form>
         @endcan
         <a href="{{ route('publicacoes.index') }}" class="ml-auto rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar à lista</a>
@@ -239,16 +239,10 @@
 
                 <section class="space-y-2 rounded-card bg-superficie p-6 shadow-suave">
                     <label class="flex items-center gap-2 text-base">
-                        <input type="hidden" name="historico" value="0">
-                        <input type="checkbox" name="historico" value="1" @checked(old('historico')) class="accent-acento-forte">
-                        Registrar o texto no histórico (andamentos) do processo
-                    </label>
-                    <label class="flex items-center gap-2 text-base">
                         <input type="hidden" name="sem_acao" value="0">
                         <input type="checkbox" name="sem_acao" value="1" @checked(old('sem_acao')) class="accent-acento-forte">
                         Li a publicação e ela não pede nenhuma ação
                     </label>
-                    <p class="text-base text-texto-secundario">Eventos da Agenda entram com o bloco C.</p>
                 </section>
 
                 <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Marcar como tratada</button>

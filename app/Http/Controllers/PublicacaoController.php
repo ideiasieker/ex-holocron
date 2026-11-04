@@ -174,7 +174,6 @@ class PublicacaoController extends Controller
             'audiencia.responsaveis' => ['exclude_unless:com_audiencia,1', 'required', 'array', 'min:1'],
             'audiencia.responsaveis.*' => ['exclude_unless:com_audiencia,1', 'integer', $usuarioAtivo],
 
-            'historico' => ['boolean'],
             'sem_acao' => ['boolean'],
         ], [
             'tarefa.responsaveis.required' => 'Escolha ao menos um responsável pela tarefa.',
@@ -196,7 +195,6 @@ class PublicacaoController extends Controller
                 'prazo' => $request->boolean('com_prazo') ? $dados['prazo'] : null,
                 'tarefa' => $request->boolean('com_tarefa') ? [...$dados['tarefa'], 'responsaveis' => array_values(array_unique(array_map('intval', $dados['tarefa']['responsaveis'])))] : null,
                 'audiencia' => $request->boolean('com_audiencia') ? [...$dados['audiencia'], 'responsaveis' => array_values(array_unique(array_map('intval', $dados['audiencia']['responsaveis'])))] : null,
-                'historico' => $request->boolean('historico'),
                 'sem_acao' => $request->boolean('sem_acao'),
             ], $request->user());
         } catch (LogicException $erro) {
