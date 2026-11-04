@@ -51,6 +51,19 @@ class InicioPainelTest extends TestCase
             ->assertDontSee('indicadores-usuario', false);
     }
 
+    public function test_agenda_agrupa_os_itens_por_dia(): void
+    {
+        $usuario = User::factory()->semDoisFatores()->create();
+        $this->tarefaDe($usuario, 'Tarefa de amanhã', SituacaoTarefa::Pendente, today()->addDay());
+        $this->tarefaDe($usuario, 'Tarefa de hoje', SituacaoTarefa::Pendente, today());
+
+        $this->actingAs($usuario)->get(route('inicio', ['indicadores_modo' => 'semana', 'indicadores_data' => today()->format('Y-m-d')]))
+            ->assertOk()
+            ->assertSee('Tarefa: Tarefa de amanhã')
+            ->assertSee(today()->addDay()->format('d/m'))
+            ->assertSee('Hoje');
+    }
+
     public function test_escritorio_mostra_tarefas_de_outros_usuarios_e_meus_dados_nao(): void
     {
         $usuario = User::factory()->semDoisFatores()->create();
