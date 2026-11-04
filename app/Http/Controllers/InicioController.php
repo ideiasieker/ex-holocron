@@ -219,11 +219,11 @@ class InicioController extends Controller
     }
 
     /**
-     * Processos com o andamento mais recente (publicação ou movimentação), do mais recente ao mais antigo.
+     * Processos com o andamento mais recente (publicação ou movimentação) dos últimos 5 dias, do mais recente ao mais antigo.
      * Publicações: as das OABs do escritório (advogado principal e sociedades), as recebidas pelo usuário
      * e as de processos que ele vê. Movimentações: as de processos que ele vê.
      *
-     * @return Collection<int, array{data: Carbon, processo: Processo, pode_ver: bool}>
+     * @return Collection<int, array{data: Carbon, processo: Processo, pode_ver: bool, publicacao: ?Publicacao}>
      */
     private function movimentacoesProcessuais(User $usuario): Collection
     {
@@ -241,8 +241,16 @@ class InicioController extends Controller
             ? $processos->visiveisPara($usuario)
             : $processos->whereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereKey($usuario->id));
 
+        // Só os últimos 5 dias (hoje e os 4 anteriores).
+        $inicio = today()->subDays(4)->startOfDay();
+
         $publicacoes = Publicacao::query()
             ->whereNotNull('processo_id')
+            ->where(fn (Builder $recentes) => $recentes
+                ->whereDate('data_publicacao', '>=', $inicio)
+                ->orWhere(fn (Builder $semPublicacao) => $semPublicacao
+                    ->whereNull('data_publicacao')
+                    ->whereDate('data_disponibilizacao', '>=', $inicio)))
             ->where(fn (Builder $visiveis) => $visiveis
                 ->whereHas('oabs', fn (Builder $oabs) => $oabs->whereKey($oabsDoEscritorio))
                 ->orWhereHas('oabs.destinatarios', fn (Builder $destinatarios) => $destinatarios->whereKey($usuario->id))
@@ -254,15 +262,17 @@ class InicioController extends Controller
             ->map(fn (Publicacao $publicacao): array => [
                 'data' => ($dataDaPublicacao = $publicacao->data_publicacao ?? $publicacao->data_disponibilizacao) ? Carbon::parse($dataDaPublicacao) : null,
                 'processo' => $publicacao->processo,
+                'publicacao' => $publicacao,
             ]);
 
         $andamentos = Andamento::query()
             ->with('processo')
+            ->whereDate('data', '>=', $inicio)
             ->whereHas('processo', $processosDoUsuario)
             ->orderByDesc('data')
             ->limit(500)
             ->get()
-            ->map(fn (Andamento $andamento): array => ['data' => $andamento->data, 'processo' => $andamento->processo]);
+            ->map(fn (Andamento $andamento): array => ['data' => $andamento->data, 'processo' => $andamento->processo, 'publicacao' => null]);
 
         return $publicacoes->concat($andamentos)
             ->filter(fn (array $item): bool => $item['processo'] !== null && $item['data'] !== null)

@@ -135,6 +135,15 @@
                                 @else
                                     <span class="text-titulo">{{ $numero }}</span>
                                 @endif
+
+                                {{-- Olho: abre a publicação do DJEN em lightbox. Só para linhas que vêm de publicação, e só para quem pode abri-la. --}}
+                                @if ($movimentacao['publicacao'] !== null)
+                                    @can('publicacoes.acessar')
+                                        <a data-lightbox href="{{ route('publicacoes.show', $movimentacao['publicacao']) }}" class="ml-2 inline-flex align-[-0.15em] text-texto-secundario hover:text-titulo" aria-label="Ver publicação do DJEN">
+                                            <x-icone nome="ver" pequeno />
+                                        </a>
+                                    @endcan
+                                @endif
                             </td>
                         </tr>
                     @empty

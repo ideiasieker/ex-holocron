@@ -25,7 +25,7 @@ class InicioMovimentacaoProcessualTest extends TestCase
         $antigo->responsaveis()->attach($usuario);
         $recente->responsaveis()->attach($usuario);
 
-        Andamento::factory()->create(['processo_id' => $antigo->id, 'data' => now()->subDays(6)]);
+        Andamento::factory()->create(['processo_id' => $antigo->id, 'data' => now()->subDays(3)]);
         Andamento::factory()->create(['processo_id' => $recente->id, 'data' => now()->subDay()]);
 
         $resposta = $this->actingAs($usuario)->get(route('inicio'))->assertOk();
@@ -33,6 +33,34 @@ class InicioMovimentacaoProcessualTest extends TestCase
         $lista = collect($resposta->viewData('movimentacoes'))->map(fn (array $item): int => $item['processo']->id)->all();
         $this->assertSame([$recente->id, $antigo->id], $lista);
         $resposta->assertSee(route('processos.show', $recente), false);
+    }
+
+    public function test_publicacao_do_djen_tem_olho_que_abre_em_lightbox(): void
+    {
+        $admin = User::factory()->administrador()->semDoisFatores()->create();
+        $publicacao = Publicacao::factory()->create(['processo_id' => Processo::factory()->create()->id, 'data_disponibilizacao' => now()->subDay()]);
+
+        $this->actingAs($admin)->get(route('inicio'))
+            ->assertOk()
+            ->assertViewHas('movimentacoes', fn ($movimentacoes): bool => $movimentacoes->first()['publicacao']?->id === $publicacao->id)
+            ->assertSee('data-lightbox href="'.route('publicacoes.show', $publicacao).'"', false)
+            ->assertSee('aria-label="Ver publicação do DJEN"', false);
+    }
+
+    public function test_mostra_so_os_ultimos_5_dias(): void
+    {
+        $usuario = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
+        $antigo = Processo::factory()->create();
+        $recente = Processo::factory()->create();
+        $antigo->responsaveis()->attach($usuario);
+        $recente->responsaveis()->attach($usuario);
+
+        Andamento::factory()->create(['processo_id' => $antigo->id, 'data' => now()->subDays(10)]);
+        Andamento::factory()->create(['processo_id' => $recente->id, 'data' => now()->subDay()]);
+
+        $lista = collect($this->actingAs($usuario)->get(route('inicio'))->viewData('movimentacoes'))->map(fn (array $item): int => $item['processo']->id)->all();
+
+        $this->assertSame([$recente->id], $lista);
     }
 
     public function test_publicacao_de_sociedade_do_escritorio_aparece_para_todos_sem_link_se_nao_puder_ver_o_processo(): void
