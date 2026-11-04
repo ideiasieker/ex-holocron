@@ -1,4 +1,4 @@
-{{-- Filtro de múltipla escolha da lista de tarefas. Cada marcação envia o formulário e recarrega a página. --}}
+{{-- Filtro de múltipla escolha da lista de tarefas. As marcações não enviam nada: o botão Aplicar, no fim do bloco, envia. --}}
 {{-- Recebe: $rotulo, $nome (campo do formulário), $opcoes (valor => texto, já em ordem), $marcados (valores marcados). --}}
 @php
     $marcadosTexto = array_map('strval', $marcados);
@@ -19,7 +19,7 @@
             <input
                 type="checkbox"
                 @checked($todosMarcados)
-                @change="$el.closest('details').querySelectorAll('input[data-item]').forEach(item => item.checked = $el.checked); $el.form.submit()"
+                @change="$el.closest('details').querySelectorAll('input[data-item]').forEach(item => item.checked = $el.checked)"
                 class="accent-acento-forte"
             >
             {{ $todosMarcados ? 'Desmarcar todos' : 'Marcar todos' }}
@@ -29,7 +29,7 @@
 
         @foreach ($opcoes as $valor => $texto)
             <label class="flex items-center gap-3 rounded-pill px-3 py-2 hover:bg-areia-clara">
-                <input type="checkbox" name="{{ $nome }}[]" value="{{ $valor }}" data-item @checked(in_array((string) $valor, $marcadosTexto, true)) @change="$el.form.submit()" class="accent-acento-forte">
+                <input type="checkbox" name="{{ $nome }}[]" value="{{ $valor }}" data-item @checked(in_array((string) $valor, $marcadosTexto, true)) class="accent-acento-forte">
                 {{ $texto }}
             </label>
         @endforeach

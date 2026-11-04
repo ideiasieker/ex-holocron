@@ -26,6 +26,8 @@
                     'opcoes' => $situacoesFiltro,
                     'marcados' => $filtrosTarefas['situacoes'],
                 ])
+                <span class="mx-1 h-8 w-px bg-borda" aria-hidden="true"></span>
+                <button type="submit" class="rounded-pill bg-acento px-4 py-2 font-medium text-titulo hover:bg-acento-texto">Aplicar</button>
             </form>
 
             <p class="mb-4 mt-3 text-base text-texto-secundario">
