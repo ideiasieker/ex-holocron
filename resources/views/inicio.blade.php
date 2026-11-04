@@ -53,8 +53,8 @@
             </form>
 
             <p class="mb-4 text-base text-texto-secundario">
-                Mostrando <span class="text-[1.25rem] font-bold text-titulo">{{ $tarefas->count() }}</span> de <span class="text-[1.25rem] font-bold text-titulo">{{ $totalTarefas }}</span> tarefas.
-                Você tem <span class="text-[1.25rem] font-bold text-red-700">{{ $tarefasAtrasadas }}</span> tarefas atrasadas.
+                Mostrando <span class="text-base font-bold text-titulo">{{ $tarefas->count() }}</span> de <span class="text-base font-bold text-titulo">{{ $totalTarefas }}</span> tarefas.
+                Você tem <span class="text-base font-bold text-red-700">{{ $tarefasAtrasadas }}</span> tarefas atrasadas.
             </p>
 
             <ul class="space-y-1 text-base">
@@ -66,10 +66,10 @@
                     <li class="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-card px-3 py-3 {{ $tarefa->classeDeFundo() }}">
                         {{-- Coluna 1: dia da semana, data por extenso e prioridade (ícone e texto, 4px menor). --}}
                         <div class="flex w-36 shrink-0 flex-col items-start gap-1 text-left">
-                            <span class="text-[1.125rem] font-medium {{ $tarefa->classeDoTitulo() }}">{{ ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'][$tarefa->data?->dayOfWeek ?? 0] }}</span>
-                            <span class="text-[1.125rem] font-medium {{ $tarefa->classeDoTitulo() }}">{{ $tarefa->data?->format('d/m/Y') }}</span>
-                            <span class="inline-flex items-center gap-1.5 text-[0.75rem] text-texto-secundario" title="Prioridade {{ $tarefa->prioridade->rotulo() }}">
-                                <span class="inline-flex size-4 items-center justify-center rounded-full text-[0.625rem] font-bold leading-none {{ $tarefa->prioridade->classesDoIcone() }}" aria-hidden="true">!</span>
+                            <span class="text-base font-medium {{ $tarefa->classeDoTitulo() }}">{{ ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'][$tarefa->data?->dayOfWeek ?? 0] }}</span>
+                            <span class="text-base font-medium {{ $tarefa->classeDoTitulo() }}">{{ $tarefa->data?->format('d/m/Y') }}</span>
+                            <span class="inline-flex items-center gap-1.5 text-base text-texto-secundario" title="Prioridade {{ $tarefa->prioridade->rotulo() }}">
+                                <span class="inline-flex size-4 items-center justify-center rounded-full text-base font-bold leading-none {{ $tarefa->prioridade->classesDoIcone() }}" aria-hidden="true">!</span>
                                 Prioridade {{ $tarefa->prioridade->rotulo() }}
                             </span>
                         </div>
@@ -77,7 +77,7 @@
                         {{-- Coluna 2: título; pasta e processo; responsável e etiquetas. --}}
                         <div class="min-w-0">
                             <div class="flex items-baseline gap-3">
-                                <a data-lightbox href="{{ route('tarefas.show', $tarefa) }}" class="min-w-0 flex-1 truncate text-[1.125rem] font-medium {{ $tarefa->classeDoTitulo() }} hover:underline">{{ $tarefa->descricao }}</a>
+                                <a data-lightbox href="{{ route('tarefas.show', $tarefa) }}" class="min-w-0 flex-1 truncate text-base font-medium {{ $tarefa->classeDoTitulo() }} hover:underline">{{ $tarefa->descricao }}</a>
                             </div>
 
                             <div class="mt-1 flex flex-wrap items-center gap-x-3 text-base">
@@ -89,9 +89,9 @@
                                 @endif
                             </div>
 
-                            <div class="mt-2 flex flex-wrap items-center gap-2 text-[0.75rem]">
+                            <div class="mt-2 flex flex-wrap items-center gap-2 text-base">
                                 <span class="rounded-pill bg-gray-200 px-3 py-0.5 text-titulo">{{ $tarefa->responsaveis->pluck('name')->implode(', ') ?: 'Sem responsável' }}</span>
-                                <span class="text-[0.75rem]"><x-etiquetas-chips :etiquetas="$tarefa->etiquetas" /></span>
+                                <span class="text-base"><x-etiquetas-chips :etiquetas="$tarefa->etiquetas" /></span>
                             </div>
                         </div>
 

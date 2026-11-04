@@ -21,7 +21,7 @@ class InicioFiltroDataTest extends TestCase
         $this->actingAs($usuario)->get(route('inicio', $this->filtro($usuario, ['periodo_modo' => 'hoje'])))
             ->assertOk()
             ->assertSee('Tarefa de hoje')
-            ->assertSee('>1</span> de <span class="text-[1.25rem] font-bold text-titulo">1</span> tarefas', false)
+            ->assertSee('>1</span> de <span class="text-base font-bold text-titulo">1</span> tarefas', false)
             ->assertDontSee('Tarefa distante');
     }
 
