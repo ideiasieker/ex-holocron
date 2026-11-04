@@ -46,11 +46,10 @@
                                 <input type="date" name="ate" value="{{ $filtrosTarefas['periodo']['ate'] }}" class="mt-1 block w-full rounded-pill bg-areia-clara px-3 py-2 text-titulo outline-none">
                             </label>
                         </div>
+                        <hr class="my-1 border-borda">
+                        <button type="submit" class="block w-full rounded-pill bg-gray-200 px-4 py-2 text-left font-medium text-titulo hover:bg-gray-300">Aplicar</button>
                     </div>
                 </details>
-
-                <span class="mx-1 h-8 w-px bg-borda" aria-hidden="true"></span>
-                <button type="submit" class="rounded-pill bg-acento px-4 py-2 font-medium text-titulo hover:bg-acento-texto">Aplicar</button>
             </form>
 
             <p class="mb-4 text-base text-texto-secundario">

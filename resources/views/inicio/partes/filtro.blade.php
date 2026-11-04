@@ -33,5 +33,8 @@
                 {{ $texto }}
             </label>
         @endforeach
+
+<hr class="my-1 border-borda">
+<button type="submit" class="block w-full rounded-pill bg-gray-200 px-4 py-2 text-left font-medium text-titulo hover:bg-gray-300">Aplicar</button>
     </div>
 </details>
