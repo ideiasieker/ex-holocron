@@ -31,24 +31,19 @@
 
     <ul class="space-y-5">
         @foreach ($indicadores['linhas'] as $linha)
-            <li class="space-y-2">
-                <p class="text-base font-medium text-titulo">{{ $linha['rotulo'] }}</p>
-                @foreach ($linha['contagens'] as $status => $total)
-                    <div class="flex items-center gap-3 text-base" title="{{ $linha['rotulo'] }} · {{ \App\Http\Controllers\InicioController::STATUS_INDICADORES[$status]['rotulo'] }}: {{ $total }}">
-                        <span class="w-32 shrink-0 text-texto-secundario">{{ \App\Http\Controllers\InicioController::STATUS_INDICADORES[$status]['rotulo'] }}</span>
-                        <div class="h-6 flex-1 rounded-r-md bg-areia-clara">
-                            <div class="h-full rounded-r-md {{ \App\Http\Controllers\InicioController::STATUS_INDICADORES[$status]['cor'] }}" style="width: {{ (int) round($total / $maximo * 100) }}%"></div>
-                        </div>
-                        <span class="w-10 shrink-0 text-right font-medium text-titulo">{{ $total }}</span>
-                    </div>
-                @endforeach
-            </li>
-        @endforeach
-    </ul>
+            <li class="flex items-center gap-5 text-base">
+                <span class="w-28 shrink-0 font-medium text-titulo">{{ $linha['rotulo'] }}</span>
 
-    <ul class="mt-6 flex flex-wrap gap-4 text-base text-texto-secundario">
-        @foreach (\App\Http\Controllers\InicioController::STATUS_INDICADORES as $status)
-            <li class="flex items-center gap-2"><span class="inline-block size-4 rounded-sm {{ $status['cor'] }}" aria-hidden="true"></span>{{ $status['rotulo'] }}</li>
+                <div class="h-3 min-w-0 flex-1 overflow-hidden rounded-[4px] bg-areia-clara" role="img" aria-label="{{ $linha['rotulo'] }}: {{ $linha['total'] }} no total">
+                    <div class="h-full rounded-r-[4px] bg-acento transition-[width] duration-500" style="width: {{ $linha['total'] > 0 ? max(4, (int) round($linha['total'] / $maximo * 100)) : 0 }}%"></div>
+                </div>
+
+                <span class="flex shrink-0 gap-x-5 whitespace-nowrap text-texto-secundario">
+                    @foreach (\App\Http\Controllers\InicioController::STATUS_INDICADORES as $chave => $rotuloStatus)
+                        <span>{{ $rotuloStatus }} <span class="font-medium text-titulo">{{ $linha['contagens'][$chave] }}</span></span>
+                    @endforeach
+                </span>
+            </li>
         @endforeach
     </ul>
 </section>

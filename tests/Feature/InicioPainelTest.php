@@ -36,7 +36,8 @@ class InicioPainelTest extends TestCase
             ->assertOk();
 
         $tarefas = collect($resposta->viewData('indicadores')['linhas'])->firstWhere('tipo', 'tarefa');
-        $this->assertSame(['aberto' => 1, 'concluido' => 1, 'cancelado' => 0], $tarefas['contagens']);
+        $this->assertSame(['concluido' => 1, 'atrasado' => 0, 'a_concluir' => 1], $tarefas['contagens']);
+        $this->assertSame(2, $tarefas['total']);
     }
 
     public function test_indicadores_navegam_para_o_dia_anterior_e_para_o_escritorio(): void
@@ -60,8 +61,8 @@ class InicioPainelTest extends TestCase
         $pessoal = $this->actingAs($usuario)->get(route('inicio', ['indicadores_modo' => 'dia', 'indicadores_data' => today()->format('Y-m-d')]))->viewData('indicadores');
         $escritorio = $this->actingAs($usuario)->get(route('inicio', ['indicadores_modo' => 'dia', 'indicadores_data' => today()->format('Y-m-d'), 'indicadores_usuario' => 'escritorio']))->viewData('indicadores');
 
-        $this->assertSame(1, collect($pessoal['linhas'])->firstWhere('tipo', 'tarefa')['contagens']['aberto']);
-        $this->assertSame(2, collect($escritorio['linhas'])->firstWhere('tipo', 'tarefa')['contagens']['aberto']);
+        $this->assertSame(1, collect($pessoal['linhas'])->firstWhere('tipo', 'tarefa')['total']);
+        $this->assertSame(2, collect($escritorio['linhas'])->firstWhere('tipo', 'tarefa')['total']);
     }
 
     public function test_inicio_nao_tem_saudacao_nem_personalizacao(): void

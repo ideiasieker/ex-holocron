@@ -54,12 +54,13 @@ class InicioController extends Controller
     ];
 
     /**
-     * Status do gráfico de indicadores, com o rótulo de cada um e a cor da barra.
+     * Situações mostradas em cada indicador (o mesmo valor vale para tarefa, evento, prazo e audiência).
+     * Cancelados não entram na contagem.
      */
     public const STATUS_INDICADORES = [
-        'aberto' => ['rotulo' => 'Em aberto', 'cor' => 'bg-acento'],
-        'concluido' => ['rotulo' => 'Concluídos', 'cor' => 'bg-gray-400'],
-        'cancelado' => ['rotulo' => 'Cancelados', 'cor' => 'bg-red-300'],
+        'concluido' => 'Concluídas',
+        'atrasado' => 'Atrasadas',
+        'a_concluir' => 'A concluir',
     ];
 
     /**
@@ -96,7 +97,7 @@ class InicioController extends Controller
      * Gráfico de indicadores e lista da agenda, pelo período e pelo escopo escolhidos na própria tela.
      * Padrão: a semana atual e os dados do próprio usuário. "escritorio" mostra o total do escritório.
      *
-     * @return array{modo: string, data: Carbon, periodo: array{de: Carbon, ate: Carbon, anterior: Carbon, proxima: Carbon, titulo: string}, escolhido: 'meu'|'escritorio', linhas: list<array{tipo: string, rotulo: string, contagens: array<string, int>}>, maximo: int, itens: Collection<int, array<string, mixed>>}
+     * @return array{modo: string, data: Carbon, periodo: array{de: Carbon, ate: Carbon, anterior: Carbon, proxima: Carbon, titulo: string}, escolhido: 'meu'|'escritorio', linhas: list<array{tipo: string, rotulo: string, contagens: array<string, int>, total: int}>, maximo: int, itens: Collection<int, array<string, mixed>>}
      */
     private function indicadores(Request $request, User $usuario, Agenda $agenda): array
     {
@@ -112,15 +113,24 @@ class InicioController extends Controller
 
         $itens = $agenda->itens($usuario, $periodo['de'], $periodo['ate'], array_keys(self::TIPOS_INDICADORES), $pessoas);
 
-        $linhas = collect(self::TIPOS_INDICADORES)->map(fn (string $rotulo, string $tipo): array => [
-            'tipo' => $tipo,
-            'rotulo' => $rotulo,
-            'contagens' => collect(self::STATUS_INDICADORES)->map(
-                fn (array $status, string $chave): int => $itens->where('tipo', $tipo)->where('status', $chave)->count(),
-            )->all(),
-        ])->values()->all();
+        $hoje = today()->startOfDay();
+        $situacaoDoItem = fn (array $item): ?string => match (true) {
+            $item['status'] === 'cancelado' => null,
+            $item['status'] === 'concluido' => 'concluido',
+            $item['inicio']->lt($hoje) => 'atrasado',
+            default => 'a_concluir',
+        };
 
-        $maximo = max(1, ...array_map(fn (array $linha): int => max($linha['contagens']), $linhas));
+        $linhas = collect(self::TIPOS_INDICADORES)->map(function (string $rotulo, string $tipo) use ($itens, $situacaoDoItem): array {
+            $contagens = collect(self::STATUS_INDICADORES)->map(fn (string $rotuloStatus, string $chave): int => $itens
+                ->where('tipo', $tipo)
+                ->filter(fn (array $item): bool => $situacaoDoItem($item) === $chave)
+                ->count())->all();
+
+            return ['tipo' => $tipo, 'rotulo' => $rotulo, 'contagens' => $contagens, 'total' => array_sum($contagens)];
+        })->values()->all();
+
+        $maximo = max(1, ...array_map(fn (array $linha): int => $linha['total'], $linhas));
 
         return [
             'modo' => $modo,
