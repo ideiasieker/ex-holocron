@@ -69,7 +69,7 @@
                         {{-- Coluna 2: título e data (vermelho); pasta e processo; prioridade, responsáveis e etiquetas. --}}
                         <div class="min-w-0">
                             <div class="flex items-baseline gap-3">
-                                <a href="{{ route('tarefas.show', $tarefa) }}" class="min-w-0 flex-1 truncate font-medium text-titulo hover:underline">{{ $tarefa->descricao }}</a>
+                                <a href="{{ route('tarefas.show', $tarefa) }}" class="min-w-0 flex-1 truncate font-medium {{ $tarefa->classeDoTitulo() }} hover:underline">{{ $tarefa->descricao }}</a>
                                 <span class="shrink-0 text-red-700">{{ $tarefa->data?->format('d/m') ?? '—' }}</span>
                             </div>
 
@@ -88,7 +88,7 @@
                                     <span class="inline-flex size-4 items-center justify-center rounded-full text-[0.625rem] font-bold leading-none {{ $tarefa->prioridade->classesDoIcone() }}" aria-hidden="true">!</span>
                                     {{ $tarefa->prioridade->rotulo() }}
                                 </span>
-                                <span class="rounded-pill bg-acento px-3 py-0.5 text-titulo">{{ $tarefa->responsaveis->pluck('name')->implode(', ') ?: 'Sem responsável' }}</span>
+                                <span class="rounded-pill bg-gray-200 px-3 py-0.5 text-titulo">{{ $tarefa->responsaveis->pluck('name')->implode(', ') ?: 'Sem responsável' }}</span>
                                 <x-etiquetas-chips :etiquetas="$tarefa->etiquetas" />
                             </div>
                         </div>

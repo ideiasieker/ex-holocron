@@ -145,10 +145,18 @@ class Tarefa extends Model
     public function classeDeFundo(): string
     {
         return match (true) {
-            $this->estaAtrasada() => 'bg-red-100',
-            $this->situacao === SituacaoTarefa::Pendente && $this->data?->isToday() => 'bg-green-100',
-            default => 'hover:bg-areia-clara',
+            $this->estaAtrasada() => 'border-2 border-red-700 bg-superficie',
+            $this->situacao === SituacaoTarefa::Pendente && $this->data?->isToday() => 'border-2 border-transparent bg-green-100',
+            default => 'border-2 border-transparent hover:bg-areia-clara',
         };
+    }
+
+    /**
+     * Cor do título: vermelho quando a tarefa está atrasada.
+     */
+    public function classeDoTitulo(): string
+    {
+        return $this->estaAtrasada() ? 'text-red-700' : 'text-titulo';
     }
 
     public function temResponsavel(User $usuario): bool

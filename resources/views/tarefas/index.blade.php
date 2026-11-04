@@ -179,7 +179,7 @@
                     @forelse ($tarefas as $tarefa)
                         <tr class="{{ $tarefa->classeDeFundo() }}">
                             <td class="px-4 py-3">
-                                <a href="{{ route('tarefas.show', $tarefa) }}" class="font-semibold text-titulo hover:underline">{{ $tarefa->descricao }}</a>
+                                <a href="{{ route('tarefas.show', $tarefa) }}" class="font-semibold {{ $tarefa->classeDoTitulo() }} hover:underline">{{ $tarefa->descricao }}</a>
                             </td>
                             <td class="px-4 py-3">
                                 <span class="rounded-pill bg-areia-clara px-3 py-1 text-base">{{ $tarefa->situacao->rotulo() }}</span>
