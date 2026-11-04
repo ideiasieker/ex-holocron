@@ -90,8 +90,8 @@
                                 @endif
                             </div>
 
-                            {{-- Pedido do usuário: esta linha (responsável e etiquetas) fica em 14px, igual ao padrão do site. --}}
-                            <div class="mt-2 flex flex-wrap items-center gap-2 text-[14px]">
+                            {{-- Pedido do usuário: esta linha (responsável e etiquetas) fica 2px menor que o padrão (referência 1rem). --}}
+                            <div class="mt-2 flex flex-wrap items-center gap-2 text-[calc(1rem_-_2px)]">
                                 <span class="rounded-pill bg-gray-200 px-3 py-0.5 text-titulo">{{ $tarefa->responsaveis->pluck('name')->implode(', ') ?: 'Sem responsável' }}</span>
                                 <span><x-etiquetas-chips :etiquetas="$tarefa->etiquetas" /></span>
                             </div>
