@@ -9,7 +9,7 @@
             </div>
 
             {{-- Bloco de filtros. --}}
-            <form method="GET" action="{{ route('inicio') }}" class="flex flex-wrap items-center gap-3 rounded-card bg-areia-clara p-3 text-base">
+            <form method="GET" action="{{ route('inicio') }}" class="flex flex-wrap items-center gap-3 rounded-card border border-gray-300 bg-superficie p-3 text-base">
                 <input type="hidden" name="filtrado" value="1">
                 <span class="font-medium text-titulo">Filtrar por:</span>
 
@@ -21,11 +21,34 @@
                 ])
 
                 @include('inicio.partes.filtro', [
-                    'rotulo' => 'Situação',
+                    'rotulo' => 'Status',
                     'nome' => 'situacao',
                     'opcoes' => $situacoesFiltro,
                     'marcados' => $filtrosTarefas['situacoes'],
                 ])
+                <details class="relative">
+                    <summary class="cursor-pointer list-none rounded-pill bg-areia-clara px-4 py-2 whitespace-nowrap text-titulo">
+                        Data: {{ $periodosFiltro[$filtrosTarefas['periodo']['modo']] }}
+                    </summary>
+                    <div class="absolute left-0 z-10 mt-2 min-w-max space-y-1 whitespace-nowrap rounded-card bg-superficie p-3 shadow-suave ring-1 ring-borda">
+                        @foreach ($periodosFiltro as $valor => $texto)
+                            <label class="flex items-center gap-3 rounded-pill px-3 py-2 hover:bg-areia-clara">
+                                <input type="radio" name="periodo_modo" value="{{ $valor }}" @checked($filtrosTarefas['periodo']['modo'] === $valor) class="accent-acento-forte">
+                                {{ $texto }}
+                            </label>
+                        @endforeach
+
+                        <div class="grid grid-cols-2 gap-2 px-3 pt-2 text-texto-secundario">
+                            <label>De
+                                <input type="date" name="de" value="{{ $filtrosTarefas['periodo']['de'] }}" class="mt-1 block w-full rounded-pill bg-areia-clara px-3 py-2 text-titulo outline-none">
+                            </label>
+                            <label>Até
+                                <input type="date" name="ate" value="{{ $filtrosTarefas['periodo']['ate'] }}" class="mt-1 block w-full rounded-pill bg-areia-clara px-3 py-2 text-titulo outline-none">
+                            </label>
+                        </div>
+                    </div>
+                </details>
+
                 <span class="mx-1 h-8 w-px bg-borda" aria-hidden="true"></span>
                 <button type="submit" class="rounded-pill bg-acento px-4 py-2 font-medium text-titulo hover:bg-acento-texto">Aplicar</button>
             </form>
@@ -35,7 +58,7 @@
                 Você tem <span class="text-[1.25rem] font-bold text-red-700">{{ $tarefasAtrasadas }}</span> tarefas atrasadas.
             </p>
 
-            <ul class="space-y-2 text-base">
+            <ul class="space-y-1 text-base">
                 @forelse ($tarefas as $tarefa)
                     @php
                         $processo = $tarefa->processo;
