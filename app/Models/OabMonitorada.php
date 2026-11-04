@@ -61,12 +61,12 @@ class OabMonitorada extends Model
 
     public function numero(): ?string
     {
-        return $this->usuario_id !== null ? $this->usuario?->oab_numero : $this->oab_numero;
+        return $this->oab_numero ?? ($this->usuario_id !== null ? $this->usuario?->oab_numero : null);
     }
 
     public function uf(): ?string
     {
-        return $this->usuario_id !== null ? $this->usuario?->oab_uf : $this->oab_uf;
+        return $this->oab_uf ?? ($this->usuario_id !== null ? $this->usuario?->oab_uf : null);
     }
 
     /**
