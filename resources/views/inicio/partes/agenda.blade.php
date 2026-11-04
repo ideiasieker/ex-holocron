@@ -35,7 +35,7 @@
         </div>
     </div>
 
-    {{-- Legenda em uma linha só: pedido do usuário, com fonte de 14px (menor que o padrão de 16px). --}}
+    {{-- Legenda em uma linha só: pedido do usuário, com fonte de 14px (igual ao padrão do site). --}}
     <ul class="mb-5 flex flex-nowrap items-center justify-center gap-4 whitespace-nowrap text-[14px] text-texto-secundario" aria-label="Legenda por tipo">
         @foreach (\App\Services\Agenda::TIPOS as $tipo => $rotulo)
             <li class="flex items-center gap-2"><span class="inline-block size-4 rounded-[4px]" style="background-color: {{ $cores[$tipo] }}" aria-hidden="true"></span>{{ $rotulo }}</li>

@@ -44,7 +44,7 @@
         {{-- Sidebar preta fixa (fora do modo embed, usado no widget de mensagens) --}}
         @unless ($embed)
         <aside
-            class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-superficie transition-transform print:hidden lg:translate-x-0"
+            class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col bg-superficie transition-transform print:hidden lg:translate-x-0"
             :class="menuMovel && 'translate-x-0'"
         >
             <a href="{{ route('inicio') }}" class="flex h-24 shrink-0 items-center px-5" title="Ir para o Início">
@@ -144,7 +144,7 @@
                 x-show="coluna === '{{ $grupo['chave'] }}'"
                 x-transition.opacity
                 @click.outside="if (! $event.target.closest('aside')) fecharColuna()"
-                class="fixed inset-y-0 left-0 z-40 w-72 overflow-y-auto bg-superficie p-6 shadow-suave lg:left-64"
+                class="fixed inset-y-0 left-0 z-40 w-72 overflow-y-auto bg-superficie p-6 shadow-suave lg:left-72"
                 aria-label="{{ $grupo['rotulo'] }}"
             >
                 <div class="mb-6 flex items-center justify-between">
@@ -187,7 +187,7 @@
         @endforeach
         @endunless
 
-        <div @class(['print:pl-0', 'lg:pl-64' => ! $embed])>
+        <div @class(['print:pl-0', 'lg:pl-72' => ! $embed])>
             @unless ($embed)
                 <x-topbar />
             @endunless

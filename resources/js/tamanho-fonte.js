@@ -3,19 +3,23 @@
  * tamanho-base da página; tudo em rem acompanha. Fica salvo no navegador.
  */
 export const CHAVE_FONTE = 'holocron.fonte';
-export const FONTE_PADRAO = 16;
-// Regra da interface: nenhum texto abaixo de 16px. Só é possível aumentar.
-export const FONTE_MINIMA = 16;
+export const FONTE_PADRAO = 14;
+
+// Sem mínimo (pedido de 04/11/2026). Só valores positivos: 0 ou negativo quebraria a página.
+export function tamanhoValido(valor) {
+    const numero = Number(valor);
+    return Number.isFinite(numero) && numero > 0 ? numero : FONTE_PADRAO;
+}
 
 export function aplicarFonte(tamanho) {
-    document.documentElement.style.fontSize = `${Math.max(FONTE_MINIMA, tamanho)}px`;
+    document.documentElement.style.fontSize = `${tamanho}px`;
 }
 
 export default () => ({
-    tamanho: Math.max(FONTE_MINIMA, Number(localStorage.getItem(CHAVE_FONTE)) || FONTE_PADRAO),
+    tamanho: tamanhoValido(localStorage.getItem(CHAVE_FONTE)),
 
     mudar(passo) {
-        this.tamanho = Math.max(FONTE_MINIMA, this.tamanho + passo);
+        this.tamanho = Math.max(1, this.tamanho + passo);
         this.salvar();
     },
 

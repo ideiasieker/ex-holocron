@@ -83,7 +83,7 @@ Documentos de referência (fonte de verdade, nesta ordem em caso de conflito):
 - Cards com raio 14px. Pills do menu com raio 9px. Cards e painéis sem borda dura.
 - Listas em tabela (contatos, processos, atendimentos, publicações, tarefas etc.): cabeçalho com colunas e destaque ao passar o mouse, sem linhas separadoras entre as linhas. Linhas (bordas) só na topbar e no menu. Decisão de 03/11/2026, revertendo a de 31/10/2026 (linhas finas entre as linhas da tabela).
 - Tokens completos em `docs/contexto-v0.2.docx`, seção 4.
-- Fonte mínima de 16px em todo texto da interface. Tamanho menor só quando o usuário pedir para um lugar específico; nesse caso, comentar no código o pedido.
+- Fonte padrão de 14px em todo o site (pedido de 04/11/2026, antes 16px). O seletor de fonte da topbar aumenta e diminui sem limite. Tamanho menor só quando o usuário pedir para um lugar específico; nesse caso, comentar no código o pedido.
 
 ## Ao trabalhar neste repositório
 - Antes de implementar algo do modelo, conferir a revisão 1.1 e o registro de decisões.
