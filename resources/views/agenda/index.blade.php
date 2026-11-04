@@ -12,7 +12,6 @@
 @endphp
 
 <x-layouts.app titulo="Agenda">
-    <div class="mb-4 flex justify-end"><x-exportar /></div>
     <div class="mb-4 flex flex-wrap items-center gap-3">
         <nav class="flex flex-wrap gap-2" aria-label="Exibição">
             @foreach ($modos as $chave => $rotulo)
@@ -174,6 +173,9 @@
                 @input.debounce.300ms="enviar()" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
         </div>
         <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="filtrar" pequeno class="inline align-[-0.15em]" /> Filtrar</button></noscript>
+
+        {{-- Exportação na mesma linha dos filtros, à direita. São links, então ficam dentro do formulário sem enviá-lo. --}}
+        <div class="ml-auto self-end"><x-exportar /></div>
     </form>
 
     @if ($modo === 'ano')
