@@ -248,7 +248,7 @@
             $criarEm = fn ($dia, ?string $horario) => route('eventos.create', ['data' => $horario ? $dia->format('Y-m-d').' '.$horario : $dia->format('Y-m-d')]);
         @endphp
 
-        <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
+        <div class="hidden overflow-x-auto rounded-card bg-superficie shadow-suave md:block">
             <div class="grid min-w-[56rem]" style="grid-template-columns: 3.5rem repeat({{ $dias->count() }}, minmax(0, 1fr));">
                 {{-- Cabeçalho com o dia: abre a visualização do dia --}}
                 <div class="border-b border-borda bg-areia-clara"></div>
@@ -282,6 +282,21 @@
                     @endforeach
                 @endfor
             </div>
+        </div>
+        {{-- Celular: a semana vira uma lista dia a dia, sem rolagem lateral. --}}
+        <div class="space-y-4 md:hidden">
+            @foreach ($dias as $dia)
+                <section class="rounded-card bg-superficie p-3 shadow-suave">
+                    <a href="{{ $link(['modo' => 'dia', 'data' => $dia->format('Y-m-d')]) }}" @class(['mb-2 block text-base font-semibold hover:underline', 'text-acento-forte' => $dia->isToday(), 'text-titulo' => ! $dia->isToday()])>{{ $diasDaSemana[$dia->dayOfWeekIso - 1] }} {{ $dia->format('d/m') }}</a>
+                    <div class="space-y-1">
+                        @forelse ($porDia->get($dia->format('Y-m-d'), collect())->sortBy(fn (array $item): int => $item['inicio']->timestamp) as $item)
+                            @include('agenda.partes.item')
+                        @empty
+                            <p class="text-base text-texto-secundario">Sem compromissos.</p>
+                        @endforelse
+                    </div>
+                </section>
+            @endforeach
         </div>
     @else
         @if ($modo === 'dia')

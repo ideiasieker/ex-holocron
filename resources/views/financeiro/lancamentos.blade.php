@@ -26,7 +26,7 @@
 
     <x-periodo-barra rota="financeiro.lancamentos" :modo="$modo" :periodo="$periodo" />
 
-    <div class="mb-4 grid grid-cols-3 gap-4">
+    <div class="mb-4 grid grid-cols-1 gap-4 md:grid-cols-3">
         <div class="rounded-card bg-superficie p-4 shadow-suave"><p class="text-base text-texto-secundario">Receitas</p><p class="text-xl font-semibold text-titulo">{{ $real($receitas) }}</p></div>
         <div class="rounded-card bg-superficie p-4 shadow-suave"><p class="text-base text-texto-secundario">Despesas</p><p class="text-xl font-semibold text-titulo">{{ $real($despesas) }}</p></div>
         <div class="rounded-card bg-superficie p-4 shadow-suave"><p class="text-base text-texto-secundario">Resultado</p><p class="text-xl font-semibold text-titulo">{{ $real($receitas - $despesas) }}</p></div>

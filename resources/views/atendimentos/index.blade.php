@@ -5,7 +5,7 @@
 
 <x-layouts.app titulo="Atendimento">
     {{-- Exportação centralizada; novo atendimento à direita. --}}
-    <div class="mb-6 grid grid-cols-3 items-center gap-4">
+    <div class="mb-6 grid grid-cols-1 items-center gap-4 md:grid-cols-3">
         <div></div>
         <div class="flex justify-center"><x-exportar /></div>
         <div class="flex justify-end">
