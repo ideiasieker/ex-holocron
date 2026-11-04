@@ -124,6 +124,11 @@ final class CoresAgenda
      */
     public static function corDoTextoDoItem(array $item): ?string
     {
+        // Concluído: título em cinza claro.
+        if (($item['status'] ?? 'aberto') === 'concluido') {
+            return '#9CA3AF';
+        }
+
         return match (self::estadoDoItem($item)) {
             null => '#1D4ED8',
             'atrasado' => '#B91C1C',

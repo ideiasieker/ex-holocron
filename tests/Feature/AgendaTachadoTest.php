@@ -3,11 +3,14 @@
 namespace Tests\Feature;
 
 use App\Support\CoresAgenda;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class AgendaTachadoTest extends TestCase
 {
+    use RefreshDatabase;
+
     private function item(string $status, bool $cancelado = false): array
     {
         return [
@@ -27,7 +30,7 @@ class AgendaTachadoTest extends TestCase
         $this->assertSame('#B91C1C', CoresAgenda::corDoTextoDoItem($atrasado));
         $this->assertSame('#15803D', CoresAgenda::corDoTextoDoItem($hoje));
         $this->assertNull(CoresAgenda::corDoTextoDoItem($futuro));
-        $this->assertSame('#1D4ED8', CoresAgenda::corDoTextoDoItem($concluido));
+        $this->assertSame('#9CA3AF', CoresAgenda::corDoTextoDoItem($concluido));
     }
 
     public function test_item_concluido_ou_encerrado_fica_tachado(): void
