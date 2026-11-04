@@ -6,6 +6,9 @@
         && ($tarefa->responsaveis->contains('id', $usuarioAtual->id) || $usuarioAtual->perfil === \App\Enums\Perfil::Administrador);
     $podeConcluir = $tarefa->situacao === \App\Enums\SituacaoTarefa::Feita && $usuarioAtual->can('conferir-tarefas');
     $conferente = $usuarioAtual->can('conferir-tarefas');
+    // Desmarcar feita: os mesmos envolvidos que o serviço de tarefas aceita (responsável, criador ou conferente).
+    $podeDesmarcarFeita = $tarefa->situacao === \App\Enums\SituacaoTarefa::Feita
+        && ($tarefa->responsaveis->contains('id', $usuarioAtual->id) || $tarefa->criado_por === $usuarioAtual->id || $conferente);
 @endphp
 
 <div class="flex items-center gap-2 self-center text-texto-secundario">
@@ -15,6 +18,15 @@
             @csrf
             <input type="hidden" name="voltar" value="{{ $voltar }}">
             <button type="submit" title="Marcar como feita" aria-label="Marcar como feita" class="rounded-pill p-1 hover:text-acento-forte">
+                <x-icone nome="aprovar" />
+            </button>
+        </form>
+    @elseif ($podeDesmarcarFeita)
+        {{-- Clicar de novo desfaz a marcação: a tarefa volta a pendente. --}}
+        <form method="POST" action="{{ route('tarefas.pendente', $tarefa) }}">
+            @csrf
+            <input type="hidden" name="voltar" value="{{ $voltar }}">
+            <button type="submit" title="Desmarcar como feita" aria-label="Desmarcar como feita" class="rounded-pill p-1 text-acento-forte hover:text-texto-secundario">
                 <x-icone nome="aprovar" />
             </button>
         </form>

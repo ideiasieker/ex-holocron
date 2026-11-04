@@ -22,7 +22,7 @@
                 @change="$el.closest('details').querySelectorAll('input[data-item]').forEach(item => item.checked = $el.checked); $el.form.submit()"
                 class="accent-acento-forte"
             >
-            Marcar todos
+            {{ $todosMarcados ? 'Desmarcar todos' : 'Marcar todos' }}
         </label>
 
         <hr class="my-1 border-borda">

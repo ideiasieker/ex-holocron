@@ -145,7 +145,7 @@ class Tarefa extends Model
     public function classeDeFundo(): string
     {
         return match (true) {
-            $this->estaAtrasada() => 'border-2 border-red-700 bg-superficie',
+            $this->estaAtrasada() => 'border-2 border-transparent bg-superficie',
             $this->situacao === SituacaoTarefa::Pendente && $this->data?->isToday() => 'border-2 border-transparent bg-green-100',
             default => 'border-2 border-transparent hover:bg-areia-clara',
         };
