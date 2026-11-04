@@ -90,9 +90,10 @@
                                 @endif
                             </div>
 
-                            <div class="mt-2 flex flex-wrap items-center gap-2 text-base">
+                            {{-- Pedido do usuário: esta linha (responsável e etiquetas) é 2px menor que o padrão de 16px. --}}
+                            <div class="mt-2 flex flex-wrap items-center gap-2 text-[14px]">
                                 <span class="rounded-pill bg-gray-200 px-3 py-0.5 text-titulo">{{ $tarefa->responsaveis->pluck('name')->implode(', ') ?: 'Sem responsável' }}</span>
-                                <span class="text-base"><x-etiquetas-chips :etiquetas="$tarefa->etiquetas" /></span>
+                                <span><x-etiquetas-chips :etiquetas="$tarefa->etiquetas" /></span>
                             </div>
                         </div>
 
