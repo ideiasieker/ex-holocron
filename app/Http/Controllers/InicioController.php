@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\MostrarEtiquetaEm;
 use App\Enums\SituacaoTarefa;
+use App\Models\Etiqueta;
 use App\Models\Tarefa;
 use App\Models\User;
 use App\Services\Agenda;
@@ -38,6 +40,7 @@ class InicioController extends Controller
             'filtrosTarefas' => $filtros,
             'situacoesFiltro' => self::SITUACOES_FILTRO,
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
+            'etiquetasTarefa' => Etiqueta::ativas(MostrarEtiquetaEm::Tarefa),
             'agenda' => $proximos->take(10),
             'notificacoes' => $usuario->notifications()->limit(8)->get(),
         ]);

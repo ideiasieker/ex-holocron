@@ -287,6 +287,18 @@ class Tarefas
     }
 
     /**
+     * Reagendar troca só a data devida; os responsáveis não mudam. Não vale para concluída (D44).
+     */
+    public function reagendar(Tarefa $tarefa, CarbonInterface $data): Tarefa
+    {
+        return $this->atualizar(
+            $tarefa,
+            ['data' => $data->toDateString()],
+            $tarefa->responsaveis()->pluck('users.id')->map(fn ($id): int => (int) $id)->all(),
+        );
+    }
+
+    /**
      * Lista de tarefas é agrupador livre criado pelo usuário (núcleo D-49).
      */
     public function listaChamada(string $nome, User $autor): ListaTarefa

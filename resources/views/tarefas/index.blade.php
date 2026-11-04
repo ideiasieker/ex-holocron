@@ -177,14 +177,23 @@
                 </thead>
                 <tbody>
                     @forelse ($tarefas as $tarefa)
-                        <tr class="hover:bg-areia-clara">
+                        <tr class="{{ $tarefa->classeDeFundo() }}">
                             <td class="px-4 py-3">
                                 <a href="{{ route('tarefas.show', $tarefa) }}" class="font-semibold text-titulo hover:underline">{{ $tarefa->descricao }}</a>
                             </td>
                             <td class="px-4 py-3">
                                 <span class="rounded-pill bg-areia-clara px-3 py-1 text-base">{{ $tarefa->situacao->rotulo() }}</span>
                             </td>
-                            <td class="px-4 py-3">{{ $tarefa->prioridade?->rotulo() ?? '—' }}</td>
+                            <td class="px-4 py-3">
+                                @if ($tarefa->prioridade)
+                                    <span class="inline-flex items-center gap-2" title="Prioridade {{ $tarefa->prioridade->rotulo() }}">
+                                        <span class="inline-flex size-4 items-center justify-center rounded-full text-[0.625rem] font-bold leading-none {{ $tarefa->prioridade->classesDoIcone() }}" aria-hidden="true">!</span>
+                                        {{ $tarefa->prioridade->rotulo() }}
+                                    </span>
+                                @else
+                                    —
+                                @endif
+                            </td>
                             <td class="px-4 py-3">{{ $tarefa->data?->format('d/m/Y') ?? '—' }}</td>
                             <td class="px-4 py-3">{{ $tarefa->responsaveis->pluck('name')->implode(', ') ?: '—' }}</td>
                             <td class="px-4 py-3">{{ $tarefa->processo?->numeroCnjFormatado() ?? $tarefa->processo?->objeto ?? '—' }}</td>

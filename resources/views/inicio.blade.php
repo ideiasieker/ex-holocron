@@ -49,21 +49,8 @@
                         $responsavelDaTarefa = $tarefa->responsaveis->contains('id', $usuarioAtual->id);
                         $podeMarcarFeita = $tarefa->situacao === \App\Enums\SituacaoTarefa::Pendente && ($responsavelDaTarefa || $usuarioAtual->perfil === \App\Enums\Perfil::Administrador);
                         $podeConcluir = $tarefa->situacao === \App\Enums\SituacaoTarefa::Feita && $usuarioAtual->can('conferir-tarefas');
-                        // Ícone de prioridade: círculo com "!" (roxo, vermelho, laranja e amarelo).
-                        $corPrioridade = match ($tarefa->prioridade) {
-                            \App\Enums\PrioridadeTarefa::Urgente => 'bg-purple-700 text-superficie',
-                            \App\Enums\PrioridadeTarefa::Alta => 'bg-red-700 text-superficie',
-                            \App\Enums\PrioridadeTarefa::Media => 'bg-orange-500 text-superficie',
-                            default => 'bg-yellow-400 text-titulo',
-                        };
-                        // Pendente vencida: fundo vermelho. Pendente para hoje: fundo verde.
-                        $fundoDaTarefa = match (true) {
-                            $tarefa->estaAtrasada() => 'bg-red-100',
-                            $tarefa->situacao === \App\Enums\SituacaoTarefa::Pendente && $tarefa->data?->isToday() => 'bg-green-100',
-                            default => 'hover:bg-areia-clara',
-                        };
                     @endphp
-                    <li class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-card px-3 py-3 {{ $fundoDaTarefa }}">
+                    <li class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-card px-3 py-3 {{ $tarefa->classeDeFundo() }}">
                         {{-- Coluna 1: marcar feita (responsável ou administrador) e confirmar conclusão (advogado principal ou administrador). --}}
                         <div class="flex flex-col items-center gap-2 pt-0.5">
                             @if ($podeMarcarFeita)
@@ -111,7 +98,7 @@
                             {{-- Linha 3 com texto 4px menor que o padrão (pedido do usuário). --}}
                             <div class="mt-2 flex flex-wrap items-center gap-2 text-[0.75rem]">
                                 <span class="inline-flex items-center gap-1.5 text-texto-secundario" title="Prioridade {{ $tarefa->prioridade->rotulo() }}">
-                                    <span class="inline-flex size-4 items-center justify-center rounded-full text-[0.625rem] font-bold leading-none {{ $corPrioridade }}" aria-hidden="true">!</span>
+                                    <span class="inline-flex size-4 items-center justify-center rounded-full text-[0.625rem] font-bold leading-none {{ $tarefa->prioridade->classesDoIcone() }}" aria-hidden="true">!</span>
                                     {{ $tarefa->prioridade->rotulo() }}
                                 </span>
                                 <span class="rounded-pill bg-acento px-3 py-0.5 text-titulo">{{ $tarefa->responsaveis->pluck('name')->implode(', ') ?: 'Sem responsável' }}</span>
@@ -119,14 +106,13 @@
                             </div>
                         </div>
 
-                        {{-- Coluna 3: ícones de ação (as ações serão definidas depois). --}}
-                        <div class="flex items-center gap-1 pt-0.5 text-texto-secundario">
-                            <button type="button" title="Responsáveis" aria-label="Responsáveis" class="rounded-pill p-1 hover:text-acento-forte"><x-icone nome="pessoa" pequeno /></button>
-                            <button type="button" title="Etiquetas" aria-label="Etiquetas" class="rounded-pill p-1 hover:text-acento-forte"><x-icone nome="etiqueta" pequeno /></button>
-                            <button type="button" title="Calendário" aria-label="Calendário" class="rounded-pill p-1 hover:text-acento-forte"><x-icone nome="calendario" pequeno /></button>
-                            <button type="button" title="Editar" aria-label="Editar" class="rounded-pill p-1 hover:text-acento-forte"><x-icone nome="editar" pequeno /></button>
-                            <button type="button" title="Excluir" aria-label="Excluir" class="rounded-pill p-1 text-red-700 hover:bg-red-50"><x-icone nome="cancelar" pequeno /></button>
-                        </div>
+                        {{-- Coluna 3: ícones de ação (responsável, etiquetas, data, editar, excluir e lixeira). --}}
+                        @include('tarefas.partes.acoes', [
+                            'tarefa' => $tarefa,
+                            'usuarios' => $usuarios,
+                            'etiquetasTarefa' => $etiquetasTarefa,
+                            'voltar' => request()->getRequestUri(),
+                        ])
                     </li>
                 @empty
                     <li class="px-3 py-2 text-texto-suave">Nenhuma tarefa com esses filtros.</li>

@@ -236,6 +236,10 @@ Route::middleware('auth')->group(function () {
 
         Route::prefix('/tarefas/{tarefa}')->name('tarefas.')->controller(TarefaAcaoController::class)->group(function () {
             Route::post('/feita', 'feita')->name('feita');
+            Route::post('/responsaveis', 'responsaveis')->name('responsaveis');
+            Route::post('/etiquetas', 'etiquetas')->name('etiquetas');
+            Route::post('/reagendar', 'reagendar')->name('reagendar');
+            Route::post('/excluir-definitivamente', 'excluirDefinitivamente')->name('excluir-definitivamente');
             Route::post('/pendente', 'pendente')->name('pendente');
             Route::post('/concluir', 'concluir')->name('concluir');
             Route::post('/reabrir', 'reabrir')->name('reabrir');

@@ -139,6 +139,18 @@ class Tarefa extends Model
             && $this->data->isBefore(today());
     }
 
+    /**
+     * Fundo da tarefa na lista: vencida (pendente com data passada) em vermelho, para hoje em verde.
+     */
+    public function classeDeFundo(): string
+    {
+        return match (true) {
+            $this->estaAtrasada() => 'bg-red-100',
+            $this->situacao === SituacaoTarefa::Pendente && $this->data?->isToday() => 'bg-green-100',
+            default => 'hover:bg-areia-clara',
+        };
+    }
+
     public function temResponsavel(User $usuario): bool
     {
         return $this->responsaveis()->whereKey($usuario->id)->exists();

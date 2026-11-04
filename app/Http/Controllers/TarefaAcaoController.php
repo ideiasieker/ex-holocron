@@ -2,13 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Etiqueta;
 use App\Models\Tarefa;
 use App\Models\User;
+use App\Services\ExclusoesDefinitivas;
 use App\Services\Tarefas;
+use Carbon\CarbonInterface;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use LogicException;
 
@@ -73,6 +78,80 @@ class TarefaAcaoController extends Controller
             fn () => $this->tarefas->comentar($tarefa, $request->user(), $dados['texto'], isset($dados['resposta_a_id']) ? (int) $dados['resposta_a_id'] : null),
             'Comentário publicado.',
         );
+    }
+
+    /**
+     * Troca os responsáveis pela lista marcada (pelo menos um, núcleo D-42).
+     */
+    public function responsaveis(Request $request, Tarefa $tarefa): RedirectResponse
+    {
+        Gate::authorize('tarefas.editar');
+
+        $dados = $request->validateWithBag('acao', [
+            'responsaveis' => ['required', 'array', 'min:1'],
+            'responsaveis.*' => ['integer', Rule::exists('users', 'id')],
+        ], ['responsaveis.required' => 'Escolha pelo menos um responsável.', 'responsaveis.min' => 'Escolha pelo menos um responsável.']);
+
+        return $this->executar(
+            $request->user(),
+            $tarefa,
+            fn () => $this->tarefas->atualizar($tarefa, [], array_map('intval', $dados['responsaveis'])),
+            'Responsáveis atualizados.',
+        );
+    }
+
+    /**
+     * Etiquetas da tarefa: adiciona ou retira as já cadastradas.
+     */
+    public function etiquetas(Request $request, Tarefa $tarefa): RedirectResponse
+    {
+        Gate::authorize('tarefas.editar');
+
+        return $this->executar(
+            $request->user(),
+            $tarefa,
+            fn () => Etiqueta::sincronizar($tarefa, $request),
+            'Etiquetas atualizadas.',
+        );
+    }
+
+    /**
+     * Reagenda a data devida: hoje, amanhã, próxima segunda ou uma data escolhida.
+     */
+    public function reagendar(Request $request, Tarefa $tarefa): RedirectResponse
+    {
+        Gate::authorize('tarefas.editar');
+
+        $dados = $request->validateWithBag('acao', [
+            'opcao' => ['required', Rule::in(['hoje', 'amanha', 'proxima_segunda', 'data'])],
+            'data' => ['required_if:opcao,data', 'nullable', 'date_format:Y-m-d'],
+        ], ['opcao.required' => 'Escolha uma opção de data.', 'data.required_if' => 'Escolha a data.']);
+
+        $data = match ($dados['opcao']) {
+            'hoje' => today(),
+            'amanha' => today()->addDay(),
+            'proxima_segunda' => today()->next(CarbonInterface::MONDAY),
+            default => Carbon::createFromFormat('Y-m-d', $dados['data'])->startOfDay(),
+        };
+
+        return $this->executar($request->user(), $tarefa, fn () => $this->tarefas->reagendar($tarefa, $data), 'Data da tarefa alterada.');
+    }
+
+    /**
+     * Exclusão definitiva pela lixeira, só administrador, com motivo. Passa pelo mesmo pedido e aprovação
+     * de exclusão definitiva (solicitacoes_exclusao), decididos pelo próprio administrador.
+     */
+    public function excluirDefinitivamente(Request $request, Tarefa $tarefa, ExclusoesDefinitivas $exclusoes): RedirectResponse
+    {
+        Gate::authorize('aprovar-exclusao-definitiva');
+
+        $motivo = $this->motivo($request, 'excluir definitivamente');
+        $usuario = $request->user();
+
+        return $this->executar($usuario, $tarefa, function () use ($tarefa, $motivo, $usuario, $exclusoes): void {
+            $solicitacao = $exclusoes->solicitar($tarefa, $motivo, $usuario);
+            $exclusoes->decidir($solicitacao, true, $usuario, $motivo);
+        }, 'Tarefa excluída definitivamente.');
     }
 
     private function motivo(Request $request, string $acao): string
