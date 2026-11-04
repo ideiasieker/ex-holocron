@@ -26,9 +26,9 @@
         @endforeach
     </div>
 
-    {{-- Três colunas: tarefas, agenda e notificações. --}}
-    <div class="grid gap-6 xl:grid-cols-3">
-        <section class="rounded-card bg-superficie p-6 shadow-suave">
+    {{-- Três colunas: tarefas (metade da largura), andamento processual e agenda e dados. Cores provisórias da modelagem. --}}
+    <div class="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+        <section class="rounded-card bg-orange-200 p-6 shadow-suave">
             <div class="mb-4 flex items-center">
                 <h2 class="flex-1 text-base font-medium uppercase tracking-wide text-texto-secundario">Tarefas abertas</h2>
                 <a href="{{ route('tarefas.index') }}" class="text-base text-acento-forte hover:underline"><x-icone nome="ver" pequeno class="inline align-[-0.15em]" /> Ver todas</a>
@@ -47,7 +47,7 @@
             </ul>
         </section>
 
-        <section class="rounded-card bg-superficie p-6 shadow-suave">
+        <section class="rounded-card bg-green-200 p-6 shadow-suave">
             <div class="mb-4 flex items-center">
                 <h2 class="flex-1 text-base font-medium uppercase tracking-wide text-texto-secundario">Agenda dos próximos 7 dias</h2>
                 <a href="{{ route('agenda.index') }}" class="text-base text-acento-forte hover:underline">Agenda</a>
@@ -67,7 +67,7 @@
             </ul>
         </section>
 
-        <section class="rounded-card bg-superficie p-6 shadow-suave">
+        <section class="rounded-card bg-pink-200 p-6 shadow-suave">
             <div class="mb-4 flex items-center">
                 <h2 class="flex-1 text-base font-medium uppercase tracking-wide text-texto-secundario">Notificações</h2>
                 <a href="{{ route('notificacoes.index') }}" class="text-base text-acento-forte hover:underline">Todas</a>
