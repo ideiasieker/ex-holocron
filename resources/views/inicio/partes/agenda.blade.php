@@ -15,15 +15,16 @@
 
 <section class="rounded-card bg-areia p-6 shadow-suave" aria-label="Agenda">
     {{-- Título do período no lugar do nome do bloco, centralizado na linha. --}}
-    <div class="mb-4 grid grid-cols-[1fr_auto_1fr] items-center">
-        <span></span>
-        <p class="text-center text-base font-semibold text-titulo first-letter:uppercase">{{ $periodo['titulo'] }}</p>
-        <a href="{{ route('agenda.index') }}" class="justify-self-end text-base text-acento-forte hover:underline">Ver agenda</a>
+    <div class="mb-4 flex items-center justify-between gap-3">
+        <p class="text-left text-base font-semibold text-titulo first-letter:uppercase">{{ $periodo['titulo'] }}</p>
+        <a href="{{ route('agenda.index') }}" class="shrink-0 text-base text-acento-forte hover:underline">Ver agenda</a>
     </div>
 
     <div class="mb-4 flex flex-wrap items-center justify-center gap-2 text-base">
         <nav class="flex gap-2" aria-label="Período da agenda">
+            {{-- "Próximos 7 dias" é o padrão da agenda, não um filtro: não aparece entre as opções. --}}
             @foreach (\App\Http\Controllers\InicioController::MODOS_AGENDA as $chave => $rotulo)
+                @continue($chave === 'proximos')
                 <a href="{{ $linkAgenda(['agenda_modo' => $chave]) }}" @class(['rounded-pill px-3 py-1', 'bg-acento-suave font-medium text-acento-forte' => $agenda['modo'] === $chave, 'bg-superficie hover:bg-acento-suave' => $agenda['modo'] !== $chave])>{{ $rotulo }}</a>
             @endforeach
         </nav>
