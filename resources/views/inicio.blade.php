@@ -44,8 +44,8 @@
                     <li class="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-card px-3 py-3 {{ $tarefa->classeDeFundo() }}">
                         {{-- Coluna 1: dia da semana, data por extenso e prioridade (ícone e texto, 4px menor). --}}
                         <div class="flex w-36 shrink-0 flex-col items-start gap-1 text-left">
-                            <span class="text-[1.25rem] font-medium {{ $tarefa->classeDoTitulo() }}">{{ ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'][$tarefa->data?->dayOfWeek ?? 0] }}</span>
-                            <span class="text-[1.25rem] font-medium {{ $tarefa->classeDoTitulo() }}">{{ $tarefa->data?->format('d/m/Y') }}</span>
+                            <span class="text-[1.125rem] font-medium {{ $tarefa->classeDoTitulo() }}">{{ ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'][$tarefa->data?->dayOfWeek ?? 0] }}</span>
+                            <span class="text-[1.125rem] font-medium {{ $tarefa->classeDoTitulo() }}">{{ $tarefa->data?->format('d/m/Y') }}</span>
                             <span class="inline-flex items-center gap-1.5 text-[0.75rem] text-texto-secundario" title="Prioridade {{ $tarefa->prioridade->rotulo() }}">
                                 <span class="inline-flex size-4 items-center justify-center rounded-full text-[0.625rem] font-bold leading-none {{ $tarefa->prioridade->classesDoIcone() }}" aria-hidden="true">!</span>
                                 Prioridade {{ $tarefa->prioridade->rotulo() }}
@@ -55,7 +55,7 @@
                         {{-- Coluna 2: título; pasta e processo; responsável e etiquetas. --}}
                         <div class="min-w-0">
                             <div class="flex items-baseline gap-3">
-                                <a href="{{ route('tarefas.show', $tarefa) }}" class="min-w-0 flex-1 truncate text-lg font-medium {{ $tarefa->classeDoTitulo() }} hover:underline">{{ $tarefa->descricao }}</a>
+                                <a href="{{ route('tarefas.show', $tarefa) }}" class="min-w-0 flex-1 truncate text-[1.125rem] font-medium {{ $tarefa->classeDoTitulo() }} hover:underline">{{ $tarefa->descricao }}</a>
                             </div>
 
                             <div class="mt-1 flex flex-wrap items-center gap-x-3 text-base">
