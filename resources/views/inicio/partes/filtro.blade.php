@@ -12,7 +12,7 @@
 
 <details class="relative">
     <summary class="cursor-pointer list-none rounded-pill bg-areia-clara px-4 py-2 whitespace-nowrap text-titulo">
-        {{ $rotulo }}: {{ $resumo }}
+        {{ $rotulo }}
     </summary>
     <div class="absolute left-0 z-10 mt-2 min-w-max space-y-1 whitespace-nowrap rounded-card bg-superficie p-3 shadow-suave ring-1 ring-borda">
         <label class="flex items-center gap-3 rounded-pill px-3 py-2 font-medium text-titulo hover:bg-areia-clara">

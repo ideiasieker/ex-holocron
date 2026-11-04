@@ -28,7 +28,7 @@
                 ])
                 <details class="relative">
                     <summary class="cursor-pointer list-none rounded-pill bg-areia-clara px-4 py-2 whitespace-nowrap text-titulo">
-                        Data: {{ $periodosFiltro[$filtrosTarefas['periodo']['modo']] }}
+                        Data
                     </summary>
                     <div class="absolute left-0 z-10 mt-2 min-w-max space-y-1 whitespace-nowrap rounded-card bg-superficie p-3 shadow-suave ring-1 ring-borda">
                         @foreach ($periodosFiltro as $valor => $texto)

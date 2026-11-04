@@ -61,8 +61,8 @@ class InicioFiltroDataTest extends TestCase
 
         $this->actingAs($usuario)->get(route('inicio'))
             ->assertOk()
-            ->assertSee('Status:')
-            ->assertSee('Data: Todas as datas')
+            ->assertSee('Status')
+            ->assertSee('Data')
             ->assertSee('Definir período')
             ->assertSee('Esta semana');
     }
