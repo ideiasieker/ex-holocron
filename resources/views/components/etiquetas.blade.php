@@ -5,6 +5,11 @@
 {{-- compacto: sem título e com chips e botão menores (lista de processos). --}}
 {{-- apenasIcone: sem título e sem texto no botão, só o ícone (leitura da publicação, pedido de 04/11/2026). --}}
 @props(['selecionadas' => [], 'em' => null, 'formId' => null, 'salvarAoAlterar' => false, 'compacto' => false, 'apenasIcone' => false])
+@php
+    // Um único padrão no sistema: só o ícone da etiqueta, sem título nem chips na tela.
+    $apenasIcone = true;
+    $compacto = false;
+@endphp
 
 @php
     $marcadas = array_map('intval', (array) old('etiquetas', $selecionadas));
@@ -60,7 +65,7 @@
                     <template x-for="opcao in opcoes" :key="opcao.id">
                         <li x-show="opcao.nome.toLowerCase().includes(busca.trim().toLowerCase())">
                             <button type="button" @click="alternar(opcao)" class="flex w-full items-center gap-3 rounded-pill px-3 py-2 text-left text-base hover:bg-areia-clara" :aria-pressed="marcada(opcao.id)">
-                                <span class="size-3 shrink-0 rounded-full" :style="`background-color: ${opcao.cor}`" aria-hidden="true"></span>
+                                <span class="size-3 shrink-0 rounded-sm" :style="`background-color: ${opcao.cor}`" aria-hidden="true"></span>
                                 <span class="flex-1" :class="marcada(opcao.id) && 'font-medium text-titulo'" x-text="opcao.nome"></span>
                                 <span x-show="marcada(opcao.id)" class="text-acento-forte" aria-hidden="true">✓</span>
                             </button>

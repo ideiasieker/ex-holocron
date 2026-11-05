@@ -19,6 +19,27 @@ import iniciarTabelasCartoes from './tabelas-cartoes';
 
 window.Alpine = Alpine;
 
+// Troca só o conteúdo principal da página (sem recarregar o menu nem a topbar). Se falhar, recarrega normalmente.
+window.navegarSemRecarregar = async (endereco) => {
+    try {
+        const resposta = await fetch(endereco, { credentials: 'same-origin' });
+        const novaPagina = new DOMParser().parseFromString(await resposta.text(), 'text/html');
+        const atual = document.querySelector('main');
+        const nova = novaPagina.querySelector('main');
+
+        if (! resposta.ok || ! atual || ! nova) {
+            window.location.href = endereco;
+
+            return;
+        }
+
+        atual.replaceWith(nova);
+        history.pushState({}, '', endereco);
+    } catch (erro) {
+        window.location.href = endereco;
+    }
+};
+
 Alpine.plugin(mascara);
 Alpine.data('menuLateral', menuLateral);
 Alpine.data('buscaGlobal', buscaGlobal);

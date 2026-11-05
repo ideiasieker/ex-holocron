@@ -34,11 +34,20 @@ export default (opcoes, iniciais, salvarAoAlterar = false) => ({
         this.salvar();
     },
 
+    // Envia a mudança em segundo plano: a página não recarrega; a lista já mostra o novo estado.
     salvar() {
         if (! salvarAoAlterar) {
             return;
         }
 
-        this.$nextTick(() => this.$el.closest('form')?.submit());
+        this.$nextTick(() => {
+            const formulario = this.$el.closest('form');
+
+            if (! formulario) {
+                return;
+            }
+
+            fetch(formulario.action, { method: 'POST', body: new FormData(formulario), credentials: 'same-origin' });
+        });
     },
 });

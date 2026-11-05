@@ -19,7 +19,11 @@
                 },
                 aplicar() {
                     sessionStorage.setItem('filtroEtiquetasAberto', '1');
-                    this.$el.closest('form').submit();
+
+                    // Aplica o filtro sem recarregar a página: a lista é trocada e a etiqueta fica como estava.
+                    const formulario = this.$el.closest('form');
+                    const parametros = new URLSearchParams(new FormData(formulario));
+                    window.navegarSemRecarregar(formulario.action + '?' + parametros.toString());
                 },
             }"
             x-init="sessionStorage.removeItem('filtroEtiquetasAberto')"
@@ -49,8 +53,9 @@
                 @foreach ($etiquetas as $etiqueta)
                     <div class="flex items-center gap-2 rounded-pill px-3 py-1 hover:bg-areia-clara"
                         x-show="busca.trim() === '' || @js(mb_strtolower($etiqueta->nome)).includes(busca.trim().toLowerCase())">
-                        <button type="button" @click="alternar({{ $etiqueta->id }})" :aria-pressed="selecionadas.includes({{ $etiqueta->id }})" class="flex flex-1 items-center text-left">
-                            <span class="rounded-pill px-2 py-0.5 font-bold" style="background-color: {{ $etiqueta->cor ?: \App\Models\Etiqueta::COR_PADRAO }}; color: {{ $etiqueta->corDoTexto() }}">{{ $etiqueta->nome }}</span>
+                        <button type="button" @click="alternar({{ $etiqueta->id }})" :aria-pressed="selecionadas.includes({{ $etiqueta->id }})" class="flex flex-1 items-center gap-2 text-left text-base">
+                            <span class="size-3 shrink-0 rounded-sm" style="background-color: {{ $etiqueta->cor ?: \App\Models\Etiqueta::COR_PADRAO }}" aria-hidden="true"></span>
+                            <span>{{ $etiqueta->nome }}</span>
                         </button>
                         <button type="button" x-show="selecionadas.includes({{ $etiqueta->id }})" @click="alternar({{ $etiqueta->id }})" aria-label="Remover o filtro {{ $etiqueta->nome }}" title="Remover do filtro" class="shrink-0 rounded-pill p-1 text-texto-secundario hover:bg-areia">
                             <x-icone nome="cancelar" pequeno />
