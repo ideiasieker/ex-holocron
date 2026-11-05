@@ -87,6 +87,35 @@ class AtendimentoTelasTest extends TestCase
         $this->assertSame('Cliente trouxe os documentos na próxima semana.', $atendimento->registros->first()->texto);
     }
 
+    public function test_proposta_e_tarefa_preenchidas_no_cadastro_entram_com_o_atendimento(): void
+    {
+        $this->actingAs($this->advogado)->post(route('atendimentos.store'), $this->dadosValidos([
+            'proposta_tipo_honorario' => 'consulta',
+            'proposta_valor' => '1.500,00',
+            'proposta_forma_pagamento' => 'Pix',
+            'proposta_condicoes' => 'Pagamento à vista.',
+            'tarefa_descricao' => 'Enviar proposta ao cliente',
+            'tarefa_data' => today()->addDays(3)->toDateString(),
+            'tarefa_responsaveis' => [$this->advogado->id],
+            'tarefa_detalhes' => 'Ligar antes.',
+        ]))->assertRedirect();
+
+        $atendimento = Atendimento::query()->latest('id')->firstOrFail();
+        $this->assertCount(1, $atendimento->propostas);
+        $this->assertSame('1500.00', (string) $atendimento->propostas->first()->valor);
+        $this->assertSame(1, Tarefa::query()->where('descricao', 'Enviar proposta ao cliente')->count());
+    }
+
+    public function test_tarefa_sem_responsavel_no_cadastro_nao_salva_e_mostra_erro(): void
+    {
+        $this->actingAs($this->advogado)->post(route('atendimentos.store'), $this->dadosValidos([
+            'tarefa_descricao' => 'Sem responsável',
+            'tarefa_data' => today()->addDay()->toDateString(),
+        ]))->assertSessionHasErrors(['tarefa_responsaveis']);
+
+        $this->assertSame(0, Atendimento::query()->count());
+    }
+
     public function test_registra_atendimento_com_varios_contatos_e_sugere_tarefa(): void
     {
         $resposta = $this->actingAs($this->advogado)->post(route('atendimentos.store'), $this->dadosValidos());

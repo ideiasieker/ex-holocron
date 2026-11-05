@@ -196,8 +196,59 @@
                 <textarea name="registro" rows="3" maxlength="10000" placeholder="Anotações do atendimento" class="block w-full rounded-card bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">{{ old('registro') }}</textarea>
             </section>
 
+            {{-- Proposta: mesmos campos da ficha. Só é gravada se o valor for preenchido. --}}
             <section class="rounded-card bg-superficie p-4 shadow-suave">
-                <p class="text-base text-texto-secundario">Proposta e tarefa ficam na ficha, depois de salvar.</p>
+                <h2 class="mb-3 font-semibold text-titulo">Proposta</h2>
+                <div class="grid gap-3 md:grid-cols-2">
+                    <label class="block text-base">
+                        <span class="mb-1 block font-medium">Tipo de honorário</span>
+                        <select name="proposta_tipo_honorario" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
+                            <option value="">Escolha</option>
+                            @foreach (\App\Enums\TipoHonorario::cases() as $tipoHonorario)
+                                <option value="{{ $tipoHonorario->value }}" @selected(old('proposta_tipo_honorario') === $tipoHonorario->value)>{{ $tipoHonorario->rotulo() }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <label class="block text-base">
+                        <span class="mb-1 block font-medium">Valor (R$)</span>
+                        <input name="proposta_valor" value="{{ old('proposta_valor') }}" placeholder="1.500,00" maxlength="20" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
+                    </label>
+                    <label class="block text-base">
+                        <span class="mb-1 block font-medium">Forma de pagamento</span>
+                        <input name="proposta_forma_pagamento" value="{{ old('proposta_forma_pagamento') }}" maxlength="255" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
+                    </label>
+                    <label class="block text-base md:col-span-2">
+                        <span class="mb-1 block font-medium">Condições</span>
+                        <textarea name="proposta_condicoes" rows="2" maxlength="5000" class="block w-full rounded-card bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">{{ old('proposta_condicoes') }}</textarea>
+                    </label>
+                </div>
+            </section>
+
+            {{-- Tarefa: só é criada se a descrição for preenchida. --}}
+            <section class="rounded-card bg-superficie p-4 shadow-suave">
+                <h2 class="mb-3 font-semibold text-titulo">Tarefa</h2>
+                <div class="grid gap-3 md:grid-cols-2">
+                    <label class="block text-base md:col-span-2">
+                        <span class="mb-1 block font-medium">Descrição</span>
+                        <input name="tarefa_descricao" value="{{ old('tarefa_descricao') }}" maxlength="255" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
+                    </label>
+                    <label class="block text-base">
+                        <span class="mb-1 block font-medium">Data</span>
+                        <input type="date" name="tarefa_data" value="{{ old('tarefa_data') }}" min="{{ today()->toDateString() }}" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
+                    </label>
+                    <div class="block text-base">
+                        <span class="mb-1 block font-medium">Responsáveis</span>
+                        <div class="flex max-h-40 flex-wrap gap-x-4 gap-y-1 overflow-y-auto">
+                            @foreach ($usuarios as $usuario)
+                                <label class="flex items-center gap-1"><input type="checkbox" name="tarefa_responsaveis[]" value="{{ $usuario->id }}" @checked(in_array((string) $usuario->id, array_map('strval', (array) old('tarefa_responsaveis', [])), true)) class="accent-acento-forte"> {{ $usuario->name }}</label>
+                            @endforeach
+                        </div>
+                    </div>
+                    <label class="block text-base md:col-span-2">
+                        <span class="mb-1 block font-medium">Detalhes</span>
+                        <textarea name="tarefa_detalhes" rows="2" maxlength="5000" class="block w-full rounded-card bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">{{ old('tarefa_detalhes') }}</textarea>
+                    </label>
+                </div>
             </section>
         @endif
         <div class="flex flex-wrap items-center gap-3">

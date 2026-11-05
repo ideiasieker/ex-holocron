@@ -17,7 +17,9 @@ use App\Models\Evento;
 use App\Models\User;
 use App\Services\Atendimentos;
 use App\Services\MeetAtendimento;
+use App\Services\Tarefas;
 use App\Support\DiasUteis;
+use App\Support\Dinheiro;
 use App\Support\Exportacao;
 use App\Support\OrdenarLista;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,6 +27,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -178,7 +181,7 @@ class AtendimentoController extends Controller
         ]);
     }
 
-    public function store(AtendimentoRequest $request, MeetAtendimento $meet): RedirectResponse
+    public function store(AtendimentoRequest $request, MeetAtendimento $meet, Tarefas $tarefas): RedirectResponse
     {
         $atendimento = $this->atendimentos->criar(
             $request->dadosDoAtendimento(),
@@ -197,6 +200,27 @@ class AtendimentoController extends Controller
 
         if (filled(trim((string) $request->input('registro')))) {
             $atendimento->registros()->create(['texto' => trim((string) $request->input('registro')), 'autor_id' => $request->user()->id]);
+        }
+
+        // Proposta e tarefa preenchidas no cadastro: mesma regra da ficha (validada em AtendimentoRequest).
+        if (filled($request->input('proposta_valor'))) {
+            $this->atendimentos->novaProposta($atendimento, [
+                'tipo_honorario' => $request->input('proposta_tipo_honorario'),
+                'valor' => Dinheiro::paraDecimal((string) $request->input('proposta_valor')),
+                'forma_pagamento' => $request->input('proposta_forma_pagamento'),
+                'condicoes' => $request->input('proposta_condicoes'),
+            ], $request->user());
+        }
+
+        if (filled($request->input('tarefa_descricao'))) {
+            $tarefas->criarTarefaDoAtendimento(
+                $atendimento,
+                (string) $request->input('tarefa_descricao'),
+                Carbon::parse((string) $request->input('tarefa_data')),
+                array_values(array_unique(array_map('intval', (array) $request->input('tarefa_responsaveis', [])))),
+                $request->user(),
+                $request->input('tarefa_detalhes'),
+            );
         }
 
         // Tarefa é sugerida ao salvar, não obrigatória (D-81).
