@@ -5,7 +5,7 @@
         <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->first() }}</p>
     @endif
 
-    <form method="POST" action="{{ route('financeiro.lancamentos.store') }}" class="max-w-3xl space-y-4 rounded-card bg-superficie p-6 shadow-suave" x-data="{ tipo: @js(old('tipo', 'receita')) }">
+    <form method="POST" action="{{ route('financeiro.lancamentos.store') }}" class="max-w-3xl space-y-4 rounded-card bg-superficie p-6 shadow-suave" x-data="{ tipo: @js(old('tipo', 'receita')), n: {{ (int) old('parcelas', 1) }} }">
         @csrf
         <div class="flex flex-wrap gap-4 text-base">
             @foreach (\App\Enums\TipoLancamento::cases() as $tipo)
@@ -17,7 +17,19 @@
         <div class="grid gap-4 md:grid-cols-2">
             <div class="md:col-span-2"><label for="descricao" class="mb-1 block text-base font-medium">Descrição</label><input id="descricao" name="descricao" value="{{ old('descricao') }}" required maxlength="255" class="{{ $campo }}"></div>
             <div><label for="valor" class="mb-1 block text-base font-medium">Valor total (R$)</label><input id="valor" name="valor" value="{{ old('valor') }}" required inputmode="decimal" placeholder="2.500,00" class="{{ $campo }}"></div>
-            <div><label for="parcelas" class="mb-1 block text-base font-medium">Parcelas</label><input id="parcelas" name="parcelas" type="number" min="1" max="24" value="{{ old('parcelas', 1) }}" class="{{ $campo }}"></div>
+            <div><label for="parcelas" class="mb-1 block text-base font-medium">Parcelas</label><input id="parcelas" name="parcelas" type="number" min="1" max="24" value="{{ old('parcelas', 1) }}" x-model.number="n" class="{{ $campo }}"></div>
+            <div class="md:col-span-2" x-show="n > 1" x-cloak>
+                <p class="mb-2 text-base text-texto-secundario">Confira as parcelas. Deixe em branco para dividir igualmente e usar datas mensais a partir do vencimento.</p>
+                <div class="space-y-2">
+                    @for ($parcela = 1; $parcela <= 24; $parcela++)
+                        <div class="grid grid-cols-3 gap-3" x-show="n >= {{ $parcela }}">
+                            <span class="self-center text-base">{{ $parcela }}ª parcela</span>
+                            <input name="parcelas_data[]" type="date" value="{{ old('parcelas_data.'.($parcela - 1)) }}" class="{{ $campo }}" aria-label="Data da {{ $parcela }}ª parcela">
+                            <input name="parcelas_valor[]" value="{{ old('parcelas_valor.'.($parcela - 1)) }}" placeholder="Valor" inputmode="decimal" class="{{ $campo }}" aria-label="Valor da {{ $parcela }}ª parcela">
+                        </div>
+                    @endfor
+                </div>
+            </div>
             <div><label for="data_competencia" class="mb-1 block text-base font-medium">Competência</label><input id="data_competencia" name="data_competencia" type="date" value="{{ old('data_competencia', today()->format('Y-m-d')) }}" required class="{{ $campo }}"></div>
             <div><label for="data_vencimento" class="mb-1 block text-base font-medium">Vencimento (1ª parcela)</label><input id="data_vencimento" name="data_vencimento" type="date" value="{{ old('data_vencimento') }}" class="{{ $campo }}"></div>
             <div><label for="estagiario_id" class="mb-1 block text-base font-medium">Estagiário (só em salários)</label><select id="estagiario_id" name="estagiario_id" class="{{ $campo }}"><option value="">—</option>@foreach ($estagiarios ?? [] as $pessoa)<option value="{{ $pessoa->id }}" @selected(old('estagiario_id') == $pessoa->id)>{{ $pessoa->name }}</option>@endforeach</select></div>

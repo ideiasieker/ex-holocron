@@ -90,7 +90,7 @@ class Financeiro
      * @param  list<float|int|string>  $valores
      * @return Collection<int, Lancamento>
      */
-    public function lancarParcelas(array $dados, array $valores, CarbonInterface $primeiroVencimento, User $autor): Collection
+    public function lancarParcelas(array $dados, array $valores, CarbonInterface $primeiroVencimento, User $autor, ?array $datas = null): Collection
     {
         $grupo = (string) str()->uuid();
         $total = count($valores);
@@ -99,7 +99,7 @@ class Financeiro
             fn (float|int|string $valor, int $indice): Lancamento => $this->lancar([
                 ...$dados,
                 'valor' => $valor,
-                'data_vencimento' => $primeiroVencimento->copy()->addMonthsNoOverflow($indice)->toDateString(),
+                'data_vencimento' => $datas[$indice] ?? $primeiroVencimento->copy()->addMonthsNoOverflow($indice)->toDateString(),
                 'grupo_parcelamento' => $grupo,
                 'parcela' => $indice + 1,
                 'total_parcelas' => $total,

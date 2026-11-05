@@ -200,7 +200,29 @@ class FinanceiroController extends Controller
             $valores = array_fill(0, $parcelas, $parte / 100);
             $valores[$parcelas - 1] = ($centavos - $parte * ($parcelas - 1)) / 100;
 
-            $lancamento = $this->financeiro->lancarParcelas($dados, $valores, Carbon::parse($dados['data_vencimento'] ?? $dados['data_competencia']), $request->user())->first();
+            // Datas e valores informados em cada parcela (opcionais): sem eles, divisão igual e datas mensais.
+            $datasInformadas = array_slice((array) $request->input('parcelas_data', []), 0, $parcelas);
+            $valoresInformados = array_slice((array) $request->input('parcelas_valor', []), 0, $parcelas);
+            $datas = null;
+
+            if (collect($datasInformadas)->filter()->isNotEmpty()) {
+                $datas = collect(range(0, $parcelas - 1))->map(fn (int $i): string => $datasInformadas[$i] ?? '')->all();
+
+                if (in_array('', $datas, true)) {
+                    throw ValidationException::withMessages(['parcelas_data' => 'Informe a data de todas as parcelas.']);
+                }
+            }
+
+            if (collect($valoresInformados)->filter(fn ($v): bool => filled($v))->isNotEmpty()) {
+                $valores = collect(range(0, $parcelas - 1))->map(fn (int $i): float => (float) (Dinheiro::paraDecimal($valoresInformados[$i] ?? '') ?? 0))->all();
+
+                if (abs(array_sum($valores) - (float) $valor) > 0.005) {
+                    throw ValidationException::withMessages(['parcelas_valor' => 'A soma das parcelas precisa ser igual ao valor total ('.number_format((float) $valor, 2, ',', '.').').']);
+                }
+            }
+
+            $primeiro = Carbon::parse($datas[0] ?? ($dados['data_vencimento'] ?? $dados['data_competencia']));
+            $lancamento = $this->financeiro->lancarParcelas($dados, $valores, $primeiro, $request->user(), $datas)->first();
         } else {
             $lancamento = $this->financeiro->lancar([...$dados, 'valor' => $valor], $request->user());
         }
