@@ -110,7 +110,7 @@
                 @csrf
                 @method('PUT')
                 <input type="hidden" name="tema" value="{{ $temaDosItens }}">
-                @php($itensPorPagina = collect($itensPersonalizaveis)->groupBy('pagina'))
+                @php($itensPorPagina = collect($itensPersonalizaveis)->groupBy('pagina', preserveKeys: true))
                 <div role="tablist" class="flex flex-wrap gap-2">
                     @foreach ($itensPorPagina as $pagina => $itens)
                         <button type="button" role="tab" x-on:click="aba = @js($pagina)" x-bind:aria-selected="aba === @js($pagina)"

@@ -50,13 +50,26 @@ class ItensPersonalizaveisTest extends TestCase
         $this->actingAs($admin)->put(route('configuracoes.aparencia.itens'), [
             'tema' => 'verde-agua',
             'itens' => ['processos.botao_novo' => '#112233'],
-        ])->assertRedirect(route('configuracoes.aparencia'));
+        ])->assertRedirect(route('configuracoes.aparencia', ['tema' => 'verde-agua']));
 
         $css = ItensPersonalizaveis::css('verde-agua');
         $this->assertStringContainsString("html[data-tema='verde-agua'] [data-personalizavel='processos.botao_novo']", $css);
         $this->assertStringContainsString('#112233', $css);
         $this->assertSame('', ItensPersonalizaveis::css('dashboard'));
         $this->assertSame('', ItensPersonalizaveis::css(null));
+    }
+
+    public function test_depois_de_salvar_a_tela_volta_ao_mesmo_tema_com_a_cor_marcada(): void
+    {
+        $admin = User::factory()->administrador()->semDoisFatores()->create();
+
+        $this->actingAs($admin)->put(route('configuracoes.aparencia.itens'), [
+            'tema' => 'verde-agua',
+            'itens' => ['processos.botao_novo' => '#112233'],
+        ])->assertRedirect(route('configuracoes.aparencia', ['tema' => 'verde-agua']));
+
+        $html = $this->actingAs($admin)->get(route('configuracoes.aparencia', ['tema' => 'verde-agua']))->getContent();
+        $this->assertMatchesRegularExpression('/id="item-processos\.botao_novo"[^>]*value="#112233"/', $html);
     }
 
     public function test_formato_antigo_da_cor_dos_itens_vale_para_o_dashboard(): void

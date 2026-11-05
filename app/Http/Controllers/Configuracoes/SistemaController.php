@@ -301,7 +301,7 @@ class SistemaController extends Controller
 
         ItensPersonalizaveis::salvar($dados['tema'], $dados['itens'] ?? []);
 
-        return redirect()->route('configuracoes.aparencia')->with('status', 'Cores dos itens salvas no tema Dashboard, para todos os usuários.');
+        return redirect()->route('configuracoes.aparencia', ['tema' => $dados['tema']])->with('status', 'Cores dos itens salvas no tema '.TemaVisual::TEMAS[$dados['tema']]['rotulo'].'.');
     }
 
     /**
@@ -311,10 +311,10 @@ class SistemaController extends Controller
     {
         abort_unless($request->user()?->eAdministrador(), 403, 'Só o administrador define as cores dos itens.');
         abort_unless(array_key_exists($chave, ItensPersonalizaveis::ITENS), 404);
+        $temaDosItens = (string) $request->input('tema', 'dashboard');
+        ItensPersonalizaveis::restaurar($temaDosItens, $chave);
 
-        ItensPersonalizaveis::restaurar((string) $request->input('tema', 'dashboard'), $chave);
-
-        return redirect()->route('configuracoes.aparencia')->with('status', 'Item restaurado para o padrão do sistema.');
+        return redirect()->route('configuracoes.aparencia', ['tema' => $temaDosItens])->with('status', 'Item restaurado para o padrão do sistema.');
     }
 
     /**
