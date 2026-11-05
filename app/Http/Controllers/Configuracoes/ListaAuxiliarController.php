@@ -31,8 +31,22 @@ class ListaAuxiliarController extends Controller
             'lista' => $lista,
             'definicao' => $definicao,
             'itens' => $definicao['model']::query()->orderBy('nome')->get(),
+            // Excluídos: aparecem para restaurar (só o administrador restaura, regra do model).
+            'excluidos' => $definicao['model']::onlyTrashed()->orderBy('nome')->get(),
             'polos' => Polo::cases(),
         ]);
+    }
+
+    public function restaurar(string $lista, int $id): RedirectResponse
+    {
+        $definicao = $this->definicao($lista);
+        $item = $definicao['model']::onlyTrashed()->findOrFail($id);
+
+        // Não restaura se já existe outro com o mesmo nome (ativo ou excluído).
+        $this->garantirNomeUnico($definicao['model'], $item->nome, $item->getKey());
+        $item->restore();
+
+        return $this->voltar($lista, ucfirst($definicao['singular'])." \"{$item->nome}\" restaurada.");
     }
 
     public function store(Request $request, string $lista): RedirectResponse

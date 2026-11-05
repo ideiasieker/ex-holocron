@@ -136,4 +136,25 @@
             <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhum item cadastrado.</p>
         @endforelse
     </section>
+
+    {{-- Excluídos: continuam guardados e podem ser restaurados (com o mesmo id e os mesmos dados). --}}
+    @if ($excluidos->isNotEmpty())
+        <section class="mt-8 space-y-2">
+            <h2 class="text-base font-semibold text-titulo">Excluídos</h2>
+            @foreach ($excluidos as $excluido)
+                <article class="flex flex-wrap items-center justify-between gap-3 rounded-card bg-areia-clara p-4">
+                    <div>
+                        <p class="text-base font-medium text-texto-secundario">{{ $excluido->nome }}</p>
+                        <p class="text-base text-texto-suave">Excluído{{ $excluido->excluido_em ? ' em '.$excluido->excluido_em->format('d/m/Y H:i') : '' }}{{ $excluido->motivo_exclusao ? ': '.$excluido->motivo_exclusao : '' }}</p>
+                    </div>
+                    @can('restaurar-registros')
+                        <form method="POST" action="{{ route('configuracoes.listas.restaurar', [$lista, $excluido->id]) }}">
+                            @csrf
+                            <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento-forte hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Restaurar</button>
+                        </form>
+                    @endcan
+                </article>
+            @endforeach
+        </section>
+    @endif
 </x-layouts.app>

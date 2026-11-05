@@ -496,5 +496,6 @@ Route::middleware('auth')->group(function () {
             Route::post('/{lista}', 'store')->name('store');
             Route::put('/{lista}/{id}', 'update')->whereNumber('id')->name('update');
             Route::delete('/{lista}/{id}', 'destroy')->whereNumber('id')->name('destroy');
+            Route::post('/{lista}/{id}/restaurar', 'restaurar')->whereNumber('id')->name('restaurar');
         });
 });
