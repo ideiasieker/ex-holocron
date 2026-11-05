@@ -305,7 +305,7 @@ class ProcessoController extends Controller
                 'descricao' => 'Movimentação',
                 'conteudo' => (string) $andamento->descricao,
                 'fonte' => $andamento->fonte === FontePublicacao::Manual ? 'Manual' : $andamento->fonte->rotulo(),
-                'usuario' => $andamento->fonte === FontePublicacao::Manual ? '—' : $andamento->fonte->rotulo(),
+                'usuario' => $andamento->criador?->name ?? ($andamento->fonte === FontePublicacao::Manual ? '—' : $andamento->fonte->rotulo()),
                 'link' => null,
             ]))
             ->concat($processo->publicacoes()->get()->map(fn (Publicacao $publicacao): array => [

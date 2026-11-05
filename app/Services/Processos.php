@@ -175,6 +175,7 @@ class Processos
             'data' => $data,
             'descricao' => trim($descricao),
             'fonte' => $fonte,
+            'criado_por' => $fonte === FontePublicacao::Manual ? auth()->id() : null,
         ]);
 
         try {

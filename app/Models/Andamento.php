@@ -24,7 +24,13 @@ class Andamento extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['processo_id', 'data', 'descricao', 'fonte', 'codigo_movimento', 'id_externo', 'dados_estruturados'];
+    protected $fillable = ['processo_id', 'data', 'descricao', 'fonte', 'codigo_movimento', 'id_externo', 'dados_estruturados', 'criado_por'];
+
+    /** Quem registrou o andamento manual. */
+    public function criador(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'criado_por');
+    }
 
     /**
      * @return array<string, mixed>
