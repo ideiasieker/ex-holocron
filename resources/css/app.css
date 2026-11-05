@@ -124,3 +124,15 @@
 [data-tema='dashboard'] .shadow-suave {
     box-shadow: none;
 }
+
+/* Tema Dashboard: fundos em branco. Cores de fundo que não passam pelas variáveis do tema
+   (oliva claro, cinzas fixos e tons de avisos) viram branco. Botões e textos seguem as cores do tema. */
+[data-tema='dashboard'] .bg-acento-suave,
+[data-tema='dashboard'] .bg-gray-100,
+[data-tema='dashboard'] .bg-gray-200,
+[data-tema='dashboard'] .bg-gray-300,
+[data-tema='dashboard'] .bg-green-100,
+[data-tema='dashboard'] .bg-red-50,
+[data-tema='dashboard'] .bg-red-100 {
+    background-color: #FFFFFF !important;
+}
