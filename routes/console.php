@@ -100,3 +100,10 @@ Schedule::command('datajud:consultar-processos')
     ->timezone('America/Sao_Paulo')
     ->withoutOverlapping()
     ->onOneServer();
+
+// Garantia mensal de honorário: no dia 1º, às 6h, fecha o mês anterior (diferença abaixo do piso).
+Schedule::command('financeiro:fechar-garantia')
+    ->monthlyOn(1, '06:00')
+    ->timezone('America/Sao_Paulo')
+    ->withoutOverlapping()
+    ->onOneServer();

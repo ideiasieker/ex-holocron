@@ -65,6 +65,19 @@
                         <x-seletor-contato :nome="'itens['.$indice.'][contato_id]'" rotulo="ou quem indicou (contato)" :contato="filled($item['contato_id'] ?? null) ? \App\Models\Contato::query()->find($item['contato_id']) : null" />
                         <div><label for="itens-{{ $indice }}-percentual" class="mb-1 block text-base">%</label><input id="itens-{{ $indice }}-percentual" name="itens[{{ $indice }}][percentual]" value="{{ $item['percentual'] ?? '' }}" inputmode="decimal" placeholder="50" class="{{ $campo }} bg-superficie"></div>
                         <div><label for="itens-{{ $indice }}-papel" class="mb-1 block text-base">Papel</label><input id="itens-{{ $indice }}-papel" name="itens[{{ $indice }}][papel]" value="{{ $item['papel'] ?? '' }}" maxlength="40" placeholder="responsável" class="{{ $campo }} bg-superficie"></div>
+                        <div>
+                            <label for="itens-{{ $indice }}-piso" class="mb-1 block text-base">Garantia mensal (R$)</label>
+                            <input id="itens-{{ $indice }}-piso" name="itens[{{ $indice }}][piso_mensal]" value="{{ $item['piso_mensal'] ?? '' }}" placeholder="2.000,00" class="{{ $campo }} bg-superficie" inputmode="decimal">
+                        </div>
+                        <div>
+                            <label for="itens-{{ $indice }}-caixa-piso" class="mb-1 block text-base">Caixa que paga a diferença</label>
+                            <select id="itens-{{ $indice }}-caixa-piso" name="itens[{{ $indice }}][caixa_piso_id]" class="{{ $campo }} bg-superficie">
+                                <option value="">—</option>
+                                @foreach (\App\Models\Caixa::query()->where('ativo', true)->orderBy('nome')->get() as $caixaPiso)
+                                    <option value="{{ $caixaPiso->id }}" @selected((int) ($item['caixa_piso_id'] ?? 0) === $caixaPiso->id)>{{ $caixaPiso->nome }}</option>
+                                @endforeach
+                            </select>
+                        </div>
                     </div>
                 @endforeach
             </div>

@@ -120,6 +120,10 @@ class RegrasRateio
                 throw new RateioInvalidoException("Beneficiário não encontrado ({$tipo->rotulo()} #{$item['beneficiario_id']}).");
             }
 
+            if (($item['piso_mensal'] ?? null) !== null && ($item['caixa_piso_id'] ?? null) === null) {
+                throw new RateioInvalidoException('Quando há garantia mensal, escolha o caixa que paga a diferença.');
+            }
+
             $percentual = (int) round(((float) $item['percentual']) * 100);
 
             if ($percentual <= 0) {
@@ -146,6 +150,8 @@ class RegrasRateio
                 'beneficiario_id' => $item['beneficiario_id'],
                 'percentual' => $item['percentual'],
                 'papel' => $item['papel'] ?? null,
+                'piso_mensal' => $item['piso_mensal'] ?? null,
+                'caixa_piso_id' => $item['caixa_piso_id'] ?? null,
             ]);
         }
     }

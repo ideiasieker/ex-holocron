@@ -329,6 +329,8 @@ class FinanceiroController extends Controller
             'itens.*.contato_id' => ['nullable', 'integer', 'exists:contatos,id'],
             'itens.*.percentual' => ['nullable', 'string', 'max:10'],
             'itens.*.papel' => ['nullable', 'string', 'max:40'],
+            'itens.*.piso_mensal' => ['nullable', 'string', 'max:20'],
+            'itens.*.caixa_piso_id' => ['nullable', 'integer', 'exists:caixas,id'],
         ]);
 
         $itens = collect($dados['itens'])
@@ -338,6 +340,8 @@ class FinanceiroController extends Controller
                 'beneficiario_id' => (int) ($item['usuario_id'] ?: $item['contato_id']),
                 'percentual' => str_replace(',', '.', (string) $item['percentual']),
                 'papel' => $item['papel'] ?? null,
+                'piso_mensal' => filled($item['piso_mensal'] ?? null) ? Dinheiro::paraDecimal($item['piso_mensal']) : null,
+                'caixa_piso_id' => filled($item['caixa_piso_id'] ?? null) ? (int) $item['caixa_piso_id'] : null,
             ])
             ->values()
             ->all();
