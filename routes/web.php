@@ -295,6 +295,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/advogados', 'adicionarAdvogado')->name('advogados.store');
             Route::delete('/advogados/{advogado}', 'removerAdvogado')->name('advogados.destroy');
             Route::post('/andamentos', 'registrarAndamento')->name('andamentos.store');
+            Route::get('/andamentos/{andamento}', 'mostrarAndamento')->whereNumber('andamento')->name('andamentos.show');
             Route::post('/datajud/pendencias/{pendencia}', 'decidirPendenciaDataJud')->name('datajud.pendencia');
             Route::post('/monitoramento', 'alternarVinculoDataJud')->name('monitoramento');
             Route::post('/importante', 'alternarImportante')->name('importante');

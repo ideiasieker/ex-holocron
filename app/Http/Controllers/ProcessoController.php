@@ -303,10 +303,10 @@ class ProcessoController extends Controller
             ->concat($processo->andamentos->map(fn ($andamento): array => [
                 'data' => $andamento->data,
                 'descricao' => 'Movimentação',
-                'conteudo' => (string) $andamento->descricao,
+                'conteudo' => Str::limit((string) $andamento->descricao, 160),
                 'fonte' => $andamento->fonte === FontePublicacao::Manual ? 'Manual' : $andamento->fonte->rotulo(),
                 'usuario' => $andamento->criador?->name ?? ($andamento->fonte === FontePublicacao::Manual ? '—' : $andamento->fonte->rotulo()),
-                'link' => null,
+                'link' => route('processos.andamentos.show', [$processo, $andamento]),
             ]))
             ->concat($processo->publicacoes()->get()->map(fn (Publicacao $publicacao): array => [
                 'data' => $publicacao->data_disponibilizacao ?? $publicacao->coletado_em,

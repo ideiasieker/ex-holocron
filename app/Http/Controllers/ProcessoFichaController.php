@@ -7,6 +7,7 @@ use App\Enums\Perfil;
 use App\Enums\Polo;
 use App\Enums\TipoVinculoProcesso;
 use App\Models\AdvogadoVinculado;
+use App\Models\Andamento;
 use App\Models\Contato;
 use App\Models\Etiqueta;
 use App\Models\Processo;
@@ -20,6 +21,7 @@ use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 use LogicException;
 
 /**
@@ -112,6 +114,19 @@ class ProcessoFichaController extends Controller
         $advogado->excluir('Retirado da ficha do processo.');
 
         return $this->voltar($processo, 'equipe', 'Advogado retirado.');
+    }
+
+    /**
+     * Texto completo de um andamento, aberto no lightbox a partir do histórico.
+     */
+    public function mostrarAndamento(Processo $processo, Andamento $andamento): View
+    {
+        Gate::authorize('ver-registro', $processo);
+
+        return view('processos.andamento', [
+            'processo' => $processo,
+            'andamento' => $andamento,
+        ]);
     }
 
     public function registrarAndamento(Request $request, Processo $processo): RedirectResponse
