@@ -186,6 +186,8 @@
         </button>
 
         <div x-cloak x-show="aberto" x-transition.opacity class="absolute right-0 mt-2 w-56 rounded-card bg-superficie p-2 text-base shadow-suave">
+            {{-- Itens em ordem alfabética; Sair sempre por último. --}}
+            <a href="{{ route('configuracoes.aparencia') }}" class="flex items-center gap-2 rounded-pill px-3 py-2 hover:bg-areia-clara"><x-icone nome="aparencia" pequeno /> Aparência</a>
             <div class="flex items-center justify-between rounded-pill px-3 py-2 sm:hidden" x-data="tamanhoFonte()">
                 <span>Fonte</span>
                 <span class="flex gap-1">
@@ -194,13 +196,12 @@
                     <button type="button" @click="mudar(1)" class="rounded-pill px-2 hover:bg-areia-clara">A+</button>
                 </span>
             </div>
-            <a href="{{ route('configuracoes.aparencia') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Aparência</a>
-            <a href="{{ route('perfil.dados') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Meus dados</a>
-            <a href="{{ route('seguranca') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Segurança da conta</a>
-            <a href="{{ route('perfil.emails.index') }}" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Meus e-mails</a>
+            <a href="{{ route('perfil.dados') }}" class="flex items-center gap-2 rounded-pill px-3 py-2 hover:bg-areia-clara"><x-icone nome="conta" pequeno /> Meus dados</a>
+            <a href="{{ route('perfil.emails.index') }}" class="flex items-center gap-2 rounded-pill px-3 py-2 hover:bg-areia-clara"><x-icone nome="mensagem" pequeno /> Meus e-mails</a>
+            <a href="{{ route('seguranca') }}" class="flex items-center gap-2 rounded-pill px-3 py-2 hover:bg-areia-clara"><x-icone nome="chave" pequeno /> Segurança da conta</a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit" class="block w-full rounded-pill px-3 py-2 text-left hover:bg-areia-clara"><x-icone nome="sair" pequeno class="inline align-[-0.15em]" /> Sair</button>
+                <button type="submit" class="flex w-full items-center gap-2 rounded-pill px-3 py-2 text-left hover:bg-areia-clara"><x-icone nome="sair" pequeno /> Sair</button>
             </form>
         </div>
     </div>
