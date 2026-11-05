@@ -91,9 +91,7 @@
 
     <x-exportar :imprimir="false" />
     <button data-personalizavel="contatos.lista.botao_imprimir" type="button" @click="window.print()" title="Imprimir lista" aria-label="Imprimir lista" class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" /></button>
-    @can('contatos.criar')
-        <a data-personalizavel="contatos.botao_novo" href="{{ route('contatos.create') }}" class="ml-auto rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Novo contato</a>
-    @endcan
+    <span class="text-base text-texto-secundario">{{ $contatos->total() }} {{ $apenasClientes ? ($contatos->total() === 1 ? 'cliente' : 'clientes') : ($contatos->total() === 1 ? 'contato' : 'contatos') }}</span>
 
     {{-- Quantidade por página: mantém os filtros atuais. --}}
     <form method="GET" action="{{ route($rotaLista) }}" class="flex items-center gap-2 text-base">
@@ -109,11 +107,11 @@
             @endforeach
         </select>
     </form>
+    @can('contatos.criar')
+        <a data-personalizavel="contatos.botao_novo" href="{{ route('contatos.create') }}" class="ml-auto rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Novo contato</a>
+    @endcan
     </div>
 
-    <p class="mb-3 text-base text-texto-secundario">
-        {{ $contatos->total() }} {{ $apenasClientes ? ($contatos->total() === 1 ? 'cliente' : 'clientes') : ($contatos->total() === 1 ? 'contato' : 'contatos') }}
-    </p>
 
     <div data-personalizavel="contatos.tabela" class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
         <table class="lista-cartoes w-full min-w-[48rem] text-left text-base">
