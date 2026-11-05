@@ -56,7 +56,7 @@ class AcertoMensalHonorarios
 
         // Dia do salário: piso da pessoa garantida, com o caixa completando a diferença.
         $dia10 = $dia($datas['salario']);
-        $pagoGarantido = round(min($pisoValor, $recebidoAte($dia10)), 2);
+        $pagoGarantido = round(min($pisoValor, $recebidoAte($dia10->copy()->subDay())), 2);
         $linhas->push($this->linha($dia10, $garantido, $pagoGarantido, 'regra', null, 'Piso mensal'));
 
         $falta = round($pisoValor - $pagoGarantido, 2);
@@ -68,7 +68,7 @@ class AcertoMensalHonorarios
         // Dia da comissão: o que sobrou do que entrou até esse dia, divido pelos percentuais dos demais.
         $dia15 = $dia($datas['comissao_1']);
         $ultimoPagamento = $dia($datas['comissao_2']);
-        $sobra = max(0, round($recebidoAte($dia15) - $pagoGarantido, 2));
+        $sobra = max(0, round($recebidoAte($dia15->copy()->subDay()) - $pagoGarantido, 2));
         $somaPercentuais = (float) $outros->sum(fn (RegraRateioItem $item): float => (float) $item->percentual);
         $pagoOutros = [];
 
@@ -79,7 +79,7 @@ class AcertoMensalHonorarios
         }
 
         // Último dia: acerto final pelo total recebido no mês.
-        $total = $recebidoAte($ultimoPagamento);
+        $total = $recebidoAte($ultimoPagamento->copy()->subDay());
         $metaGarantido = max(round($total * (float) $garantido->percentual / 100, 2), $pisoValor);
         $linhas->push($this->linha($ultimoPagamento, $garantido, round($metaGarantido - $pagoGarantido, 2), 'regra', null, 'Acerto final'));
 
