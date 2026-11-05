@@ -50,6 +50,7 @@ use App\Http\Controllers\ProcessoFichaController;
 use App\Http\Controllers\PublicacaoController;
 use App\Http\Controllers\RelatorioController;
 use App\Http\Controllers\RemarcacaoController;
+use App\Http\Controllers\SugestoesBuscaController;
 use App\Http\Controllers\TarefaAcaoController;
 use App\Http\Controllers\TarefaController;
 use App\Http\Controllers\UsuarioController;
@@ -283,6 +284,7 @@ Route::middleware('auth')->group(function () {
     // Processos (Fase 3, bloco B3).
     Route::middleware('can:processos.acessar')->group(function () {
         Route::get('/processos/buscar', [ProcessoController::class, 'buscar'])->middleware('throttle:120,1')->name('processos.buscar');
+        Route::get('/buscar-sugestoes/{modulo}', [SugestoesBuscaController::class, 'index'])->whereIn('modulo', ['tarefas', 'agenda', 'prazos-audiencias'])->middleware('throttle:120,1')->name('buscar.sugestoes');
         Route::get('/processos/consulta', [ConsultaProcessualController::class, 'index'])->middleware('throttle:60,1')->name('processos.consulta');
         Route::resource('processos', ProcessoController::class);
 

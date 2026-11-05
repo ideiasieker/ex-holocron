@@ -48,9 +48,7 @@
             <input type="hidden" name="aba" value="{{ $aba }}">
             <div class="min-w-64 flex-1">
                 <label for="q" class="mb-1 block text-base font-medium">Buscar</label>
-                <input id="q" name="q" x-ref="termo" value="{{ $filtros['q'] ?? '' }}" placeholder="{{ $aba === 'prazos' ? 'Descrição, número do processo ou parte' : 'Local, número do processo ou parte' }}" autocomplete="off"
-                    @if (filled($filtros['q'] ?? null)) autofocus onfocus="this.setSelectionRange(this.value.length, this.value.length)" @endif
-                    @input.debounce.300ms="enviar()" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
+                <x-busca-sugestoes modulo="prazos-audiencias" :valor="$filtros['q'] ?? ''" id="q" name="q" placeholder="{{ $aba === 'prazos' ? 'Descrição, número do processo ou parte' : 'Local, número do processo ou parte' }}" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto" />
             </div>
             <div>
                 <label for="de" class="mb-1 block text-base font-medium">De</label>
