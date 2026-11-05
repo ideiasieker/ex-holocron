@@ -38,6 +38,13 @@
             </div>
         </div>
 
+            <div>
+                <label for="forma_pagamento_id" class="mb-1 block text-base font-medium">Forma de pagamento</label>
+                <select id="forma_pagamento_id" name="forma_pagamento_id" class="{{ $campo }}">
+                    <option value="">—</option>
+                    @foreach ($formasPagamento ?? [] as $forma)<option value="{{ $forma->id }}" @selected((int) old('forma_pagamento_id') === $forma->id)>{{ $forma->nome }}</option>@endforeach
+                </select>
+            </div>
         <x-seletor-contato nome="contato_id" rotulo="Cliente ou contato" />
         <x-seletor-contato nome="processo_id" rotulo="Processo" :url="route('processos.buscar')" vazio="Nenhum processo encontrado." />
 

@@ -14,6 +14,7 @@ use App\Models\BloqueioHonorario;
 use App\Models\Caixa;
 use App\Models\CategoriaLancamento;
 use App\Models\Contato;
+use App\Models\FormaPagamento;
 use App\Models\Lancamento;
 use App\Models\LancamentoRateio;
 use App\Models\RegraRateio;
@@ -146,6 +147,7 @@ class FinanceiroController extends Controller
 
         return view('financeiro.lancamento-form', [
             'areas' => Area::query()->orderBy('nome')->get(['id', 'nome']),
+            'formasPagamento' => FormaPagamento::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
             'caixas' => Caixa::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
             'estagiarios' => User::query()->where('perfil', Perfil::Estagiario)->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'categorias' => CategoriaLancamento::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome', 'eh_salario']),
