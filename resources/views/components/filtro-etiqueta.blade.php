@@ -24,7 +24,7 @@
                 @foreach ($etiquetas as $etiqueta)
                     <label class="flex cursor-pointer items-center gap-2 rounded-pill px-3 py-1 text-base hover:bg-areia-clara">
                         <input type="radio" name="etiqueta" value="{{ $etiqueta->id }}" @checked((int) $atual === $etiqueta->id) @change="$root.submit()" class="accent-acento-forte">
-                        <span>{{ $etiqueta->nome }}</span>
+                        <span class="rounded-pill px-2 py-0.5 font-bold" style="background-color: {{ $etiqueta->cor ?: \App\Models\Etiqueta::COR_PADRAO }}; color: {{ $etiqueta->corDoTexto() }}">{{ $etiqueta->nome }}</span>
                     </label>
                 @endforeach
             </div>
@@ -35,7 +35,7 @@
             <select id="etiqueta" name="etiqueta" @change="$root.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
                 <option value="">Todas</option>
                 @foreach ($etiquetas as $etiqueta)
-                    <option value="{{ $etiqueta->id }}" @selected((int) $atual === $etiqueta->id)>{{ $etiqueta->nome }}</option>
+                    <option value="{{ $etiqueta->id }}" style="background-color: {{ $etiqueta->cor ?: \App\Models\Etiqueta::COR_PADRAO }}; color: {{ $etiqueta->corDoTexto() }}" @selected((int) $atual === $etiqueta->id)>{{ $etiqueta->nome }}</option>
                 @endforeach
             </select>
         </div>
