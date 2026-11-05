@@ -122,10 +122,11 @@
             <form method="POST" action="{{ route('configuracoes.aparencia.itens') }}" class="space-y-4">
                 @csrf
                 @method('PUT')
+                <div class="grid gap-4 md:grid-cols-3">
                 @foreach (collect($itensPersonalizaveis)->groupBy('pagina') as $pagina => $itens)
                     <div>
                         <h3 class="mb-2 font-medium text-titulo">{{ $pagina }}</h3>
-                        <div class="grid gap-3 sm:grid-cols-2">
+                        <div class="grid gap-2 rounded-card bg-areia-clara p-3">
                             @foreach ($itens as $chave => $item)
                                 <label class="flex items-center justify-between gap-3 text-base">
                                     <span>{{ $item['rotulo'] }}</span>
@@ -136,6 +137,7 @@
                         </div>
                     </div>
                 @endforeach
+                </div>
                 <button data-personalizavel="configuracoes.aparencia.botao_salvar_no_tema_dashboard" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Salvar no tema Dashboard</button>
             </form>
 
