@@ -72,6 +72,7 @@ class ProcessoRequest extends FormRequest
             'assunto' => ['nullable', 'string', 'max:255'],
             'objeto' => ['nullable', 'string', 'max:20000'],
             'valor_causa' => ['nullable', 'string', 'max:20'],
+            'valor_condenacao' => ['nullable', 'string', 'max:20'],
             'situacao' => [$editando ? 'required' : 'nullable', Rule::enum(SituacaoProcesso::class)],
             'etapa' => ['nullable', Rule::enum(EtapaProcesso::class)],
             'motivo_conclusao' => ['nullable', 'string', 'max:255', 'required_if:etapa,'.EtapaProcesso::Concluido->value],
@@ -123,6 +124,7 @@ class ProcessoRequest extends FormRequest
             'classe_id' => 'classe',
             'tipo_acao' => 'tipo de ação',
             'valor_causa' => 'valor da causa',
+            'valor_condenacao' => 'valor da condenação',
             'data_distribuicao' => 'data de distribuição',
             'nivel_acesso' => 'acesso',
             'equipe_id' => 'equipe',
@@ -155,6 +157,7 @@ class ProcessoRequest extends FormRequest
         $dados = $this->safe()->except(['cliente_id', 'polo_cliente', 'responsaveis', 'papeis', 'vinculo_origem_id', 'vinculo_tipo']);
 
         $dados['valor_causa'] = filled($dados['valor_causa'] ?? null) ? Dinheiro::paraDecimal($dados['valor_causa']) : null;
+        $dados['valor_condenacao'] = filled($dados['valor_condenacao'] ?? null) ? Dinheiro::paraDecimal($dados['valor_condenacao']) : null;
 
         if (($dados['nivel_acesso'] ?? null) !== NivelAcesso::Equipe->value) {
             $dados['equipe_id'] = null;

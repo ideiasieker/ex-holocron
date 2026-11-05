@@ -96,6 +96,7 @@
                     {!! $dado('Assunto', $processo->assunto) !!}
                     {!! $dado('Fase', $processo->fase) !!}
                     {!! $dado('Valor da causa', $processo->valor_causa !== null ? \App\Support\Avisos::dinheiro($processo->valor_causa) : null) !!}
+                    {!! $dado('Valor da condenação', $processo->valor_condenacao !== null ? \App\Support\Avisos::dinheiro($processo->valor_condenacao) : null) !!}
                     @if ($processo->tipo === \App\Enums\TipoProcesso::Judicial)
                         {!! $dado('Tribunal', $processo->tribunal) !!}
                         {!! $dado('Instância', $processo->instancia?->rotulo()) !!}

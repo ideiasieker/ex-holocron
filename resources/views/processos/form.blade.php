@@ -122,6 +122,10 @@
                         <label for="valor_causa" class="{{ $rotulo }}">Valor da causa (R$)</label>
                         <input id="valor_causa" name="valor_causa" inputmode="decimal" value="{{ $valorCausa }}" placeholder="10.000,00" class="{{ $campo }}">
                     </div>
+                    <div>
+                        <label for="valor_condenacao" class="{{ $rotulo }}">Valor da condenação (R$)</label>
+                        <input id="valor_condenacao" name="valor_condenacao" inputmode="decimal" value="{{ old('valor_condenacao', $processo->valor_condenacao !== null ? number_format((float) $processo->valor_condenacao, 2, ',', '.') : '') }}" placeholder="10.000,00" class="{{ $campo }}">
+                    </div>
                 </div>
             </section>
 

@@ -73,6 +73,7 @@ class Processo extends Model
         'assunto',
         'objeto',
         'valor_causa',
+        'valor_condenacao',
         'situacao',
         'etapa',
         'motivo_conclusao',
@@ -100,6 +101,7 @@ class Processo extends Model
             'mandado_pagamento_em' => 'date',
             'nivel_acesso' => NivelAcesso::class,
             'valor_causa' => 'decimal:2',
+            'valor_condenacao' => 'decimal:2',
             'segredo_justica' => 'boolean',
             'data_distribuicao' => 'date',
         ];
