@@ -112,6 +112,8 @@ class PublicacaoController extends Controller
 
         return view('publicacoes.show', [
             'publicacao' => $publicacao,
+            'anterior' => $this->vizinha($publicacao, $request->user(), true),
+            'proxima' => $this->vizinha($publicacao, $request->user(), false),
             'sugerido' => $sugerido,
             'podeTratar' => $request->user()->can('publicacoes.editar') && $publicacao->podeSerTratadaPor($request->user()),
             'veProcesso' => $publicacao->processo === null || $publicacao->processo->visivelPara($request->user()),
@@ -201,7 +203,7 @@ class PublicacaoController extends Controller
             return back()->withErrors(['tratamento' => $erro->getMessage()], 'tratamento')->withInput();
         }
 
-        return redirect()->route('publicacoes.index')->with('status', 'Publicação tratada.');
+        return $this->irParaProxima($publicacao, $request->user(), 'Publicação tratada.');
     }
 
     /**
@@ -217,7 +219,7 @@ class PublicacaoController extends Controller
             return back()->withErrors(['tratamento' => $erro->getMessage()], 'tratamento');
         }
 
-        return redirect()->route('publicacoes.index')->with('status', 'Publicação descartada.');
+        return $this->irParaProxima($publicacao, $request->user(), 'Publicação descartada.');
     }
 
     /**
@@ -227,6 +229,41 @@ class PublicacaoController extends Controller
      *
      * @return Builder<Publicacao>
      */
+    /**
+     * Depois de tratar ou descartar, abre a próxima não tratada; sem outra, volta à lista.
+     */
+    private function irParaProxima(Publicacao $atual, User $usuario, string $mensagem): RedirectResponse
+    {
+        $proxima = $this->visiveis($usuario)
+            ->where('situacao', SituacaoPublicacao::NaoTratada)
+            ->where('id', '!=', $atual->id)
+            ->orderByDesc('data_disponibilizacao')
+            ->orderByDesc('id')
+            ->first();
+
+        $destino = $proxima !== null ? route('publicacoes.show', $proxima) : route('publicacoes.index');
+
+        return redirect()->to($destino)->with('status', $mensagem);
+    }
+
+    /**
+     * Publicação vizinha na ordem da lista (data mais recente primeiro): a anterior é a mais nova.
+     */
+    private function vizinha(Publicacao $atual, User $usuario, bool $anterior): ?Publicacao
+    {
+        $data = $atual->data_disponibilizacao?->toDateString();
+
+        return $this->visiveis($usuario)
+            ->where(function (Builder $consulta) use ($atual, $data, $anterior): void {
+                $operador = $anterior ? '>' : '<';
+                $consulta->whereDate('data_disponibilizacao', $operador, $data)
+                    ->orWhere(fn (Builder $mesmoDia) => $mesmoDia->whereDate('data_disponibilizacao', $data)->where('id', $anterior ? '>' : '<', $atual->id));
+            })
+            ->orderBy('data_disponibilizacao', $anterior ? 'asc' : 'desc')
+            ->orderBy('id', $anterior ? 'asc' : 'desc')
+            ->first();
+    }
+
     private function visiveis(User $usuario): Builder
     {
         return Publicacao::query();

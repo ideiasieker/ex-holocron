@@ -108,7 +108,8 @@ class PublicacaoTelasTest extends TestCase
             ->assertSessionHasErrors('tratamento', null, 'tratamento');
         $this->assertSame(SituacaoPublicacao::NaoTratada, $publicacao->fresh()->situacao);
 
-        $this->actingAs($this->advogado)->post(route('publicacoes.tratar', $publicacao), ['sem_acao' => 1])->assertRedirect(route('publicacoes.index'));
+        // Depois de tratar, abre a próxima não tratada (a publicação sem processo, criada antes).
+        $this->actingAs($this->advogado)->post(route('publicacoes.tratar', $publicacao), ['sem_acao' => 1])->assertRedirect(route('publicacoes.show', $semProcesso));
         $this->assertSame(SituacaoPublicacao::Tratada, $publicacao->fresh()->situacao);
     }
 
@@ -203,7 +204,7 @@ class PublicacaoTelasTest extends TestCase
         $estagiario = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Estagiario]);
 
         // Aparece na lista e na ficha para todos (D54); o processo continua fechado.
-        $this->actingAs($estagiario)->get(route('publicacoes.index'))->assertSee('Conteúdo do processo restrito.');
+        $this->actingAs($estagiario)->get(route('publicacoes.index'))->assertSee(route('publicacoes.show', $publicacao));
         $this->actingAs($estagiario)->get(route('publicacoes.show', $publicacao))
             ->assertOk()->assertSee('Processo de acesso restrito')->assertDontSee(route('processos.show', $privado))->assertDontSee('Marcar como tratada');
         $this->actingAs($estagiario)->post(route('publicacoes.tratar', $publicacao), ['sem_acao' => 1])->assertForbidden();

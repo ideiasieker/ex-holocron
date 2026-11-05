@@ -34,11 +34,22 @@
     </div>
 
     {{-- Sem o botão de voltar dentro da janela (embed=1): a janela só tem o botão de fechar. --}}
-    @unless (request()->boolean('embed'))
-        <div class="mb-6 flex justify-end">
-            <a href="{{ route('publicacoes.index') }}" class="rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar à lista</a>
+    @php
+        $paraNavegar = request()->boolean('embed') ? ['embed' => 1] : [];
+    @endphp
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex gap-2">
+            @if ($anterior)
+                <a href="{{ route('publicacoes.show', [...['publicacao' => $anterior], ...$paraNavegar]) }}" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave" aria-label="Publicação anterior (mais recente)">‹ Anterior</a>
+            @endif
+            @if ($proxima)
+                <a href="{{ route('publicacoes.show', [...['publicacao' => $proxima], ...$paraNavegar]) }}" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave" aria-label="Próxima publicação (mais antiga)">Próxima ›</a>
+            @endif
         </div>
-    @endunless
+        @unless (request()->boolean('embed'))
+            <a href="{{ route('publicacoes.index') }}" class="rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar à lista</a>
+        @endunless
+    </div>
 
     <div class="grid gap-6 lg:grid-cols-3">
         {{-- Texto e informações recebidas (D-102) --}}

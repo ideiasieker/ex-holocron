@@ -138,15 +138,14 @@
         @endforeach
 
         {{-- Exportar e imprimir com os filtros aplicados (D-109). --}}
-        <div class="ml-auto flex gap-2">
+        <div class="ml-auto flex items-center gap-2">
+            <p class="mr-2 text-base text-texto-secundario">
+                {{ $publicacoes->total() }} {{ $publicacoes->total() === 1 ? 'publicação' : 'publicações' }}
+            </p>
             <x-exportar :imprimir="false" />
-            <button type="button" onclick="window.print()" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="imprimir" pequeno class="inline align-[-0.15em]" /> Imprimir</button>
+            <button type="button" onclick="window.print()" title="Imprimir lista" aria-label="Imprimir lista" class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" /></button>
         </div>
     </div>
-
-    <p class="mb-3 text-base text-texto-secundario">
-        {{ $publicacoes->total() }} {{ $publicacoes->total() === 1 ? 'publicação' : 'publicações' }}
-    </p>
 
     <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
         <table class="lista-cartoes w-full min-w-[60rem] text-left text-base">
@@ -156,9 +155,7 @@
                     <th scope="col" class="px-4 py-3 font-medium">Processo</th>
                     <x-coluna-ordenavel campo="tribunal" rotulo="Tribunal · órgão" />
                     <x-coluna-ordenavel campo="tipo" rotulo="Tipo" />
-                    <x-coluna-ordenavel campo="situacao" rotulo="Situação" />
-                    <th scope="col" class="px-4 py-3 font-medium">Etiquetas</th>
-                    <th scope="col" class="px-4 py-3 font-medium">Resumo</th>
+                    <th scope="col" class="px-4 py-3 font-medium text-right">Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -175,13 +172,26 @@
                         </td>
                         <td class="px-4 py-3">{{ $publicacao->tribunal }}{{ $publicacao->orgao ? ' · '.$publicacao->orgao : '' }}</td>
                         <td class="px-4 py-3">{{ $publicacao->tipo_ato ?: '—' }}</td>
-                        <td class="whitespace-nowrap px-4 py-3">{{ $publicacao->situacao->rotulo() }}</td>
-                        <td class="px-4 py-3"><x-etiquetas-chips :etiquetas="$publicacao->etiquetas" /></td>
-                        <td class="px-4 py-3 text-texto-secundario">{{ \Illuminate\Support\Str::limit(\App\Support\ConteudoPublicacao::texto($publicacao->conteudo), 160) }}</td>
+                        <td class="whitespace-nowrap px-4 py-3">
+                            <div class="flex items-center justify-end gap-2">
+                                <a href="{{ route('publicacoes.show', $publicacao) }}" title="Ver" aria-label="Ver publicação" class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave"><x-icone nome="ver" /></a>
+                                @if ($publicacao->situacao === \App\Enums\SituacaoPublicacao::NaoTratada && $publicacao->processo_id !== null && auth()->user()->can('publicacoes.editar'))
+                                    <form method="POST" action="{{ route('publicacoes.tratar', $publicacao) }}">
+                                        @csrf
+                                        <input type="hidden" name="sem_acao" value="1">
+                                        <button type="submit" title="Marcar como lida" aria-label="Marcar como lida" class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave"><x-icone nome="aprovar" /></button>
+                                    </form>
+                                    <form method="POST" action="{{ route('publicacoes.descartar', $publicacao) }}">
+                                        @csrf
+                                        <button type="submit" title="Arquivar" aria-label="Arquivar publicação" class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave"><x-icone nome="arquivar" /></button>
+                                    </form>
+                                @endif
+                            </div>
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="px-4 py-6 text-center text-texto-secundario">Nenhuma publicação encontrada.</td>
+                        <td colspan="5" class="px-4 py-6 text-center text-texto-secundario">Nenhuma publicação encontrada.</td>
                     </tr>
                 @endforelse
             </tbody>
