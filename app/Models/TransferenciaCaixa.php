@@ -26,7 +26,7 @@ class TransferenciaCaixa extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['caixa_origem_id', 'caixa_destino_id', 'valor', 'data', 'descricao', 'situacao', 'solicitado_por', 'decidido_por', 'decidido_em'];
+    protected $fillable = ['caixa_origem_id', 'caixa_destino_id', 'valor', 'data', 'descricao', 'situacao', 'solicitado_por', 'decidido_por', 'decidido_em', 'lancamento_retencao_id'];
 
     /**
      * @return array<string, string>

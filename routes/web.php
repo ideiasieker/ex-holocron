@@ -35,6 +35,7 @@ use App\Http\Controllers\EmConstrucaoController;
 use App\Http\Controllers\EventoController;
 use App\Http\Controllers\FinanceiroController;
 use App\Http\Controllers\FinanceiroEstagiarioController;
+use App\Http\Controllers\FinanceiroRetencaoController;
 use App\Http\Controllers\FinanceiroTransferenciaController;
 use App\Http\Controllers\HonorarioExitoController;
 use App\Http\Controllers\InicioController;
@@ -163,6 +164,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/regras/nova', 'novaRegra')->name('regras.nova');
         Route::post('/regras', 'salvarRegra')->name('regras.store');
         Route::get('/regras/{regra}/editar', 'editarRegra')->name('regras.editar');
+        Route::get('/retencoes', [FinanceiroRetencaoController::class, 'index'])->name('retencoes.index');
+        Route::post('/retencoes', [FinanceiroRetencaoController::class, 'store'])->name('retencoes.store');
+        Route::put('/retencoes/{regra}', [FinanceiroRetencaoController::class, 'update'])->whereNumber('regra')->name('retencoes.update');
+        Route::post('/retencoes/{regra}/excluir', [FinanceiroRetencaoController::class, 'excluir'])->whereNumber('regra')->name('retencoes.excluir');
         Route::put('/regras/{regra}', 'salvarRegra')->name('regras.update');
         Route::get('/livro-caixa', 'livroCaixa')->name('livro-caixa');
         Route::get('/estagiarios', [FinanceiroEstagiarioController::class, 'index'])->name('estagiarios');

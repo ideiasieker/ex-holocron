@@ -65,6 +65,9 @@ class Financeiro
                 $this->congelarRateio($lancamento);
             }
 
+            // Retenções vigentes (todos os caixas, exceto salários): transferência automática e aprovada.
+            app(RegrasRetencao::class)->aplicar($lancamento);
+
             if ($autor->perfil !== Perfil::Administrador) {
                 Avisos::paraAdministradores(
                     'lancamento_por_usuario',

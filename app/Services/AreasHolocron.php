@@ -33,7 +33,7 @@ class AreasHolocron
         ]],
         'publicacoes' => ['Publicações', ['publicacoes', 'publicacao_oab', 'oabs_monitoradas', 'oab_monitorada_usuario', 'usuario_oabs']],
         'financeiro' => ['Financeiro', [
-            'caixas', 'caixa_usuario', 'lancamentos', 'lancamento_rateio', 'regras_rateio', 'regras_rateio_itens',
+            'caixas', 'caixa_usuario', 'lancamentos', 'lancamento_rateio', 'regras_rateio', 'regras_rateio_itens', 'regras_retencao',
             'transferencias_caixa', 'valores_retidos', 'bloqueios_honorario', 'contratos', 'contrato_processo',
         ]],
         'email' => ['E-mail', ['usuario_emails', 'emails_sincronizados', 'mensagem_anexos', 'mensagem_destinatario', 'mensagens_internas']],
