@@ -202,6 +202,27 @@ class OneDrive
     }
 
     /**
+     * Copia para outra pasta. O OneDrive faz a cópia em segundo plano (resposta 202 com o endereço de acompanhamento).
+     * Se já existir um item com o mesmo nome, o OneDrive cria a cópia com outro nome; nada é sobrescrito.
+     *
+     * @return array<string, mixed>
+     */
+    public function copiar(string $itemId, string $novaPastaId): array
+    {
+        $this->exigirGravacao();
+
+        $resposta = $this->graph()->post($this->item($itemId, '/copy'), [
+            'parentReference' => ['driveId' => $this->conexao()->drive_id, 'id' => $novaPastaId],
+        ]);
+
+        if ($resposta->status() === 202) {
+            return ['monitor' => $resposta->header('Location')];
+        }
+
+        return $this->verificar($resposta);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function renomear(string $itemId, string $nome): array

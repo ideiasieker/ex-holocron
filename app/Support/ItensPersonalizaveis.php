@@ -200,7 +200,6 @@ class ItensPersonalizaveis
         'configuracoes.aparencia.bloco_tema_padrao_do_escritorio' => ['pagina' => 'Aparência', 'rotulo' => 'Tema padrão do escritório (fundo)', 'padrao' => '#FFFFFF'],
         'configuracoes.aparencia.bloco_temas' => ['pagina' => 'Aparência', 'rotulo' => 'Temas (fundo)', 'padrao' => '#FFFFFF'],
         'configuracoes.aparencia.botao_aplicar_tema' => ['pagina' => 'Aparência', 'rotulo' => 'Botão Aplicar tema (fundo)', 'padrao' => '#A8A254'],
-        'configuracoes.aparencia.bloco_personalizar_cores' => ['pagina' => 'Aparência', 'rotulo' => 'Personalizar cores (fundo)', 'padrao' => '#FFFFFF'],
         'configuracoes.aparencia.bloco_cores_dos_itens' => ['pagina' => 'Aparência', 'rotulo' => 'Cores dos itens (fundo)', 'padrao' => '#FFFFFF'],
         'configuracoes.aparencia.botao_salvar_no_tema_dashboard' => ['pagina' => 'Aparência', 'rotulo' => 'Botão Salvar no tema Dashboard (fundo)', 'padrao' => '#A8A254'],
         'configuracoes.aparencia.bloco_cores_da_agenda' => ['pagina' => 'Aparência', 'rotulo' => 'Cores da agenda (fundo)', 'padrao' => '#FFFFFF'],

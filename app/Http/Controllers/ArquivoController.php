@@ -248,6 +248,63 @@ class ArquivoController extends Controller
         return redirect()->route('arquivos.index', [...$this->contextoDaRequisicao($request), 'pasta' => $dados['pasta'] ?? $dados['destino']])->with('status', '"'.($movido['name'] ?? 'Item').'" movido.');
     }
 
+    /**
+     * Move ou copia vários itens marcados para a mesma pasta. Cada item é tratado sozinho: um erro não para os outros.
+     */
+    public function moverLote(Request $request, Auditoria $auditoria): RedirectResponse
+    {
+        return $this->operarEmLote($request, $auditoria, 'mover');
+    }
+
+    public function copiarLote(Request $request, Auditoria $auditoria): RedirectResponse
+    {
+        return $this->operarEmLote($request, $auditoria, 'copiar');
+    }
+
+    private function operarEmLote(Request $request, Auditoria $auditoria, string $operacao): RedirectResponse
+    {
+        Gate::authorize('documentos.editar');
+        $dados = $request->validate([
+            'itens' => ['required', 'array', 'min:1', 'max:200'],
+            'itens.*' => ['required', 'string', 'max:200'],
+            'destino' => ['required', 'string', 'max:200'],
+            'pasta' => ['nullable', 'string', 'max:200'],
+        ]);
+        $this->exigirPastaPermitida($request, $dados['destino']);
+
+        $feitos = 0;
+        $erros = [];
+
+        foreach (array_values(array_unique($dados['itens'])) as $item) {
+            try {
+                $this->exigirPastaPermitida($request, $item);
+                $this->exigirNaoEstrutural($item);
+
+                if ($this->onedrive->dentroDe($dados['destino'], $item)) {
+                    throw new OneDriveException('Uma pasta não pode ir para dentro dela mesma.');
+                }
+
+                $operacao === 'mover'
+                    ? $this->onedrive->mover($item, $dados['destino'])
+                    : $this->onedrive->copiar($item, $dados['destino']);
+                $feitos++;
+
+                $auditoria->registrar(acao: AcaoAuditoria::Editar, entidade: 'onedrive', dadosAntes: ['item' => $item, 'pasta' => $dados['pasta'] ?? null], dadosDepois: ['operacao' => $operacao, 'item' => $item, 'destino' => $dados['destino']]);
+            } catch (OneDriveException|AuthorizationException $erro) {
+                $erros[] = $erro->getMessage();
+            }
+        }
+
+        $rotulo = $operacao === 'mover' ? 'movido(s)' : 'copiado(s)';
+        $voltar = redirect()->route('arquivos.index', [...$this->contextoDaRequisicao($request), 'pasta' => $dados['pasta'] ?? $dados['destino']]);
+
+        if ($erros !== []) {
+            return $voltar->withErrors(['onedrive' => "{$feitos} item(ns) {$rotulo}. Não foi possível com ".count($erros).': '.implode(' ', array_unique($erros))]);
+        }
+
+        return $voltar->with('status', "{$feitos} item(ns) {$rotulo}".($operacao === 'copiar' ? '. A cópia pode levar alguns segundos para aparecer.' : '.'));
+    }
+
     public function renomear(Request $request, Auditoria $auditoria): RedirectResponse
     {
         Gate::authorize('documentos.editar');

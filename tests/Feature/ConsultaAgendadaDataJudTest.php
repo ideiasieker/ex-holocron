@@ -90,8 +90,10 @@ class ConsultaAgendadaDataJudTest extends TestCase
         $this->assertSame($agora->toDateTimeString(), $monitorado->ultima_consulta_em->setTimezone('America/Sao_Paulo')->toDateTimeString());
         $proxima = $monitorado->proxima_consulta_em->copy()->setTimezone('America/Sao_Paulo');
         $this->assertTrue($proxima->hour >= 18 || $proxima->hour < 6, 'próxima consulta fora da janela: '.$proxima);
-        $dias = $agora->diffInHours($monitorado->proxima_consulta_em) / 24;
-        $this->assertTrue($dias >= 2 && $dias <= 3.5, "intervalo de {$dias} dias fora de 2 a 3 dias");
+        // Dia sorteado (2 ou 3 dias) + janela que começa às 18h e vai até as 6h do dia seguinte.
+        $menor = $agora->copy()->setTimezone('America/Sao_Paulo')->startOfDay()->addDays(2)->addHours(18);
+        $maior = $agora->copy()->setTimezone('America/Sao_Paulo')->startOfDay()->addDays(3)->addHours(30);
+        $this->assertTrue($proxima->gte($menor) && $proxima->lte($maior), 'próxima consulta fora da janela de 2 a 3 dias: '.$proxima);
     }
 
     public function test_limita_a_dez_processos_por_rodada(): void

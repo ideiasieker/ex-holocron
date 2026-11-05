@@ -20,6 +20,7 @@ use App\Services\PastasOneDrive;
 use Database\Seeders\QualificacoesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
@@ -54,13 +55,18 @@ class OneDriveTest extends TestCase
      * Graph simulado: pastas guardadas em memória; criar responde com um id novo.
      *
      * @param  list<string>  $criadas
+     * @param  (\Closure(Request): ?Response)|null  $antes  respostas específicas do teste; null segue o padrão
      */
-    private function graphFalso(array &$criadas): void
+    private function graphFalso(array &$criadas, ?\Closure $antes = null): void
     {
         $pastas = [];
 
-        Http::fake(function (Request $requisicao) use (&$pastas, &$criadas) {
+        Http::fake(function (Request $requisicao) use (&$pastas, &$criadas, $antes) {
             $url = urldecode($requisicao->url());
+
+            if ($antes !== null && ($resposta = $antes($requisicao)) !== null) {
+                return $resposta;
+            }
 
             if (preg_match('#/items/([^/:]+):/([^:?]+)\?#', $url, $partes) === 1 && $requisicao->method() === 'GET') {
                 $chave = $partes[1].'/'.$partes[2];
@@ -587,6 +593,50 @@ class OneDriveTest extends TestCase
         Http::fake(fn () => Http::response(['id' => $avulsa['id'], 'name' => 'Escaneados 2026', 'parentReference' => ['id' => $documentos->item_id]]));
         $this->actingAs($this->administrador)->post(route('arquivos.renomear', ['contato' => $contato->codigo_publico]), ['item' => $avulsa['id'], 'nome' => 'Escaneados 2026'])
             ->assertSessionHasNoErrors();
+    }
+
+    public function test_mover_e_copiar_em_lote_tratam_cada_item_sozinho(): void
+    {
+        $this->conectado();
+        $criadas = [];
+        $arquivo = 'ARQUIVO-LOTE';
+        $pastaDoArquivo = null;
+
+        // O arquivo comum existe só aqui; as pastas seguem o Graph simulado.
+        $this->graphFalso($criadas, function (Request $requisicao) use ($arquivo, &$pastaDoArquivo) {
+            if (str_ends_with($requisicao->url(), '/copy')) {
+                return Http::response('', 202, ['Location' => 'https://graph.test/monitor/1']);
+            }
+
+            if (str_contains($requisicao->url(), '/items/'.$arquivo) && $pastaDoArquivo !== null) {
+                return Http::response(['id' => $arquivo, 'name' => 'Arquivo', 'parentReference' => ['id' => $pastaDoArquivo]]);
+            }
+
+            return null;
+        });
+
+        $area = Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS']);
+        $contato = Contato::factory()->create(['nome' => 'Ana Lima']);
+        $pasta = app(PastasOneDrive::class)->pastaDoCliente($contato, $area);
+        $pastaDoArquivo = $pasta->item_id;
+        $documentos = app(PastasOneDrive::class)->pastaDe($contato, PastaOneDrive::DOCUMENTOS);
+        $destino = app(OneDrive::class)->garantirPasta($pasta->item_id, 'Destino');
+
+        // Estrutura protegida (Documentos do cliente) não entra; o arquivo comum é movido.
+        $this->actingAs($this->administrador)->post(route('arquivos.mover-lote', ['contato' => $contato->codigo_publico]), [
+            'itens' => [$arquivo, $documentos->item_id],
+            'destino' => $destino['id'],
+        ])->assertSessionHasErrors('onedrive');
+
+        Http::assertSent(fn ($requisicao) => $requisicao->method() === 'PATCH');
+
+        // Copiar: o OneDrive copia em segundo plano (monitor de andamento).
+        $this->actingAs($this->administrador)->post(route('arquivos.copiar-lote', ['contato' => $contato->codigo_publico]), [
+            'itens' => [$arquivo],
+            'destino' => $destino['id'],
+        ])->assertSessionHasNoErrors();
+
+        Http::assertSent(fn ($requisicao) => str_ends_with($requisicao->url(), '/copy'));
     }
 
     public function test_compartilhar_gera_link_so_leitura_e_advogado_nao_compartilha(): void

@@ -70,7 +70,7 @@
                     @unless ($emUso)
                         <form method="POST" action="{{ route('configuracoes.aparencia.tema', $chave) }}">
                             @csrf
-                            <button data-personalizavel="configuracoes.aparencia.botao_aplicar_tema" type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base font-medium text-titulo hover:bg-acento-suave">Aplicar tema</button>
+                            <button data-personalizavel="configuracoes.aparencia.botao_aplicar_tema" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-medium text-titulo hover:bg-acento-texto">Aplicar tema</button>
                         </form>
                     @endunless
                 </div>
@@ -89,55 +89,36 @@
         @endif
     </section>
 
-    <section data-personalizavel="configuracoes.aparencia.bloco_personalizar_cores" class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
-        <h2 class="mb-1 font-semibold text-titulo">Personalizar cores</h2>
-        <p class="mb-4 text-base text-texto-secundario">Ajuste cada cor do seu usuário. Ao salvar, valem as cores escolhidas aqui, mesmo depois de aplicar um tema.</p>
-
-        <form method="POST" action="{{ route('configuracoes.aparencia.salvar') }}">
-            @csrf
-            @method('PUT')
-            <div class="grid gap-3 md:grid-cols-2">
-                @foreach ($cores as $chave => $cor)
-                    <div class="flex items-center gap-3 rounded-card bg-superficie p-3">
-                        <input id="cor-{{ $chave }}" type="color" name="cores[{{ $chave }}]" value="{{ $valores[$chave] }}"
-                            class="h-10 w-14 cursor-pointer rounded-pill border border-borda bg-superficie">
-                        <label for="cor-{{ $chave }}" class="flex-1 text-base">
-                            <span class="block font-medium text-titulo">{{ $cor['rotulo'] }}</span>
-                            <span class="block text-base text-texto-secundario">padrão {{ $cor['padrao'] }}</span>
-                        </label>
-                    </div>
-                @endforeach
-            </div>
-            <div class="mt-4 flex justify-end">
-                <button type="submit" class="rounded-pill bg-acento px-5 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Salvar cores</button>
-            </div>
-        </form>
-    </section>
-
     {{-- Cores de cada item de tela: salvas no tema Dashboard, para todos os usuários. Só o administrador. --}}
     @if ($podeGerirItens)
-        <section data-personalizavel="configuracoes.aparencia.bloco_cores_dos_itens" class="mb-6 rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-itens">
+        <section data-personalizavel="configuracoes.aparencia.bloco_cores_dos_itens" class="mb-6 rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-itens"
+            x-data="{ aba: @js(array_key_first(collect($itensPersonalizaveis)->groupBy('pagina')->all())) }">
             <h2 id="titulo-itens" class="mb-2 font-semibold text-titulo">Cores dos itens</h2>
             <p class="mb-4 text-base text-texto-secundario">Cada bloco e botão pode ter a sua cor. Ao salvar, a cor vale no tema Dashboard, que o escritório oferece a todos os usuários.</p>
             <form method="POST" action="{{ route('configuracoes.aparencia.itens') }}" class="space-y-4">
                 @csrf
                 @method('PUT')
-                <div class="grid gap-4 md:grid-cols-3">
-                @foreach (collect($itensPersonalizaveis)->groupBy('pagina') as $pagina => $itens)
-                    <div>
-                        <h3 class="mb-2 font-medium text-titulo">{{ $pagina }}</h3>
-                        <div class="grid gap-2 rounded-card bg-areia-clara p-3">
-                            @foreach ($itens as $chave => $item)
-                                <label class="flex items-center justify-between gap-3 text-base">
-                                    <span>{{ $item['rotulo'] }}</span>
-                                    <input type="color" name="itens[{{ $chave }}]" value="{{ $itensSalvos[$chave] ?? $item['padrao'] }}" class="h-9 w-16 cursor-pointer rounded-pill bg-areia-clara">
-                                </label>
-                                <button type="submit" form="restaurar-{{ $chave }}" class="justify-self-start rounded-pill px-3 py-1 text-base text-texto-secundario hover:bg-acento-suave hover:text-titulo">Restaurar padrão</button>
-                            @endforeach
-                        </div>
+                @php($itensPorPagina = collect($itensPersonalizaveis)->groupBy('pagina'))
+                <div role="tablist" class="flex flex-wrap gap-2">
+                    @foreach ($itensPorPagina as $pagina => $itens)
+                        <button type="button" role="tab" x-on:click="aba = @js($pagina)" x-bind:aria-selected="aba === @js($pagina)"
+                            x-bind:class="aba === @js($pagina) ? 'bg-acento text-titulo' : 'bg-areia-clara text-texto-secundario'"
+                            class="rounded-pill px-4 py-2 text-base font-medium hover:text-titulo">{{ $pagina }}</button>
+                    @endforeach
+                </div>
+                @foreach ($itensPorPagina as $pagina => $itens)
+                    <div x-show="aba === @js($pagina)" role="tabpanel" class="grid gap-2 rounded-card bg-areia-clara p-3">
+                        @foreach ($itens as $chave => $item)
+                            <div class="flex items-center justify-between gap-3 text-base">
+                                <label for="item-{{ $chave }}">{{ $item['rotulo'] }}</label>
+                                <div class="flex items-center gap-3">
+                                    <input id="item-{{ $chave }}" type="color" name="itens[{{ $chave }}]" value="{{ $itensSalvos[$chave] ?? $item['padrao'] }}" class="h-9 w-16 cursor-pointer rounded-pill bg-superficie">
+                                    <button type="submit" form="restaurar-{{ $chave }}" class="rounded-pill px-3 py-1 text-base text-texto-secundario hover:bg-acento-suave hover:text-titulo">Restaurar padrão</button>
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
                 @endforeach
-                </div>
                 <button data-personalizavel="configuracoes.aparencia.botao_salvar_no_tema_dashboard" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Salvar no tema Dashboard</button>
             </form>
 

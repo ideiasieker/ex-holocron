@@ -214,6 +214,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/abrir', 'abrir')->name('abrir');
         Route::get('/pastas', 'pastas')->name('pastas');
         Route::post('/mover', 'mover')->name('mover');
+        Route::post('/mover-lote', 'moverLote')->name('mover-lote');
+        Route::post('/copiar-lote', 'copiarLote')->name('copiar-lote');
         Route::post('/renomear', 'renomear')->name('renomear');
         Route::post('/nova-pasta', 'novaPasta')->name('nova-pasta');
         Route::get('/compartilhar', 'compartilhar')->name('compartilhar');
