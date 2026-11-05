@@ -11,7 +11,7 @@
         method="GET"
         action="{{ route('processos.index') }}"
         class="mb-6 flex flex-wrap items-center gap-3 rounded-card bg-superficie p-4 shadow-suave print:hidden"
-        x-data="{ avancado: false, enviar() { const termo = this.$refs.termo.value.trim(); if (termo.length === 0 || termo.length >= 2) { window.navegarSemRecarregar(this.$root.action + '?' + new URLSearchParams(new FormData(this.$root)).toString()); } } }"
+        x-data="{ avancado: false, termo: @js($filtros['q'] ?? ''), sugestoes: [], aberto: false, timer: null, buscarSugestoes() { clearTimeout(this.timer); const texto = this.termo.trim(); if (texto.length < 2) { this.sugestoes = []; this.aberto = false; return; } this.timer = setTimeout(async () => { const resposta = await fetch('{{ route('processos.buscar') }}?q=' + encodeURIComponent(texto), { credentials: 'same-origin' }); const dados = await resposta.json(); this.sugestoes = dados.resultados; this.aberto = this.sugestoes.length > 0; }, 250); }, escolher(sugestao) { this.termo = sugestao.nome; this.aberto = false; this.$nextTick(() => this.$root.submit()); } }"
     >
         <button
             type="button"
@@ -25,19 +25,30 @@
             <span aria-hidden="true" :class="avancado && 'inline-block rotate-180'">▼</span>
         </button>
 
-        <div class="min-w-64 flex-1">
+        <div class="relative min-w-64 flex-1" @click.outside="aberto = false">
             <label for="q" class="sr-only">Buscar</label>
+            {{-- Digitar mostra sugestões abaixo; escolher uma aplica o filtro; Enter exibe os resultados. --}}
             <input
                 id="q"
                 name="q"
-                x-ref="termo"
-                value="{{ $filtros['q'] ?? '' }}"
+                x-model="termo"
                 placeholder="Número CNJ, parte ou tipo de ação"
                 autocomplete="off"
                 @if (filled($filtros['q'] ?? null)) autofocus onfocus="this.setSelectionRange(this.value.length, this.value.length)" @endif
-                @input.debounce.300ms="enviar()"
+                @input="buscarSugestoes()"
+                @keydown.escape="aberto = false"
                 class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto"
             >
+            <ul x-show="aberto" x-cloak class="absolute left-0 right-0 z-30 mt-1 max-h-72 overflow-y-auto rounded-card bg-superficie p-1 shadow-suave ring-1 ring-borda">
+                <template x-for="sugestao in sugestoes" :key="sugestao.id">
+                    <li>
+                        <button type="button" @click="escolher(sugestao)" class="block w-full rounded-pill px-3 py-2 text-left text-base hover:bg-areia-clara">
+                            <span class="block font-medium text-titulo" x-text="sugestao.nome"></span>
+                            <span class="block text-texto-secundario" x-text="sugestao.detalhe"></span>
+                        </button>
+                    </li>
+                </template>
+            </ul>
         </div>
 
         <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" icone />
