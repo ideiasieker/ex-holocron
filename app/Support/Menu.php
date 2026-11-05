@@ -190,7 +190,8 @@ class Menu
                 'estado' => 'fechado',
                 'itens' => [
                     ['rotulo' => 'Livro Caixa', 'icone' => 'caixa', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.livro-caixa'],
-                    ['rotulo' => 'Honorários', 'icone' => 'honorario', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.honorarios'],                    ['rotulo' => 'Lançamentos', 'icone' => 'lancamento', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.lancamentos'],
+                    ['rotulo' => 'Honorários', 'icone' => 'honorario', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.honorarios'],
+                    ['rotulo' => 'Meus pagamentos', 'icone' => 'honorario', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.meus-pagamentos'],                    ['rotulo' => 'Lançamentos', 'icone' => 'lancamento', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.lancamentos'],
                 ],
             ],
             [

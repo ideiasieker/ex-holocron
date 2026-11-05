@@ -590,4 +590,48 @@ class FinanceiroController extends Controller
             ->sortByDesc('valor')
             ->values();
     }
+
+    /**
+     * Honorários do próprio usuário, com as partes de rateio em que está incluído, por mês, ano ou data.
+     */
+    public function meusPagamentos(Request $request): View
+    {
+        $filtros = $request->validate([
+            'data' => ['nullable', 'date'],
+            'mes' => ['nullable', 'integer', 'between:1,12'],
+            'ano' => ['nullable', 'integer', 'between:2000,2100'],
+        ]);
+
+        $usuario = $request->user();
+
+        $consulta = LancamentoRateio::query()
+            ->with('lancamento:id,descricao,data_competencia,valor,situacao,categoria')
+            ->where('beneficiario_tipo', TipoBeneficiario::Usuario)
+            ->where('beneficiario_id', $usuario->id)
+            ->whereHas('lancamento', function (Builder $lancamento) use ($filtros): void {
+                if (filled($filtros['data'] ?? null)) {
+                    $lancamento->whereDate('data_competencia', $filtros['data']);
+
+                    return;
+                }
+
+                $ano = (int) ($filtros['ano'] ?? now()->year);
+                $lancamento->whereYear('data_competencia', $ano);
+
+                if (filled($filtros['mes'] ?? null)) {
+                    $lancamento->whereMonth('data_competencia', (int) $filtros['mes']);
+                }
+            });
+
+        $linhas = (clone $consulta)->get(['id', 'lancamento_id', 'valor_aplicado', 'situacao']);
+        $pago = (float) $linhas->where('situacao', SituacaoRateio::Pago)->sum('valor_aplicado');
+        $aPagar = (float) $linhas->whereIn('situacao', [SituacaoRateio::Previsto, SituacaoRateio::Liberado])->sum('valor_aplicado');
+
+        return view('financeiro.meus-pagamentos', [
+            'filtros' => $filtros,
+            'linhas' => $consulta->latest('id')->paginate(50)->withQueryString(),
+            'pago' => $pago,
+            'aPagar' => $aPagar,
+        ]);
+    }
 }
