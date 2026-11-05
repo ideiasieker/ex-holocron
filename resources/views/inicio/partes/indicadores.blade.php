@@ -7,8 +7,9 @@
     $linkPeriodo = fn (\Illuminate\Support\Carbon $data) => $linkIndicadores(['indicadores_data' => $data->format('Y-m-d')]);
 @endphp
 
-{{-- Sem título. Só administrador e advogado principal têm o seletor de usuário, equipe ou escritório. --}}
-<section class="rounded-card bg-acento-suave p-6 shadow-suave" aria-label="Indicadores">
+{{-- Título: Indicadores. Só administrador e advogado principal têm o seletor de usuário, equipe ou escritório. --}}
+<section class="rounded-card bg-acento-suave p-6 shadow-suave" aria-labelledby="titulo-indicadores">
+    <h2 id="titulo-indicadores" class="mb-3 text-base font-medium text-titulo">Indicadores</h2>
     <div class="mb-4 flex flex-wrap items-center gap-2 text-base">
         @if ($indicadores['opcoes'] !== [])
             <label class="sr-only" for="escopo-indicadores">Mostrar</label>
@@ -20,13 +21,14 @@
         @endif
         <nav class="flex gap-2" aria-label="Período do gráfico">
             @foreach (\App\Http\Controllers\InicioController::MODOS_INDICADORES as $chave => $rotulo)
-                <a href="{{ $linkIndicadores(['indicadores_modo' => $chave]) }}" @class(['rounded-pill px-3 py-1', 'bg-acento-suave font-medium text-acento-forte' => $indicadores['modo'] === $chave, 'bg-superficie hover:bg-acento-suave' => $indicadores['modo'] !== $chave])>{{ $rotulo }}</a>
+                <a href="{{ $linkIndicadores(['indicadores_modo' => $chave]) }}" @class(['rounded-pill px-3 py-1', 'bg-acento-suave font-medium text-acento-forte ring-1 ring-inset ring-white' => $indicadores['modo'] === $chave, 'bg-superficie ring-1 ring-inset ring-white hover:bg-acento-suave' => $indicadores['modo'] !== $chave])>{{ $rotulo }}</a>
             @endforeach
         </nav>
-        <div class="flex items-center gap-2">
-            <a href="{{ $linkPeriodo($periodo['anterior']) }}" class="rounded-pill bg-areia-clara px-3 py-1 hover:bg-acento-suave" aria-label="Anterior">‹</a>
-            <a href="{{ $linkPeriodo(today()) }}" class="rounded-pill bg-areia-clara px-3 py-1 hover:bg-acento-suave">Hoje</a>
-            <a href="{{ $linkPeriodo($periodo['proxima']) }}" class="rounded-pill bg-areia-clara px-3 py-1 hover:bg-acento-suave" aria-label="Próximo">›</a>
+        {{-- Anterior, Hoje e Próximo num só grupo, com borda branca. --}}
+        <div class="inline-flex items-center overflow-hidden rounded-pill bg-superficie ring-1 ring-inset ring-white">
+            <a href="{{ $linkPeriodo($periodo['anterior']) }}" class="px-3 py-1 hover:bg-acento-suave" aria-label="Anterior">‹</a>
+            <a href="{{ $linkPeriodo(today()) }}" class="px-3 py-1 hover:bg-acento-suave">Hoje</a>
+            <a href="{{ $linkPeriodo($periodo['proxima']) }}" class="px-3 py-1 hover:bg-acento-suave" aria-label="Próximo">›</a>
         </div>
     </div>
 

@@ -19,9 +19,9 @@ class InicioPainelTest extends TestCase
 
         $this->actingAs($usuario)->get(route('inicio'))
             ->assertOk()
-            ->assertSee('TAREFAS')
-            ->assertSee('Movimentação Processual')
-            ->assertSee('aria-label="Indicadores"', false)
+            ->assertSee('Tarefas')
+            ->assertSee('Movimentação processual')
+            ->assertSee('aria-labelledby="titulo-indicadores"', false)
             ->assertSee('Agenda')
             ->assertDontSee('Agenda dos próximos 7 dias');
     }
