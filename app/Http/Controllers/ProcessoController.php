@@ -79,8 +79,8 @@ class ProcessoController extends Controller
             'area' => ['nullable', 'array'],
             'area.*' => ['integer'],
             'criado_por' => ['nullable', 'integer'],
-            'mov_tipo' => ['nullable', 'in:ultima_movimentacao,sem_movimentacao,cadastrados,distribuidos,encerrados'],
-            'mov_periodo' => ['nullable', 'in:hoje,7,30,90,definir'],
+            'mov_tipo' => ['nullable', 'in:ultima_movimentacao,sem_movimentacao,cadastrados,distribuidos'],
+            'data_campo' => ['nullable', 'in:criacao,movimentacao,edicao'],
             'mov_de' => ['nullable', 'date'],
             'mov_ate' => ['nullable', 'date', 'after_or_equal:mov_de'],
             'buscar_por' => ['nullable', 'in:responsavel,cliente,equipe'],
@@ -91,6 +91,8 @@ class ProcessoController extends Controller
             'apensos' => ['nullable', 'in:1'],
             'vinculo' => ['nullable', 'in:recurso,desdobramento,apenso'],
             'etiqueta' => ['nullable', 'integer'],
+            'etiquetas' => ['nullable', 'array'],
+            'etiquetas.*' => ['integer'],
             'ordem' => ['nullable', 'in:numero,acao,area,tribunal,tipo,situacao,etapa,titulo,cliente,pasta,foro,movimentacao,estrela,consulta,etiquetas'],
             'direcao' => ['nullable', 'in:asc,desc'],
             'formato' => ['nullable', 'in:'.implode(',', Exportacao::FORMATOS)],
@@ -104,6 +106,7 @@ class ProcessoController extends Controller
             ->visiveisPara($usuario)
             ->with(['contatos', 'responsaveis', 'area', 'vinculoDeOrigem', 'vinculados.processo', 'etiquetas', 'monitoramento'])
             ->when($filtros['etiqueta'] ?? null, fn (Builder $consulta, $etiqueta) => $consulta->comEtiqueta((int) $etiqueta))
+            ->when(! empty($filtros['etiquetas'] ?? null), fn (Builder $consulta) => $consulta->comQualquerEtiqueta(array_map('intval', $filtros['etiquetas'])))
             // Processo que tem recurso, desdobramento ou apenso, como principal ou como vinculado.
             ->when(filled($filtros['vinculo'] ?? null), fn (Builder $consulta) => $consulta->where(fn (Builder $vinculos) => $vinculos
                 ->whereHas('vinculados', fn (Builder $ligados) => $ligados->where('tipo', $filtros['vinculo']))
@@ -124,6 +127,7 @@ class ProcessoController extends Controller
             ->when(($filtros['status'] ?? null) === 'ativos', fn (Builder $consulta) => $consulta->where('etapa', '!=', EtapaProcesso::Concluido))
             ->when(($filtros['status'] ?? null) === 'encerrados', fn (Builder $consulta) => $consulta->where('etapa', EtapaProcesso::Concluido))
             ->when(filled($filtros['mov_tipo'] ?? null), fn (Builder $consulta) => $this->filtrarPorMovimentacao($consulta, $filtros))
+            ->when(filled($filtros['mov_de'] ?? null) || filled($filtros['mov_ate'] ?? null), fn (Builder $consulta) => $this->filtrarPorData($consulta, $filtros))
             ->when(filled($filtros['buscar_por'] ?? null) && filled($filtros['buscar_termo'] ?? null), fn (Builder $consulta) => $this->filtrarPorBusca($consulta, $filtros))
             ->when(filled($filtros['grau'] ?? null), fn (Builder $consulta) => $consulta->where('instancia', $filtros['grau']))
             ->when(filled($filtros['responsavel'] ?? null), fn (Builder $consulta) => $consulta->whereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereIn('users.id', $filtros['responsavel'])))
@@ -416,20 +420,6 @@ class ProcessoController extends Controller
      * @param  array<string, mixed>  $filtros
      * @return array{0: Carbon, 1: Carbon}|null
      */
-    private function intervaloDoPeriodo(array $filtros): ?array
-    {
-        return match ($filtros['mov_periodo'] ?? null) {
-            'hoje' => [now()->startOfDay(), now()],
-            '7' => [now()->subDays(7)->startOfDay(), now()],
-            '30' => [now()->subDays(30)->startOfDay(), now()],
-            '90' => [now()->subDays(90)->startOfDay(), now()],
-            'definir' => filled($filtros['mov_de'] ?? null) && filled($filtros['mov_ate'] ?? null)
-                ? [Carbon::parse($filtros['mov_de'])->startOfDay(), Carbon::parse($filtros['mov_ate'])->endOfDay()]
-                : null,
-            default => null,
-        };
-    }
-
     /**
      * Movimentação: andamento no período, sem andamento, cadastrado ou distribuído no período, ou encerrado no período.
      *
@@ -437,17 +427,36 @@ class ProcessoController extends Controller
      */
     private function filtrarPorMovimentacao(Builder $consulta, array $filtros): Builder
     {
-        $intervalo = $this->intervaloDoPeriodo($filtros);
-
         return match ($filtros['mov_tipo']) {
-            'ultima_movimentacao' => $consulta->whereHas('andamentos', fn (Builder $andamentos) => $intervalo ? $andamentos->whereBetween('data', $intervalo) : $andamentos),
+            'ultima_movimentacao' => $consulta->whereHas('andamentos'),
             'sem_movimentacao' => $consulta->whereDoesntHave('andamentos'),
-            'cadastrados' => $intervalo ? $consulta->whereBetween('created_at', $intervalo) : $consulta,
-            'distribuidos' => $consulta->whereNotNull('data_distribuicao')
-                ->when($intervalo, fn (Builder $distribuidos) => $distribuidos->whereBetween('data_distribuicao', [$intervalo[0]->toDateString(), $intervalo[1]->toDateString()])),
-            'encerrados' => $consulta->where('etapa', EtapaProcesso::Concluido)
-                ->when($intervalo, fn (Builder $encerrados) => $encerrados->whereBetween('updated_at', $intervalo)),
+            'cadastrados' => $consulta,
+            'distribuidos' => $consulta->whereNotNull('data_distribuicao'),
         };
+    }
+
+    /**
+     * De/Até sobre a data escolhida: criação, última movimentação ou edição do processo.
+     *
+     * @param  array<string, mixed>  $filtros
+     */
+    private function filtrarPorData(Builder $consulta, array $filtros): Builder
+    {
+        $de = filled($filtros['mov_de'] ?? null) ? Carbon::parse($filtros['mov_de'])->startOfDay() : null;
+        $ate = filled($filtros['mov_ate'] ?? null) ? Carbon::parse($filtros['mov_ate'])->endOfDay() : null;
+
+        if (($filtros['data_campo'] ?? 'criacao') === 'movimentacao') {
+            return $consulta->whereHas('andamentos', fn (Builder $andamentos) => $this->entreDatas($andamentos, 'data', $de, $ate));
+        }
+
+        return $this->entreDatas($consulta, ($filtros['data_campo'] ?? 'criacao') === 'edicao' ? 'updated_at' : 'created_at', $de, $ate);
+    }
+
+    private function entreDatas(Builder $consulta, string $coluna, ?Carbon $de, ?Carbon $ate): Builder
+    {
+        return $consulta
+            ->when($de, fn (Builder $c) => $c->where($coluna, '>=', $de))
+            ->when($ate, fn (Builder $c) => $c->where($coluna, '<=', $ate));
     }
 
     /**

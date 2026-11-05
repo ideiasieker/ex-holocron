@@ -63,21 +63,17 @@
                         <option value="sem_movimentacao" @selected(($filtros['mov_tipo'] ?? '') === 'sem_movimentacao')>Sem movimentação</option>
                         <option value="cadastrados" @selected(($filtros['mov_tipo'] ?? '') === 'cadastrados')>Cadastrados</option>
                         <option value="distribuidos" @selected(($filtros['mov_tipo'] ?? '') === 'distribuidos')>Distribuídos</option>
-                        <option value="encerrados" @selected(($filtros['mov_tipo'] ?? '') === 'encerrados')>Encerrados</option>
                     </select>
                 </div>
                 <div>
-                    <label for="mov_periodo" class="mb-1 block text-base font-medium">Período</label>
-                    <select id="mov_periodo" name="mov_periodo" x-model="periodo" class="rounded-pill bg-superficie ring-1 ring-borda px-3 py-2 text-base outline-none w-full">
-                        <option value="">Qualquer</option>
-                        <option value="hoje" @selected(($filtros['mov_periodo'] ?? '') === 'hoje')>Hoje</option>
-                        <option value="7" @selected(($filtros['mov_periodo'] ?? '') === '7')>Últimos 7 dias</option>
-                        <option value="30" @selected(($filtros['mov_periodo'] ?? '') === '30')>Últimos 30 dias</option>
-                        <option value="90" @selected(($filtros['mov_periodo'] ?? '') === '90')>Últimos 90 dias</option>
-                        <option value="definir" @selected(($filtros['mov_periodo'] ?? '') === 'definir')>Definir</option>
+                    <label for="data_campo" class="mb-1 block text-base font-medium">Data de</label>
+                    <select id="data_campo" name="data_campo" class="rounded-pill bg-superficie ring-1 ring-borda px-3 py-2 text-base outline-none w-full">
+                        <option value="criacao" @selected(($filtros['data_campo'] ?? 'criacao') === 'criacao')>Criação</option>
+                        <option value="movimentacao" @selected(($filtros['data_campo'] ?? '') === 'movimentacao')>Movimentação</option>
+                        <option value="edicao" @selected(($filtros['data_campo'] ?? '') === 'edicao')>Edição</option>
                     </select>
                 </div>
-                <div x-show="periodo === 'definir'" class="grid grid-cols-2 gap-3 sm:col-span-2">
+                <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label for="mov_de" class="mb-1 block text-base font-medium">De</label>
                         <input id="mov_de" type="date" name="mov_de" value="{{ $filtros['mov_de'] ?? '' }}" class="rounded-pill bg-superficie ring-1 ring-borda px-3 py-2 text-base outline-none w-full">

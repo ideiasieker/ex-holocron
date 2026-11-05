@@ -54,7 +54,7 @@ class ProcessoFiltroAvancadoTest extends TestCase
         Andamento::factory()->create(['processo_id' => $antiga->id, 'data' => now()->subDays(40)]);
 
         $this->actingAs($this->administrador)
-            ->get(route('processos.index', ['mov_tipo' => 'ultima_movimentacao', 'mov_periodo' => '7']))
+            ->get(route('processos.index', ['mov_tipo' => 'ultima_movimentacao', 'data_campo' => 'movimentacao', 'mov_de' => now()->subDays(7)->toDateString()]))
             ->assertSee(route('processos.show', $recente))
             ->assertDontSee(route('processos.show', $antiga));
     }
@@ -79,7 +79,7 @@ class ProcessoFiltroAvancadoTest extends TestCase
         $this->actingAs($this->administrador)->get(route('processos.index'))
             ->assertOk()
             ->assertSee('Última movimentação')
-            ->assertSee('Últimos 90 dias')
+            ->assertSee('Data de')
             ->assertSee('Responsável')
             ->assertSee('Grau do processo')
             ->assertSee('Só processos importantes')->assertSee('Aplicar');

@@ -26,4 +26,14 @@ trait TemEtiquetas
     {
         $query->whereHas('etiquetas', fn (Builder $etiquetas) => $etiquetas->whereKey($etiqueta));
     }
+
+    /**
+     * Registros com pelo menos uma das etiquetas informadas.
+     *
+     * @param  list<int>  $etiquetas
+     */
+    public function scopeComQualquerEtiqueta(Builder $query, array $etiquetas): void
+    {
+        $query->whereHas('etiquetas', fn (Builder $consulta) => $consulta->whereIn('etiquetas.id', $etiquetas));
+    }
 }
