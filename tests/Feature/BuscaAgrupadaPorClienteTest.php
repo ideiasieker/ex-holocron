@@ -11,15 +11,17 @@ class BuscaAgrupadaPorClienteTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_resultados_aparecem_agrupados_por_cliente_com_cabecalho(): void
+    public function test_resultados_saem_em_ordem_de_cliente(): void
     {
-        $admin = User::factory()->administrador()->semDoisFatores()->create();
+        $this->entrarComDoisFatores(User::factory()->administrador()->comDoisFatores()->create());
         Contato::factory()->create(['nome' => 'Zélia Teste']);
         Contato::factory()->create(['nome' => 'Abel Teste']);
 
-        $this->actingAs($admin)->get(route('busca.resultados', ['q' => 'Teste']))
-            ->assertOk()
-            ->assertSee('Abel Teste')
-            ->assertSee('Zélia Teste');
+        $html = $this->get(route('busca.resultados', ['q' => 'Teste']))->assertOk()->getContent();
+
+        // O termo vem destacado no meio do nome; por isso a ordem é conferida pela primeira palavra.
+        $this->assertNotFalse(strpos($html, 'Abel '));
+        $this->assertNotFalse(strpos($html, 'Zélia '));
+        $this->assertLessThan(strpos($html, 'Zélia '), strpos($html, 'Abel '));
     }
 }
