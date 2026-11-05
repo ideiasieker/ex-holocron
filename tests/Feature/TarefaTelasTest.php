@@ -69,7 +69,7 @@ class TarefaTelasTest extends TestCase
             'descricao' => 'Juntar procuração',
             'data' => today()->addDay()->toDateString(),
             'lista_nova' => 'Documentos do cliente',
-            'prioridade' => 'urgente',
+            'prioridade' => 'alta',
             'vinculo_tipo' => 'processo',
             'vinculo_processo' => $this->processo->id,
             'responsaveis' => [$this->estagiario->id, $this->advogado->id],
@@ -78,7 +78,7 @@ class TarefaTelasTest extends TestCase
         $tarefa = Tarefa::query()->sole();
         $this->assertSame($this->processo->id, $tarefa->processo_id);
         $this->assertSame(ListaTarefa::NOME_UNICA, $tarefa->lista->nome);
-        $this->assertSame(PrioridadeTarefa::Urgente, $tarefa->prioridade);
+        $this->assertSame(PrioridadeTarefa::Alta, $tarefa->prioridade);
         $this->assertSame(SituacaoTarefa::Pendente, $tarefa->situacao);
         $this->assertCount(2, $tarefa->responsaveis);
     }

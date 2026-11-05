@@ -103,7 +103,7 @@ class TarefaController extends Controller
         $consulta = OrdenarLista::aplicar($consulta, $request, [
             'tarefa' => 'tarefas.descricao',
             'status' => 'tarefas.situacao',
-            'prioridade' => "case tarefas.prioridade when 'urgente' then 0 when 'alta' then 1 when 'media' then 2 else 3 end",
+            'prioridade' => "case tarefas.prioridade when 'alta' then 0 when 'media' then 1 else 2 end",
             'data' => 'tarefas.data',
             'processo' => 'tarefas.processo_id',
             'lista' => 'tarefas.lista_id',

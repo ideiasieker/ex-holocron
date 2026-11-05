@@ -66,7 +66,7 @@ class TarefasDaAudiencia
 
             case TipoAudiencia::Una:
                 if ($defendemos) {
-                    $sugestoes[] = self::item('defesa', 'Preparar a defesa e os documentos para a audiência', $antes(5), PrioridadeTarefa::Urgente,
+                    $sugestoes[] = self::item('defesa', 'Preparar a defesa e os documentos para a audiência', $antes(5), PrioridadeTarefa::Alta,
                         'Na audiência una trabalhista, a defesa é apresentada na própria audiência (art. 847, CLT); no processo eletrônico, enviada antes.');
                 }
                 $sugestoes[] = self::item('preposto', 'Providenciar o preposto e a carta de preposição, se o cliente for empresa', $antes(5), PrioridadeTarefa::Alta,
