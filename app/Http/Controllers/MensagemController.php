@@ -289,6 +289,56 @@ class MensagemController extends Controller
     }
 
     /**
+     * Navega pelas pastas do OneDrive para anexar: lista o conteúdo de uma pasta (ou a entrada do usuário).
+     * Só mostra pastas que o usuário pode ver; administrador vê tudo.
+     */
+    public function pastasOneDrive(Request $request, OneDrive $onedrive, AcessoArquivos $acesso): JsonResponse
+    {
+        $usuario = $request->user();
+        $raiz = $acesso->raiz();
+
+        if ($raiz === null) {
+            return response()->json(['erro' => 'OneDrive não conectado.', 'itens' => [], 'caminho' => []]);
+        }
+
+        $pastaId = (string) $request->query('pasta', '');
+
+        if ($pastaId === '') {
+            if ($acesso->veTudo($usuario)) {
+                $pastaId = $raiz;
+            } else {
+                $itens = collect(array_keys($acesso->pastasDoUsuario($usuario)))
+                    ->map(fn (string $id): array => ['id' => $id, 'nome' => (string) ($onedrive->dados($id)['name'] ?? 'Pasta'), 'pasta' => true, 'tamanho' => 0])
+                    ->values()->all();
+
+                return response()->json(['itens' => $itens, 'caminho' => []]);
+            }
+        }
+
+        $caminho = $acesso->caminho($usuario, $pastaId);
+
+        if ($caminho === null) {
+            return response()->json(['erro' => 'Você não pode abrir esta pasta.', 'itens' => [], 'caminho' => []], 403);
+        }
+
+        $ocultas = $acesso->ocultas($usuario);
+
+        $itens = collect($onedrive->filhos($pastaId))
+            ->reject(fn (array $item): bool => in_array($item['id'], $ocultas, true))
+            ->map(fn (array $item): array => [
+                'id' => $item['id'],
+                'nome' => $item['name'],
+                'pasta' => isset($item['folder']),
+                'tamanho' => $item['size'] ?? 0,
+            ])
+            ->sortBy(fn (array $item): string => ($item['pasta'] ? '0' : '1').mb_strtolower($item['nome']))
+            ->values()
+            ->all();
+
+        return response()->json(['itens' => $itens, 'caminho' => $caminho]);
+    }
+
+    /**
      * Busca arquivos no OneDrive para anexar ao e-mail. Só as pastas que o usuário pode ver (administrador vê tudo).
      */
     public function anexosOneDrive(Request $request, OneDrive $onedrive, AcessoArquivos $acesso): JsonResponse

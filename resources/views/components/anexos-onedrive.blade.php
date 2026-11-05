@@ -1,10 +1,25 @@
-{{-- Anexos do OneDrive: busca pelo nome e marca os arquivos. Só pastas que o usuário pode ver. Envia "anexos_onedrive[]". --}}
+{{-- Anexos do OneDrive: navega pelas pastas que o usuário pode ver e também busca pelo nome; marca os arquivos. Envia "anexos_onedrive[]". --}}
 <div class="space-y-2 text-base" x-data="{
     termo: '',
     resultados: [],
+    itens: [],
+    caminho: [],
     selecionados: [],
     erro: '',
+    navegando: false,
+    async abrir(id = '') {
+        this.navegando = true;
+        this.termo = '';
+        this.resultados = [];
+        const url = @js(route('mensagens.email.anexos.pastas')) + (id ? '?pasta=' + encodeURIComponent(id) : '');
+        const resposta = await fetch(url, { headers: { Accept: 'application/json' } });
+        const dados = await resposta.json();
+        this.erro = dados.erro ?? '';
+        this.itens = dados.itens ?? [];
+        this.caminho = dados.caminho ?? [];
+    },
     async buscar() {
+        this.navegando = false;
         if (this.termo.trim().length < 2) { this.resultados = []; return; }
         const resposta = await fetch(@js(route('mensagens.email.anexos')) + '?q=' + encodeURIComponent(this.termo), { headers: { Accept: 'application/json' } });
         const dados = await resposta.json();
@@ -15,11 +30,34 @@
         const existe = this.selecionados.find((a) => a.id === arquivo.id);
         this.selecionados = existe ? this.selecionados.filter((a) => a.id !== arquivo.id) : [...this.selecionados, arquivo];
     },
-}">
+}" x-init="abrir()">
     <span class="block font-medium">Anexos do OneDrive</span>
     <input x-model="termo" @input.debounce.400ms="buscar()" type="search" placeholder="Buscar arquivo pelo nome" aria-label="Buscar arquivo no OneDrive" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
     <p x-show="erro" x-text="erro" class="text-red-700"></p>
-    <ul class="max-h-48 space-y-1 overflow-y-auto" x-show="resultados.length">
+
+    <div x-show="!termo.trim()" class="space-y-1">
+        <nav class="flex flex-wrap items-center gap-1 text-texto-secundario" aria-label="Caminho no OneDrive">
+            <button type="button" class="hover:underline" @click="abrir()">Início</button>
+            <template x-for="pasta in caminho" :key="pasta.id">
+                <span class="flex items-center gap-1"><span>›</span><button type="button" class="hover:underline" x-text="pasta.name" @click="abrir(pasta.id)"></button></span>
+            </template>
+        </nav>
+        <ul class="max-h-56 space-y-1 overflow-y-auto">
+            <template x-for="item in itens" :key="item.id">
+                <li>
+                    <button type="button" x-show="item.pasta" @click="abrir(item.id)" class="flex w-full items-center gap-2 rounded-pill px-2 py-1 text-left hover:bg-acento-suave">
+                        <span aria-hidden="true">📁</span><span x-text="item.nome"></span>
+                    </button>
+                    <label x-show="!item.pasta" class="flex items-center gap-2 px-2 py-1">
+                        <input type="checkbox" :checked="selecionados.some((a) => a.id === item.id)" @change="alternar(item)" class="accent-acento-forte">
+                        <span x-text="item.nome"></span>
+                    </label>
+                </li>
+            </template>
+        </ul>
+    </div>
+
+    <ul class="max-h-48 space-y-1 overflow-y-auto" x-show="termo.trim() && resultados.length">
         <template x-for="arquivo in resultados" :key="arquivo.id">
             <li>
                 <label class="flex items-center gap-2">
@@ -29,6 +67,7 @@
             </li>
         </template>
     </ul>
+
     <ul class="space-y-1">
         <template x-for="arquivo in selecionados" :key="arquivo.id">
             <li class="flex items-center gap-2 text-texto-secundario">

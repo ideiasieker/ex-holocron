@@ -142,6 +142,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/anexos/{anexo}', 'baixarAnexoInterno')->whereNumber('anexo')->name('anexo');
         Route::get('/email/novo', 'novoEmail')->name('email.novo');
         Route::get('/email/anexos-onedrive', 'anexosOneDrive')->name('email.anexos');
+        Route::get('/email/anexos-onedrive/pastas', 'pastasOneDrive')->name('email.anexos.pastas');
         Route::post('/email/documento', 'uploadDocumento')->name('email.documento');
         Route::post('/email', 'enviarEmail')->name('email.enviar');
         Route::post('/email/{email}/excluir', 'excluirEmail')->name('email.excluir');
