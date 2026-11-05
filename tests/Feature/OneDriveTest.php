@@ -510,7 +510,7 @@ class OneDriveTest extends TestCase
 
         // Sem nada: a raiz fica vazia e outras pastas são proibidas.
         $this->actingAs($pedro)->get(route('arquivos.index'))->assertOk()->assertDontSee('PLANILHAS')->assertDontSee('FINANCEIRO');
-        $this->actingAs($pedro)->get(route('arquivos.index', ['pasta' => $planilhas['id']]))->assertForbidden();
+        $this->actingAs($pedro)->get(route('arquivos.index', ['pasta' => $planilhas['id']]))->assertOk()->assertSee('Você não tem acesso a esta pasta');
 
         // Automático: pasta do processo em que está associado.
         $processo = Processo::factory()->create();
@@ -523,7 +523,7 @@ class OneDriveTest extends TestCase
 
         $this->actingAs($pedro)->get(route('arquivos.index'))->assertOk()->assertSee('PLANILHAS')->assertSee('N010 - CLIENTE DO PEDRO')->assertDontSee('FINANCEIRO')->assertDontSee('Enviar arquivos');
         $this->actingAs($pedro)->get(route('arquivos.index', ['pasta' => $planilhas['id']]))->assertOk()->assertSee('Enviar arquivos');
-        $this->actingAs($pedro)->get(route('arquivos.index', ['pasta' => $financeiro['id']]))->assertForbidden();
+        $this->actingAs($pedro)->get(route('arquivos.index', ['pasta' => $financeiro['id']]))->assertOk()->assertSee('Você não tem acesso a esta pasta');
 
         // Na raiz, quem não vê tudo não envia.
         $this->actingAs($pedro)->postJson(route('arquivos.sessao'), ['pasta' => 'RAIZ', 'nome' => 'x.pdf'])->assertForbidden();
@@ -531,7 +531,7 @@ class OneDriveTest extends TestCase
         // Revogar corta o acesso.
         $liberada = PastaLiberada::query()->where('usuario_id', $pedro->id)->firstOrFail();
         $this->actingAs($this->administrador)->delete(route('usuarios.pastas.revogar', [$pedro, $liberada]))->assertRedirect();
-        $this->actingAs($pedro)->get(route('arquivos.index', ['pasta' => $planilhas['id']]))->assertForbidden();
+        $this->actingAs($pedro)->get(route('arquivos.index', ['pasta' => $planilhas['id']]))->assertOk()->assertSee('Você não tem acesso a esta pasta');
     }
 
     public function test_envio_abre_a_sessao_e_fora_da_pasta_e_proibido(): void

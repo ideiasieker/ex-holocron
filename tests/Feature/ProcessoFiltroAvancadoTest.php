@@ -82,6 +82,6 @@ class ProcessoFiltroAvancadoTest extends TestCase
             ->assertSee('Últimos 90 dias')
             ->assertSee('Responsável')
             ->assertSee('Grau do processo')
-            ->assertSee('Só meus importantes');
+            ->assertSee('Só processos importantes')->assertSee('Aplicar');
     }
 }

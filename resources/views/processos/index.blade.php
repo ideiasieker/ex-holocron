@@ -117,11 +117,6 @@
                     </select>
                 </div>
 
-                <label class="flex cursor-pointer items-center gap-2 text-base" title="Só meus importantes">
-                    <input type="checkbox" name="importantes" value="1" @checked($filtros['importantes'] ?? false) class="accent-acento-forte">
-                    <span class="text-lg leading-none text-yellow-400" aria-hidden="true">★</span>
-                    <span>Só meus importantes</span>
-                </label>
 
             </div>
             <div class="lg:col-span-2 flex justify-end">

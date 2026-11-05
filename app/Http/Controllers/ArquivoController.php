@@ -85,7 +85,12 @@ class ArquivoController extends Controller
             }
 
             $pasta = (string) $request->query('pasta', $inicio);
-            $caminho = $this->acesso->caminho($usuario, $pasta) ?? throw new AuthorizationException($this->acesso->motivoSemAcesso($usuario, $pasta));
+            $caminho = $this->acesso->caminho($usuario, $pasta);
+
+            if ($caminho === null) {
+                // Mostra o motivo específico na própria tela de arquivos, em vez de uma página de erro.
+                return view('arquivos.index', [...$dados, 'erroPasta' => $this->acesso->motivoSemAcesso($usuario, $pasta)]);
+            }
 
             $dados['base'] = $raiz;
             $dados['caminho'] = $caminho;

@@ -45,6 +45,9 @@
 @endphp
 
 <x-layouts.app titulo="Arquivos">
+    @if (! empty($erroPasta ?? null))
+        <p class="mb-6 rounded-card bg-superficie p-4 text-base text-red-700 ring-1 ring-red-200" role="alert">{{ $erroPasta }}</p>
+    @endif
     @if ($errors->any())
         <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->first() }}</p>
     @endif
