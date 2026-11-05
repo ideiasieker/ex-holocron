@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\AcaoAuditoria;
 use App\Enums\EtapaProcesso;
+use App\Enums\FontePublicacao;
 use App\Enums\InstanciaProcesso;
 use App\Enums\LadoAdvogado;
 use App\Enums\MostrarEtiquetaEm;
@@ -18,6 +19,7 @@ use App\Models\ClasseProcessual;
 use App\Models\Contato;
 use App\Models\Equipe;
 use App\Models\Etiqueta;
+use App\Models\Evento;
 use App\Models\Lancamento;
 use App\Models\Processo;
 use App\Models\Publicacao;
@@ -295,12 +297,59 @@ class ProcessoController extends Controller
             ->filter()
             ->values();
 
-        // Linha do tempo: andamentos e publicações juntos, do mais recente ao mais antigo.
-        $linhaDoTempo = $processo->andamentos
-            ->concat($processo->publicacoes()->get())
-            ->sortByDesc(fn ($item): string => $item instanceof Publicacao
-                ? ($item->data_disponibilizacao ?? $item->coletado_em)->format('Y-m-d').' 23:59:59'
-                : $item->data->format('Y-m-d H:i:s'))
+        // Histórico: andamentos, publicações, tarefas, eventos, prazos e audiências, do mais recente ao mais antigo.
+        // Cada item vira um array: data, descrição, conteúdo, fonte, usuário e, quando houver, o link de abertura.
+        $linhaDoTempo = collect()
+            ->concat($processo->andamentos->map(fn ($andamento): array => [
+                'data' => $andamento->data,
+                'descricao' => 'Movimentação',
+                'conteudo' => (string) $andamento->descricao,
+                'fonte' => $andamento->fonte === FontePublicacao::Manual ? 'Manual' : $andamento->fonte->rotulo(),
+                'usuario' => $andamento->fonte === FontePublicacao::Manual ? '—' : $andamento->fonte->rotulo(),
+                'link' => null,
+            ]))
+            ->concat($processo->publicacoes()->get()->map(fn (Publicacao $publicacao): array => [
+                'data' => $publicacao->data_disponibilizacao ?? $publicacao->coletado_em,
+                'descricao' => $publicacao->tipo_ato ?: 'Publicação',
+                'conteudo' => Str::limit((string) $publicacao->conteudo, 160),
+                'fonte' => $publicacao->fonte->rotulo(),
+                'usuario' => $publicacao->fonte->rotulo(),
+                'link' => route('publicacoes.show', $publicacao),
+            ]))
+            ->concat($processo->tarefas->map(fn ($tarefa): array => [
+                'data' => $tarefa->data,
+                'descricao' => 'Tarefa',
+                'conteudo' => (string) $tarefa->descricao,
+                'fonte' => 'Sistema',
+                'usuario' => $tarefa->criador?->name ?? 'Sistema',
+                'link' => null,
+            ]))
+            ->concat(Evento::query()->where('processo_id', $processo->id)->with('criador')->get()->map(fn ($evento): array => [
+                'data' => $evento->inicio,
+                'descricao' => 'Evento',
+                'conteudo' => (string) $evento->titulo,
+                'fonte' => 'Sistema',
+                'usuario' => $evento->criador?->name ?? 'Sistema',
+                'link' => null,
+            ]))
+            ->concat($processo->prazos->map(fn ($prazo): array => [
+                'data' => $prazo->data_fim,
+                'descricao' => 'Prazo',
+                'conteudo' => (string) $prazo->descricao,
+                'fonte' => 'Sistema',
+                'usuario' => 'Sistema',
+                'link' => null,
+            ]))
+            ->concat($processo->audiencias->map(fn ($audiencia): array => [
+                'data' => $audiencia->data_hora,
+                'descricao' => 'Audiência',
+                'conteudo' => (string) ($audiencia->local ?: 'Audiência'),
+                'fonte' => 'Sistema',
+                'usuario' => 'Sistema',
+                'link' => null,
+            ]))
+            ->filter(fn (array $item): bool => $item['data'] !== null)
+            ->sortByDesc(fn (array $item): int => $item['data']->timestamp)
             ->values();
 
         return view('processos.show', [
