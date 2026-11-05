@@ -53,7 +53,7 @@ class FiltroCriadoPorTest extends TestCase
         Evento::create(['titulo' => 'Reuniao do Bruno', 'inicio' => now()->addDay()->setTime(11, 0), 'criado_por' => $this->bruno->id]);
 
         $this->actingAs($this->administrador)
-            ->get(route('agenda.index', ['modo' => 'lista', 'de' => now()->addDay()->toDateString(), 'pessoa' => '', 'criado_por' => $this->ana->id]))
+            ->get(route('agenda.index', ['modo' => 'lista', 'de' => now()->addDay()->toDateString(), 'criado_por' => $this->ana->id]))
             ->assertSee('Reuniao da Ana')
             ->assertDontSee('Reuniao do Bruno');
     }

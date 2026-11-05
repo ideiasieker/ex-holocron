@@ -94,7 +94,7 @@ class AgendaController extends Controller
         };
 
         [$pessoasMarcadas, $pessoas, $pessoasTodas] = $this->pessoasDoFiltro($request, $filtros, $modo, $usuario);
-        $agenda->comEtiqueta(array_map('intval', $filtros['etiquetas'] ?? []));
+        $agenda->comEtiqueta(array_map('intval', array_filter(array_merge($filtros['etiquetas'] ?? [], isset($filtros['etiqueta']) ? [$filtros['etiqueta']] : []))));
         $agenda->criadoPor(isset($filtros['criado_por']) ? (int) $filtros['criado_por'] : null);
         $itens = $agenda->itens($usuario, $de, $ate, $tipos, $pessoas, (string) ($filtros['q'] ?? ''), $status);
 
