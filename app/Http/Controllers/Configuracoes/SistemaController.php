@@ -207,7 +207,9 @@ class SistemaController extends Controller
             'valores' => collect(TemaVisual::CORES)->mapWithKeys(fn (array $cor, string $chave): array => [$chave => $personalizadas[$chave] ?? $cor['padrao']])->all(),
             'personalizado' => TemaVisual::pessoais($usuario) !== [],
             'temaPadrao' => TemaVisual::temaPadraoDoEscritorio(),
-            'temas' => TemaVisual::TEMAS,
+            'temas' => array_intersect_key(TemaVisual::TEMAS, array_flip(TemaVisual::temasOferecidos())),
+            'todosTemas' => TemaVisual::TEMAS,
+            'temasOferecidos' => TemaVisual::temasOferecidos(),
             'temaAtivo' => TemaVisual::temaDoUsuario($usuario),
             'painel' => PainelInicial::ordem($usuario),
             'coresAgenda' => CoresAgenda::atuais(),
@@ -296,6 +298,33 @@ class SistemaController extends Controller
         ItensPersonalizaveis::salvar($dados['itens'] ?? []);
 
         return redirect()->route('configuracoes.aparencia')->with('status', 'Cores dos itens salvas no tema Dashboard, para todos os usuários.');
+    }
+
+    /**
+     * Volta um item ao padrão do sistema. Só o administrador.
+     */
+    public function restaurarItemPersonalizado(Request $request, string $chave): RedirectResponse
+    {
+        abort_unless($request->user()?->eAdministrador(), 403, 'Só o administrador define as cores dos itens.');
+        abort_unless(array_key_exists($chave, ItensPersonalizaveis::ITENS), 404);
+
+        ItensPersonalizaveis::restaurar($chave);
+
+        return redirect()->route('configuracoes.aparencia')->with('status', 'Item restaurado para o padrão do sistema.');
+    }
+
+    /**
+     * Escolhe quais temas o escritório oferece aos usuários. Só o administrador.
+     */
+    public function salvarTemasOferecidos(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()?->eAdministrador(), 403, 'Só o administrador escolhe os temas oferecidos.');
+
+        $dados = $request->validate(['temas' => ['nullable', 'array'], 'temas.*' => ['string']]);
+
+        TemaVisual::salvarTemasOferecidos($dados['temas'] ?? []);
+
+        return redirect()->route('configuracoes.aparencia')->with('status', 'Temas oferecidos salvos.');
     }
 
     public function salvarCoresAgenda(Request $request): RedirectResponse

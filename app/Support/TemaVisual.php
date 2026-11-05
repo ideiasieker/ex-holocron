@@ -208,4 +208,37 @@ final class TemaVisual
 
         return ':root { '.$linhas.' }';
     }
+
+    /**
+     * Temas que o escritório oferece aos usuários. Sem escolha salva, todos são oferecidos.
+     *
+     * @return list<string>
+     */
+    public static function temasOferecidos(): array
+    {
+        $escolhidos = EscritorioDados::atual()->temas_oferecidos;
+
+        if ($escolhidos === null) {
+            return array_keys(self::TEMAS);
+        }
+
+        return array_values(array_filter($escolhidos, fn ($tema): bool => is_string($tema) && array_key_exists($tema, self::TEMAS)));
+    }
+
+    /**
+     * Salva quais temas são oferecidos. O tema padrão atual, se deixar de ser oferecido, volta ao sistema.
+     *
+     * @param  list<string>  $temas
+     */
+    public static function salvarTemasOferecidos(array $temas): void
+    {
+        $escritorio = EscritorioDados::atual();
+        $escritorio->temas_oferecidos = array_values(array_intersect(array_keys(self::TEMAS), $temas));
+
+        if ($escritorio->tema_padrao !== null && ! in_array($escritorio->tema_padrao, $escritorio->temas_oferecidos, true)) {
+            $escritorio->tema_padrao = null;
+        }
+
+        $escritorio->save();
+    }
 }

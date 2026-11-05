@@ -147,7 +147,7 @@
         </div>
     </div>
 
-    <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
+    <div data-personalizavel="publicacoes.tabela" class="overflow-x-auto rounded-card bg-superficie shadow-suave">
         <table class="lista-cartoes w-full min-w-[60rem] text-left text-base">
             <thead class="text-base uppercase tracking-wide text-texto-secundario">
                 <tr>

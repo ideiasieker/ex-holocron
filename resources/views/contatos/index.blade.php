@@ -92,7 +92,7 @@
     <x-exportar :imprimir="false" />
     <button type="button" @click="window.print()" class="rounded-pill bg-areia-clara px-4 py-2 text-base font-medium text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" pequeno class="inline align-[-0.15em]" /> Imprimir</button>
     @can('contatos.criar')
-        <a href="{{ route('contatos.create') }}" class="ml-auto rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Novo contato</a>
+        <a data-personalizavel="contatos.botao_novo" href="{{ route('contatos.create') }}" class="ml-auto rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Novo contato</a>
     @endcan
 
     {{-- Quantidade por página: mantém os filtros atuais. --}}
@@ -115,7 +115,7 @@
         {{ $contatos->total() }} {{ $apenasClientes ? ($contatos->total() === 1 ? 'cliente' : 'clientes') : ($contatos->total() === 1 ? 'contato' : 'contatos') }}
     </p>
 
-    <div class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
+    <div data-personalizavel="contatos.tabela" class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
         <table class="lista-cartoes w-full min-w-[48rem] text-left text-base">
             <thead class="sticky top-0 bg-superficie text-base uppercase tracking-wide text-texto-secundario">
                 <tr class="border-b border-borda">

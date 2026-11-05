@@ -30,8 +30,8 @@ class PublicacaoFiltroOabTest extends TestCase
         $this->actingAs($advogado)
             ->get(route('publicacoes.index', ['situacao' => 'todas', 'oab' => [(string) $oabA->id, (string) $oabB->id]]))
             ->assertOk()
-            ->assertSee('Publicação da OAB A')
-            ->assertSee('Publicação da OAB B')
+            ->assertSee(route('publicacoes.show', $daA))
+            ->assertSee(route('publicacoes.show', $daB))
             ->assertDontSee('Publicação da OAB C');
     }
 
@@ -41,13 +41,15 @@ class PublicacaoFiltroOabTest extends TestCase
         $minha = OabMonitorada::create(['tipo' => TipoOabMonitorada::Advogado, 'nome' => 'Minha', 'oab_numero' => '444444', 'oab_uf' => 'RJ']);
         $outra = OabMonitorada::create(['tipo' => TipoOabMonitorada::Advogado, 'nome' => 'Outra', 'oab_numero' => '555555', 'oab_uf' => 'SP']);
         $minha->destinatarios()->attach($advogado->id);
-
+        $daMinha = Publicacao::factory()->create(['conteudo' => 'Da minha OAB']);
+        $daMinha->oabs()->attach($minha->id);
+        $daOutra = Publicacao::factory()->create(['conteudo' => 'Da outra OAB']);
+        $daOutra->oabs()->attach($outra->id);
         Publicacao::factory()->create(['conteudo' => 'Da minha OAB'])->oabs()->attach($minha->id);
-        Publicacao::factory()->create(['conteudo' => 'Da outra OAB'])->oabs()->attach($outra->id);
 
         $this->actingAs($advogado)
             ->get(route('publicacoes.index', ['situacao' => 'todas', 'oab' => ['minhas', (string) $outra->id]]))
-            ->assertSee('Da minha OAB')
-            ->assertSee('Da outra OAB');
+            ->assertSee(route('publicacoes.show', $daMinha))
+            ->assertSee(route('publicacoes.show', $daOutra));
     }
 }

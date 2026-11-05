@@ -44,7 +44,7 @@ class ColetarPublicacoesDosProcessos implements ShouldQueue
         ProcessoMonitorado::query()
             ->whereHas('processo')
             ->with('processo')
-            ->chunkById(100, function ($monitorados) use ($comunica, $importador, $limite): void {
+            ->chunkById(100, function ($monitorados) use ($comunica, $importador, $limite, $limiteSuperior): void {
                 foreach ($monitorados as $monitorado) {
                     $numero = $monitorado->processo?->numero_cnj;
 

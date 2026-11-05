@@ -10,7 +10,7 @@
         <div class="flex justify-center"><x-exportar /></div>
         <div class="flex justify-end">
             @can('atendimento.criar')
-                <a href="{{ route('atendimentos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo atendimento</a>
+                <a data-personalizavel="atendimentos.botao_novo" href="{{ route('atendimentos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo atendimento</a>
             @endcan
         </div>
     </div>
@@ -122,7 +122,7 @@
         {{ $atendimentos->total() }} {{ $atendimentos->total() === 1 ? 'atendimento' : 'atendimentos' }}
     </p>
 
-    <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
+    <div data-personalizavel="atendimentos.tabela" class="overflow-x-auto rounded-card bg-superficie shadow-suave">
         <table class="lista-cartoes w-full min-w-[56rem] text-left text-base">
             <thead class="text-base uppercase tracking-wide text-texto-secundario">
                 <tr>

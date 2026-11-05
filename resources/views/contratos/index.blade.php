@@ -3,7 +3,7 @@
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p class="text-base text-texto-secundario">{{ $contratos->total() }} {{ $contratos->total() === 1 ? 'documento' : 'documentos' }}</p>
         @can('financeiro.criar')
-            <a href="{{ route('contratos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">+ Novo contrato</a>
+            <a data-personalizavel="contratos.botao_novo" href="{{ route('contratos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">+ Novo contrato</a>
         @endcan
     </div>
 
@@ -11,7 +11,7 @@
         <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-acento-forte" role="status">{{ session('status') }}</p>
     @endif
 
-    <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
+    <div data-personalizavel="contratos.tabela" class="overflow-x-auto rounded-card bg-superficie shadow-suave">
         <table class="lista-cartoes w-full min-w-[48rem] text-left text-base">
             <thead class="text-base uppercase tracking-wide text-texto-secundario">
                 <tr>

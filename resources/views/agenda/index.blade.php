@@ -66,7 +66,7 @@
             @endif
 
             @can('agenda.criar')
-                <a data-lightbox href="{{ route('eventos.create', ['data' => $data->format('Y-m-d')]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Novo evento</a>
+                <a data-lightbox data-personalizavel="agenda.botao_novo" href="{{ route('eventos.create', ['data' => $data->format('Y-m-d')]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Novo evento</a>
             @endcan
         </div>
     </div>
@@ -331,7 +331,7 @@
             @include('agenda.partes.grade-dia', ['dia' => $de, 'itens' => collect($porDia)->flatten(1)])
         @else
         {{-- Lista tabelada, ordenada pela data de cada item (do mais antigo para o mais recente). --}}
-        <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
+        <div data-personalizavel="agenda.tabela" class="overflow-x-auto rounded-card bg-superficie shadow-suave">
             <table class="lista-cartoes w-full min-w-[48rem] text-left text-base">
                 <thead class="bg-areia-clara text-texto-secundario">
                     <tr class="border-b border-borda">

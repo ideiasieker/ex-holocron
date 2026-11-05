@@ -20,7 +20,7 @@
             <x-filtro-multiplo rotulo="Situação" nome="situacao" :opcoes="['pago' => 'Pago', 'a_pagar' => 'A pagar', 'vencido' => 'Vencidos']" :selecionadas="(array) request('situacao', [])" />
         </form>
         @can('financeiro.criar')
-            <a href="{{ route('financeiro.lancamentos.novo') }}" class="ml-auto rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">+ Novo lançamento</a>
+            <a data-personalizavel="financeiro.botao_novo" href="{{ route('financeiro.lancamentos.novo') }}" class="ml-auto rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">+ Novo lançamento</a>
         @endcan
     </div>
 

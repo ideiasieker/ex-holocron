@@ -1,5 +1,22 @@
 <x-layouts.app titulo="Aparência">
     @if (auth()->user()->eAdministrador())
+        {{-- Temas oferecidos: quais aparecem na lista de temas para os usuários. --}}
+        <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-temas-oferecidos">
+            <h2 id="titulo-temas-oferecidos" class="font-semibold text-titulo">Temas oferecidos</h2>
+            <p class="mb-4 text-base text-texto-secundario">Escolha quais temas os usuários podem usar. O tema padrão precisa estar entre os oferecidos.</p>
+            <form method="POST" action="{{ route('configuracoes.aparencia.temas_oferecidos') }}" class="flex flex-wrap gap-4 text-base">
+                @csrf
+                @method('PUT')
+                @foreach ($todosTemas as $chave => $tema)
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" name="temas[]" value="{{ $chave }}" @checked(in_array($chave, $temasOferecidos, true)) class="accent-acento-forte">
+                        {{ $tema['rotulo'] }}
+                    </label>
+                @endforeach
+                <button type="submit" class="rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">Salvar temas oferecidos</button>
+            </form>
+        </section>
+
         {{-- Tema padrão do escritório: vale para quem não escolheu cores próprias. --}}
         <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
             <h2 class="font-semibold text-titulo">Tema padrão do escritório</h2>
@@ -114,12 +131,20 @@
                                     <span>{{ $item['rotulo'] }}</span>
                                     <input type="color" name="itens[{{ $chave }}]" value="{{ $itensSalvos[$chave] ?? $item['padrao'] }}" class="h-9 w-16 cursor-pointer rounded-pill bg-areia-clara">
                                 </label>
+                                <button type="submit" form="restaurar-{{ $chave }}" class="justify-self-start rounded-pill px-3 py-1 text-base text-texto-secundario hover:bg-acento-suave hover:text-titulo">Restaurar padrão</button>
                             @endforeach
                         </div>
                     </div>
                 @endforeach
                 <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Salvar no tema Dashboard</button>
             </form>
+
+            @foreach (collect($itensPersonalizaveis) as $chave => $item)
+                <form id="restaurar-{{ $chave }}" method="POST" action="{{ route('configuracoes.aparencia.itens.restaurar', $chave) }}" class="hidden">
+                    @csrf
+                    @method('DELETE')
+                </form>
+            @endforeach
         </section>
     @endif
 

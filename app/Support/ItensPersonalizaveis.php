@@ -23,6 +23,22 @@ class ItensPersonalizaveis
         'processos.botao_novo' => ['pagina' => 'Processos', 'rotulo' => 'Botão Novo processo (fundo)', 'padrao' => '#A8A254'],
         'tarefas.tabela' => ['pagina' => 'Tarefas', 'rotulo' => 'Tabela de tarefas (fundo)', 'padrao' => '#FFFFFF'],
         'tarefas.botao_nova' => ['pagina' => 'Tarefas', 'rotulo' => 'Botão Nova tarefa (fundo)', 'padrao' => '#A8A254'],
+        'contatos.tabela' => ['pagina' => 'Clientes e contatos', 'rotulo' => 'Tabela (fundo)', 'padrao' => '#FFFFFF'],
+        'contatos.botao_novo' => ['pagina' => 'Clientes e contatos', 'rotulo' => 'Botão Novo contato (fundo)', 'padrao' => '#A8A254'],
+        'atendimentos.tabela' => ['pagina' => 'Atendimentos', 'rotulo' => 'Tabela (fundo)', 'padrao' => '#FFFFFF'],
+        'atendimentos.botao_novo' => ['pagina' => 'Atendimentos', 'rotulo' => 'Botão Novo atendimento (fundo)', 'padrao' => '#A8A254'],
+        'publicacoes.tabela' => ['pagina' => 'Publicações', 'rotulo' => 'Tabela (fundo)', 'padrao' => '#FFFFFF'],
+        'notificacoes.tabela' => ['pagina' => 'Notificações', 'rotulo' => 'Tabela (fundo)', 'padrao' => '#FFFFFF'],
+        'prazos.botao_novo' => ['pagina' => 'Prazos e audiências', 'rotulo' => 'Botão Novo prazo (fundo)', 'padrao' => '#A8A254'],
+        'audiencias.botao_novo' => ['pagina' => 'Prazos e audiências', 'rotulo' => 'Botão Nova audiência (fundo)', 'padrao' => '#A8A254'],
+        'agenda.tabela' => ['pagina' => 'Agenda', 'rotulo' => 'Lista de compromissos (fundo)', 'padrao' => '#FFFFFF'],
+        'agenda.botao_novo' => ['pagina' => 'Agenda', 'rotulo' => 'Botão Novo evento (fundo)', 'padrao' => '#A8A254'],
+        'usuarios.tabela' => ['pagina' => 'Usuários', 'rotulo' => 'Tabela (fundo)', 'padrao' => '#FFFFFF'],
+        'usuarios.botao_novo' => ['pagina' => 'Usuários', 'rotulo' => 'Botão Novo usuário (fundo)', 'padrao' => '#A8A254'],
+        'contratos.tabela' => ['pagina' => 'Contratos', 'rotulo' => 'Tabela (fundo)', 'padrao' => '#FFFFFF'],
+        'contratos.botao_novo' => ['pagina' => 'Contratos', 'rotulo' => 'Botão Novo contrato (fundo)', 'padrao' => '#A8A254'],
+        'mensagens.botao_novo' => ['pagina' => 'Mensagens', 'rotulo' => 'Botão Nova mensagem (fundo)', 'padrao' => '#A8A254'],
+        'financeiro.botao_novo' => ['pagina' => 'Financeiro', 'rotulo' => 'Botão Novo lançamento (fundo)', 'padrao' => '#A8A254'],
     ];
 
     /**
@@ -65,5 +81,18 @@ class ItensPersonalizaveis
             ->implode(' ');
 
         return $regras;
+    }
+
+    /**
+     * Remove a cor salva de um item, que volta ao padrão do sistema.
+     */
+    public static function restaurar(string $chave): void
+    {
+        $escritorio = EscritorioDados::atual();
+        $personalizacoes = $escritorio->personalizacoes ?? [];
+        unset($personalizacoes[$chave]);
+
+        $escritorio->personalizacoes = $personalizacoes;
+        $escritorio->save();
     }
 }
