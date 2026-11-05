@@ -223,9 +223,21 @@ class FinanceiroController extends Controller
 
     public function pagar(Request $request, Lancamento $lancamento): RedirectResponse
     {
-        $dados = $request->validate(['data_pagamento' => ['nullable', 'date', 'before_or_equal:today']]);
+        $dados = $request->validate([
+            'data_pagamento' => ['nullable', 'date', 'before_or_equal:today'],
+            'valor' => ['nullable', 'string', 'max:20'],
+            'forma_pagamento_id' => ['nullable', 'integer', 'exists:formas_pagamento,id'],
+        ]);
 
-        return $this->tentar(fn () => $this->financeiro->registrarPagamento($lancamento, $request->user(), isset($dados['data_pagamento']) ? Carbon::parse($dados['data_pagamento']) : null), 'Baixa registrada.');
+        $valor = filled($dados['valor'] ?? null) ? Dinheiro::paraDecimal($dados['valor']) : null;
+
+        return $this->tentar(fn () => $this->financeiro->registrarPagamento(
+            $lancamento,
+            $request->user(),
+            isset($dados['data_pagamento']) ? Carbon::parse($dados['data_pagamento']) : null,
+            $valor !== null ? (float) $valor : null,
+            $dados['forma_pagamento_id'] ?? null,
+        ), 'Baixa registrada.');
     }
 
     public function regra(Request $request, Lancamento $lancamento): RedirectResponse

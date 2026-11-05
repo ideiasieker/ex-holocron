@@ -139,4 +139,9 @@
             </dl>
         </section>
     </div>
+@can('financeiro.acessar')
+    @php($lancamentosDoProcesso = \App\Models\Lancamento::query()->where('processo_id', $processo->id)->orderBy('data_vencimento')->get())
+    @php($formasPagamento = \App\Models\FormaPagamento::query()->where('ativo', true)->orderBy('nome')->get())
+    <div class="mt-6">@include('financeiro.partes.baixas', ['lancamentos' => $lancamentosDoProcesso, 'formas' => $formasPagamento])</div>
+@endcan
 </div>

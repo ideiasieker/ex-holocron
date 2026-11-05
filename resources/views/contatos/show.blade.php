@@ -56,6 +56,11 @@
     @enderror
 
 
+@can('financeiro.acessar')
+    @php($lancamentosDoCliente = \App\Models\Lancamento::query()->where('contato_id', $contato->id)->orderBy('data_vencimento')->get())
+    @php($formasPagamento = \App\Models\FormaPagamento::query()->where('ativo', true)->orderBy('nome')->get())
+    <div class="mb-6">@include('financeiro.partes.baixas', ['lancamentos' => $lancamentosDoCliente, 'formas' => $formasPagamento])</div>
+@endcan
     <div x-data="{ aba: 'informacoes' }">
         <nav class="mb-4 flex flex-wrap gap-2" aria-label="Abas da ficha">
             @foreach ($abas as $chave => $titulo)
