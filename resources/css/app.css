@@ -127,3 +127,8 @@
 [data-tema='dashboard'] .bg-red-100 {
     background-color: #FFFFFF !important;
 }
+
+/* Tema Dashboard: fonte Courier New. Os outros temas seguem com a fonte do sistema. */
+html[data-tema='dashboard'] {
+    --font-sans: 'Courier New', Courier, monospace;
+}
