@@ -68,6 +68,12 @@ class ImportadorComunica
             'meio' => $item['meiocompleto'] ?? null,
             'ativo' => (bool) ($item['ativo'] ?? true),
             'status' => $item['status'] ?? null,
+            // Todas as partes da publicação, com o polo (A ativo, P passivo, T terceiro interessado).
+            'partes' => collect($item['destinatarios'] ?? [])
+                ->map(fn ($parte): array => ['nome' => trim((string) ($parte['nome'] ?? '')), 'polo' => (string) ($parte['polo'] ?? '')])
+                ->filter(fn (array $parte): bool => $parte['nome'] !== '')
+                ->values()
+                ->all(),
             'motivo_cancelamento' => $item['motivo_cancelamento'] ?? null,
             'data_cancelamento' => $item['data_cancelamento'] ?? null,
         ];

@@ -42,9 +42,20 @@ class PublicacaoSemProcesso extends Notification implements ShouldQueue
                 'Chegou uma publicação do %s para o processo %s, que não está cadastrado. Identifique e cadastre o processo.',
                 $this->publicacao->tribunal,
                 $this->publicacao->numero_processo_bruto ?: '(número não informado)',
-            ),
+            ).$this->textoDasPartes(),
             'publicacao_id' => $this->publicacao->id,
             'publicacao_codigo_publico' => $this->publicacao->codigo_publico,
         ];
+    }
+
+    /**
+     * Todas as partes da publicação, com o polo: "Partes: Nome (A), Outro Nome (P)".
+     */
+    private function textoDasPartes(): string
+    {
+        $partes = collect($this->publicacao->dados_estruturados['partes'] ?? [])
+            ->map(fn (array $parte): string => $parte['nome'].(($parte['polo'] ?? '') !== '' ? ' ('.$parte['polo'].')' : ''));
+
+        return $partes->isEmpty() ? '' : ' Partes: '.$partes->implode(', ').'.';
     }
 }
