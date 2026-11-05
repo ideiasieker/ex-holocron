@@ -22,7 +22,7 @@
     $abaInicial = $abaComErro ?? (array_key_exists((string) request('aba'), $abas) ? request('aba') : 'informacoes');
 @endphp
 
-<x-layouts.app :titulo="$titulo">
+<x-layouts.app :titulo="$titulo" sem-titulo>
 @php
                 $origem = $processo->vinculoDeOrigem;
                 $vinculadosVisiveis = $processo->vinculados->filter(fn ($vinculo) => $vinculo->processo && $vinculo->processo->visivelPara(auth()->user()));

@@ -62,7 +62,8 @@
                 @csrf
                 <div>
                     <label for="total" class="mb-1 block text-base font-medium">Backup total (.zip)</label>
-                    <input id="total" name="total" type="file" accept=".zip" required @disabled($emAndamento) class="block w-full text-base">
+                    <input id="total" name="total" type="file" accept=".zip" @disabled($emAndamento) class="block w-full text-base">
+                    <p class="mt-1 text-base text-texto-secundario">Obrigatório só enquanto não houver base importada. Depois, envie apenas os diferenciais.</p>
                 </div>
                 <div>
                     <label for="diferenciais" class="mb-1 block text-base font-medium">Diferenciais (.zip, opcional)</label>

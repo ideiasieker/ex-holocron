@@ -189,8 +189,11 @@ class ImportacaoAstreaController extends Controller
             return back()->withErrors(['astrea' => 'Já há uma importação do Astrea em andamento.']);
         }
 
+        // Com a base já importada, só os diferenciais são necessários; sem base, o total é obrigatório.
+        $baseExiste = ImportacaoExterna::query()->exists();
+
         $dados = $request->validate([
-            'total' => ['required', 'file', 'extensions:zip', 'max:512000'],
+            'total' => [$baseExiste ? 'nullable' : 'required', 'file', 'extensions:zip', 'max:512000'],
             'diferenciais' => ['nullable', 'array'],
             'diferenciais.*' => ['file', 'extensions:zip', 'max:512000'],
             'criar_usuarios' => ['nullable', 'boolean'],
@@ -199,18 +202,25 @@ class ImportacaoAstreaController extends Controller
         ], [
             'senha_padrao.required_if' => 'Informe a senha padrão para os novos usuários.',
             'senha_padrao_confirmacao.same' => 'As senhas não conferem.',
+            'total.required' => 'Envie o backup total: ainda não há base importada.',
         ]);
+
+        if (($dados['total'] ?? null) === null && empty($dados['diferenciais'] ?? [])) {
+            return back()->withErrors(['astrea' => 'Envie um backup total ou os diferenciais.']);
+        }
 
         // Antes de gravar os zips: se os usuários falharem, nada fica para trás.
         $mensagemUsuarios = '';
-        if ($request->boolean('criar_usuarios')) {
+        if ($request->boolean('criar_usuarios') && ($dados['total'] ?? null) !== null) {
             $criados = $this->criarUsuariosDoTotal($dados['total'], $dados['senha_padrao'], app(UsuariosDoAstrea::class));
             $mensagemUsuarios = " Usuários criados: {$criados}.";
         }
 
         $pasta = 'importacoes-astrea/'.Str::uuid();
         $disco = Storage::disk('local');
-        $disco->putFileAs($pasta, $dados['total'], '1-total.zip');
+        if (($dados['total'] ?? null) !== null) {
+            $disco->putFileAs($pasta, $dados['total'] ?? null, '1-total.zip');
+        }
 
         $diferenciais = collect($dados['diferenciais'] ?? [])
             ->sortBy(fn (UploadedFile $arquivo): string => $arquivo->getClientOriginalName(), SORT_NATURAL)
@@ -223,7 +233,7 @@ class ImportacaoAstreaController extends Controller
         EstadoImportacaoAstrea::gravar([
             'status' => EstadoImportacaoAstrea::EM_FILA,
             'enviado_em' => now()->toIso8601String(),
-            'arquivos' => array_merge([$dados['total']->getClientOriginalName()], $diferenciais->map(fn (UploadedFile $arquivo): string => $arquivo->getClientOriginalName())->all()),
+            'arquivos' => array_merge(($dados['total'] ?? null) ? [($dados['total'] ?? null)?->getClientOriginalName()] : [], $diferenciais->map(fn (UploadedFile $arquivo): string => $arquivo->getClientOriginalName())->all()),
             'contagem' => null,
             'erro' => null,
         ]);

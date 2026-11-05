@@ -2,11 +2,11 @@
 @php($criador = \App\Models\User::query()->find($processo->criado_por))
 <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
     <div class="min-w-0 flex-1">
-        <h1 class="text-[calc(1rem_+_6px)] font-bold text-titulo">{{ $processo->tipo_acao ?: 'Ação sem nome' }}</h1>
+        <p class="text-[calc(1rem_+_6px)] font-bold text-titulo">{{ $principal?->nome ?? 'Sem cliente' }}</p>
         <div class="mt-1 flex flex-wrap items-center gap-2">
             <x-etiquetas-chips :etiquetas="$processo->etiquetas" />
         </div>
-        <dl class="mt-3 grid gap-x-6 gap-y-1 text-base sm:grid-cols-2 xl:grid-cols-3">
+        <dl class="mt-1 flex flex-col text-base leading-tight">
             <div class="flex gap-2"><dt class="text-texto-secundario">Processo:</dt>
                 <dd><button type="button" class="font-medium text-titulo underline hover:no-underline" title="Copiar número" x-data @click="navigator.clipboard.writeText(@js($processo->numeroCnjFormatado() ?? ''))">{{ $processo->numeroCnjFormatado() ?? 'Extrajudicial' }}</button></dd></div>
             <div class="flex gap-2"><dt class="text-texto-secundario">Pasta:</dt>
@@ -103,8 +103,3 @@
 <p class="mb-4 text-base"><span class="text-texto-secundario">Palavra de segurança:</span>
     <strong class="text-titulo">{{ $principal ? (\App\Services\PalavrasSeguranca::doContato($principal)?->palavra ?? 'será gerada com o primeiro contrato') : 'sem cliente' }}</strong></p>
 
-{{-- Honorários: o quadro completo entra na segunda coluna; por enquanto, o link de honorário de êxito. --}}
-<section class="mb-6 rounded-card bg-superficie p-4 shadow-suave" aria-labelledby="titulo-honorarios-ficha">
-    <h2 id="titulo-honorarios-ficha" class="mb-2 font-semibold text-titulo">Honorários</h2>
-    <a href="{{ route('processos.exito', $processo) }}" class="text-base text-acento-forte hover:underline">Honorário de êxito</a>
-</section>
