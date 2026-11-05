@@ -201,6 +201,8 @@ class SistemaController extends Controller
     {
         $usuario = $request->user();
         $personalizadas = TemaVisual::doUsuario($usuario);
+        $temaDosItens = (string) $request->query('tema', 'dashboard');
+        $temaDosItens = array_key_exists($temaDosItens, TemaVisual::TEMAS) ? $temaDosItens : 'dashboard';
 
         return view('configuracoes.aparencia', [
             'cores' => TemaVisual::CORES,
@@ -217,7 +219,8 @@ class SistemaController extends Controller
             'tiposAgenda' => CoresAgenda::TIPOS,
             'estadosAgenda' => CoresAgenda::ESTADOS,
             'itensPersonalizaveis' => ItensPersonalizaveis::ITENS,
-            'itensSalvos' => ItensPersonalizaveis::doEscritorio(),
+            'itensSalvos' => ItensPersonalizaveis::doTema($temaDosItens),
+            'temaDosItens' => $temaDosItens,
             'podeGerirItens' => $usuario->eAdministrador(),
         ]);
     }
@@ -291,11 +294,12 @@ class SistemaController extends Controller
         abort_unless($request->user()?->eAdministrador(), 403, 'Só o administrador define as cores dos itens.');
 
         $dados = $request->validate([
+            'tema' => ['required', Rule::in(array_keys(TemaVisual::TEMAS))],
             'itens' => ['nullable', 'array'],
             'itens.*' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ], ['itens.*.regex' => 'Escolha uma cor válida.']);
 
-        ItensPersonalizaveis::salvar($dados['itens'] ?? []);
+        ItensPersonalizaveis::salvar($dados['tema'], $dados['itens'] ?? []);
 
         return redirect()->route('configuracoes.aparencia')->with('status', 'Cores dos itens salvas no tema Dashboard, para todos os usuários.');
     }
@@ -308,7 +312,7 @@ class SistemaController extends Controller
         abort_unless($request->user()?->eAdministrador(), 403, 'Só o administrador define as cores dos itens.');
         abort_unless(array_key_exists($chave, ItensPersonalizaveis::ITENS), 404);
 
-        ItensPersonalizaveis::restaurar($chave);
+        ItensPersonalizaveis::restaurar((string) $request->input('tema', 'dashboard'), $chave);
 
         return redirect()->route('configuracoes.aparencia')->with('status', 'Item restaurado para o padrão do sistema.');
     }

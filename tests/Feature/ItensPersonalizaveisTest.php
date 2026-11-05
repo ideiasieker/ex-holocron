@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\EscritorioDados;
 use App\Models\User;
 use App\Support\ItensPersonalizaveis;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -42,17 +43,28 @@ class ItensPersonalizaveisTest extends TestCase
         }
     }
 
-    public function test_administrador_salva_e_a_cor_vale_so_no_tema_dashboard(): void
+    public function test_administrador_salva_a_cor_por_tema_e_so_ela_vale_nele(): void
     {
         $admin = User::factory()->administrador()->semDoisFatores()->create();
 
         $this->actingAs($admin)->put(route('configuracoes.aparencia.itens'), [
+            'tema' => 'verde-agua',
             'itens' => ['processos.botao_novo' => '#112233'],
         ])->assertRedirect(route('configuracoes.aparencia'));
 
-        $css = ItensPersonalizaveis::css();
-        $this->assertStringContainsString("html[data-tema='dashboard'] [data-personalizavel='processos.botao_novo']", $css);
+        $css = ItensPersonalizaveis::css('verde-agua');
+        $this->assertStringContainsString("html[data-tema='verde-agua'] [data-personalizavel='processos.botao_novo']", $css);
         $this->assertStringContainsString('#112233', $css);
+        $this->assertSame('', ItensPersonalizaveis::css('dashboard'));
+        $this->assertSame('', ItensPersonalizaveis::css(null));
+    }
+
+    public function test_formato_antigo_da_cor_dos_itens_vale_para_o_dashboard(): void
+    {
+        EscritorioDados::atual()->forceFill(['personalizacoes' => ['processos.botao_novo' => '#112233']])->save();
+
+        $this->assertStringContainsString('#112233', ItensPersonalizaveis::css('dashboard'));
+        $this->assertSame('', ItensPersonalizaveis::css('verde-agua'));
     }
 
     public function test_usuario_comum_nao_altera_as_cores_dos_itens(): void
@@ -60,9 +72,10 @@ class ItensPersonalizaveisTest extends TestCase
         $usuario = User::factory()->semDoisFatores()->create();
 
         $this->actingAs($usuario)->put(route('configuracoes.aparencia.itens'), [
+            'tema' => 'dashboard',
             'itens' => ['processos.botao_novo' => '#112233'],
         ])->assertForbidden();
 
-        $this->assertSame('', ItensPersonalizaveis::css());
+        $this->assertSame('', ItensPersonalizaveis::css('dashboard'));
     }
 }

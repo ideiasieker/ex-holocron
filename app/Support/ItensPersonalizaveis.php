@@ -275,68 +275,81 @@ class ItensPersonalizaveis
     ];
 
     /**
-     * Cores salvas pelo administrador, só com chaves conhecidas e valores hexadecimais.
+     * Cores salvas por tema: [tema => [chave => #hex]]. Valores antigos (uma lista só, do tema Dashboard) são lidos como Dashboard.
      *
-     * @return array<string, string>
+     * @return array<string, array<string, string>>
      */
-    public static function doEscritorio(): array
+    public static function porTema(): array
     {
-        $salvas = collect(EscritorioDados::atual()->personalizacoes ?? []);
+        $bruto = collect(EscritorioDados::atual()->personalizacoes ?? []);
 
-        // Cor do antigo item "Blocos do Início" passa para cada bloco que ainda não tem cor própria.
-        $antiga = $salvas->get('inicio.blocos');
-
-        if (is_string($antiga)) {
-            foreach (['inicio.tarefas', 'inicio.movimentacao', 'inicio.indicadores', 'inicio.agenda'] as $novo) {
-                $salvas->put($novo, $salvas->get($novo, $antiga));
-            }
+        // Formato antigo: chaves de itens direto na raiz, valendo para o tema Dashboard.
+        if ($bruto->keys()->intersect(array_keys(self::ITENS))->isNotEmpty()) {
+            $bruto = collect(['dashboard' => $bruto->all()]);
         }
 
-        return $salvas
-            ->filter(fn ($valor, $chave): bool => array_key_exists($chave, self::ITENS) && is_string($valor) && preg_match('/^#[0-9A-Fa-f]{6}$/', $valor) === 1)
-            ->map(fn (string $valor): string => strtoupper($valor))
+        return $bruto
+            ->filter(fn ($itens, $tema): bool => is_string($tema) && is_array($itens))
+            ->map(fn (array $itens): array => collect($itens)
+                ->filter(fn ($valor, $chave): bool => array_key_exists($chave, self::ITENS) && is_string($valor) && preg_match('/^#[0-9A-Fa-f]{6}$/', $valor) === 1)
+                ->map(fn (string $valor): string => strtoupper($valor))
+                ->all())
             ->all();
     }
 
     /**
-     * Salva as cores. Valor vazio volta ao padrão do sistema (sem regra).
+     * Cores de um tema, só com chaves conhecidas e valores hexadecimais.
+     *
+     * @return array<string, string>
+     */
+    public static function doTema(string $tema): array
+    {
+        return self::porTema()[$tema] ?? [];
+    }
+
+    /**
+     * Salva as cores de um tema. Valor vazio volta ao padrão do sistema (sem regra).
      *
      * @param  array<string, mixed>  $valores
      */
-    public static function salvar(array $valores): void
+    public static function salvar(string $tema, array $valores): void
     {
         $escritorio = EscritorioDados::atual();
+        $todos = self::porTema();
 
-        $escritorio->personalizacoes = collect($valores)
+        $todos[$tema] = collect($valores)
             ->filter(fn ($valor, $chave): bool => array_key_exists($chave, self::ITENS) && is_string($valor) && $valor !== '')
             ->map(fn (string $valor): string => strtoupper($valor))
             ->all();
 
+        $escritorio->personalizacoes = $todos;
         $escritorio->save();
     }
 
     /**
-     * Bloco de CSS que aplica as cores salvas, só no tema Dashboard.
+     * Bloco de CSS que aplica as cores salvas para o tema informado. Vazio quando o tema não tem cores de itens.
      */
-    public static function css(): string
+    public static function css(?string $tema): string
     {
-        $regras = collect(self::doEscritorio())
-            ->map(fn (string $valor, string $chave): string => "html[data-tema='dashboard'] [data-personalizavel='{$chave}'] { background-color: {$valor} !important; }")
-            ->implode(' ');
+        if ($tema === null) {
+            return '';
+        }
 
-        return $regras;
+        return collect(self::doTema($tema))
+            ->map(fn (string $valor, string $chave): string => "html[data-tema='{$tema}'] [data-personalizavel='{$chave}'] { background-color: {$valor} !important; }")
+            ->implode(' ');
     }
 
     /**
-     * Remove a cor salva de um item, que volta ao padrão do sistema.
+     * Remove a cor salva de um item em um tema, que volta ao padrão do sistema.
      */
-    public static function restaurar(string $chave): void
+    public static function restaurar(string $tema, string $chave): void
     {
         $escritorio = EscritorioDados::atual();
-        $personalizacoes = $escritorio->personalizacoes ?? [];
-        unset($personalizacoes[$chave]);
+        $todos = self::porTema();
+        unset($todos[$tema][$chave]);
 
-        $escritorio->personalizacoes = $personalizacoes;
+        $escritorio->personalizacoes = $todos;
         $escritorio->save();
     }
 }

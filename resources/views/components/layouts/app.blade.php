@@ -33,7 +33,7 @@
             <style>{!! $corPersonalizada !!}</style>
         @endif
         {{-- Cores por item, definidas pelo administrador para o tema Dashboard (Configurações › Aparência). --}}
-        @if ($corDosItens = \App\Support\ItensPersonalizaveis::css())
+        @if ($corDosItens = \App\Support\ItensPersonalizaveis::css(\App\Support\TemaVisual::temaDoUsuario(auth()->user())))
             <style>{!! $corDosItens !!}</style>
         @endif
     </head>

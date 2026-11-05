@@ -94,10 +94,22 @@
         <section data-personalizavel="configuracoes.aparencia.bloco_cores_dos_itens" class="mb-6 rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-itens"
             x-data="{ aba: @js(array_key_first(collect($itensPersonalizaveis)->groupBy('pagina')->all())) }">
             <h2 id="titulo-itens" class="mb-2 font-semibold text-titulo">Cores dos itens</h2>
-            <p class="mb-4 text-base text-texto-secundario">Cada bloco e botão pode ter a sua cor. Ao salvar, a cor vale no tema Dashboard, que o escritório oferece a todos os usuários.</p>
+            <p class="mb-3 text-base text-texto-secundario">Cada bloco e botão pode ter a sua cor, em cada tema. Escolha o tema abaixo: as cores salvas valem para quem estiver usando esse tema.</p>
+            <nav class="mb-4 flex flex-wrap gap-2" aria-label="Tema das cores dos itens">
+                @foreach ($todosTemas as $chaveTema => $tema)
+                    <a href="{{ route('configuracoes.aparencia', ['tema' => $chaveTema]) }}"
+                        @class([
+                            'rounded-pill px-4 py-2 text-base font-medium',
+                            'bg-acento text-titulo' => $temaDosItens === $chaveTema,
+                            'bg-areia-clara text-texto-secundario hover:text-titulo' => $temaDosItens !== $chaveTema,
+                        ])
+                        @if ($temaDosItens === $chaveTema) aria-current="page" @endif>{{ $tema['rotulo'] }}</a>
+                @endforeach
+            </nav>
             <form method="POST" action="{{ route('configuracoes.aparencia.itens') }}" class="space-y-4">
                 @csrf
                 @method('PUT')
+                <input type="hidden" name="tema" value="{{ $temaDosItens }}">
                 @php($itensPorPagina = collect($itensPersonalizaveis)->groupBy('pagina'))
                 <div role="tablist" class="flex flex-wrap gap-2">
                     @foreach ($itensPorPagina as $pagina => $itens)
@@ -119,13 +131,14 @@
                         @endforeach
                     </div>
                 @endforeach
-                <button data-personalizavel="configuracoes.aparencia.botao_salvar_no_tema_dashboard" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Salvar no tema Dashboard</button>
+                <button data-personalizavel="configuracoes.aparencia.botao_salvar_no_tema_dashboard" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Salvar cores do tema {{ $todosTemas[$temaDosItens]['rotulo'] }}</button>
             </form>
 
             @foreach (collect($itensPersonalizaveis) as $chave => $item)
                 <form id="restaurar-{{ $chave }}" method="POST" action="{{ route('configuracoes.aparencia.itens.restaurar', $chave) }}" class="hidden">
                     @csrf
                     @method('DELETE')
+                    <input type="hidden" name="tema" value="{{ $temaDosItens }}">
                 </form>
             @endforeach
         </section>
