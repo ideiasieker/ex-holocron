@@ -403,6 +403,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/configuracoes/aparencia', 'salvarAparencia')->name('configuracoes.aparencia.salvar');
         Route::delete('/configuracoes/aparencia', 'restaurarAparencia')->name('configuracoes.aparencia.restaurar');
         Route::post('/configuracoes/aparencia/tema/{tema}', 'aplicarTema')->where('tema', '[a-z-]+')->name('configuracoes.aparencia.tema');
+        Route::post('/configuracoes/aparencia/padrao/{tema}', 'definirTemaPadrao')->where('tema', '[a-z-]+')->name('configuracoes.aparencia.padrao');
         Route::put('/configuracoes/aparencia/painel', 'salvarPainel')->name('configuracoes.aparencia.painel');
         Route::put('/configuracoes/aparencia/agenda', 'salvarCoresAgenda')->name('configuracoes.aparencia.agenda');
         Route::delete('/configuracoes/aparencia/agenda', 'restaurarCoresAgenda')->name('configuracoes.aparencia.agenda.restaurar');

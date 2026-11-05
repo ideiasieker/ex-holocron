@@ -14,7 +14,7 @@ class EscritorioDados extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['nome', 'endereco', 'telefone', 'email', 'oab', 'advogado_responsavel', 'banco', 'pix', 'cores_agenda'];
+    protected $fillable = ['nome', 'endereco', 'telefone', 'email', 'oab', 'advogado_responsavel', 'banco', 'pix', 'cores_agenda', 'tema_padrao'];
 
     /**
      * @return array<string, mixed>

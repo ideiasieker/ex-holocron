@@ -108,3 +108,14 @@
         text-align: center;
     }
 }
+
+/*
+ * Tema Dashboard: ícones coloridos. Cada ícone tem uma cor fixa, escolhida pelo nome
+ * (componente x-icone). Fora do tema Dashboard, os ícones seguem a cor do texto.
+ */
+[data-tema='dashboard'] .icone-cor-0 { color: #2F80ED; }
+[data-tema='dashboard'] .icone-cor-1 { color: #27AE60; }
+[data-tema='dashboard'] .icone-cor-2 { color: #EB5757; }
+[data-tema='dashboard'] .icone-cor-3 { color: #F2994A; }
+[data-tema='dashboard'] .icone-cor-4 { color: #9B51E0; }
+[data-tema='dashboard'] .icone-cor-5 { color: #00A3A3; }

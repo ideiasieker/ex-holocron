@@ -1,4 +1,24 @@
 <x-layouts.app titulo="Aparência">
+    @if (auth()->user()->eAdministrador())
+        {{-- Tema padrão do escritório: vale para quem não escolheu cores próprias. --}}
+        <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
+            <h2 class="font-semibold text-titulo">Tema padrão do escritório</h2>
+            <p class="mb-4 text-base text-texto-secundario">Vale para quem não escolheu cores próprias. Atual: {{ $temaPadrao ? $temas[$temaPadrao]['rotulo'] : 'Atual (areia e oliva)' }}.</p>
+            <div class="flex flex-wrap gap-2">
+                @foreach ($temas as $chave => $tema)
+                    <form method="POST" action="{{ route('configuracoes.aparencia.padrao', $chave) }}">
+                        @csrf
+                        <button type="submit" @class([
+                            'rounded-pill px-4 py-2 text-base',
+                            'bg-acento font-semibold text-titulo' => ($temaPadrao ?? 'atual') === $chave,
+                            'bg-superficie ring-1 ring-acento-forte hover:bg-acento-suave' => ($temaPadrao ?? 'atual') !== $chave,
+                        ])>{{ $tema['rotulo'] }}</button>
+                    </form>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
         <div class="mb-5">
             <h2 class="font-semibold text-titulo">Temas</h2>
@@ -8,7 +28,8 @@
         <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             @foreach ($temas as $chave => $tema)
                 @php
-                    $paleta = $tema['cores'] ?: array_map(fn (array $cor): string => $cor['padrao'], $cores);
+                    // Cores que o tema não define usam o padrão do sistema.
+                    $paleta = array_merge(array_map(fn (array $cor): string => $cor['padrao'], $cores), $tema['cores']);
                     $emUso = $temaAtivo === $chave;
                 @endphp
                 <div @class([

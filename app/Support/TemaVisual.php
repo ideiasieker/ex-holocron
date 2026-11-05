@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\EscritorioDados;
 use App\Models\PreferenciaVisual;
 use App\Models\User;
 
@@ -80,6 +81,15 @@ final class TemaVisual
                 'acento-suave' => '#F7F0D6',
             ],
         ],
+        'dashboard' => [
+            'rotulo' => 'Dashboard',
+            'descricao' => 'Fundo branco em todos os campos, letra preta e ícones coloridos.',
+            'cores' => [
+                'areia' => '#FFFFFF', 'areia-clara' => '#FFFFFF', 'superficie' => '#FFFFFF', 'sidebar' => '#FFFFFF',
+                'borda' => '#E5E5E5', 'texto' => '#000000', 'texto-secundario' => '#000000', 'texto-suave' => '#000000',
+                'titulo' => '#000000',
+            ],
+        ],
     ];
 
     /**
@@ -137,12 +147,47 @@ final class TemaVisual
      */
     public static function doUsuario(?User $usuario): array
     {
+        $pessoais = self::pessoais($usuario);
+
+        // Sem cores próprias, vale o tema padrão do escritório.
+        return $pessoais !== [] ? $pessoais : self::doEscritorio();
+    }
+
+    /**
+     * Cores escolhidas pelo próprio usuário (sem o padrão do escritório).
+     *
+     * @return array<string, string>
+     */
+    public static function pessoais(?User $usuario): array
+    {
         $cores = $usuario ? PreferenciaVisual::query()->where('user_id', $usuario->id)->value('cores') : null;
 
         return collect($cores ?? [])
             ->filter(fn ($valor, $chave): bool => array_key_exists($chave, self::CORES) && is_string($valor) && preg_match('/^#[0-9A-Fa-f]{6}$/', $valor) === 1)
             ->map(fn (string $valor): string => strtoupper($valor))
             ->all();
+    }
+
+    /**
+     * Cores do tema padrão do escritório (vazio quando não há tema padrão).
+     *
+     * @return array<string, string>
+     */
+    public static function doEscritorio(): array
+    {
+        $tema = EscritorioDados::atual()->tema_padrao;
+
+        return $tema !== null && array_key_exists($tema, self::TEMAS) ? (self::coresDoTema($tema) ?? []) : [];
+    }
+
+    /**
+     * Chave do tema padrão do escritório, ou null quando é o padrão do sistema.
+     */
+    public static function temaPadraoDoEscritorio(): ?string
+    {
+        $tema = EscritorioDados::atual()->tema_padrao;
+
+        return $tema !== null && array_key_exists($tema, self::TEMAS) && $tema !== 'atual' ? $tema : null;
     }
 
     /**

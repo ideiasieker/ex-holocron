@@ -204,7 +204,8 @@ class SistemaController extends Controller
         return view('configuracoes.aparencia', [
             'cores' => TemaVisual::CORES,
             'valores' => collect(TemaVisual::CORES)->mapWithKeys(fn (array $cor, string $chave): array => [$chave => $personalizadas[$chave] ?? $cor['padrao']])->all(),
-            'personalizado' => $personalizadas !== [],
+            'personalizado' => TemaVisual::pessoais($usuario) !== [],
+            'temaPadrao' => TemaVisual::temaPadraoDoEscritorio(),
             'temas' => TemaVisual::TEMAS,
             'temaAtivo' => TemaVisual::temaDoUsuario($usuario),
             'painel' => PainelInicial::ordem($usuario),
@@ -320,6 +321,25 @@ class SistemaController extends Controller
     /**
      * Aplica um dos temas prontos ao usuário. O tema "atual" limpa as cores personalizadas.
      */
+    /**
+     * Define o tema padrão do escritório (só administrador). "atual" tira o padrão e volta ao tema do sistema.
+     */
+    public function definirTemaPadrao(Request $request, string $tema): RedirectResponse
+    {
+        abort_unless($request->user()?->eAdministrador(), 403, 'Só o administrador define o tema padrão do escritório.');
+        abort_unless(array_key_exists($tema, TemaVisual::TEMAS), 404);
+
+        $escritorio = EscritorioDados::atual();
+        $escritorio->tema_padrao = $tema === 'atual' ? null : $tema;
+        $escritorio->save();
+
+        $rotulo = TemaVisual::TEMAS[$tema]['rotulo'];
+
+        return redirect()->route('configuracoes.aparencia')->with('status', $tema === 'atual'
+            ? 'Tema padrão do escritório removido: todos voltam ao tema do sistema, salvo cores pessoais.'
+            : "Tema \"{$rotulo}\" definido como padrão do escritório para quem não tem cores próprias.");
+    }
+
     public function aplicarTema(Request $request, string $tema): RedirectResponse
     {
         abort_unless(array_key_exists($tema, TemaVisual::TEMAS), 404);
