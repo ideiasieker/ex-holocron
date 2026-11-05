@@ -12,6 +12,19 @@
         </div>
     </div>
 
+    {{-- Previsão de pagamento do mês informado: o rateio do mês sai no mês seguinte. --}}
+    <section class="mb-6 rounded-card bg-superficie p-4 shadow-suave" aria-labelledby="titulo-previsao">
+        <h2 id="titulo-previsao" class="mb-3 font-semibold text-titulo">Previsão de pagamento: {{ $referencia->format('m/Y') }}</h2>
+        @forelse ($previsao as $parte)
+            <p class="flex justify-between border-b border-borda py-2 text-base last:border-0">
+                <span>{{ \Carbon\Carbon::parse($parte['data'])->format('d/m/Y') }} · {{ $parte['descricao'] }}</span>
+                <span class="font-medium text-titulo">{{ $real($parte['valor']) }}</span>
+            </p>
+        @empty
+            <p class="text-base text-texto-suave">Nada rateado neste mês.</p>
+        @endforelse
+    </section>
+
     <section class="mb-6 rounded-card bg-superficie p-4 shadow-suave">
         <form method="GET" action="{{ route('financeiro.meus-pagamentos') }}" class="flex flex-wrap items-end gap-3 text-base">
             <div>

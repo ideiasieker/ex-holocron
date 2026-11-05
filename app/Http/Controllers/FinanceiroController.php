@@ -20,6 +20,7 @@ use App\Models\RegraRateio;
 use App\Models\User;
 use App\Services\BloqueiosHonorario;
 use App\Services\Financeiro;
+use App\Services\PrevisaoDePagamentos;
 use App\Services\RegrasRateio;
 use App\Support\Dinheiro;
 use App\Support\Exportacao;
@@ -631,7 +632,11 @@ class FinanceiroController extends Controller
         $pago = (float) $linhas->where('situacao', SituacaoRateio::Pago)->sum('valor_aplicado');
         $aPagar = (float) $linhas->whereIn('situacao', [SituacaoRateio::Previsto, SituacaoRateio::Liberado])->sum('valor_aplicado');
 
+        $referencia = Carbon::create((int) ($filtros['ano'] ?? now()->year), (int) ($filtros['mes'] ?? now()->month), 1);
+
         return view('financeiro.meus-pagamentos', [
+            'previsao' => app(PrevisaoDePagamentos::class)->do($usuario, $referencia),
+            'referencia' => $referencia,
             'filtros' => $filtros,
             'linhas' => $consulta->latest('id')->paginate(50)->withQueryString(),
             'pago' => $pago,
