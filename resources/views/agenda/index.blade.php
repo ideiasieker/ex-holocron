@@ -334,7 +334,7 @@
         <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
             <table class="lista-cartoes w-full min-w-[48rem] text-left text-base">
                 <thead class="bg-areia-clara text-texto-secundario">
-                    <tr>
+                    <tr class="border-b border-borda">
                         <x-coluna-ordenavel campo="data" rotulo="Data" />
                         <x-coluna-ordenavel campo="hora" rotulo="Hora" />
                         <x-coluna-ordenavel campo="tipo" rotulo="Tipo" />
@@ -343,7 +343,7 @@
                         <x-coluna-ordenavel campo="situacao" rotulo="Situação" />
                     </tr>
                 </thead>
-                <tbody>
+                <tbody class="divide-y divide-borda">
                     @forelse ($itens as $item)
                         <tr class="cursor-pointer hover:bg-areia-clara" data-href="{{ $item['url'] }}" onclick="if (! event.target.closest('a')) { this.querySelector('a').click(); }">
                             <td class="px-4 py-2 tabular-nums">{{ $item['inicio']->format('d/m/Y') }}</td>
