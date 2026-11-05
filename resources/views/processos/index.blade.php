@@ -11,7 +11,7 @@
         method="GET"
         action="{{ route('processos.index') }}"
         class="mb-6 flex flex-wrap items-center gap-3 rounded-card bg-superficie p-4 shadow-suave print:hidden"
-        x-data="{ avancado: false, enviar() { const termo = this.$refs.termo.value.trim(); if (termo.length === 0 || termo.length >= 2) { this.$root.submit(); } } }"
+        x-data="{ avancado: false, enviar() { const termo = this.$refs.termo.value.trim(); if (termo.length === 0 || termo.length >= 2) { window.navegarSemRecarregar(this.$root.action + '?' + new URLSearchParams(new FormData(this.$root)).toString()); } } }"
     >
         <button
             type="button"
@@ -152,7 +152,7 @@
 
     </div>
 
-    <div class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
+    <div data-atualizavel class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
         <table class="lista-cartoes w-full min-w-[60rem] text-left text-base">
             <thead class="text-base font-bold uppercase tracking-wide text-texto-secundario">
                 <tr class="border-b border-borda">

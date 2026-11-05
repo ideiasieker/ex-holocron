@@ -19,13 +19,15 @@ import iniciarTabelasCartoes from './tabelas-cartoes';
 
 window.Alpine = Alpine;
 
-// Troca só o conteúdo principal da página (sem recarregar o menu nem a topbar). Se falhar, recarrega normalmente.
+// Atualiza só a área marcada com data-atualizavel (ou o conteúdo principal), sem recarregar a página.
+// Campos de busca e filtros fora dessa área mantêm o foco e o texto digitado. Se falhar, recarrega normalmente.
 window.navegarSemRecarregar = async (endereco) => {
     try {
         const resposta = await fetch(endereco, { credentials: 'same-origin' });
         const novaPagina = new DOMParser().parseFromString(await resposta.text(), 'text/html');
-        const atual = document.querySelector('main');
-        const nova = novaPagina.querySelector('main');
+        const seletor = document.querySelector('[data-atualizavel]') ? '[data-atualizavel]' : 'main';
+        const atual = document.querySelector(seletor);
+        const nova = novaPagina.querySelector(seletor);
 
         if (! resposta.ok || ! atual || ! nova) {
             window.location.href = endereco;
