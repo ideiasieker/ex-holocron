@@ -20,7 +20,7 @@
     $chips = collect($filtros)->only(array_keys($nomes))->filter(fn ($valor) => filled($valor));
 @endphp
 
-<x-layouts.app titulo="Publicações">
+<x-layouts.app titulo="Publicações" sem-titulo>
     <style>
         @media print {
             aside, header, form, nav, .nao-imprimir { display: none !important; }
@@ -155,6 +155,7 @@
                     <th scope="col" class="px-4 py-3 font-medium">Processo</th>
                     <x-coluna-ordenavel campo="tribunal" rotulo="Tribunal · órgão" />
                     <x-coluna-ordenavel campo="tipo" rotulo="Tipo" />
+                    <th scope="col" class="px-4 py-3 font-medium">OAB</th>
                     <th scope="col" class="px-4 py-3 font-medium text-right">Ações</th>
                 </tr>
             </thead>
@@ -172,6 +173,7 @@
                         </td>
                         <td class="px-4 py-3">{{ $publicacao->tribunal }}{{ $publicacao->orgao ? ' · '.$publicacao->orgao : '' }}</td>
                         <td class="px-4 py-3">{{ $publicacao->tipo_ato ?: '—' }}</td>
+                        <td class="px-4 py-3">{{ $publicacao->oabs->map(fn ($oab) => explode(" ", trim($oab->usuario?->name ?? $oab->destinatarios->first()?->name ?? "—"))[0])->unique()->implode(", ") ?: "—" }}</td>
                         <td class="whitespace-nowrap px-4 py-3">
                             <div class="flex items-center justify-end gap-2">
                                 <a href="{{ route('publicacoes.show', $publicacao) }}" title="Ver" aria-label="Ver publicação" class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave"><x-icone nome="ver" /></a>
@@ -191,7 +193,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="px-4 py-6 text-center text-texto-secundario">Nenhuma publicação encontrada.</td>
+                        <td colspan="6" class="px-4 py-6 text-center text-texto-secundario">Nenhuma publicação encontrada.</td>
                     </tr>
                 @endforelse
             </tbody>

@@ -60,7 +60,7 @@ class PublicacaoController extends Controller
 
         $usuario = $request->user();
         $consulta = $this->filtrar($this->visiveis($usuario), $filtros)
-            ->with(['processo', 'etiquetas'])
+            ->with(['processo', 'etiquetas', 'oabs.usuario', 'oabs.destinatarios'])
             ->when($filtros['etiqueta'] ?? null, fn (Builder $busca, $etiqueta) => $busca->comEtiqueta((int) $etiqueta));
 
         $consulta = OrdenarLista::aplicar($consulta, $request, [
