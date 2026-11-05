@@ -178,6 +178,18 @@
 
         <x-etiquetas em="atendimento" :selecionadas="$atendimento->exists ? $atendimento->etiquetas->pluck('id')->all() : []" />
 
+        @if (! $editando)
+            <section class="rounded-card bg-superficie p-4 shadow-suave">
+                <h2 class="mb-2 font-semibold text-titulo">Depois de salvar, o atendimento também terá:</h2>
+                <ul class="flex flex-wrap gap-2 text-base text-texto-suave">
+                    <li class="rounded-pill bg-areia-clara px-3 py-1">Proposta</li>
+                    <li class="rounded-pill bg-areia-clara px-3 py-1">Documentos pedidos</li>
+                    <li class="rounded-pill bg-areia-clara px-3 py-1">Registros</li>
+                    <li class="rounded-pill bg-areia-clara px-3 py-1">Tarefas</li>
+                </ul>
+                <p class="mt-2 text-base text-texto-secundario">Salve o atendimento para liberar essas partes.</p>
+            </section>
+        @endif
         <div class="flex flex-wrap items-center gap-3">
             <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">{{ $editando ? 'Salvar' : 'Registrar atendimento' }}</button>
             <a data-personalizavel="atendimentos.form.botao_cancelar" href="{{ $editando ? route('atendimentos.show', $atendimento) : route('atendimentos.index') }}" class="rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
