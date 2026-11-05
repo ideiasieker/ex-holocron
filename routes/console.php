@@ -107,3 +107,10 @@ Schedule::command('financeiro:fechar-garantia')
     ->timezone('America/Sao_Paulo')
     ->withoutOverlapping()
     ->onOneServer();
+
+// Acerto de honorários: todo dia, lança como a pagar as linhas que vencem hoje (a baixa é manual).
+Schedule::command('financeiro:gerar-acerto')
+    ->dailyAt('06:00')
+    ->timezone('America/Sao_Paulo')
+    ->withoutOverlapping()
+    ->onOneServer();
