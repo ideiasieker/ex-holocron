@@ -53,7 +53,7 @@ class ProcessoFichaController extends Controller
             return back()->withErrors(['contato_id' => $erro->getMessage()], 'parte');
         }
 
-        return $this->voltar($processo, 'partes', 'Parte incluída.');
+        return $this->voltar($processo, 'informacoes', 'Parte incluída.');
     }
 
     public function desvincular(Processo $processo, int $vinculo): RedirectResponse
@@ -66,7 +66,7 @@ class ProcessoFichaController extends Controller
             return back()->withErrors(['parte' => $erro->getMessage()]);
         }
 
-        return $this->voltar($processo, 'partes', 'Parte retirada.');
+        return $this->voltar($processo, 'informacoes', 'Parte retirada.');
     }
 
     public function alterarPolo(Request $request, Processo $processo, int $vinculo): RedirectResponse
@@ -81,7 +81,7 @@ class ProcessoFichaController extends Controller
             return back()->withErrors(['parte' => $erro->getMessage()]);
         }
 
-        return $this->voltar($processo, 'partes', 'Polo atualizado.');
+        return $this->voltar($processo, 'informacoes', 'Polo atualizado.');
     }
 
     public function adicionarAdvogado(Request $request, Processo $processo): RedirectResponse
@@ -104,7 +104,7 @@ class ProcessoFichaController extends Controller
             'oab_uf' => filled($dados['oab_uf'] ?? null) ? mb_strtoupper($dados['oab_uf']) : null,
         ]);
 
-        return $this->voltar($processo, 'equipe', 'Advogado incluído.');
+        return $this->voltar($processo, 'informacoes', 'Advogado incluído.');
     }
 
     public function removerAdvogado(Processo $processo, AdvogadoVinculado $advogado): RedirectResponse
@@ -113,7 +113,7 @@ class ProcessoFichaController extends Controller
 
         $advogado->excluir('Retirado da ficha do processo.');
 
-        return $this->voltar($processo, 'equipe', 'Advogado retirado.');
+        return $this->voltar($processo, 'informacoes', 'Advogado retirado.');
     }
 
     /**

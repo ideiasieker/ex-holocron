@@ -27,6 +27,37 @@
             </dl>
         </section>
 
+        <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-partes">
+            <h2 id="titulo-partes" class="mb-4 font-semibold text-titulo">Partes</h2>
+            <ul class="mb-4 divide-y divide-borda text-base">
+                @forelse ($processo->contatos->unique(fn ($contato) => $contato->id.'-'.$contato->pivot->qualificacao_id) as $parte)
+                    <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+                        <span class="font-medium">{{ $parte->nome }}</span>
+                        <span class="text-texto-secundario">{{ $qualificacoes->firstWhere('id', $parte->pivot->qualificacao_id)?->nome ?? '—' }}</span>
+                    </li>
+                @empty
+                    <li class="py-2 text-texto-suave">Nenhuma parte cadastrada.</li>
+                @endforelse
+            </ul>
+
+            @can('processos.editar')
+                <form method="POST" action="{{ route('processos.partes.store', $processo) }}" class="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+                    @csrf
+                    <x-seletor-contato nome="contato_id" rotulo="Adicionar parte" />
+                    <div>
+                        <label for="parte-qualificacao" class="mb-1 block text-base font-medium">Qualificação</label>
+                        <select id="parte-qualificacao" name="qualificacao_id" required class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
+                            <option value="">Escolha</option>
+                            @foreach ($qualificacoes->where('ativo', true)->whereNull('deleted_at') as $qualificacao)
+                                <option value="{{ $qualificacao->id }}">{{ $qualificacao->nome }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Adicionar</button>
+                </form>
+            @endcan
+        </section>
+
         <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-ultimos-historicos">
             <div class="mb-4 flex items-center justify-between">
                 <h2 id="titulo-ultimos-historicos" class="font-semibold text-titulo">Últimos históricos</h2>

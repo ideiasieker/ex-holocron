@@ -88,6 +88,31 @@ class ProcessoVariasPartesTest extends TestCase
         $this->assertSame(2, $processo->contatos()->wherePivot('qualificacao_id', Qualificacao::query()->where('representa_cliente', true)->sole()->id)->count());
     }
 
+    public function test_ficha_mostra_partes_e_adiciona_outra_depois_de_salvar(): void
+    {
+        $this->seed(QualificacoesSeeder::class);
+        $advogado = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
+        $processo = app(Processos::class)->abrir(
+            Contato::factory()->create(['nome' => 'Cliente Ficha']),
+            ['tipo' => TipoProcesso::Extrajudicial, 'area_id' => Area::factory()->create()->id, 'objeto' => 'Ficha'],
+            [$advogado->id => ['papel' => null]],
+        );
+        $outra = Contato::factory()->create(['nome' => 'Parte Depois']);
+        $qualificacaoOutros = Qualificacao::query()->where('nome', 'Outros envolvidos')->sole();
+
+        $this->actingAs($advogado)->get(route('processos.show', $processo))
+            ->assertOk()
+            ->assertSee('Adicionar parte')
+            ->assertSee('Cliente Ficha');
+
+        $this->actingAs($advogado)->post(route('processos.partes.store', $processo), [
+            'contato_id' => $outra->id,
+            'qualificacao_id' => $qualificacaoOutros->id,
+        ])->assertRedirect(route('processos.show', $processo).'?aba=informacoes');
+
+        $this->assertTrue($processo->contatos()->where('contatos.id', $outra->id)->wherePivot('qualificacao_id', $qualificacaoOutros->id)->exists());
+    }
+
     public function test_cadastro_sem_nenhum_cliente_e_recusado(): void
     {
         $this->seed(QualificacoesSeeder::class);
