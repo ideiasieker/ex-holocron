@@ -15,6 +15,7 @@
             <div class="ml-auto"><x-exportar /></div>
         @endunless
     </div>
+    <div class="mb-4 flex flex-wrap items-center gap-3">
         {{-- No widget flutuante só aparecem as mensagens internas: as abas ficam de fora. --}}
         @unless (request()->boolean('embed'))
             @foreach (['internas' => 'Mensagens internas', 'email' => 'E-mail'] as $chave => $rotulo)
