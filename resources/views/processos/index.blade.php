@@ -51,7 +51,7 @@
             </ul>
         </div>
 
-        <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" icone />
+        <x-filtro-etiqueta :etiquetas="$etiquetas" :atuais="$filtros['etiquetas'] ?? []" icone />
 
         <div>
             <label for="status" class="sr-only">Status</label>
