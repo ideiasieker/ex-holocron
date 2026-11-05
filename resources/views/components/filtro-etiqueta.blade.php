@@ -21,9 +21,12 @@
                     sessionStorage.setItem('filtroEtiquetasAberto', '1');
 
                     // Aplica o filtro sem recarregar a página: a lista é trocada e a etiqueta fica como estava.
-                    const formulario = this.$el.closest('form');
-                    const parametros = new URLSearchParams(new FormData(formulario));
-                    window.navegarSemRecarregar(formulario.action + '?' + parametros.toString());
+                    // Espera o Alpine atualizar os campos ocultos: sem isso, o envio levaria a seleção anterior.
+                    this.$nextTick(() => {
+                        const formulario = this.$el.closest('form');
+                        const parametros = new URLSearchParams(new FormData(formulario));
+                        window.navegarSemRecarregar(formulario.action + '?' + parametros.toString());
+                    });
                 },
             }"
             x-init="sessionStorage.removeItem('filtroEtiquetasAberto')"
