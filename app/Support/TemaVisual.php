@@ -84,11 +84,13 @@ final class TemaVisual
         ],
         'dashboard' => [
             'rotulo' => 'Dashboard',
-            'descricao' => 'Fundo branco em todos os campos, letra preta e ícones coloridos.',
+            'descricao' => 'Só branco, preto e cinza. Os itens da agenda mantêm as próprias cores.',
             'cores' => [
                 'pagina' => '#F3F4F6', 'areia' => '#FFFFFF', 'areia-clara' => '#FFFFFF', 'superficie' => '#FFFFFF', 'sidebar' => '#FFFFFF',
                 'borda' => '#E5E5E5', 'texto' => '#000000', 'texto-secundario' => '#000000', 'texto-suave' => '#000000',
                 'titulo' => '#000000',
+                // Destaques em cinza (botões, item ativo, links e foco). Nada de oliva nem verde.
+                'acento' => '#D9D9D9', 'acento-texto' => '#BFBFBF', 'acento-forte' => '#000000', 'acento-suave' => '#FFFFFF',
             ],
         ],
     ];
