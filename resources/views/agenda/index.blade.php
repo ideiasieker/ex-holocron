@@ -20,9 +20,12 @@
         </nav>
 
         <div class="flex items-center gap-2">
-            <a href="{{ $navegar($anterior) }}" class="rounded-pill bg-superficie px-3 py-2 text-base hover:bg-acento-suave" aria-label="Anterior">‹</a>
-            <a href="{{ $navegar(today()) }}" class="rounded-pill bg-superficie px-3 py-2 text-base ring-1 ring-inset ring-acento-forte hover:bg-acento-suave">Hoje</a>
-            <a href="{{ $navegar($proxima) }}" class="rounded-pill bg-superficie px-3 py-2 text-base hover:bg-acento-suave" aria-label="Próximo">›</a>
+            {{-- Anterior, Hoje e Próximo num só grupo com uma borda. --}}
+            <div class="inline-flex items-center overflow-hidden rounded-pill bg-superficie text-base ring-1 ring-inset ring-acento-forte">
+                <a href="{{ $navegar($anterior) }}" class="px-3 py-2 hover:bg-acento-suave" aria-label="Anterior">‹</a>
+                <a href="{{ $navegar(today()) }}" class="px-3 py-2 hover:bg-acento-suave">Hoje</a>
+                <a href="{{ $navegar($proxima) }}" class="px-3 py-2 hover:bg-acento-suave" aria-label="Próximo">›</a>
+            </div>
             <h2 class="ml-2 font-semibold text-titulo first-letter:uppercase">{{ $titulo }}</h2>
         </div>
 
