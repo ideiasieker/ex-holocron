@@ -169,6 +169,7 @@
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'cliente', 'rotulo' => 'Cliente · pasta'])
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'foro', 'rotulo' => 'Ação/Foro'])
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'movimentacao', 'rotulo' => 'Últ. mov.'])
+                    <th scope="col" class="w-24 px-3 py-3"><span class="sr-only">Etiquetas e edição</span></th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-borda">
@@ -215,14 +216,6 @@
                                     @click="navigator.clipboard.writeText(@js($numero ?? '')); copiado = true; setTimeout(() => copiado = false, 1500)">{{ $numero ?? 'Extrajudicial' }}</button>
                                 <span x-show="copiado" x-cloak class="text-base text-acento-forte">copiado</span>
                             </div>
-                            @can('processos.editar')
-                                <form method="POST" action="{{ route('processos.etiquetas', $processo) }}" class="mt-1">
-                                    @csrf
-                                    <x-etiquetas em="processo" :selecionadas="$processo->etiquetas->pluck('id')->all()" :salvar-ao-alterar="true" compacto />
-                                </form>
-                            @else
-                                <x-etiquetas-chips :etiquetas="$processo->etiquetas" />
-                            @endcan
                         </td>
                         <td class="px-3 py-3">
                             @if ($cliente)
@@ -266,10 +259,22 @@
                                 <span class="text-texto-suave">Sem movimentação</span>
                             @endif
                         </td>
+                        {{-- Última coluna: etiquetas (só o ícone; inclui e remove ali) e o lápis, que abre a edição em página. --}}
+                        <td class="px-3 py-3">
+                            <div class="flex items-center justify-end gap-2">
+                                @can('processos.editar')
+                                    <form method="POST" action="{{ route('processos.etiquetas', $processo) }}">
+                                        @csrf
+                                        <x-etiquetas em="processo" :selecionadas="$processo->etiquetas->pluck('id')->all()" :salvar-ao-alterar="true" apenas-icone />
+                                    </form>
+                                    <a href="{{ route('processos.edit', $processo) }}" title="Editar processo" aria-label="Editar processo {{ $numero ?? 'extrajudicial' }}" class="shrink-0 rounded-pill p-1 text-texto-secundario hover:bg-acento-suave hover:text-titulo"><x-icone nome="editar" pequeno /></a>
+                                @endcan
+                            </div>
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="px-3 py-6 text-center text-texto-secundario">Nenhum processo encontrado.</td>
+                        <td colspan="8" class="px-3 py-6 text-center text-texto-secundario">Nenhum processo encontrado.</td>
                     </tr>
                 @endforelse
             </tbody>
