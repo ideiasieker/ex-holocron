@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\Perfil;
+use App\Models\Contato;
 use App\Models\Lancamento;
 use App\Models\LancamentoRateio;
 use App\Models\RegraRateio;
@@ -33,7 +34,7 @@ class FinanceiroTelasTest extends TestCase
             ->assertSessionHasErrors('itens');
 
         $this->actingAs($admin)->post(route('financeiro.lancamentos.store'), [
-            'tipo' => 'receita', 'honorario' => '1', 'descricao' => 'Honorários iniciais', 'valor' => '2.500,00',
+            'tipo' => 'receita', 'honorario' => '1', 'contato_id' => Contato::factory()->create()->id, 'descricao' => 'Honorários iniciais', 'valor' => '2.500,00',
             'data_competencia' => today()->format('Y-m-d'), 'regra_rateio_id' => $regra->id,
         ])->assertSessionHasNoErrors();
         $lancamento = Lancamento::query()->firstOrFail();
@@ -59,7 +60,7 @@ class FinanceiroTelasTest extends TestCase
         Queue::fake();
         $admin = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Administrador]);
 
-        $this->actingAs($admin)->post(route('financeiro.lancamentos.store'), ['tipo' => 'receita', 'descricao' => 'Contrato', 'valor' => '1.000,00', 'parcelas' => 3, 'data_competencia' => today()->format('Y-m-d')])
+        $this->actingAs($admin)->post(route('financeiro.lancamentos.store'), ['tipo' => 'receita', 'contato_id' => Contato::factory()->create()->id, 'descricao' => 'Contrato', 'valor' => '1.000,00', 'parcelas' => 3, 'data_competencia' => today()->format('Y-m-d')])
             ->assertSessionHasNoErrors();
 
         $this->assertSame(['333.33', '333.33', '333.34'], Lancamento::query()->orderBy('parcela')->pluck('valor')->all());

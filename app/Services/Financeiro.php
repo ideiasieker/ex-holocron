@@ -155,7 +155,11 @@ class Financeiro
      * Baixa do pagamento, pelo administrador. Honorário sem regra de rateio
      * não é pago (D19).
      */
-    public function registrarPagamento(Lancamento $lancamento, User $administrador, ?CarbonInterface $data = null): Lancamento
+    /**
+     * Baixa do pagamento. Sem valor, quita o saldo inteiro. Com valor, registra uma baixa parcial:
+     * o lançamento só fica pago quando o valor pago chega ao total.
+     */
+    public function registrarPagamento(Lancamento $lancamento, User $administrador, ?CarbonInterface $data = null, ?float $valor = null, ?int $formaPagamentoId = null): Lancamento
     {
         $this->exigirAdministrador($administrador, 'aprova e dá baixa em pagamentos (D-114)');
 
@@ -163,9 +167,21 @@ class Financeiro
             throw new LogicException('Pagamento bloqueado: escolha a regra de rateio do processo, do caso ou do lançamento (D19).');
         }
 
+        $saldo = round((float) $lancamento->valor - (float) $lancamento->valor_pago, 2);
+        $baixa = $valor ?? $saldo;
+
+        if ($baixa <= 0 || $baixa > $saldo + 0.001) {
+            throw new LogicException('O valor da baixa precisa ser maior que zero e não pode passar do saldo ('.number_format($saldo, 2, ',', '.').').');
+        }
+
+        $pago = round((float) $lancamento->valor_pago + $baixa, 2);
+        $quitado = $pago >= (float) $lancamento->valor - 0.001;
+
         $lancamento->update([
-            'situacao' => SituacaoLancamento::Pago,
+            'valor_pago' => $pago,
+            'situacao' => $quitado ? SituacaoLancamento::Pago : $lancamento->situacao,
             'data_pagamento' => ($data ?? today())->toDateString(),
+            'forma_pagamento_id' => $formaPagamentoId ?? $lancamento->forma_pagamento_id,
             'pagamento_aprovado_por' => $administrador->id,
             'pagamento_aprovado_em' => now(),
         ]);
