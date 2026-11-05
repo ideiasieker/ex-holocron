@@ -72,6 +72,44 @@ class ItensPersonalizaveisTest extends TestCase
         $this->assertMatchesRegularExpression('/id="item-processos\.botao_novo"[^>]*value="#112233"/', $html);
     }
 
+    public function test_hover_e_ativo_so_sao_salvos_com_a_caixa_usar_marcada(): void
+    {
+        $admin = User::factory()->administrador()->semDoisFatores()->create();
+
+        $this->actingAs($admin)->put(route('configuracoes.aparencia.itens'), [
+            'tema' => 'verde-agua',
+            'itens' => [
+                'inicio.botao_aplicar' => '#112233',
+                'inicio.botao_aplicar#hover' => '#445566',
+                'inicio.botao_aplicar#ativo' => '#778899',
+                'inicio.tarefas#hover' => '#AABBCC',
+            ],
+            'usar' => ['inicio.botao_aplicar#hover' => '1'],
+        ]);
+
+        $salvo = ItensPersonalizaveis::doTema('verde-agua');
+        $this->assertSame('#112233', $salvo['inicio.botao_aplicar']);
+        $this->assertSame('#445566', $salvo['inicio.botao_aplicar#hover']);
+        $this->assertArrayNotHasKey('inicio.botao_aplicar#ativo', $salvo);
+        $this->assertArrayNotHasKey('inicio.tarefas#hover', $salvo);
+
+        $css = ItensPersonalizaveis::css('verde-agua');
+        $this->assertStringContainsString("[data-personalizavel='inicio.botao_aplicar']:hover { background-color: #445566 !important; }", $css);
+    }
+
+    public function test_borda_do_item_gera_a_regra_de_borda(): void
+    {
+        $admin = User::factory()->administrador()->semDoisFatores()->create();
+
+        $this->actingAs($admin)->put(route('configuracoes.aparencia.itens'), [
+            'tema' => 'verde-agua',
+            'itens' => ['inicio.tarefas#borda' => '#123456'],
+            'usar' => ['inicio.tarefas#borda' => '1'],
+        ]);
+
+        $this->assertStringContainsString("[data-personalizavel='inicio.tarefas'] { border: 1px solid #123456 !important; }", ItensPersonalizaveis::css('verde-agua'));
+    }
+
     public function test_formato_antigo_da_cor_dos_itens_vale_para_o_dashboard(): void
     {
         EscritorioDados::atual()->forceFill(['personalizacoes' => ['processos.botao_novo' => '#112233']])->save();

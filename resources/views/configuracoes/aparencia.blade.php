@@ -125,6 +125,15 @@
                                 <label for="item-{{ $chave }}">{{ $item['rotulo'] }}</label>
                                 <div class="flex items-center gap-3">
                                     <input id="item-{{ $chave }}" type="color" name="itens[{{ $chave }}]" value="{{ $itensSalvos[$chave] ?? $item['padrao'] }}" class="h-9 w-16 cursor-pointer rounded-pill bg-superficie">
+                                    @foreach (\App\Support\ItensPersonalizaveis::partesDo($chave) as $parte)
+                                        @continue($parte === 'fundo')
+                                        @php($chaveParte = \App\Support\ItensPersonalizaveis::chave($chave, $parte))
+                                        <label class="flex items-center gap-1 text-base text-texto-secundario">
+                                            <input type="checkbox" name="usar[{{ $chaveParte }}]" value="1" @checked(isset($itensSalvos[$chaveParte])) class="accent-acento-forte">
+                                            {{ match ($parte) { 'hover' => 'Ao passar o mouse', 'ativo' => 'Ativo', default => 'Borda' } }}
+                                            <input type="color" name="itens[{{ $chaveParte }}]" value="{{ $itensSalvos[$chaveParte] ?? '#FFFFFF' }}" class="h-9 w-12 cursor-pointer rounded-pill bg-superficie">
+                                        </label>
+                                    @endforeach
                                     <button type="submit" form="restaurar-{{ $chave }}" class="rounded-pill px-3 py-1 text-base text-texto-secundario hover:bg-acento-suave hover:text-titulo">Restaurar padrão</button>
                                 </div>
                             </div>

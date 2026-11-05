@@ -299,7 +299,13 @@ class SistemaController extends Controller
             'itens.*' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ], ['itens.*.regex' => 'Escolha uma cor válida.']);
 
-        ItensPersonalizaveis::salvar($dados['tema'], $dados['itens'] ?? []);
+        // Hover e ativo só valem quando a caixa "usar" está marcada; sem ela, a parte volta ao padrão do tema.
+        $usar = (array) $request->input('usar', []);
+        $valores = collect($dados['itens'] ?? [])
+            ->filter(fn ($valor, string $chave): bool => ! str_contains($chave, '#') || array_key_exists($chave, $usar))
+            ->all();
+
+        ItensPersonalizaveis::salvar($dados['tema'], $valores);
 
         return redirect()->route('configuracoes.aparencia', ['tema' => $dados['tema']])->with('status', 'Cores dos itens salvas no tema '.TemaVisual::TEMAS[$dados['tema']]['rotulo'].'.');
     }

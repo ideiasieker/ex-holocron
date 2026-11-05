@@ -22,6 +22,9 @@ class ItensPersonalizaveis
         'inicio.movimentacao' => ['pagina' => 'Início', 'rotulo' => 'Bloco Movimentação processual (fundo)', 'padrao' => '#FFFFFF'],
         'inicio.indicadores' => ['pagina' => 'Início', 'rotulo' => 'Bloco Indicadores (fundo)', 'padrao' => '#FFFFFF'],
         'inicio.agenda' => ['pagina' => 'Início', 'rotulo' => 'Bloco Agenda (fundo)', 'padrao' => '#FFFFFF'],
+        'inicio.agenda.botao_modo' => ['pagina' => 'Início', 'rotulo' => 'Botões Dia, Semana e Mês da Agenda', 'padrao' => '#EFEEE3'],
+        'inicio.indicadores.botao_modo' => ['pagina' => 'Início', 'rotulo' => 'Botões de período dos Indicadores', 'padrao' => '#EFEEE3'],
+        'inicio.botao_aplicar' => ['pagina' => 'Início', 'rotulo' => 'Botão Aplicar do filtro (Tarefas)', 'padrao' => '#E5E7EB'],
         'processos.tabela' => ['pagina' => 'Processos', 'rotulo' => 'Tabela de processos (fundo)', 'padrao' => '#FFFFFF'],
         'processos.botao_novo' => ['pagina' => 'Processos', 'rotulo' => 'Botão Novo processo (fundo)', 'padrao' => '#A8A254'],
         'tarefas.tabela' => ['pagina' => 'Tarefas', 'rotulo' => 'Tabela de tarefas (fundo)', 'padrao' => '#FFFFFF'],
@@ -275,6 +278,37 @@ class ItensPersonalizaveis
     ];
 
     /**
+     * Partes de um item que têm cor própria: fundo (padrão), hover (passar o mouse) e ativo (botão marcado).
+     * Chave salva: "item" para o fundo e "item#hover" ou "item#ativo" para as outras.
+     */
+    public const PARTES = ['fundo', 'hover', 'ativo', 'borda'];
+
+    /**
+     * Partes que a tela oferece para o item: botões têm também o estado ativo.
+     *
+     * @return list<string>
+     */
+    public static function partesDo(string $item): array
+    {
+        return str_contains($item, 'botao') ? self::PARTES : ['fundo', 'hover', 'borda'];
+    }
+
+    public static function chave(string $item, string $parte): string
+    {
+        return $parte === 'fundo' ? $item : "{$item}#{$parte}";
+    }
+
+    /**
+     * @return array{0: string, 1: string}|null [item, parte] quando a chave é válida
+     */
+    private static function separar(string $chave): ?array
+    {
+        [$item, $parte] = array_pad(explode('#', $chave, 2), 2, 'fundo');
+
+        return array_key_exists($item, self::ITENS) && in_array($parte, self::PARTES, true) ? [$item, $parte] : null;
+    }
+
+    /**
      * Cores salvas por tema: [tema => [chave => #hex]]. Valores antigos (uma lista só, do tema Dashboard) são lidos como Dashboard.
      *
      * @return array<string, array<string, string>>
@@ -291,7 +325,7 @@ class ItensPersonalizaveis
         return $bruto
             ->filter(fn ($itens, $tema): bool => is_string($tema) && is_array($itens))
             ->map(fn (array $itens): array => collect($itens)
-                ->filter(fn ($valor, $chave): bool => array_key_exists($chave, self::ITENS) && is_string($valor) && preg_match('/^#[0-9A-Fa-f]{6}$/', $valor) === 1)
+                ->filter(fn ($valor, $chave): bool => is_string($chave) && self::separar($chave) !== null && is_string($valor) && preg_match('/^#[0-9A-Fa-f]{6}$/', $valor) === 1)
                 ->map(fn (string $valor): string => strtoupper($valor))
                 ->all())
             ->all();
@@ -308,7 +342,7 @@ class ItensPersonalizaveis
     }
 
     /**
-     * Salva as cores de um tema. Valor vazio volta ao padrão do sistema (sem regra).
+     * Salva as cores de um tema. Valor vazio ou ausente apaga a parte (volta ao padrão do sistema ou ao tema).
      *
      * @param  array<string, mixed>  $valores
      */
@@ -318,7 +352,7 @@ class ItensPersonalizaveis
         $todos = self::porTema();
 
         $todos[$tema] = collect($valores)
-            ->filter(fn ($valor, $chave): bool => array_key_exists($chave, self::ITENS) && is_string($valor) && $valor !== '')
+            ->filter(fn ($valor, $chave): bool => is_string($chave) && self::separar($chave) !== null && is_string($valor) && $valor !== '')
             ->map(fn (string $valor): string => strtoupper($valor))
             ->all();
 
@@ -335,19 +369,37 @@ class ItensPersonalizaveis
             return '';
         }
 
-        return collect(self::doTema($tema))
-            ->map(fn (string $valor, string $chave): string => "html[data-tema='{$tema}'] [data-personalizavel='{$chave}'] { background-color: {$valor} !important; }")
-            ->implode(' ');
+        $regras = [];
+
+        foreach (self::doTema($tema) as $chave => $valor) {
+            [$item, $parte] = self::separar($chave);
+            $base = "html[data-tema='{$tema}'] [data-personalizavel='{$item}']";
+
+            $seletor = match ($parte) {
+                'hover' => "{$base}:hover",
+                'ativo' => "{$base}[aria-pressed='true'], {$base}[aria-current], {$base}[aria-selected='true'], {$base}.is-active",
+                'borda' => $base,
+                default => $base,
+            };
+
+            $propriedade = $parte === 'borda' ? "border: 1px solid {$valor} !important;" : "background-color: {$valor} !important;";
+            $regras[] = "{$seletor} { {$propriedade} }";
+        }
+
+        return implode(' ', $regras);
     }
 
     /**
-     * Remove a cor salva de um item em um tema, que volta ao padrão do sistema.
+     * Remove todas as partes salvas de um item em um tema, que voltam ao padrão do sistema.
      */
-    public static function restaurar(string $tema, string $chave): void
+    public static function restaurar(string $tema, string $item): void
     {
         $escritorio = EscritorioDados::atual();
         $todos = self::porTema();
-        unset($todos[$tema][$chave]);
+
+        foreach (self::PARTES as $parte) {
+            unset($todos[$tema][self::chave($item, $parte)]);
+        }
 
         $escritorio->personalizacoes = $todos;
         $escritorio->save();
