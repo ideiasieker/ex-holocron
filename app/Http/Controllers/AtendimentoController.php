@@ -190,6 +190,15 @@ class AtendimentoController extends Controller
         $this->vincularAoEvento($request, $atendimento);
         $erroMeet = $this->criarMeetSeSolicitado($request, $atendimento, $meet);
 
+        // Documentos pedidos e registro preenchidos no cadastro entram junto com o atendimento.
+        foreach (array_filter(array_map('trim', (array) $request->input('documentos', [])), fn (string $nome): bool => $nome !== '') as $nome) {
+            $atendimento->documentos()->create(['nome' => $nome, 'situacao' => SituacaoDocumentoSolicitado::Solicitado]);
+        }
+
+        if (filled(trim((string) $request->input('registro')))) {
+            $atendimento->registros()->create(['texto' => trim((string) $request->input('registro')), 'autor_id' => $request->user()->id]);
+        }
+
         // Tarefa é sugerida ao salvar, não obrigatória (D-81).
         return redirect()->route('atendimentos.show', $atendimento)
             ->with('status', 'Atendimento registrado.')

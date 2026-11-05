@@ -179,21 +179,31 @@
         <x-etiquetas em="atendimento" :selecionadas="$atendimento->exists ? $atendimento->etiquetas->pluck('id')->all() : []" />
 
         @if (! $editando)
+            {{-- Documentos pedidos e registro: preenchidos aqui e gravados junto com o atendimento. --}}
+            <section class="rounded-card bg-superficie p-4 shadow-suave" x-data="{ documentos: [''] }">
+                <h2 class="mb-2 font-semibold text-titulo">Documentos pedidos</h2>
+                <template x-for="(documento, indice) in documentos" :key="indice">
+                    <div class="mb-2 flex gap-2">
+                        <input name="documentos[]" x-model="documentos[indice]" maxlength="255" placeholder="Nome do documento" class="block min-w-0 flex-1 rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
+                        <button type="button" x-show="documentos.length > 1" @click="documentos.splice(indice, 1)" class="rounded-pill px-3 py-1 text-base text-texto-secundario hover:bg-areia-clara">Remover</button>
+                    </div>
+                </template>
+                <button type="button" @click="documentos.push('')" class="rounded-pill px-3 py-1 text-base text-acento-forte hover:bg-acento-suave">+ Adicionar documento</button>
+            </section>
+
             <section class="rounded-card bg-superficie p-4 shadow-suave">
-                <h2 class="mb-2 font-semibold text-titulo">Depois de salvar, o atendimento também terá:</h2>
-                <ul class="flex flex-wrap gap-2 text-base text-texto-suave">
-                    <li class="rounded-pill bg-areia-clara px-3 py-1">Proposta</li>
-                    <li class="rounded-pill bg-areia-clara px-3 py-1">Documentos pedidos</li>
-                    <li class="rounded-pill bg-areia-clara px-3 py-1">Registros</li>
-                    <li class="rounded-pill bg-areia-clara px-3 py-1">Tarefas</li>
-                </ul>
-                <p class="mt-2 text-base text-texto-secundario">Salve o atendimento para liberar essas partes.</p>
+                <h2 class="mb-2 font-semibold text-titulo">Registro</h2>
+                <textarea name="registro" rows="3" maxlength="10000" placeholder="Anotações do atendimento" class="block w-full rounded-card bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">{{ old('registro') }}</textarea>
+            </section>
+
+            <section class="rounded-card bg-superficie p-4 shadow-suave">
+                <p class="text-base text-texto-secundario">Proposta e tarefa ficam na ficha, depois de salvar.</p>
             </section>
         @endif
         <div class="flex flex-wrap items-center gap-3">
             <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">{{ $editando ? 'Salvar' : 'Registrar atendimento' }}</button>
             <a data-personalizavel="atendimentos.form.botao_cancelar" href="{{ $editando ? route('atendimentos.show', $atendimento) : route('atendimentos.index') }}" class="rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
-            <p class="text-base text-texto-secundario">A proposta, os documentos pedidos e os registros adicionais ficam na ficha, depois de salvar.</p>
+            <p class="text-base text-texto-secundario">A proposta e as tarefas ficam na ficha, depois de salvar.</p>
         </div>
     </form>
 </x-layouts.app>

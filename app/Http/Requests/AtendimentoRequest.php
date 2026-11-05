@@ -43,6 +43,10 @@ class AtendimentoRequest extends FormRequest
             'resultado_detalhe' => ['nullable', 'string', 'max:5000'],
             'poderes_procuracao' => ['nullable', 'string', 'max:10000'],
             'clausulas_contrato' => ['nullable', 'string', 'max:10000'],
+            // Documentos pedidos e registro podem ser preenchidos já no cadastro (opcionais).
+            'documentos' => ['nullable', 'array', 'max:50'],
+            'documentos.*' => ['nullable', 'string', 'max:255'],
+            'registro' => ['nullable', 'string', 'max:10000'],
             'contatos' => ['required', 'array', 'min:1', 'max:20'],
             'contatos.*' => ['integer', Rule::exists('contatos', 'id')->whereNull('deleted_at')],
             'contato_principal' => ['nullable', 'integer', Rule::in($this->input('contatos', []))],

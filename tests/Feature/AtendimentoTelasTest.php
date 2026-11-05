@@ -75,6 +75,18 @@ class AtendimentoTelasTest extends TestCase
         return $atendimento;
     }
 
+    public function test_documentos_e_registro_preenchidos_no_cadastro_entram_com_o_atendimento(): void
+    {
+        $this->actingAs($this->advogado)->post(route('atendimentos.store'), $this->dadosValidos([
+            'documentos' => ['RG e CPF', '', 'Comprovante de residência'],
+            'registro' => 'Cliente trouxe os documentos na próxima semana.',
+        ]))->assertRedirect();
+
+        $atendimento = Atendimento::query()->latest('id')->firstOrFail();
+        $this->assertSame(['RG e CPF', 'Comprovante de residência'], $atendimento->documentos->pluck('nome')->all());
+        $this->assertSame('Cliente trouxe os documentos na próxima semana.', $atendimento->registros->first()->texto);
+    }
+
     public function test_registra_atendimento_com_varios_contatos_e_sugere_tarefa(): void
     {
         $resposta = $this->actingAs($this->advogado)->post(route('atendimentos.store'), $this->dadosValidos());
