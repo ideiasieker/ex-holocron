@@ -23,6 +23,12 @@ class ColetarPublicacoesDosProcessos implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable;
 
+    /** Tempo máximo por execução: a coleta de todos os processos passa do limite padrão do worker (60 s). */
+    public int $timeout = 3600;
+
+    /** Uma nova tentativa, sem duplicar: a chave de deduplicação impede publicações repetidas. */
+    public int $tries = 2;
+
     /**
      * @param  ?string  $desde  data (AAAA-MM-DD) a partir da qual importar; sem ela, só os últimos 2 dias.
      * @param  ?string  $ate  data (AAAA-MM-DD) até a qual importar; sem ela, sem limite superior.
