@@ -10,7 +10,7 @@
     <form
         method="GET"
         action="{{ route('processos.index') }}"
-        class="mb-6 flex flex-wrap items-center gap-3 rounded-card bg-superficie p-4 shadow-suave print:hidden"
+        class="relative z-30 mb-6 flex flex-wrap items-center gap-3 rounded-card bg-superficie p-4 shadow-suave print:hidden"
         x-data="{ avancado: false, termo: @js($filtros['q'] ?? ''), sugestoes: [], aberto: false, timer: null, buscarSugestoes() { clearTimeout(this.timer); const texto = this.termo.trim(); if (texto.length < 2) { this.sugestoes = []; this.aberto = false; return; } this.timer = setTimeout(async () => { const resposta = await fetch('{{ route('processos.buscar') }}?q=' + encodeURIComponent(texto), { credentials: 'same-origin' }); const dados = await resposta.json(); this.sugestoes = dados.resultados; this.aberto = this.sugestoes.length > 0; }, 250); }, escolher(sugestao) { this.termo = sugestao.nome; this.aberto = false; this.$nextTick(() => this.$root.submit()); } }"
     >
         <button

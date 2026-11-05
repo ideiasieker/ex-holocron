@@ -48,7 +48,7 @@
                 <input type="hidden" name="etiquetas[]" :value="id">
             </template>
 
-            <div x-show="aberto" x-cloak class="absolute right-0 z-20 mt-2 max-h-80 w-72 overflow-y-auto rounded-card bg-superficie p-2 shadow-suave ring-1 ring-borda">
+            <div x-show="aberto" x-cloak class="absolute right-0 z-50 mt-2 max-h-80 w-72 overflow-y-auto rounded-card bg-superficie p-2 shadow-suave ring-1 ring-borda">
                 <input type="search" x-model="busca" placeholder="Consultar etiqueta" aria-label="Consultar etiqueta" class="mb-2 block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
 
                 <button type="button" x-show="selecionadas.length > 0" @click="limpar()" class="mb-1 w-full rounded-pill px-3 py-1 text-left text-base text-texto-secundario hover:bg-areia-clara">Limpar seleção</button>
