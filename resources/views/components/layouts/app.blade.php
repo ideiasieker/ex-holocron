@@ -34,7 +34,7 @@
         @endif
     </head>
     <body
-        class="min-h-screen bg-superficie font-sans text-base text-texto antialiased"
+        class="min-h-screen bg-pagina font-sans text-base text-texto antialiased"
         x-data="menuLateral(@js($estadoInicial))"
         @keydown.escape.window="fecharColuna(); menuMovel = false"
     >

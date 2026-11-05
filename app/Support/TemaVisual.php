@@ -16,7 +16,8 @@ final class TemaVisual
     public const CORES = [
         'areia' => ['rotulo' => 'Cor da sidebar antiga (areia)', 'padrao' => '#E5E5DF'],
         'areia-clara' => ['rotulo' => 'Fundo de campos e destaques', 'padrao' => '#F2F2EE'],
-        'superficie' => ['rotulo' => 'Fundo de cartões e página', 'padrao' => '#FFFFFF'],
+        'pagina' => ['rotulo' => 'Fundo da página', 'padrao' => '#FFFFFF'],
+        'superficie' => ['rotulo' => 'Fundo de cartões e blocos', 'padrao' => '#FFFFFF'],
         'sidebar' => ['rotulo' => 'Menu lateral', 'padrao' => '#FFFFFF'],
         'borda' => ['rotulo' => 'Bordas e linhas', 'padrao' => '#E8E8E2'],
         'texto' => ['rotulo' => 'Texto', 'padrao' => '#595956'],
@@ -85,7 +86,7 @@ final class TemaVisual
             'rotulo' => 'Dashboard',
             'descricao' => 'Fundo branco em todos os campos, letra preta e ícones coloridos.',
             'cores' => [
-                'areia' => '#FFFFFF', 'areia-clara' => '#FFFFFF', 'superficie' => '#FFFFFF', 'sidebar' => '#FFFFFF',
+                'pagina' => '#F3F4F6', 'areia' => '#FFFFFF', 'areia-clara' => '#FFFFFF', 'superficie' => '#FFFFFF', 'sidebar' => '#FFFFFF',
                 'borda' => '#E5E5E5', 'texto' => '#000000', 'texto-secundario' => '#000000', 'texto-suave' => '#000000',
                 'titulo' => '#000000',
             ],
