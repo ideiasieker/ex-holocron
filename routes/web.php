@@ -154,6 +154,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/', 'store')->middleware('throttle:60,1')->name('store');
         Route::get('/{mensagem}', 'show')->name('show');
         Route::post('/{mensagem}/responder', 'responder')->middleware('throttle:60,1')->name('responder');
+        Route::post('/{mensagem}/incluir', 'incluir')->middleware('throttle:60,1')->name('incluir');
         Route::post('/{mensagem}/vincular', 'vincular')->name('vincular');
     });
 

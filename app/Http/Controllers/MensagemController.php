@@ -684,7 +684,53 @@ class MensagemController extends Controller
             $sugestao = $sugestao?->visivelPara($usuario) ? $sugestao : null;
         }
 
-        return view('mensagens.show', ['raiz' => $raiz->load('processo'), 'mensagens' => $mensagens, 'sugestao' => $sugestao, 'participa' => $participa]);
+        $incluiveis = $participa
+            ? User::query()->where('ativo', true)->whereNotIn('id', $this->participantesDaConversa($mensagens))->orderBy('name')->get(['id', 'name'])
+            : collect();
+
+        return view('mensagens.show', ['raiz' => $raiz->load('processo'), 'mensagens' => $mensagens, 'sugestao' => $sugestao, 'participa' => $participa, 'incluiveis' => $incluiveis]);
+    }
+
+    /**
+     * Inclui pessoas numa conversa já iniciada. Quem já participa pode incluir; as pessoas incluídas passam a ver a conversa inteira.
+     */
+    public function incluir(Request $request, MensagemInterna $mensagem): RedirectResponse
+    {
+        $dados = $request->validate([
+            'usuarios' => ['required', 'array', 'min:1', 'max:20'],
+            'usuarios.*' => ['integer', 'exists:users,id'],
+        ], ['usuarios.required' => 'Escolha quem incluir.']);
+
+        $usuario = $request->user();
+        $raiz = $mensagem->resposta_a_id ? MensagemInterna::query()->findOrFail($mensagem->resposta_a_id) : $mensagem;
+        $conversa = MensagemInterna::query()->with('destinatarios:id')->whereKey($raiz->id)->orWhere('resposta_a_id', $raiz->id)->get();
+        $participantes = $this->participantesDaConversa($conversa);
+
+        abort_unless($participantes->contains($usuario->id), 403);
+
+        $novos = collect($dados['usuarios'])->map(fn ($id): int => (int) $id)->unique()->reject(fn (int $id): bool => $participantes->contains($id))->values();
+
+        if ($novos->isEmpty()) {
+            return back()->with('status', 'Essas pessoas já participam da conversa.');
+        }
+
+        $raiz->destinatarios()->syncWithoutDetaching($novos->all());
+
+        foreach (User::query()->whereIn('id', $novos)->get() as $incluido) {
+            MensagemInternaRecebida::dispatch($raiz, $incluido->id);
+            Avisos::paraUsuario($incluido, 'mensagem_interna', 'Você foi incluído em uma conversa', 'De: '.$usuario->name.' · '.Str::limit((string) ($raiz->assunto ?? $raiz->corpo), 100), ['mensagem_id' => $raiz->id]);
+        }
+
+        return redirect()->route('mensagens.show', $raiz)->with('status', 'Pessoas incluídas na conversa.');
+    }
+
+    /**
+     * @param  Collection<int, MensagemInterna>  $conversa
+     * @return Collection<int, int>
+     */
+    private function participantesDaConversa(iterable $conversa): \Illuminate\Support\Collection
+    {
+        return $conversa->flatMap(fn (MensagemInterna $item) => [$item->remetente_id, ...$item->destinatarios->pluck('id')])->unique()->values();
     }
 
     public function responder(Request $request, MensagemInterna $mensagem, OneDrive $onedrive, AcessoArquivos $acesso): RedirectResponse

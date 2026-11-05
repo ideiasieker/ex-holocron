@@ -28,6 +28,17 @@
     </div>
 
     @if ($participa)
+        @if ($incluiveis->isNotEmpty())
+            <form method="POST" action="{{ route('mensagens.incluir', $raiz) }}" class="mt-4 flex flex-wrap items-center gap-3 rounded-card bg-superficie p-4 shadow-suave">
+                @csrf
+                <span class="text-base font-medium">Incluir na conversa:</span>
+                @foreach ($incluiveis as $pessoa)
+                    <label class="flex items-center gap-1 text-base"><input type="checkbox" name="usuarios[]" value="{{ $pessoa->id }}" class="accent-acento-forte"> {{ $pessoa->name }}</label>
+                @endforeach
+                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-medium text-titulo hover:opacity-90">Incluir</button>
+                @error('usuarios')<span class="text-base text-red-700">{{ $message }}</span>@enderror
+            </form>
+        @endif
         <form method="POST" action="{{ route('mensagens.responder', $raiz) }}" class="mt-4 space-y-3 rounded-card bg-superficie p-5 shadow-suave">
             @csrf
             <x-anexos-onedrive />
