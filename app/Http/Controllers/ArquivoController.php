@@ -504,6 +504,20 @@ class ArquivoController extends Controller
 
     private function entidade(Request $request): array
     {
+        // Link único da pasta: sem processo nem contato na URL, descobre o dono pela própria pasta.
+        if (blank($request->input('processo')) && blank($request->input('contato')) && filled($request->query('pasta'))) {
+            $pasta = PastaOneDrive::query()
+                ->where('item_id', $request->query('pasta'))
+                ->whereIn('tipo', [PastaOneDrive::PRINCIPAL, PastaOneDrive::ANTERIOR])
+                ->first();
+
+            if ($pasta?->referencia instanceof Processo) {
+                $request->merge(['processo' => $pasta->referencia->codigo_publico]);
+            } elseif ($pasta?->referencia instanceof Contato) {
+                $request->merge(['contato' => $pasta->referencia->codigo_publico]);
+            }
+        }
+
         // Vindo do seletor da tela (id), troca pelo código público.
         if (filled($request->query('processo_id'))) {
             $request->merge(['processo' => Processo::query()->findOrFail((int) $request->query('processo_id'))->codigo_publico]);

@@ -114,7 +114,7 @@ class BuscaResultadosTest extends TestCase
         $pastas = $this->getJson(route('busca', ['q' => 'n101']))->json('itens');
         $porCliente = $this->getJson(route('busca', ['q' => 'ieker']))->json('itens');
 
-        $this->assertSame([['tipo' => 'Pasta', 'titulo' => 'N101 - TOMÁS IEKER COSTA', 'cliente' => 'Tomás Ieker Costa', 'url' => route('arquivos.index', ['contato' => $cliente->codigo_publico, 'pasta' => 'i1'])]], array_values(array_filter($pastas, fn (array $item): bool => $item['tipo'] === 'Pasta')));
+        $this->assertSame([['tipo' => 'Pasta', 'titulo' => 'N101 - TOMÁS IEKER COSTA', 'cliente' => 'Tomás Ieker Costa', 'url' => route('arquivos.index', ['pasta' => 'i1'])]], array_values(array_filter($pastas, fn (array $item): bool => $item['tipo'] === 'Pasta')));
         $this->assertNotContains('Documentos', array_column($porCliente, 'titulo'));
     }
 

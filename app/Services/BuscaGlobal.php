@@ -268,7 +268,9 @@ class BuscaGlobal
                     detalhe: $pasta->tipo === PastaOneDrive::PRINCIPAL ? 'Atual' : 'Anterior',
                     url: $this->urlDaPastaEmArquivos($pasta, $referencia),
                 );
-            });
+            })
+            ->unique('url')
+            ->values();
     }
 
     /**
@@ -276,15 +278,8 @@ class BuscaGlobal
      */
     private function urlDaPastaEmArquivos(PastaOneDrive $pasta, mixed $referencia): string
     {
-        if ($referencia instanceof Contato) {
-            return route('arquivos.index', ['contato' => $referencia->codigo_publico, 'pasta' => $pasta->item_id]);
-        }
-
-        if ($referencia instanceof Processo) {
-            return route('arquivos.index', ['processo' => $referencia->codigo_publico, 'pasta' => $pasta->item_id]);
-        }
-
-        return '#';
+        // Um único link por pasta, qualquer que seja o caminho da busca.
+        return route('arquivos.index', ['pasta' => $pasta->item_id]);
     }
 
     /**
