@@ -30,6 +30,11 @@
             @method('PUT')
         @endif
 
+        @if (! $editando && ($atendimentoOrigem ?? null))
+            <input type="hidden" name="atendimento_codigo" value="{{ $atendimentoOrigem->codigo_publico }}">
+            <p class="rounded-card bg-superficie shadow-suave p-4 text-base text-acento-forte">Convertendo o atendimento: {{ $atendimentoOrigem->descricao }}. O registro do atendimento passa a acompanhar este processo.</p>
+        @endif
+
         @if (! $editando && ($origem ?? null))
             <input type="hidden" name="vinculo_origem_id" value="{{ $origem->id }}">
             <input type="hidden" name="vinculo_tipo" value="{{ $tipoVinculo->value }}">

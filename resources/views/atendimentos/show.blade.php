@@ -84,20 +84,10 @@
         </section>
     @endif
 
-    <div x-data="{ aba: @js($abaInicial) }">
-        <nav class="mb-4 flex flex-wrap gap-2" aria-label="Abas da ficha">
-            @foreach ($abas as $chave => $titulo)
-                <button
-                    type="button"
-                    @click="aba = '{{ $chave }}'"
-                    :class="aba === '{{ $chave }}' ? 'bg-acento font-medium text-titulo' : 'bg-superficie text-texto hover:bg-acento-suave'"
-                    class="rounded-pill px-4 py-2 text-base"
-                >{{ $titulo }}</button>
-            @endforeach
-        </nav>
+    <div>
 
         {{-- Informações --}}
-        <div x-show="aba === 'informacoes'" class="grid gap-6 lg:grid-cols-2">
+        <div class="grid gap-6 lg:grid-cols-2">
             <section data-personalizavel="atendimentos.ficha.bloco_contatos" class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Contatos</h2>
                 <ul class="space-y-3">
@@ -166,7 +156,7 @@
         </div>
 
         {{-- Proposta versionada (D-83, D-86, D-87) --}}
-        <div x-show="aba === 'proposta'" x-cloak class="space-y-4">
+        <div class="space-y-4">
             @if ($errors->has('canal') || $errors->has('aceite') || $errors->envio->any())
                 <p class="rounded-pill bg-red-50 px-4 py-3 text-base text-red-700">{{ $errors->first('canal') ?: $errors->first('aceite') ?: $errors->envio->first() }}</p>
             @endif
@@ -272,7 +262,7 @@
         </div>
 
         {{-- Documentos solicitados (especificação 8.1) --}}
-        <div x-show="aba === 'documentos'" x-cloak class="space-y-4">
+        <div class="space-y-4">
             <section class="rounded-card bg-superficie p-6 shadow-suave">
                 <ul class="space-y-2">
                     @forelse ($atendimento->documentos as $documento)
@@ -317,7 +307,7 @@
         </div>
 
         {{-- Registros adicionais, com data e autor (D-84) --}}
-        <div x-show="aba === 'registros'" x-cloak class="space-y-4">
+        <div class="space-y-4">
             @can('atendimento.editar')
                 <form method="POST" action="{{ route('atendimentos.registros.store', $atendimento) }}" class="rounded-card bg-superficie p-6 shadow-suave">
                     @csrf
@@ -339,7 +329,7 @@
         </div>
 
         {{-- Tarefas do atendimento --}}
-        <div x-show="aba === 'tarefas'" x-cloak class="space-y-4">
+        <div class="space-y-4">
             @forelse ($atendimento->tarefas as $tarefa)
                 <a data-lightbox href="{{ route('tarefas.show', $tarefa) }}" class="flex flex-wrap items-center gap-4 rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
                     <div class="min-w-64 flex-1">

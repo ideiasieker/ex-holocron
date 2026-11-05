@@ -48,6 +48,7 @@ class ProcessoRequest extends FormRequest
         $editando = $processo !== null;
 
         return [
+            'atendimento_codigo' => [$editando ? 'prohibited' : 'nullable', 'string', 'max:36'],
             'cliente_id' => [$editando ? 'prohibited' : 'nullable', 'integer', Rule::exists('contatos', 'id')->whereNull('deleted_at')],
             'clientes_novos' => [$editando ? 'prohibited' : 'nullable', 'array'],
             'clientes_novos.*' => ['string', 'max:255'],

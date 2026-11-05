@@ -10,6 +10,7 @@ use App\Models\Concerns\RegistraExclusao;
 use App\Models\Concerns\TemCodigoPublico;
 use App\Models\Concerns\TemEtiquetas;
 use Database\Factories\AtendimentoFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -53,6 +54,24 @@ class Atendimento extends Model
             'modalidade' => ModalidadeAtendimento::class,
             'resultado' => ResultadoAtendimento::class,
         ];
+    }
+
+    /**
+     * @return BelongsTo<Processo, $this>
+     */
+    public function processo(): BelongsTo
+    {
+        return $this->belongsTo(Processo::class);
+    }
+
+    /**
+     * Só os que ainda não viraram processo.
+     *
+     * @param  Builder<Atendimento>  $consulta
+     */
+    public function scopeNaoConvertidos(Builder $consulta): void
+    {
+        $consulta->whereNull('processo_id');
     }
 
     /**

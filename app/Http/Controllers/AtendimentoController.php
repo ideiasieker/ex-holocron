@@ -60,6 +60,7 @@ class AtendimentoController extends Controller
         $termo = trim((string) ($filtros['q'] ?? ''));
 
         $consulta = Atendimento::query()
+            ->naoConvertidos()
             ->with(['contatos', 'responsaveis', 'area', 'propostas', 'etiquetas'])
             ->when($filtros['etiqueta'] ?? null, fn (Builder $consulta, $etiqueta) => $consulta->comEtiqueta((int) $etiqueta))
             ->when(! empty($filtros['etiquetas'] ?? null), fn (Builder $consulta) => $consulta->comQualquerEtiqueta(array_map('intval', $filtros['etiquetas'])))
@@ -261,9 +262,30 @@ class AtendimentoController extends Controller
         return null;
     }
 
-    public function edit(Atendimento $atendimento): View
+    /**
+     * Converte o atendimento em processo: abre o cadastro de processo já preenchido. O vínculo é gravado ao salvar.
+     */
+    public function converter(Atendimento $atendimento): RedirectResponse
+    {
+        Gate::authorize('processos.criar');
+
+        if ($atendimento->processo_id !== null) {
+            return redirect()->route('processos.show', $atendimento->processo_id);
+        }
+
+        return redirect()->route('processos.create', array_filter([
+            'atendimento' => $atendimento->codigo_publico,
+            'contato' => $atendimento->contatos()->orderBy('atendimento_contato.id')->first()?->codigo_publico,
+        ]));
+    }
+
+    public function edit(Atendimento $atendimento): View|RedirectResponse
     {
         Gate::authorize('atendimento.editar');
+
+        if ($atendimento->processo_id !== null) {
+            return redirect()->route('processos.show', $atendimento->processo_id)->with('status', 'Atendimento convertido em processo: a edição fica no processo.');
+        }
 
         $atendimento->load(['contatos', 'responsaveis', 'etiquetas']);
 
@@ -277,6 +299,8 @@ class AtendimentoController extends Controller
 
     public function update(AtendimentoRequest $request, Atendimento $atendimento, MeetAtendimento $meet): RedirectResponse
     {
+        abort_if($atendimento->processo_id !== null, 409, 'Atendimento convertido em processo.');
+
         $this->atendimentos->atualizar(
             $atendimento,
             $request->dadosDoAtendimento(),

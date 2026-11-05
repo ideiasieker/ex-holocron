@@ -22,6 +22,7 @@ use App\Enums\TipoProcesso;
 use App\Enums\TipoVinculoProcesso;
 use App\Http\Requests\ProcessoRequest;
 use App\Models\Area;
+use App\Models\Atendimento;
 use App\Models\ClasseProcessual;
 use App\Models\Contato;
 use App\Models\Equipe;
@@ -188,6 +189,16 @@ class ProcessoController extends Controller
             $tipoVinculo = null;
         }
 
+        // Atendimento que vira processo: traz o objeto e o cliente; o vínculo é gravado ao salvar.
+        $atendimentoOrigem = filled($request->query('atendimento'))
+            ? Atendimento::query()->naoConvertidos()->where('codigo_publico', $request->query('atendimento'))->first()
+            : null;
+
+        if ($atendimentoOrigem !== null) {
+            $processo->fill(['objeto' => $atendimentoOrigem->descricao]);
+            $cliente ??= $atendimentoOrigem->contatos()->first();
+        }
+
         // Dados vindos da consulta nos tribunais: só preenchem o formulário. Vale quando a pessoa salvar.
         $processo->fill(array_filter([
             'numero_cnj' => NumeroCnj::normalizar((string) $request->query('numero_cnj')),
@@ -200,6 +211,7 @@ class ProcessoController extends Controller
             ...$this->dadosDoFormulario($processo, $responsaveis, $cliente),
             'origem' => $origem,
             'tipoVinculo' => $tipoVinculo,
+            'atendimentoOrigem' => $atendimentoOrigem,
         ]);
     }
 
@@ -231,6 +243,10 @@ class ProcessoController extends Controller
             );
 
             Etiqueta::sincronizar($processo, $request);
+
+            if (filled($request->validated('atendimento_codigo'))) {
+                Atendimento::query()->naoConvertidos()->where('codigo_publico', $request->validated('atendimento_codigo'))->update(['processo_id' => $processo->id]);
+            }
 
             if ($origem !== null) {
                 $this->processos->vincularProcessos($origem, $processo, TipoVinculoProcesso::from($request->validated('vinculo_tipo')), null, $request->user());
