@@ -36,7 +36,7 @@ class AreasHolocron
             'caixas', 'caixa_usuario', 'lancamentos', 'lancamento_rateio', 'regras_rateio', 'regras_rateio_itens', 'regras_retencao',
             'transferencias_caixa', 'valores_retidos', 'bloqueios_honorario', 'contratos', 'contrato_processo', 'formas_pagamento',
         ]],
-        'email' => ['E-mail', ['usuario_emails', 'emails_sincronizados', 'mensagem_anexos', 'mensagem_destinatario', 'mensagens_internas']],
+        'email' => ['E-mail', ['usuario_emails', 'emails_sincronizados', 'mensagem_anexos', 'mensagem_destinatario', 'mensagens_internas', 'modelos_mensagem']],
         'documentos' => ['Documentos', ['documentos_gerados']],
         'sistema' => ['Sistema e importações', [
             'importacoes_externas', 'revisoes_importacao', 'registros_acesso', 'notifications', 'workflow_acoes',

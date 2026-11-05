@@ -40,6 +40,7 @@ use App\Http\Controllers\FinanceiroTransferenciaController;
 use App\Http\Controllers\HonorarioExitoController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\MensagemController;
+use App\Http\Controllers\ModeloMensagemController;
 use App\Http\Controllers\NotificacaoController;
 use App\Http\Controllers\PerfilDadosController;
 use App\Http\Controllers\PerfilEmailsController;
@@ -126,6 +127,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/notificacoes/{notificacao}/desarquivar', [NotificacaoController::class, 'desarquivar'])->name('notificacoes.desarquivar');
 
     // Mensagens internas (bloco G)
+    // Modelos de mensagem com texto formatado (editor WYSIWYG): só quem edita configurações altera.
+    Route::middleware('can:configuracoes.editar')->prefix('/mensagens/modelos')->name('mensagens.modelos.')->controller(ModeloMensagemController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/novo', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{modelo}/editar', 'edit')->whereNumber('modelo')->name('edit');
+        Route::put('/{modelo}', 'update')->whereNumber('modelo')->name('update');
+    });
+
     Route::prefix('/mensagens')->name('mensagens.')->controller(MensagemController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/nova', 'create')->name('create');

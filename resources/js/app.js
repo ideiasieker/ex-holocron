@@ -1,4 +1,5 @@
 import Alpine from 'alpinejs';
+import 'trix';
 
 import './echo';
 import buscaGlobal from './busca-global';
