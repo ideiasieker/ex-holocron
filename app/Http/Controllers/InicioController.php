@@ -288,7 +288,7 @@ class InicioController extends Controller
                 return [...$grupo->sortByDesc(fn (array $item): int => $item['data']->getTimestamp())->first(), 'publicacao' => $publicacao];
             })
             ->sortByDesc(fn (array $item): int => $item['data']->getTimestamp())
-            ->take(15)
+            ->take(100)
             ->map(fn (array $item): array => [...$item, 'pode_ver' => $item['processo']->visivelPara($usuario)])
             ->values();
     }

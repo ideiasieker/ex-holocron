@@ -115,7 +115,7 @@
                 <h2 id="titulo-movimentacao" class="flex-1 text-base font-medium text-titulo">Movimentação processual</h2>
             </div>
 
-            <div class="max-h-80 overflow-y-auto"><table class="lista-cartoes w-full text-base">
+            <div class="max-h-[38rem] overflow-y-auto"><table class="lista-cartoes w-full text-base">
                 <thead>
                     <tr class="text-left text-texto-secundario">
                         <th scope="col" class="w-32 pb-2 font-medium">Data</th>
