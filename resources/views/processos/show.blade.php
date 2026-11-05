@@ -33,56 +33,7 @@
                 $vinculadosVisiveis = $processo->vinculados->filter(fn ($vinculo) => $vinculo->processo && $vinculo->processo->visivelPara(auth()->user()));
                 $nomeProcesso = fn ($item) => $item->numeroCnjFormatado() ?? 'Extrajudicial · '.\Illuminate\Support\Str::limit((string) $item->objeto, 50);
 @endphp
-    <div class="mb-6 flex flex-wrap items-center gap-3">
-        <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-acento-forte">{{ $processo->situacao->rotulo() }}</span>
-        <span class="rounded-pill bg-superficie px-3 py-1 text-base">{{ $processo->tipo->rotulo() }}</span>
-        <x-etiquetas-chips :etiquetas="$processo->etiquetas" />
-        @php($principal = $processo->contatos()->orderByPivot('principal', 'desc')->first())
-        <p class="mt-2 text-base"><span class="text-texto-secundario">Palavra de segurança:</span>
-            <strong class="text-titulo">{{ $principal ? (\App\Services\PalavrasSeguranca::doContato($principal)?->palavra ?? 'será gerada com o primeiro contrato') : 'sem cliente' }}</strong></p>
-        <p class="mt-2 text-base"><a href="{{ route('processos.exito', $processo) }}" class="text-acento-forte hover:underline">Honorário de êxito</a></p>
-        @if ($processo->segredo_justica)
-            <span class="rounded-pill bg-areia px-3 py-1 text-base">Segredo de justiça</span>
-        @elseif ($processo->acessoRestrito())
-            <span class="rounded-pill bg-areia px-3 py-1 text-base">Acesso: {{ $processo->nivel_acesso->rotulo() }}</span>
-        @endif
-        @if ($processo->regra_rateio_id === null)
-            <span class="rounded-pill bg-amber-100 px-3 py-1 text-base font-medium text-amber-800">Regra de rateio pendente</span>
-        @endif
-
-        <div class="ml-auto flex flex-wrap gap-2">
-            @can('documentos.acessar')
-                <a href="{{ route('arquivos.index', ['processo' => $processo->codigo_publico]) }}" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave">Arquivos</a>
-            @endcan
-            <form method="POST" action="{{ route('processos.importante', $processo) }}">
-                @csrf
-                <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave" title="Marcação só sua">
-                    {{ $importante ? '★ Importante' : '☆ Marcar como importante' }}
-                </button>
-            </form>
-            <form method="POST" action="{{ route('processos.favorito', $processo) }}">
-                @csrf
-                <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave" title="Favorito só seu">
-                    {{ $favorito ? '♥ Favorito' : '♡ Favoritar' }}
-                </button>
-            </form>
-            @if ($podeEditar)
-                <a href="{{ route('processos.edit', $processo) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="editar" pequeno class="inline align-[-0.15em]" /> Editar</a>
-            @endif
-            @can('processos.excluir')
-                <details class="relative">
-                    <summary class="cursor-pointer list-none rounded-pill px-4 py-2 text-base text-red-700 hover:bg-red-50">Excluir</summary>
-                    <form method="POST" action="{{ route('processos.destroy', $processo) }}" class="absolute right-0 z-10 mt-2 w-80 rounded-card bg-superficie p-4 shadow-suave">
-                        @csrf
-                        @method('DELETE')
-                        <p class="mb-2 text-base text-texto">O processo sai das listas. Só o administrador restaura.</p>
-                        <input name="motivo" required maxlength="500" placeholder="Motivo da exclusão" class="mb-2 {{ $campo }}">
-                        <button type="submit" class="w-full rounded-pill bg-red-700 px-4 py-2 text-base font-semibold text-superficie hover:bg-red-800">Excluir processo</button>
-                    </form>
-                </details>
-            @endcan
-        </div>
-    </div>
+    @include('processos.partes.cabecalho')
 
     @error('motivo')
         <p class="mb-6 rounded-pill bg-red-50 px-4 py-3 text-base text-red-700">{{ $message }}</p>
