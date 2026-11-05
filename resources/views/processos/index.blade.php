@@ -164,6 +164,7 @@
                 <tr>
                     <th scope="col" class="w-10 px-3 py-3"><span class="sr-only">Selecionar</span></th>
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'estrela', 'rotulo' => '', 'acessivel' => 'Favorito'])
+                    <th scope="col" class="w-10 px-3 py-3"><span class="sr-only">Vínculo com o DataJud</span></th>
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'titulo', 'rotulo' => 'Processo'])
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'cliente', 'rotulo' => 'Cliente · pasta'])
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'foro', 'rotulo' => 'Ação/Foro'])
@@ -189,6 +190,21 @@
                                     aria-pressed="{{ $processo->importante ? 'true' : 'false' }}"
                                     @class(['text-lg leading-none', 'text-yellow-400' => $processo->importante, 'text-texto-suave hover:text-yellow-400' => ! $processo->importante])>★</button>
                             </form>
+                        </td>
+                        {{-- Vínculo com o DataJud (Wi-Fi): verde quando vinculado, sem cor quando não. Só processos judiciais com CNJ. --}}
+                        <td class="px-3 py-3">
+                            @if ($processo->monitoramento)
+                                <form method="POST" action="{{ route('processos.monitoramento', $processo) }}">
+                                    @csrf
+                                    <input type="hidden" name="vinculado" value="{{ $processo->monitoramento->ativo ? '0' : '1' }}">
+                                    <button type="submit"
+                                        title="{{ $processo->monitoramento->ativo ? 'Vinculado ao DataJud (clique para desvincular)' : 'Não vinculado ao DataJud (clique para vincular)' }}"
+                                        aria-label="{{ $processo->monitoramento->ativo ? 'Vinculado ao DataJud (clique para desvincular)' : 'Não vinculado ao DataJud (clique para vincular)' }}"
+                                        @class(['rounded-pill p-1', 'text-green-700' => $processo->monitoramento->ativo, 'text-texto-secundario' => ! $processo->monitoramento->ativo])>
+                                        <x-icone nome="wifi" pequeno />
+                                    </button>
+                                </form>
+                            @endif
                         </td>
                         <td class="px-3 py-3">
                             <div class="flex items-start justify-between gap-2">
@@ -256,7 +272,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="px-3 py-6 text-center text-texto-secundario">Nenhum processo encontrado.</td>
+                        <td colspan="7" class="px-3 py-6 text-center text-texto-secundario">Nenhum processo encontrado.</td>
                     </tr>
                 @endforelse
             </tbody>

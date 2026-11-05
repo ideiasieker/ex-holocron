@@ -102,7 +102,7 @@ class ProcessoController extends Controller
 
         $consulta = Processo::query()
             ->visiveisPara($usuario)
-            ->with(['contatos', 'responsaveis', 'area', 'vinculoDeOrigem', 'vinculados.processo', 'etiquetas'])
+            ->with(['contatos', 'responsaveis', 'area', 'vinculoDeOrigem', 'vinculados.processo', 'etiquetas', 'monitoramento'])
             ->when($filtros['etiqueta'] ?? null, fn (Builder $consulta, $etiqueta) => $consulta->comEtiqueta((int) $etiqueta))
             // Processo que tem recurso, desdobramento ou apenso, como principal ou como vinculado.
             ->when(filled($filtros['vinculo'] ?? null), fn (Builder $consulta) => $consulta->where(fn (Builder $vinculos) => $vinculos
