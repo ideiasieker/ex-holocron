@@ -209,9 +209,6 @@
                         <td class="px-3 py-3">
                             <div class="flex items-start justify-between gap-2">
                                 <a href="{{ route('processos.show', $processo) }}" class="font-medium text-titulo hover:underline">{{ $processo->tipo_acao ?: 'Ação sem nome' }}</a>
-                                @can('processos.editar')
-                                    <a href="{{ route('processos.edit', $processo) }}" title="Editar processo" aria-label="Editar processo {{ $numero ?? 'extrajudicial' }}" class="shrink-0 rounded-pill p-1 text-texto-secundario hover:bg-acento-suave hover:text-titulo"><x-icone nome="editar" pequeno /></a>
-                                @endcan
                             </div>
                             <div x-data="{ copiado: false }" class="flex items-center gap-2">
                                 <button type="button" title="Copiar número" class="whitespace-nowrap text-titulo hover:underline"
