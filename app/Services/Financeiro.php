@@ -224,6 +224,7 @@ class Financeiro
     public function painelHonorarios(): Collection
     {
         $totais = LancamentoRateio::query()
+            ->whereIn('lancamento_id', Lancamento::query()->select('id'))
             ->where('beneficiario_tipo', TipoBeneficiario::Usuario)
             ->whereIn('situacao', [SituacaoRateio::Previsto, SituacaoRateio::Retido, SituacaoRateio::Liberado])
             ->selectRaw('beneficiario_id, situacao, sum(valor_aplicado) as total')

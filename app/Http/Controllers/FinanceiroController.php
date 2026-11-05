@@ -625,6 +625,7 @@ class FinanceiroController extends Controller
     private function aPagarPorUsuario(): Collection
     {
         return LancamentoRateio::query()
+            ->whereIn('lancamento_id', Lancamento::query()->select('id'))
             ->where('beneficiario_tipo', TipoBeneficiario::Usuario)
             ->whereIn('situacao', [SituacaoRateio::Previsto, SituacaoRateio::Liberado])
             ->get(['beneficiario_id', 'valor_aplicado'])
