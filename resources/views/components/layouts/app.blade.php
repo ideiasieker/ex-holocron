@@ -1,4 +1,4 @@
-@props(['titulo'])
+@props(['titulo', 'semTitulo' => false])
 
 @php
     // Modo embed: a tela aparece dentro do widget de mensagens, sem menu nem topbar.
@@ -199,7 +199,7 @@
             {{-- Início não tem cabeçalho com título: o conteúdo começa com um respiro abaixo da topbar. --}}
             <main @class(['px-6 pb-10', 'pt-6' => request()->routeIs('inicio')])>
                 {{-- Cabeçalho: título e, opcionalmente, ações ao lado (slot "acoes"). --}}
-                @unless ($embed || request()->routeIs('inicio'))
+                @unless ($embed || $semTitulo || request()->routeIs('inicio'))
                     @isset($direita)
                         {{-- Título à esquerda; botões (slot "direita") à direita, na mesma linha. --}}
                         <div class="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">

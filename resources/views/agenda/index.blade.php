@@ -11,14 +11,8 @@
     $diasDaSemana = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 @endphp
 
-<x-layouts.app titulo="Agenda">
+<x-layouts.app titulo="Agenda" sem-titulo>
     <div class="mb-4 flex flex-wrap items-center gap-3">
-        <nav class="flex flex-wrap gap-2" aria-label="Exibição">
-            @foreach ($modos as $chave => $rotulo)
-                <a href="{{ route('agenda.index', [...$base, 'modo' => $chave, 'data' => $data->format('Y-m-d')]) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-acento font-medium text-titulo' => $modo === $chave, 'bg-superficie ring-1 ring-inset ring-acento-forte hover:bg-acento-suave' => $modo !== $chave])>{{ $rotulo }}</a>
-            @endforeach
-        </nav>
-
         <div class="flex items-center gap-2">
             {{-- Anterior, Hoje e Próximo num só grupo com uma borda. --}}
             <div class="inline-flex items-center overflow-hidden rounded-pill bg-superficie text-base ring-1 ring-inset ring-acento-forte">
@@ -28,6 +22,13 @@
             </div>
             <h2 class="ml-2 font-semibold text-titulo first-letter:uppercase">{{ $titulo }}</h2>
         </div>
+
+        <div class="basis-full"></div>
+        <nav class="flex flex-wrap gap-2" aria-label="Exibição">
+            @foreach ($modos as $chave => $rotulo)
+                <a href="{{ route('agenda.index', [...$base, 'modo' => $chave, 'data' => $data->format('Y-m-d')]) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-acento font-medium text-titulo' => $modo === $chave, 'bg-superficie ring-1 ring-inset ring-acento-forte hover:bg-acento-suave' => $modo !== $chave])>{{ $rotulo }}</a>
+            @endforeach
+        </nav>
 
         <div class="ml-auto flex items-center gap-2">
             {{-- Exportação da lista atual, ao lado do endereço do Google Agenda. São links. --}}
@@ -345,7 +346,7 @@
                 </thead>
                 <tbody class="divide-y divide-borda">
                     @forelse ($itens as $item)
-                        <tr class="cursor-pointer hover:bg-areia-clara" data-href="{{ $item['url'] }}" onclick="if (! event.target.closest('a')) { this.querySelector('a').click(); }">
+                        <tr @class(["cursor-pointer hover:bg-areia-clara", "line-through text-texto-secundario" => ($item["status"] ?? "aberto") !== "aberto" || ($item["cancelado"] ?? false)]) data-href="{{ $item["url"] }}" onclick="if (! event.target.closest('a')) { this.querySelector('a').click(); }">
                             <td class="px-4 py-2 tabular-nums">{{ $item['inicio']->format('d/m/Y') }}</td>
                             <td class="px-4 py-2 tabular-nums">{{ $item['dia_inteiro'] ? 'Dia inteiro' : $item['inicio']->format('H:i') }}</td>
                             <td class="px-4 py-2">{{ \App\Services\Agenda::TIPOS[$item['tipo']] ?? $item['tipo'] }}</td>

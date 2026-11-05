@@ -8,7 +8,7 @@
 @endphp
 
 <section class="overflow-hidden rounded-card bg-superficie shadow-suave">
-    <div class="flex cursor-pointer gap-3 px-4 py-3 hover:bg-areia-clara" data-agenda-slot="{{ $criarEm(null) }}" title="Criar evento de dia inteiro">
+    <div class="flex cursor-pointer gap-3 border-b border-borda px-4 py-3 hover:bg-areia-clara" data-agenda-slot="{{ $criarEm(null) }}" title="Criar evento de dia inteiro">
         <span class="w-14 shrink-0 text-base font-medium text-texto-secundario">Dia</span>
         <div class="flex-1 space-y-1">
             @forelse ($diaInteiro as $item)
@@ -24,7 +24,7 @@
             $chave = sprintf('%02d:%02d', intdiv($minutos, 60), $minutos % 60);
             $noHorario = $comHora->get($chave, collect());
         @endphp
-        <div class="flex cursor-pointer gap-3 px-4 py-2 hover:bg-areia-clara" data-agenda-slot="{{ $criarEm($chave) }}" title="Criar evento às {{ $chave }}">
+        <div class="flex cursor-pointer gap-3 border-b border-borda px-4 py-2 last:border-0 hover:bg-areia-clara" data-agenda-slot="{{ $criarEm($chave) }}" title="Criar evento às {{ $chave }}">
             <span class="w-14 shrink-0 font-mono text-base text-texto-secundario">{{ $chave }}</span>
             <div class="flex-1 space-y-1">
                 @foreach ($noHorario as $item)
