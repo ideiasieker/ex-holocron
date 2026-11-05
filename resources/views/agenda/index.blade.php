@@ -1,7 +1,7 @@
 @php
     $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-base outline-none';
     $modos = ['lista' => 'Lista', 'dia' => 'Dia', 'semana' => 'Semana', 'mes' => 'Mês', 'ano' => 'Ano'];
-    $base = array_filter(['modo' => $modo, 'tipos' => $filtros['tipos'] ?? null, 'status' => $filtros['status'] ?? null, 'pessoa' => $filtros['pessoa'] ?? null, 'q' => $filtros['q'] ?? null, 'etiqueta' => $filtros['etiqueta'] ?? null, 'criado_por' => $filtros['criado_por'] ?? null]);
+    $base = array_filter(['modo' => $modo, 'tipos' => $filtros['tipos'] ?? null, 'status' => $filtros['status'] ?? null, 'pessoas' => $filtros['pessoas'] ?? null, 'pessoas_aplicado' => $filtros['pessoas_aplicado'] ?? null, 'q' => $filtros['q'] ?? null, 'etiqueta' => $filtros['etiqueta'] ?? null, 'criado_por' => $filtros['criado_por'] ?? null]);
     $link = fn (array $extra) => route('agenda.index', [...$base, ...$extra]);
     // No período escolhido, anterior e próximo deslocam o intervalo inteiro.
     $duracao = (int) $de->diffInDays($ate);
@@ -73,6 +73,7 @@
     <form method="GET" action="{{ route('agenda.index') }}" class="mb-6 flex flex-wrap items-end gap-3 rounded-card bg-superficie p-4 shadow-suave"
         x-data="{ enviar() { const termo = this.$refs.termo.value.trim(); if (termo.length === 0 || termo.length >= 2) { this.$root.submit(); } } }">
         <input type="hidden" name="modo" value="{{ $modo }}">
+        <input type="hidden" name="pessoas_aplicado" value="1">
         @if ($modo === 'lista')
             {{-- Lista: período rápido ou, em "Definir período", início e fim escolhidos pelo usuário (até um ano). --}}
             <div>
@@ -138,23 +139,46 @@
             </details>
         </div>
 
+        {{-- De quem: marcar várias equipes e pessoas. Só envia com o botão Aplicar. --}}
         <div>
-            <label for="pessoa" class="mb-1 block text-base font-medium">De quem</label>
-            <select id="pessoa" name="pessoa" @change="$root.submit()" class="{{ $seletor }}">
-                <option value="">Todos</option>
-                @if ($equipes->isNotEmpty())
-                    <optgroup label="Equipes">
-                        @foreach ($equipes as $equipe)
-                            <option value="equipe-{{ $equipe->id }}" @selected(($filtros['pessoa'] ?? '') === 'equipe-'.$equipe->id)>{{ $equipe->nome }}</option>
-                        @endforeach
-                    </optgroup>
-                @endif
-                <optgroup label="Pessoas">
-                    @foreach ($usuarios as $usuario)
-                        <option value="{{ $usuario->id }}" @selected(($filtros['pessoa'] ?? '') === (string) $usuario->id)>{{ $usuario->name }}</option>
+            <span class="mb-1 block text-base font-medium">De quem</span>
+            <details class="relative">
+                <summary class="{{ $seletor }} cursor-pointer list-none">De quem: {{ $pessoasTodas ? 'todos' : (count($pessoasMarcadas) === 0 ? 'ninguém' : count($pessoasMarcadas).' selecionado(s)') }}</summary>
+                <div class="absolute z-10 mt-2 max-h-96 w-64 overflow-y-auto space-y-1 rounded-card bg-superficie p-3 text-base shadow-suave ring-1 ring-borda">
+                    <label class="flex items-center gap-3 rounded-pill px-3 py-2 font-medium text-titulo hover:bg-areia-clara">
+                        <input
+                            type="checkbox"
+                            @checked($pessoasTodas)
+                            @change="$el.closest('details').querySelectorAll('input[data-item]').forEach(item => item.checked = $el.checked)"
+                            class="accent-acento-forte"
+                        >
+                        {{ $pessoasTodas ? 'Desmarcar todos' : 'Marcar todos' }}
+                    </label>
+
+                    <hr class="my-1 border-borda">
+
+                    @foreach ($equipes as $equipe)
+                        <label class="flex items-center gap-3 rounded-pill px-3 py-2 hover:bg-areia-clara">
+                            <input type="checkbox" name="pessoas[]" value="equipe-{{ $equipe->id }}" data-item @checked(in_array('equipe-'.$equipe->id, $pessoasMarcadas, true)) class="accent-acento-forte">
+                            <span class="text-texto-secundario">Equipe:</span> {{ $equipe->nome }}
+                        </label>
                     @endforeach
-                </optgroup>
-            </select>
+
+                    @if ($equipes->isNotEmpty())
+                        <hr class="my-1 border-borda">
+                    @endif
+
+                    @foreach ($usuarios as $usuario)
+                        <label class="flex items-center gap-3 rounded-pill px-3 py-2 hover:bg-areia-clara">
+                            <input type="checkbox" name="pessoas[]" value="{{ $usuario->id }}" data-item @checked(in_array((string) $usuario->id, $pessoasMarcadas, true)) class="accent-acento-forte">
+                            {{ $usuario->name }}
+                        </label>
+                    @endforeach
+
+                    <hr class="my-1 border-borda">
+                    <button type="submit" class="block w-full rounded-pill bg-gray-200 px-4 py-2 text-left font-medium text-titulo hover:bg-gray-300">Aplicar</button>
+                </div>
+            </details>
         </div>
 
         <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" />

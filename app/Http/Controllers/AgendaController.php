@@ -37,7 +37,10 @@ class AgendaController extends Controller
             'tipos.*' => ['in:'.implode(',', array_keys(Agenda::TIPOS))],
             'status' => ['nullable', 'array'],
             'status.*' => ['in:'.implode(',', array_keys(Agenda::STATUS))],
-            'pessoa' => ['nullable', 'string', 'max:30'],
+            // De quem: várias opções marcadas ("equipe-ID" ou ID de usuário). pessoas_aplicado marca que o filtro foi enviado pelo botão Aplicar.
+            'pessoas' => ['nullable', 'array'],
+            'pessoas.*' => ['string', 'max:30'],
+            'pessoas_aplicado' => ['nullable', 'boolean'],
             'q' => ['nullable', 'string', 'max:100'],
             'etiqueta' => ['nullable', 'integer'],
             'criado_por' => ['nullable', 'integer'],
@@ -50,9 +53,6 @@ class AgendaController extends Controller
         $tipos = $filtros['tipos'] ?? array_keys(Agenda::TIPOS);
         // Padrão: todos os status marcados. "Todos" (valor vazio) em De quem não volta para o usuário.
         $status = array_key_exists('status', $request->query()) ? ($filtros['status'] ?? []) : array_keys(Agenda::STATUS);
-        if ($modo === 'lista' && ! array_key_exists('pessoa', $request->query())) {
-            $filtros['pessoa'] = (string) $usuario->id;
-        }
 
         [$de, $ate, $anterior, $proxima, $titulo] = match ($modo) {
             'dia' => [$data, $data, $data->copy()->subDay(), $data->copy()->addDay(), $data->translatedFormat('l, d \d\e F \d\e Y')],
@@ -91,7 +91,7 @@ class AgendaController extends Controller
             ],
         };
 
-        $pessoas = $this->pessoas($filtros['pessoa'] ?? null, $usuario);
+        [$pessoasMarcadas, $pessoas, $pessoasTodas] = $this->pessoasDoFiltro($request, $filtros, $modo, $usuario);
         $agenda->comEtiqueta(isset($filtros['etiqueta']) ? (int) $filtros['etiqueta'] : null);
         $agenda->criadoPor(isset($filtros['criado_por']) ? (int) $filtros['criado_por'] : null);
         $itens = $agenda->itens($usuario, $de, $ate, $tipos, $pessoas, (string) ($filtros['q'] ?? ''), $status);
@@ -121,6 +121,8 @@ class AgendaController extends Controller
             'status' => $status,
             'itens' => $this->ordenarItens($itens, $request),
             'porDia' => $itens->groupBy(fn (array $item): string => $item['inicio']->format('Y-m-d')),
+            'pessoasMarcadas' => $pessoasMarcadas,
+            'pessoasTodas' => $pessoasTodas,
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'etiquetas' => Etiqueta::ativas(),
             'equipes' => Equipe::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
@@ -156,12 +158,39 @@ class AgendaController extends Controller
         return $direcao === 'desc' ? $ordenados->reverse()->values() : $ordenados;
     }
 
-    private function pessoas(?string $filtro, User $usuario): ?array
+    /**
+     * De quem: as opções marcadas (equipes como "equipe-ID", usuários pelo ID), se todas estão marcadas e
+     * os IDs de usuários que elas cobrem (null = sem filtro). Sem envio pelo botão Aplicar, a lista começa com o próprio usuário.
+     *
+     * @return array{0: list<string>, 1: ?list<int>, 2: bool}
+     */
+    private function pessoasDoFiltro(Request $request, array $filtros, string $modo, User $usuario): array
     {
-        return match (true) {
-            is_numeric($filtro) => [(int) $filtro],
-            is_string($filtro) && str_starts_with($filtro, 'equipe-') => DB::table('equipe_usuario')->where('equipe_id', (int) substr($filtro, 7))->pluck('usuario_id')->map(fn ($id): int => (int) $id)->all(),
-            default => null,
-        };
+        $equipes = Equipe::query()->where('ativo', true)->orderBy('nome')->get(['id']);
+        $usuarios = User::query()->where('ativo', true)->orderBy('name')->get(['id']);
+        $todas = [
+            ...$equipes->map(fn (Equipe $equipe): string => 'equipe-'.$equipe->id)->all(),
+            ...$usuarios->map(fn (User $pessoa): string => (string) $pessoa->id)->all(),
+        ];
+
+        $marcadas = $request->boolean('pessoas_aplicado')
+            ? array_values(array_map('strval', $filtros['pessoas'] ?? []))
+            : ($modo === 'lista' ? [(string) $usuario->id] : $todas);
+
+        if (count(array_intersect($todas, $marcadas)) === count($todas)) {
+            return [$marcadas, null, true];
+        }
+
+        $ids = [];
+
+        foreach ($marcadas as $valor) {
+            if (str_starts_with($valor, 'equipe-')) {
+                $ids = [...$ids, ...DB::table('equipe_usuario')->where('equipe_id', (int) substr($valor, 7))->pluck('usuario_id')->map(fn ($id): int => (int) $id)->all()];
+            } elseif (ctype_digit($valor)) {
+                $ids[] = (int) $valor;
+            }
+        }
+
+        return [$marcadas, array_values(array_unique($ids)), false];
     }
 }

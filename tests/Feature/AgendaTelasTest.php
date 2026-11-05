@@ -93,14 +93,22 @@ class AgendaTelasTest extends TestCase
         // Filtro de tipo e de pessoa.
         $this->actingAs($this->advogado)->get(route('agenda.index', ['modo' => 'semana', 'data' => '2026-11-04', 'tipos' => ['prazo']]))
             ->assertSee('Prazo: Contestação')->assertDontSee('Reunião de equipe');
-        $this->actingAs($this->estagiario)->get(route('agenda.index', ['modo' => 'semana', 'data' => '2026-11-04', 'pessoa' => (string) $this->estagiario->id]))
+        $this->actingAs($this->estagiario)->get(route('agenda.index', ['modo' => 'semana', 'data' => '2026-11-04', 'pessoas' => [(string) $this->estagiario->id], 'pessoas_aplicado' => 1]))
             ->assertSee('Ligar para o perito')->assertDontSee('Reunião de equipe');
 
         // Equipe: quem é da equipe.
         $equipe = Equipe::query()->create(['nome' => 'Cível']);
         $equipe->usuarios()->attach($this->advogado->id);
-        $this->actingAs($this->administrador)->get(route('agenda.index', ['modo' => 'semana', 'data' => '2026-11-04', 'pessoa' => 'equipe-'.$equipe->id]))
+        $this->actingAs($this->administrador)->get(route('agenda.index', ['modo' => 'semana', 'data' => '2026-11-04', 'pessoas' => ['equipe-'.$equipe->id], 'pessoas_aplicado' => 1]))
             ->assertSee('Reunião de equipe')->assertDontSee('Ligar para o perito');
+
+        // Várias pessoas marcadas juntas: soma os itens de cada uma.
+        $this->actingAs($this->administrador)->get(route('agenda.index', ['modo' => 'semana', 'data' => '2026-11-04', 'pessoas' => ['equipe-'.$equipe->id, (string) $this->estagiario->id], 'pessoas_aplicado' => 1]))
+            ->assertSee('Reunião de equipe')->assertSee('Ligar para o perito');
+
+        // Nada marcado e Aplicar: nenhum item de pessoa.
+        $this->actingAs($this->administrador)->get(route('agenda.index', ['modo' => 'semana', 'data' => '2026-11-04', 'pessoas_aplicado' => 1]))
+            ->assertDontSee('Reunião de equipe')->assertDontSee('Ligar para o perito');
     }
 
     public function test_modos_e_alertas_do_prazo(): void
