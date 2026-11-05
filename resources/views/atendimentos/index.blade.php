@@ -3,18 +3,7 @@
     $botaoAcao = 'inline-flex items-center rounded-pill bg-areia-clara px-3 py-1 text-base font-medium text-titulo hover:bg-acento-suave';
 @endphp
 
-<x-layouts.app titulo="Atendimento">
-    {{-- Exportação centralizada; novo atendimento à direita. --}}
-    <div class="mb-6 grid grid-cols-1 items-center gap-4 md:grid-cols-3">
-        <div></div>
-        <div class="flex justify-center"><x-exportar /></div>
-        <div class="flex justify-end">
-            @can('atendimento.criar')
-                <a data-personalizavel="atendimentos.botao_novo" href="{{ route('atendimentos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo atendimento</a>
-            @endcan
-        </div>
-    </div>
-
+<x-layouts.app titulo="Atendimento" sem-titulo>
     {{-- Busca contínua (especificação 8.8): recarrega a página 300 ms depois da última tecla, a partir do 2º caractere. --}}
     <form
         method="GET"
@@ -71,20 +60,21 @@
         <x-filtro-etiqueta :etiquetas="$etiquetas" :atuais="$filtros['etiquetas'] ?? []" icone />
     </form>
 
+
     @if ($pendencias->isNotEmpty())
         <section data-personalizavel="atendimentos.lista.bloco_em_aberto_compromissos_sem_atendimento_registrado" class="mb-6 rounded-card bg-superficie p-4 shadow-suave" aria-labelledby="pendencias">
             <h2 id="pendencias" class="mb-3 text-lg font-semibold text-titulo">Em aberto: compromissos sem atendimento registrado</h2>
             <div class="overflow-x-auto">
                 <table class="lista-cartoes w-full text-left text-base">
                     <thead class="text-base uppercase tracking-wide text-texto-secundario">
-                        <tr>
+                        <tr class="border-b border-borda">
                             <th scope="col" class="px-4 py-2 font-medium">Data</th>
                             <th scope="col" class="px-4 py-2 font-medium">Contato</th>
                             <th scope="col" class="px-4 py-2 font-medium">Compromisso</th>
                             <th scope="col" class="px-4 py-2 font-medium">Ações</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody class="divide-y divide-borda">
                         @foreach ($pendencias as $pendencia)
                             <tr>
                                 <td class="whitespace-nowrap px-4 py-2 tabular-nums">{{ $pendencia->inicio->format('d/m/Y H:i') }}</td>
@@ -118,14 +108,22 @@
         </section>
     @endif
 
-    <p class="mb-3 text-base text-texto-secundario">
-        {{ $atendimentos->total() }} {{ $atendimentos->total() === 1 ? 'atendimento' : 'atendimentos' }}
-    </p>
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-base text-texto-secundario">
+            {{ $atendimentos->total() }} {{ $atendimentos->total() === 1 ? 'atendimento' : 'atendimentos' }}
+        </p>
+        <div class="flex flex-wrap items-center gap-2">
+            <x-exportar />
+            @can('atendimento.criar')
+                <a data-personalizavel="atendimentos.botao_novo" href="{{ route('atendimentos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo atendimento</a>
+            @endcan
+        </div>
+    </div>
 
     <div data-personalizavel="atendimentos.tabela" class="overflow-x-auto rounded-card bg-superficie shadow-suave">
         <table class="lista-cartoes w-full min-w-[56rem] text-left text-base">
             <thead class="text-base uppercase tracking-wide text-texto-secundario">
-                <tr>
+                <tr class="border-b border-borda">
                     <x-coluna-ordenavel campo="data" rotulo="Data" />
                     <x-coluna-ordenavel campo="contato" rotulo="Contato" />
                     <x-coluna-ordenavel campo="assunto" rotulo="Assunto" />
@@ -134,7 +132,7 @@
                     <th scope="col" class="px-4 py-3 font-medium">Ações</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody class="divide-y divide-borda">
                 @forelse ($atendimentos as $atendimento)
                     @php
                         $principal = $atendimento->contatos->firstWhere('pivot.principal', true) ?? $atendimento->contatos->first();
