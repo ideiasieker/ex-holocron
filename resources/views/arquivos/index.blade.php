@@ -150,7 +150,10 @@
                 </section>
             @endif
 
-            <div x-data="envioOneDrive(@js($configuracao))" class="grid gap-4 lg:grid-cols-[18rem_1fr]">
+            {{-- Painel de pastas recolhível: a escolha fica salva no navegador. --}}
+            <div x-data="{ painelAberto: localStorage.getItem('holocron.arquivos.painel') !== 'fechado' }"
+                 x-effect="localStorage.setItem('holocron.arquivos.painel', painelAberto ? 'aberto' : 'fechado')">
+            <div x-data="envioOneDrive(@js($configuracao))" :class="painelAberto ? 'lg:grid-cols-[18rem_1fr]' : 'lg:grid-cols-[1fr]'" class="grid gap-4">
 
                 {{-- Formulário usado ao soltar um item sobre uma pasta. --}}
                 <form method="POST" action="{{ route('arquivos.mover', $contexto) }}" x-ref="formMover" class="hidden">
@@ -161,7 +164,7 @@
                 </form>
 
                 {{-- Árvore de pastas --}}
-                <nav class="max-h-[75vh] overflow-auto rounded-card bg-superficie p-3 shadow-suave" aria-label="Pastas">
+                <nav x-show="painelAberto" x-cloak class="max-h-[75vh] overflow-auto rounded-card bg-superficie p-3 shadow-suave" aria-label="Pastas">
                     <ul class="space-y-0.5 text-base">
                         <template x-for="no in nos" :key="no.id">
                             <li class="flex items-center gap-1 rounded-pill pr-2"
@@ -182,6 +185,11 @@
                          :class="{ 'ring-2 ring-acento': alvo === 'aqui' }"
                          @dragover="sobre($event, 'aqui')" @dragleave.self="alvo = null" @drop="soltar($event, @js($atual['id']), @js($atual['name']))">
                     <div class="mb-4 flex flex-wrap items-center gap-3">
+                        <button type="button" @click="painelAberto = ! painelAberto" :aria-expanded="painelAberto ? 'true' : 'false'"
+                            :title="painelAberto ? 'Ocultar painel de pastas' : 'Mostrar painel de pastas'"
+                            class="rounded-pill bg-superficie px-3 py-2 text-base ring-1 ring-acento hover:bg-acento-suave">
+                            <span x-text="painelAberto ? '◂ Ocultar pastas' : '▸ Mostrar pastas'"></span>
+                        </button>
                         <div class="flex-1">
                             <h2 class="font-semibold text-titulo">{{ $nomeDaEntidade ?? 'Pasta raiz' }}</h2>
                             {{-- Caminho clicável; também recebe itens arrastados. --}}
@@ -314,6 +322,7 @@
                         <p class="mt-6 text-base text-texto-secundario">Arraste arquivos do computador para esta área (ou para uma pasta) para enviar. Arraste um arquivo ou pasta sobre outra pasta, na lista, na árvore ou no caminho, para mover. Com o mesmo nome, o arquivo é sobrescrito e o OneDrive guarda a versão anterior. Nada é apagado pelo Holocron.</p>
                     @endif
                 </section>
+            </div>
             </div>
         @endif
     @endif
