@@ -47,7 +47,7 @@
             @csrf
             @method('PUT')
             <label class="flex flex-col">Salário (dia do mês)
-                <input name="equipe" type="number" min="1" max="31" value="{{ $datas['equipe'] }}" class="w-24 rounded-pill bg-areia-clara px-3 py-2 outline-none">
+                <input name="salario" type="number" min="1" max="31" value="{{ $datas['salario'] }}" class="w-24 rounded-pill bg-areia-clara px-3 py-2 outline-none">
             </label>
             <label class="flex flex-col">1ª data de comissões (dia do mês)
                 <input name="comissao_1" type="number" min="1" max="31" value="{{ $datas['comissao_1'] }}" class="w-24 rounded-pill bg-areia-clara px-3 py-2 outline-none">

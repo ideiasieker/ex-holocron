@@ -55,7 +55,7 @@ class AcertoMensalHonorarios
         $linhas = collect();
 
         // Dia do salário: piso da pessoa garantida, com o caixa completando a diferença.
-        $dia10 = $dia($datas['equipe']);
+        $dia10 = $dia($datas['salario']);
         $pagoGarantido = round(min($pisoValor, $recebidoAte($dia10)), 2);
         $linhas->push($this->linha($dia10, $garantido, $pagoGarantido, 'regra', null, 'Piso mensal'));
 

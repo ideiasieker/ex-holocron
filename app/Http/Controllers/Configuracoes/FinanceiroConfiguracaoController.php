@@ -49,13 +49,13 @@ class FinanceiroConfiguracaoController extends Controller
         abort_unless($request->user()?->eAdministrador(), 403, 'Só o administrador altera as datas de pagamento.');
 
         $dados = $request->validate([
-            'equipe' => ['required', 'integer', 'between:1,31'],
+            'salario' => ['required', 'integer', 'between:1,31'],
             'comissao_1' => ['required', 'integer', 'between:1,31'],
             'comissao_2' => ['required', 'in:ultimo'.implode('', array_map(fn (int $dia): string => ','.$dia, range(1, 31)))],
         ]);
 
         DatasPagamento::salvar([
-            'equipe' => (int) $dados['equipe'],
+            'salario' => (int) $dados['salario'],
             'comissao_1' => (int) $dados['comissao_1'],
             'comissao_2' => $dados['comissao_2'] === 'ultimo' ? 'ultimo' : (int) $dados['comissao_2'],
         ]);

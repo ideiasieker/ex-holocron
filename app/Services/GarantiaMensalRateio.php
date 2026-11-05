@@ -60,7 +60,7 @@ class GarantiaMensalRateio
 
                 $usuario = User::query()->find($item->beneficiario_id);
                 $proximoMes = $mes->copy()->addMonthNoOverflow();
-                $dia = DatasPagamento::atuais()['equipe'];
+                $dia = DatasPagamento::atuais()['salario'];
 
                 $this->financeiro->lancar([
                     'tipo' => TipoLancamento::Despesa,

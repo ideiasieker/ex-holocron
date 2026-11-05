@@ -56,7 +56,7 @@ class PrevisaoDePagamentos
         $excedente = max(0, $rateado - $piso);
 
         return collect([
-            ['data' => $this->dia($proximo, $datas['equipe']), 'descricao' => 'Salário (garantia mensal)', 'valor' => round($salario, 2)],
+            ['data' => $this->dia($proximo, $datas['salario']), 'descricao' => 'Salário (garantia mensal)', 'valor' => round($salario, 2)],
             ['data' => $this->dia($proximo, $datas['comissao_2']), 'descricao' => 'Excedente de comissões', 'valor' => round($excedente, 2)],
         ])->filter(fn (array $linha): bool => $linha['valor'] > 0)->values();
     }

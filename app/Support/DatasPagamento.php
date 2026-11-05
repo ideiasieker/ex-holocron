@@ -11,7 +11,7 @@ use App\Models\EscritorioDados;
 class DatasPagamento
 {
     public const PADRAO = [
-        'equipe' => 10,
+        'salario' => 10,
         'comissao_1' => 15,
         'comissao_2' => 'ultimo',
     ];
@@ -24,7 +24,7 @@ class DatasPagamento
         $salvos = EscritorioDados::atual()->datas_pagamento ?? [];
 
         return [
-            'equipe' => (int) ($salvos['equipe'] ?? self::PADRAO['equipe']),
+            'salario' => (int) ($salvos['salario'] ?? self::PADRAO['salario']),
             'comissao_1' => (int) ($salvos['comissao_1'] ?? self::PADRAO['comissao_1']),
             'comissao_2' => $salvos['comissao_2'] ?? self::PADRAO['comissao_2'],
         ];
