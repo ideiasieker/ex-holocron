@@ -195,14 +195,25 @@
                         {{-- Vínculo com o DataJud (Wi-Fi): verde quando vinculado, sem cor quando não. Só processos judiciais com CNJ. --}}
                         <td class="px-3 py-3">
                             @if ($processo->monitoramento)
-                                <form method="POST" action="{{ route('processos.monitoramento', $processo) }}">
+                                {{-- Troca sem recarregar a página: o envio é feito em segundo plano e o ícone muda na hora. --}}
+                                <form method="POST" action="{{ route('processos.monitoramento', $processo) }}"
+                                    x-data="{ ativo: @js((bool) $processo->monitoramento->ativo), enviando: false }"
+                                    @submit.prevent="
+                                        enviando = true;
+                                        const dados = new FormData($el);
+                                        dados.set('vinculado', ativo ? '0' : '1');
+                                        fetch($el.action, { method: 'POST', body: dados, credentials: 'same-origin' })
+                                            .then((resposta) => { if (resposta.ok) { ativo = ! ativo; } })
+                                            .finally(() => { enviando = false; });
+                                    ">
                                     @csrf
                                     <input type="hidden" name="vinculado" value="{{ $processo->monitoramento->ativo ? '0' : '1' }}">
-                                    <button type="submit"
-                                        title="{{ $processo->monitoramento->ativo ? 'Vinculado ao DataJud (clique para desvincular)' : 'Não vinculado ao DataJud (clique para vincular)' }}"
-                                        aria-label="{{ $processo->monitoramento->ativo ? 'Vinculado ao DataJud (clique para desvincular)' : 'Não vinculado ao DataJud (clique para vincular)' }}"
-                                        @class(['rounded-pill p-1', 'text-green-700' => $processo->monitoramento->ativo, 'text-texto-secundario' => ! $processo->monitoramento->ativo])>
-                                        <x-icone nome="wifi" pequeno />
+                                    <button type="submit" :disabled="enviando"
+                                        :title="ativo ? 'Vinculado ao DataJud (clique para desvincular)' : 'Não vinculado ao DataJud (clique para vincular)'"
+                                        :aria-label="ativo ? 'Vinculado ao DataJud (clique para desvincular)' : 'Não vinculado ao DataJud (clique para vincular)'"
+                                        class="rounded-pill p-1 hover:bg-areia-clara"
+                                        :class="ativo ? 'text-green-700' : 'text-texto'">
+                                        <x-icone nome="wifi" pequeno class="text-current" />
                                     </button>
                                 </form>
                             @endif
