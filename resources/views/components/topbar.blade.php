@@ -102,19 +102,43 @@
                 @endif
             </div>
 
-            @forelse ($ultimasNotificacoes as $notificacao)
-                <div @class(['rounded-pill px-3 py-2', 'bg-acento-suave' => $notificacao->read_at === null])>
-                    @if (! empty($notificacao->data['url']))
-                        <a href="{{ $notificacao->data['url'] }}" class="text-base font-medium text-titulo hover:underline">{{ $notificacao->data['titulo'] ?? 'Aviso' }}</a>
-                    @else
-                        <p class="text-base font-medium text-titulo">{{ $notificacao->data['titulo'] ?? 'Aviso' }}</p>
-                    @endif
-                    <p class="text-base text-texto-secundario">{{ \Illuminate\Support\Str::limit($notificacao->data['mensagem'] ?? '', 120) }}</p>
-                    <p class="mt-0.5 text-base text-texto-suave">{{ $notificacao->created_at->diffForHumans() }}</p>
-                </div>
-            @empty
-                <p class="px-3 py-2 text-base text-texto-secundario">Nenhuma notificação.</p>
-            @endforelse
+            {{-- Só o título. Não lida: fundo de acento e título em destaque. Lida: fundo neutro e título cinza. --}}
+            <div class="space-y-2">
+                @forelse ($ultimasNotificacoes as $notificacao)
+                    @php
+                        $lida = $notificacao->read_at !== null;
+                        $url = $notificacao->data['url'] ?? null;
+                    @endphp
+                    <div @class(['flex items-center gap-2 rounded-card px-3 py-2', 'bg-acento-suave' => ! $lida, 'bg-areia-clara' => $lida])>
+                        <p @class(['min-w-0 flex-1 truncate text-base', 'font-semibold text-titulo' => ! $lida, 'text-texto-secundario' => $lida]) title="{{ $notificacao->data['titulo'] ?? 'Aviso' }}">{{ $notificacao->data['titulo'] ?? 'Aviso' }}</p>
+
+                        {{-- Olho: abre a notificação no lightbox. --}}
+                        @if ($url)
+                            <a href="{{ $url }}" data-lightbox aria-label="Ver notificação" title="Ver" class="shrink-0 rounded-pill p-1 text-texto-secundario hover:bg-superficie hover:text-titulo">
+                                <x-icone nome="ver" pequeno />
+                            </a>
+                        @endif
+
+                        {{-- Marcar como lida ou não lida. --}}
+                        <form method="POST" action="{{ $lida ? route('notificacoes.nao_lida', $notificacao->id) : route('notificacoes.lida', $notificacao->id) }}" class="shrink-0">
+                            @csrf
+                            <button type="submit" aria-label="{{ $lida ? 'Marcar como não lida' : 'Marcar como lida' }}" title="{{ $lida ? 'Marcar como não lida' : 'Marcar como lida' }}" class="rounded-pill p-1 text-texto-secundario hover:bg-superficie hover:text-titulo">
+                                <x-icone :nome="$lida ? 'voltar' : 'aprovar'" pequeno />
+                            </button>
+                        </form>
+
+                        {{-- X: descarta a notificação. Ela sai da lista (continua em Arquivadas). --}}
+                        <form method="POST" action="{{ route('notificacoes.arquivar', $notificacao->id) }}" class="shrink-0">
+                            @csrf
+                            <button type="submit" aria-label="Descartar notificação" title="Descartar" class="rounded-pill p-1 text-texto-secundario hover:bg-superficie hover:text-red-700">
+                                <x-icone nome="cancelar" pequeno />
+                            </button>
+                        </form>
+                    </div>
+                @empty
+                    <p class="px-3 py-2 text-base text-texto-secundario">Nenhuma notificação.</p>
+                @endforelse
+            </div>
 
             <a href="{{ route('notificacoes.index') }}" class="mt-1 block rounded-pill px-3 py-2 text-center text-base text-acento-forte hover:bg-areia-clara"><x-icone nome="ver" pequeno class="inline align-[-0.15em]" /> Ver todas</a>
         </div>
