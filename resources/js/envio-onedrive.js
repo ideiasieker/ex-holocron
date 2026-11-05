@@ -108,6 +108,8 @@ export default (config) => ({
 
     // Arrastar um item do Holocron.
     arrastar(evento, id, nome) {
+        // Só este item é arrastado: limpa qualquer seleção de texto da tela (senão o navegador leva o bloco selecionado).
+        window.getSelection()?.removeAllRanges();
         evento.dataTransfer.setData(TIPO_ITEM, JSON.stringify({ id, nome }));
         evento.dataTransfer.effectAllowed = 'move';
     },
