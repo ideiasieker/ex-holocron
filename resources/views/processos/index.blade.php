@@ -6,13 +6,6 @@
 @endphp
 
 <x-layouts.app titulo="Processos">
-    <x-slot:direita>
-        <x-exportar :imprimir="true" />
-        @can('processos.criar')
-            <a href="{{ route('processos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo processo</a>
-        @endcan
-    </x-slot:direita>
-
     {{-- Barra de busca: seta (filtros avançados), busca, etiquetas e status (ativos ou encerrados). Busca contínua: recarrega 300 ms depois da última tecla, a partir do 2º caractere. --}}
     <form
         method="GET"
@@ -145,6 +138,14 @@
 
         <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
     </form>
+
+    {{-- Linha abaixo dos filtros: exportação e novo processo. --}}
+    <div class="mb-3 flex flex-wrap items-center justify-end gap-3">
+        <x-exportar :imprimir="true" />
+        @can('processos.criar')
+            <a href="{{ route('processos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo processo</a>
+        @endcan
+    </div>
 
     <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
         <p class="text-base text-texto-secundario">
