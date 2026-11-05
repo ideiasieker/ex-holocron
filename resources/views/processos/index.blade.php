@@ -239,7 +239,11 @@
                                 <span x-show="copiado" x-cloak class="text-base text-acento-forte">copiado</span>
                             </div>
                             @if ($processo->etiquetas->isNotEmpty())
-                                <p class="mt-0.5 text-[calc(1rem_-_4px)] font-bold text-texto">{{ $processo->etiquetas->pluck('nome')->implode(' · ') }}</p>
+                                <div class="mt-0.5 flex flex-wrap gap-1">
+                                    @foreach ($processo->etiquetas as $etiqueta)
+                                        <span class="rounded-pill px-2 py-0.5 text-[calc(1rem_-_4px)] font-bold" style="background-color: {{ $etiqueta->cor ?: \App\Models\Etiqueta::COR_PADRAO }}; color: {{ $etiqueta->corDoTexto() }}">{{ $etiqueta->nome }}</span>
+                                    @endforeach
+                                </div>
                             @endif
                         </td>
                         <td class="px-3 py-3">
