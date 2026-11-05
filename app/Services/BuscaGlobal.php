@@ -46,6 +46,7 @@ class BuscaGlobal
         'atendimentos' => 'Atendimentos',
         'contatos' => 'Contatos',
         'pastas' => 'Pastas',
+        'clientes' => 'Por cliente',
     ];
 
     /** Opções do seletor de itens por página. 0 significa todos em uma página. */

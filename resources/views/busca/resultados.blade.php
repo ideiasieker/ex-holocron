@@ -47,6 +47,29 @@
         </form>
     </div>
 
+    @isset($grupos)
+        <div class="space-y-6">
+            @forelse ($grupos as $grupo)
+                <section class="rounded-card bg-superficie p-5 shadow-suave">
+                    <h2 class="mb-4 text-lg font-semibold text-titulo"><a href="{{ $grupo['cliente']['url'] }}" class="hover:underline">{!! \App\Services\BuscaGlobal::destacar($grupo['cliente']['nome'], $termo) !!}</a></h2>
+                    <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                        @foreach ($grupo['secoes'] as $secao => $itens)
+                            <div>
+                                <h3 class="mb-2 text-base font-semibold text-texto-secundario">{{ $secao }} <span class="font-normal">({{ count($itens) }})</span></h3>
+                                @forelse ($itens as $item)
+                                    <p class="text-base"><a href="{{ $item['url'] }}" class="font-medium text-titulo hover:underline">{{ $item['titulo'] }}</a> <span class="text-texto-secundario">{{ $item['detalhe'] }}</span></p>
+                                @empty
+                                    <p class="text-base text-texto-suave">Nenhum.</p>
+                                @endforelse
+                            </div>
+                        @endforeach
+                    </div>
+                </section>
+            @empty
+                <p class="rounded-card bg-superficie p-6 text-center text-texto-secundario">Nenhum cliente encontrado para esta busca.</p>
+            @endforelse
+        </div>
+    @else
     <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
         <table class="lista-cartoes w-full min-w-[32rem] text-left text-base">
             <thead class="text-base uppercase tracking-wide text-texto-secundario">
@@ -87,6 +110,7 @@
             </tbody>
         </table>
     </div>
+    @endisset
 
     @if ($linhas->hasPages())
         <div class="mt-4">

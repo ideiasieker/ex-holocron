@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\BuscaGlobal;
+use App\Services\BuscaPorCliente;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -70,6 +71,19 @@ class BuscaGlobalController extends Controller
             $pagina,
             ['path' => $request->url()],
         );
+
+        if ($abaAtual === 'clientes') {
+            return view('busca.resultados', [
+                'termo' => $termo,
+                'abaAtual' => $abaAtual,
+                'abas' => BuscaGlobal::ABAS,
+                'contagens' => BuscaGlobal::contagens(collect()),
+                'porPagina' => 0,
+                'opcoesPorPagina' => BuscaGlobal::OPCOES_POR_PAGINA,
+                'grupos' => app(BuscaPorCliente::class, ['usuario' => $request->user()])->porCliente($termo),
+                'linhas' => new LengthAwarePaginator([], 0, 1),
+            ]);
+        }
 
         return view('busca.resultados', [
             'termo' => $termo,
