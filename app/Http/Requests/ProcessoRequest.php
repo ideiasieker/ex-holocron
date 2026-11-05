@@ -48,7 +48,11 @@ class ProcessoRequest extends FormRequest
         $editando = $processo !== null;
 
         return [
-            'cliente_id' => [$editando ? 'prohibited' : 'required', 'integer', Rule::exists('contatos', 'id')->whereNull('deleted_at')],
+            'cliente_id' => [$editando ? 'prohibited' : 'nullable', 'integer', Rule::exists('contatos', 'id')->whereNull('deleted_at')],
+            'clientes_novos' => [$editando ? 'prohibited' : 'nullable', 'array'],
+            'clientes_novos.*' => ['string', 'max:255'],
+            'outros_novos' => [$editando ? 'prohibited' : 'nullable', 'array'],
+            'outros_novos.*' => ['string', 'max:255'],
             'polo_cliente' => [$editando ? 'prohibited' : 'nullable', Rule::in(['ativo', 'passivo'])],
             'clientes' => [$editando ? 'prohibited' : 'nullable', 'array'],
             'clientes.*' => ['integer', Rule::exists('contatos', 'id')->whereNull('deleted_at')],
@@ -107,6 +111,12 @@ class ProcessoRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
+                $temCliente = filled($this->input('cliente_id')) || collect($this->input('clientes', []))->filter()->isNotEmpty() || collect($this->input('clientes_novos', []))->filter(fn ($nome) => trim((string) $nome) !== '')->isNotEmpty();
+
+                if (! $this->route('processo') && ! $temCliente) {
+                    $validator->errors()->add('clientes', 'Informe pelo menos um cliente. Todo processo nasce de um contato.');
+                }
+
                 if (filled($this->input('valor_causa')) && Dinheiro::paraDecimal($this->input('valor_causa')) === null) {
                     $validator->errors()->add('valor_causa', 'Informe o valor da causa em reais, por exemplo 10.000,00.');
                 }
@@ -158,7 +168,7 @@ class ProcessoRequest extends FormRequest
      */
     public function dadosDoProcesso(): array
     {
-        $dados = $this->safe()->except(['cliente_id', 'polo_cliente', 'clientes', 'outros_envolvidos', 'responsaveis', 'papeis', 'vinculo_origem_id', 'vinculo_tipo']);
+        $dados = $this->safe()->except(['cliente_id', 'polo_cliente', 'clientes', 'clientes_novos', 'outros_envolvidos', 'outros_novos', 'responsaveis', 'papeis', 'vinculo_origem_id', 'vinculo_tipo']);
 
         $dados['valor_causa'] = filled($dados['valor_causa'] ?? null) ? Dinheiro::paraDecimal($dados['valor_causa']) : null;
         $dados['valor_condenacao'] = filled($dados['valor_condenacao'] ?? null) ? Dinheiro::paraDecimal($dados['valor_condenacao']) : null;

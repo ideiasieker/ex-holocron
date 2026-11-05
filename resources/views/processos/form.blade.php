@@ -55,8 +55,25 @@
                 </div>
 
                 @unless ($editando)
-                    <x-seletor-contato nome="cliente_id" rotulo="Cliente" :contato="$cliente" />
+                    <x-campo-partes
+                        nome="clientes"
+                        novos="clientes_novos"
+                        rotulo="Clientes"
+                        :url="route('contatos.buscar')"
+                        :iniciais="$cliente ? [['id' => $cliente->id, 'nome' => $cliente->nome]] : []"
+                        tipo-novo="Cliente"
+                        ajuda="O primeiro cliente é o principal. Pelo menos um cliente é obrigatório."
+                    />
                     <x-polo-do-cliente />
+                    <x-campo-partes
+                        nome="outros_envolvidos"
+                        novos="outros_novos"
+                        rotulo="Outros envolvidos"
+                        :url="route('contatos.buscar')"
+                        :iniciais="[]"
+                        tipo-novo="Contato"
+                        ajuda="Opcional. Pode ter nenhum, um ou vários."
+                    />
                     @can('contatos.criar')
                         <p class="-mt-2 mb-4 text-base text-texto-secundario">
                             Não achou? <a href="{{ route('contatos.create') }}" target="_blank" rel="noopener" class="text-acento-forte hover:underline">Cadastre o contato</a> em outra aba. As outras partes entram na ficha, depois de salvar.

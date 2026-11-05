@@ -10,12 +10,14 @@ use App\Enums\LadoAdvogado;
 use App\Enums\MostrarEtiquetaEm;
 use App\Enums\NivelAcesso;
 use App\Enums\Perfil;
+use App\Enums\PerfilContato;
 use App\Enums\Polo;
 use App\Enums\SituacaoLancamento;
 use App\Enums\SituacaoProcesso;
 use App\Enums\SituacaoRateio;
 use App\Enums\TipoBeneficiario;
 use App\Enums\TipoLancamento;
+use App\Enums\TipoPessoa;
 use App\Enums\TipoProcesso;
 use App\Enums\TipoVinculoProcesso;
 use App\Http\Requests\ProcessoRequest;
@@ -210,17 +212,22 @@ class ProcessoController extends Controller
         }
 
         $processo = DB::transaction(function () use ($request, $origem): Processo {
-            $principal = Contato::query()->findOrFail($request->validated('cliente_id'));
-            $demaisClientes = Contato::query()->whereIn('id', $request->validated('clientes') ?? [])->get()->all();
-            $outrosEnvolvidos = Contato::query()->whereIn('id', $request->validated('outros_envolvidos') ?? [])->get()->all();
+            $clientes = $this->contatosNaOrdem($request->validated('cliente_id') ? [$request->validated('cliente_id')] : [], $request->validated('clientes') ?? [])
+                ->merge($this->contatosNovos($request->validated('clientes_novos') ?? [], PerfilContato::Cliente))
+                ->values();
+            $outros = $this->contatosNaOrdem([], $request->validated('outros_envolvidos') ?? [])
+                ->merge($this->contatosNovos($request->validated('outros_novos') ?? [], PerfilContato::Contato))
+                ->values();
+
+            $principal = $clientes->shift();
 
             $processo = $this->processos->abrir(
                 $principal,
                 $request->dadosDoProcesso(),
                 $request->responsaveis(),
                 Polo::tryFrom((string) $request->validated('polo_cliente')),
-                $demaisClientes,
-                $outrosEnvolvidos,
+                $clientes->all(),
+                $outros->all(),
             );
 
             Etiqueta::sincronizar($processo, $request);
@@ -668,5 +675,47 @@ class ProcessoController extends Controller
         })->all();
 
         return Exportacao::responder($formato, 'processos-'.now()->format('Y-m-d-His'), 'Processos', ['Número CNJ', 'Cliente', 'Ação', 'Tribunal', 'Área', 'Responsáveis', 'Tipo', 'Situação'], $linhas);
+    }
+
+    /**
+     * Contatos existentes, na ordem em que foram escolhidos (sem repetir).
+     *
+     * @param  list<int|string>  $primeiros
+     * @param  list<int|string>  $ids
+     * @return Collection<int, Contato>
+     */
+    private function contatosNaOrdem(array $primeiros, array $ids): Collection
+    {
+        $ordem = array_values(array_unique(array_map('intval', array_filter([...$primeiros, ...$ids], fn ($id) => filled($id)))));
+
+        if ($ordem === []) {
+            return collect();
+        }
+
+        return Contato::query()
+            ->whereIn('id', $ordem)
+            ->get()
+            ->sortBy(fn (Contato $contato): int => (int) array_search($contato->id, $ordem, true))
+            ->values();
+    }
+
+    /**
+     * Cria contatos a partir de nomes digitados que não existem no cadastro.
+     *
+     * @param  list<string>  $nomes
+     * @return Collection<int, Contato>
+     */
+    private function contatosNovos(array $nomes, PerfilContato $perfil): Collection
+    {
+        return collect($nomes)
+            ->map(fn ($nome): string => trim((string) $nome))
+            ->filter()
+            ->unique()
+            ->map(fn (string $nome): Contato => Contato::query()->create([
+                'nome' => $nome,
+                'tipo_pessoa' => TipoPessoa::Fisica,
+                'perfil' => $perfil,
+            ]))
+            ->values();
     }
 }

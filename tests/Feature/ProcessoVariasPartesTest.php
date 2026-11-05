@@ -3,9 +3,11 @@
 namespace Tests\Feature;
 
 use App\Enums\Perfil;
+use App\Enums\PerfilContato;
 use App\Enums\TipoProcesso;
 use App\Models\Area;
 use App\Models\Contato;
+use App\Models\Processo;
 use App\Models\Qualificacao;
 use App\Models\User;
 use App\Services\Processos;
@@ -55,5 +57,53 @@ class ProcessoVariasPartesTest extends TestCase
         );
 
         $this->assertSame(1, $processo->contatos()->count());
+    }
+
+    public function test_cadastro_cria_como_cliente_os_nomes_digitados_que_nao_existem(): void
+    {
+        $this->seed(QualificacoesSeeder::class);
+        $advogado = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
+        $area = Area::factory()->create();
+        $existente = Contato::factory()->create(['nome' => 'Maria Existente']);
+
+        $this->actingAs($advogado)->post(route('processos.store'), [
+            'tipo' => TipoProcesso::Extrajudicial->value,
+            'area_id' => $area->id,
+            'objeto' => 'Cadastro por lista',
+            'nivel_acesso' => 'publico',
+            'responsaveis' => [$advogado->id],
+            'papeis' => [$advogado->id => 'Advogado'],
+            'clientes' => [$existente->id],
+            'clientes_novos' => ['Cliente Novo'],
+            'outros_novos' => ['Testemunha Nova'],
+        ])->assertRedirect();
+
+        $cliente = Contato::query()->where('nome', 'Cliente Novo')->sole();
+        $testemunha = Contato::query()->where('nome', 'Testemunha Nova')->sole();
+
+        $this->assertSame(PerfilContato::Cliente, $cliente->perfil);
+        $this->assertSame(PerfilContato::Contato, $testemunha->perfil);
+
+        $processo = Processo::query()->where('objeto', 'Cadastro por lista')->sole();
+        $this->assertSame(2, $processo->contatos()->wherePivot('qualificacao_id', Qualificacao::query()->where('representa_cliente', true)->sole()->id)->count());
+    }
+
+    public function test_cadastro_sem_nenhum_cliente_e_recusado(): void
+    {
+        $this->seed(QualificacoesSeeder::class);
+        $advogado = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
+        $area = Area::factory()->create();
+
+        $this->actingAs($advogado)->post(route('processos.store'), [
+            'tipo' => TipoProcesso::Extrajudicial->value,
+            'area_id' => $area->id,
+            'objeto' => 'Sem cliente',
+            'nivel_acesso' => 'publico',
+            'responsaveis' => [$advogado->id],
+            'papeis' => [$advogado->id => 'Advogado'],
+            'outros_novos' => ['Só testemunha'],
+        ])->assertSessionHasErrors('clientes');
+
+        $this->assertSame(0, Processo::query()->where('objeto', 'Sem cliente')->count());
     }
 }
