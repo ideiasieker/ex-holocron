@@ -5,19 +5,6 @@
 @endphp
 
 <x-layouts.app :titulo="$apenasClientes ? 'Clientes' : 'Contatos'">
-    <div class="mb-6 flex flex-wrap items-start justify-between gap-4 print:hidden">
-        <p class="max-w-2xl text-texto-secundario">
-            @if ($apenasClientes)
-                Contatos vinculados como cliente a um processo.
-            @else
-            @endif
-        </p>
-
-        @can('contatos.criar')
-            <a href="{{ route('contatos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Novo contato</a>
-        @endcan
-    </div>
-
     {{-- Busca contínua (especificação 8.8): recarrega a página 300 ms depois da última tecla, a partir do 2º caractere. --}}
     <form
         method="GET"
@@ -104,6 +91,9 @@
 
     <x-exportar :imprimir="false" />
     <button type="button" @click="window.print()" class="rounded-pill bg-areia-clara px-4 py-2 text-base font-medium text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" pequeno class="inline align-[-0.15em]" /> Imprimir</button>
+    @can('contatos.criar')
+        <a href="{{ route('contatos.create') }}" class="ml-auto rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Novo contato</a>
+    @endcan
 
     {{-- Quantidade por página: mantém os filtros atuais. --}}
     <form method="GET" action="{{ route($rotaLista) }}" class="flex items-center gap-2 text-base">
