@@ -13,6 +13,7 @@ use App\Models\RegraRetencao;
 use App\Models\User;
 use App\Services\ExtratoFinanceiro;
 use App\Support\DatasPagamento;
+use App\Support\ListasAuxiliares;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -35,6 +36,11 @@ class FinanceiroConfiguracaoController extends Controller
             'categorias' => CategoriaLancamento::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome', 'eh_salario']),
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'conexao' => ConexaoOneDrive::atual(),
+            'listasFinanceiro' => collect(['formas-pagamento', 'categorias-lancamento'])->mapWithKeys(fn (string $chave): array => [$chave => [
+                'definicao' => ListasAuxiliares::buscar($chave),
+                'itens' => ListasAuxiliares::buscar($chave)['model']::query()->orderBy('nome')->get(),
+                'excluidos' => ListasAuxiliares::buscar($chave)['model']::onlyTrashed()->orderBy('nome')->get(),
+            ]])->all(),
         ]);
     }
 

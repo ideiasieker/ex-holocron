@@ -14,8 +14,13 @@ class FormasPagamentoListaTest extends TestCase
     {
         $admin = User::factory()->administrador()->semDoisFatores()->create();
 
+        // Formas de pagamento ficam em Configurações › Financeiro.
         $this->actingAs($admin)->get(route('configuracoes.listas.index', 'formas-pagamento'))
+            ->assertRedirect(route('configuracoes.financeiro.index'));
+
+        $this->actingAs($admin)->get(route('configuracoes.financeiro.index'))
             ->assertOk()
-            ->assertSee('Cartão de Crédito');
+            ->assertSee('Cartão de Crédito')
+            ->assertSee('Categorias de lançamento');
     }
 }

@@ -23,15 +23,15 @@ class ListaAuxiliarController extends Controller
 {
     public function index(string $lista): View|RedirectResponse
     {
-        // Caixas ficam em Configurações › Financeiro.
-        if ($lista === 'caixas') {
+        // Caixas, formas de pagamento e categorias ficam em Configurações › Financeiro.
+        if (in_array($lista, ListasAuxiliares::NO_FINANCEIRO, true)) {
             return redirect()->route('configuracoes.financeiro.index');
         }
 
         $definicao = $this->definicao($lista);
 
         return view('configuracoes.listas', [
-            'listas' => ListasAuxiliares::todas(),
+            'listas' => ListasAuxiliares::paraTelaListas(),
             'lista' => $lista,
             'definicao' => $definicao,
             'itens' => $definicao['model']::query()->orderBy('nome')->get(),
@@ -216,7 +216,7 @@ class ListaAuxiliarController extends Controller
 
     private function voltar(string $lista, string $mensagem): RedirectResponse
     {
-        if ($lista === 'caixas') {
+        if (in_array($lista, ListasAuxiliares::NO_FINANCEIRO, true)) {
             return redirect()->route('configuracoes.financeiro.index')->with('status', $mensagem);
         }
 

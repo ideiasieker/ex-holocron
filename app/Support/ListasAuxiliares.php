@@ -53,4 +53,19 @@ class ListasAuxiliares
     {
         return self::LISTAS[$lista] ?? null;
     }
+
+    /**
+     * Listas que ficam em Configurações › Financeiro (caixas tem tela própria ali).
+     */
+    public const NO_FINANCEIRO = ['caixas', 'categorias-lancamento', 'formas-pagamento'];
+
+    /**
+     * Listas que aparecem na tela de Configurações › Listas do sistema.
+     *
+     * @return array<string, array{model: class-string<Model>, rotulo: string, singular: string}>
+     */
+    public static function paraTelaListas(): array
+    {
+        return array_diff_key(self::LISTAS, array_flip(self::NO_FINANCEIRO));
+    }
 }
