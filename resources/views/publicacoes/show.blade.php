@@ -24,7 +24,10 @@
                 <x-etiquetas em="publicacao" :selecionadas="$publicacao->etiquetas->pluck('id')->all()" :salvar-ao-alterar="true" apenas-icone />
             </form>
         @endcan
-        <a href="{{ route('publicacoes.index') }}" class="ml-auto rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar à lista</a>
+        {{-- Some dentro da janela (lightbox, embed=1): a janela só tem o botão de fechar. --}}
+        @unless (request()->boolean('embed'))
+            <a href="{{ route('publicacoes.index') }}" class="ml-auto rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar à lista</a>
+        @endunless
     </div>
 
     <div class="grid gap-6 lg:grid-cols-3">
