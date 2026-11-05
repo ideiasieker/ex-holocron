@@ -53,7 +53,11 @@
         <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-apensos">
             <h2 id="titulo-apensos" class="mb-2 font-semibold text-titulo">Apensos</h2>
             @forelse ($processo->vinculados as $vinculo)
-                <p class="text-base">{{ $vinculo->processo?->numeroCnjFormatado() ?? 'Extrajudicial' }}</p>
+                @if ($vinculo->processo && $vinculo->processo->visivelPara(auth()->user()))
+                    <p class="text-base"><a href="{{ route('processos.show', $vinculo->processo) }}" class="font-medium text-acento-forte hover:underline">{{ $vinculo->processo->numeroCnjFormatado() ?? 'Extrajudicial' }}</a></p>
+                @else
+                    <p class="text-base text-texto-secundario">{{ $vinculo->processo?->numeroCnjFormatado() ?? 'Processo restrito' }}</p>
+                @endif
             @empty
                 <p class="text-base text-texto-suave">Nenhum processo apensado.</p>
             @endforelse
@@ -88,9 +92,9 @@
         <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-honorarios-bloco">
             <h2 id="titulo-honorarios-bloco" class="mb-4 font-semibold text-titulo">Honorários</h2>
             <dl class="space-y-2 text-base">
-                <div class="flex justify-between"><dt class="text-texto-secundario">Faturado</dt><dd>—</dd></div>
-                <div class="flex justify-between"><dt class="text-texto-secundario">A faturar</dt><dd>—</dd></div>
-                <div class="flex justify-between border-t border-borda pt-2"><dt class="text-texto-secundario">Total lançado</dt><dd>—</dd></div>
+                <div class="flex justify-between"><dt class="text-texto-secundario">Faturado</dt><dd>{{ \App\Support\Avisos::dinheiro($resumoFinanceiro['honorarios']['faturado']) }}</dd></div>
+                <div class="flex justify-between"><dt class="text-texto-secundario">A faturar</dt><dd>{{ \App\Support\Avisos::dinheiro($resumoFinanceiro['honorarios']['a_faturar']) }}</dd></div>
+                <div class="flex justify-between border-t border-borda pt-2"><dt class="text-texto-secundario">Total lançado</dt><dd>{{ \App\Support\Avisos::dinheiro($resumoFinanceiro['honorarios']['total']) }}</dd></div>
             </dl>
             <a href="{{ route('processos.exito', $processo) }}" class="mt-3 inline-block text-base text-acento-forte hover:underline">Honorário de êxito</a>
         </section>
@@ -98,9 +102,9 @@
         <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-despesas">
             <h2 id="titulo-despesas" class="mb-4 font-semibold text-titulo">Despesas</h2>
             <dl class="space-y-2 text-base">
-                <div class="flex justify-between"><dt class="text-texto-secundario">Reembolsado</dt><dd>—</dd></div>
-                <div class="flex justify-between"><dt class="text-texto-secundario">A reembolsar</dt><dd>—</dd></div>
-                <div class="flex justify-between border-t border-borda pt-2"><dt class="text-texto-secundario">Total lançado</dt><dd>—</dd></div>
+                <div class="flex justify-between"><dt class="text-texto-secundario">Reembolsado</dt><dd>{{ \App\Support\Avisos::dinheiro($resumoFinanceiro['despesas']['faturado']) }}</dd></div>
+                <div class="flex justify-between"><dt class="text-texto-secundario">A reembolsar</dt><dd>{{ \App\Support\Avisos::dinheiro($resumoFinanceiro['despesas']['a_faturar']) }}</dd></div>
+                <div class="flex justify-between border-t border-borda pt-2"><dt class="text-texto-secundario">Total lançado</dt><dd>{{ \App\Support\Avisos::dinheiro($resumoFinanceiro['despesas']['total']) }}</dd></div>
             </dl>
         </section>
     </div>

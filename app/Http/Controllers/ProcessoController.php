@@ -9,8 +9,13 @@ use App\Enums\InstanciaProcesso;
 use App\Enums\LadoAdvogado;
 use App\Enums\MostrarEtiquetaEm;
 use App\Enums\NivelAcesso;
+use App\Enums\Perfil;
 use App\Enums\Polo;
+use App\Enums\SituacaoLancamento;
 use App\Enums\SituacaoProcesso;
+use App\Enums\SituacaoRateio;
+use App\Enums\TipoBeneficiario;
+use App\Enums\TipoLancamento;
 use App\Enums\TipoProcesso;
 use App\Enums\TipoVinculoProcesso;
 use App\Http\Requests\ProcessoRequest;
@@ -21,6 +26,7 @@ use App\Models\Equipe;
 use App\Models\Etiqueta;
 use App\Models\Evento;
 use App\Models\Lancamento;
+use App\Models\LancamentoRateio;
 use App\Models\Processo;
 use App\Models\Publicacao;
 use App\Models\Qualificacao;
@@ -355,6 +361,7 @@ class ProcessoController extends Controller
         return view('processos.show', [
             'processo' => $processo,
             'linhaDoTempo' => $linhaDoTempo,
+            'resumoFinanceiro' => $this->resumoFinanceiro($processo, auth()->user()),
             'alertas' => $alertas,
             'importante' => $processo->marcadoComoImportantePor()->whereKey($usuario->id)->exists(),
             'favorito' => $processo->favoritadoPor()->whereKey($usuario->id)->exists(),
@@ -522,6 +529,62 @@ class ProcessoController extends Controller
             'cliente' => $consulta->whereHas('contatos', fn (Builder $contatos) => $contatos->where('nome', 'like', $like)),
             'equipe' => $consulta->whereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereHas('equipes', fn (Builder $equipes) => $equipes->where('nome', 'like', $like))),
         };
+    }
+
+    /**
+     * Totais de honorários e despesas do processo para a aba Resumo.
+     * Faturado = já pago; a faturar = lançado e ainda não pago (cancelados ficam de fora).
+     * Quem não vê o financeiro vê só a sua parte do rateio, e só em honorários.
+     *
+     * @return array{honorarios: array{faturado: float, a_faturar: float, total: float}, despesas: array{faturado: float, a_faturar: float, total: float}}
+     */
+    private function resumoFinanceiro(Processo $processo, User $usuario): array
+    {
+        $vaiVerTudo = $usuario->can('financeiro.acessar') || $usuario->perfil === Perfil::AdvogadoPrincipal;
+        $lancamentos = Lancamento::query()
+            ->where('processo_id', $processo->id)
+            ->where('situacao', '!=', SituacaoLancamento::Cancelado)
+            ->get();
+
+        $zerado = ['faturado' => 0.0, 'a_faturar' => 0.0, 'total' => 0.0];
+        $montar = function (float $faturado, float $aFaturar): array {
+            return ['faturado' => $faturado, 'a_faturar' => $aFaturar, 'total' => $faturado + $aFaturar];
+        };
+
+        if ($vaiVerTudo) {
+            $honorarios = $lancamentos->where('honorario', true);
+            $despesas = $lancamentos->where('tipo', TipoLancamento::Despesa);
+
+            return [
+                'honorarios' => $montar(
+                    (float) $honorarios->where('situacao', SituacaoLancamento::Pago)->sum('valor'),
+                    (float) $honorarios->where('situacao', '!=', SituacaoLancamento::Pago)->sum('valor'),
+                ),
+                'despesas' => $montar(
+                    (float) $despesas->where('situacao', SituacaoLancamento::Pago)->sum('valor'),
+                    (float) $despesas->where('situacao', '!=', SituacaoLancamento::Pago)->sum('valor'),
+                ),
+            ];
+        }
+
+        // Usuário comum: só a parte dele no rateio dos honorários do processo.
+        $parte = LancamentoRateio::query()
+            ->whereIn('lancamento_id', $lancamentos->where('honorario', true)->pluck('id'))
+            ->where('beneficiario_tipo', TipoBeneficiario::Usuario)
+            ->where('beneficiario_id', $usuario->id)
+            ->get();
+
+        if ($parte->isEmpty()) {
+            return ['honorarios' => $zerado, 'despesas' => $zerado];
+        }
+
+        return [
+            'honorarios' => $montar(
+                (float) $parte->where('situacao', SituacaoRateio::Pago)->sum('valor_aplicado'),
+                (float) $parte->where('situacao', '!=', SituacaoRateio::Pago)->sum('valor_aplicado'),
+            ),
+            'despesas' => $zerado,
+        ];
     }
 
     private function ordenar(Builder $consulta, ?string $ordem, string $direcao): Builder
