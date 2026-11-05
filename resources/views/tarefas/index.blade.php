@@ -7,28 +7,14 @@
     ];
 @endphp
 
-<x-layouts.app titulo="Tarefas">
-    <div class="mb-6 flex flex-wrap items-center gap-3">
-        {{-- Período, modo de exibição, exportação e nova tarefa na mesma linha. --}}
-        <x-periodo-barra rota="tarefas.index" :modo="$modo" :periodo="$periodo" com-todas />
-        <div class="ml-auto flex flex-wrap items-center gap-2">
-            <a data-personalizavel="tarefas.lista.botao_lista" href="{{ route('tarefas.index', [...request()->except(['exibir', 'page']), 'exibir' => 'lista']) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-acento-suave font-medium text-acento-forte' => $exibir === 'lista', 'bg-superficie hover:bg-acento-suave' => $exibir !== 'lista'])>Lista</a>
-            <a data-personalizavel="tarefas.lista.botao_quadro" href="{{ route('tarefas.index', [...request()->except(['exibir', 'page']), 'exibir' => 'kanban']) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-acento-suave font-medium text-acento-forte' => $exibir === 'kanban', 'bg-superficie hover:bg-acento-suave' => $exibir !== 'kanban'])>Quadro</a>
-            @if ($exibir !== 'kanban')
-                <x-exportar :imprimir="false" />
-                    <button type="button" @click="window.print()" title="Imprimir lista" aria-label="Imprimir lista" class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" /></button>
-            @endif
-            @can('tarefas.criar')
-                <a data-lightbox href="{{ route('tarefas.create') }}" data-personalizavel="tarefas.botao_nova" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Nova tarefa</a>
-            @endcan
-        </div>
-    </div>
+<x-layouts.app titulo="Tarefas" sem-titulo>
 
+    {{-- Busca no topo: antes da linha de período e exportação. --}}
     {{-- Busca contínua (especificação 8.8): por texto, processo ou parte. --}}
     <form
         method="GET"
         action="{{ route('tarefas.index') }}"
-        class="mb-6 flex flex-wrap items-end gap-3 rounded-card bg-superficie p-4 shadow-suave"
+        class="mb-4 flex flex-wrap items-end gap-3 rounded-card bg-superficie p-4 shadow-suave"
         x-data="{ enviar() { const termo = this.$refs.termo.value.trim(); if (termo.length === 0 || termo.length >= 2) { this.$root.submit(); } } }"
     >
         <input type="hidden" name="grupo" value="{{ $grupo }}">
@@ -68,6 +54,22 @@
 
         <noscript><button data-personalizavel="tarefas.lista.botao_buscar" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
     </form>
+
+    <div class="mb-6 flex flex-wrap items-center gap-3">
+        {{-- Período, modo de exibição, exportação e nova tarefa na mesma linha. --}}
+        <x-periodo-barra rota="tarefas.index" :modo="$modo" :periodo="$periodo" com-todas />
+        <div class="ml-auto flex flex-wrap items-center gap-2">
+            <a data-personalizavel="tarefas.lista.botao_lista" href="{{ route('tarefas.index', [...request()->except(['exibir', 'page']), 'exibir' => 'lista']) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-acento-suave font-medium text-acento-forte' => $exibir === 'lista', 'bg-superficie hover:bg-acento-suave' => $exibir !== 'lista'])>Lista</a>
+            <a data-personalizavel="tarefas.lista.botao_quadro" href="{{ route('tarefas.index', [...request()->except(['exibir', 'page']), 'exibir' => 'kanban']) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-acento-suave font-medium text-acento-forte' => $exibir === 'kanban', 'bg-superficie hover:bg-acento-suave' => $exibir !== 'kanban'])>Quadro</a>
+            @if ($exibir !== 'kanban')
+                <x-exportar :imprimir="false" />
+                    <button type="button" @click="window.print()" title="Imprimir lista" aria-label="Imprimir lista" class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" /></button>
+            @endif
+            @can('tarefas.criar')
+                <a data-lightbox href="{{ route('tarefas.create') }}" data-personalizavel="tarefas.botao_nova" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Nova tarefa</a>
+            @endcan
+        </div>
+    </div>
 
     @if ($errors->acao->any() || $errors->has('motivo'))
         <p class="mb-4 rounded-pill bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->acao->first() ?: $errors->first('motivo') }}</p>
