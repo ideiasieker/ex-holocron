@@ -1,5 +1,6 @@
 <?php
 
+use App\Jobs\ColetarPublicacoes;
 use App\Jobs\ColetarPublicacoesDosProcessos;
 use Illuminate\Support\Facades\Schedule;
 
@@ -71,16 +72,16 @@ Schedule::command('emails:resumo manha')
     ->withoutOverlapping()
     ->onOneServer();
 
-// Leitura das publicações em horário aleatório na madrugada (sorteado todo dia às 00h05).
-Schedule::command('publicacoes:agendar-coleta')
-    ->dailyAt('00:05')
+// Busca no DJEN a cada 6 horas, às 1h, 7h, 13h e 19h (horário de Brasília), todos os dias.
+Schedule::job(new ColetarPublicacoes)
+    ->cron('0 1,7,13,19 * * *')
     ->timezone('America/Sao_Paulo')
     ->withoutOverlapping()
     ->onOneServer();
 
-// Publicações do DJEN por número CNJ dos processos monitorados (complementa a coleta por OAB).
+// Publicações do DJEN por número CNJ dos processos monitorados (complementa a coleta por OAB), nos mesmos horários.
 Schedule::job(new ColetarPublicacoesDosProcessos)
-    ->dailyAt('01:30')
+    ->cron('0 1,7,13,19 * * *')
     ->timezone('America/Sao_Paulo')
     ->withoutOverlapping()
     ->onOneServer();
