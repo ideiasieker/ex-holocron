@@ -181,8 +181,6 @@
             </details>
         </div>
 
-        <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" />
-
         <div>
             <label for="criado_por" class="mb-1 block text-base font-medium">Criado por</label>
             <select id="criado_por" name="criado_por" onchange="this.form.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
@@ -200,6 +198,9 @@
                 @input.debounce.300ms="enviar()" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
         </div>
         <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="filtrar" pequeno class="inline align-[-0.15em]" /> Filtrar</button></noscript>
+
+        {{-- Etiqueta: só o ícone, último item do bloco de filtros. --}}
+        <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" icone />
     </form>
 
     @if ($modo === 'ano')
