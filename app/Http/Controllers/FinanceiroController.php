@@ -299,8 +299,10 @@ class FinanceiroController extends Controller
     {
         $veTudo = Gate::allows('administrar-financeiro');
 
+        // Rateio cujo lançamento foi excluído (soft delete) não entra: a relação viria nula.
         $minhas = LancamentoRateio::query()
             ->with('lancamento:id,codigo_publico,descricao,data_competencia,situacao')
+            ->whereHas('lancamento')
             ->where('beneficiario_tipo', TipoBeneficiario::Usuario)
             ->where('beneficiario_id', $request->user()->id)
             ->latest('id')
