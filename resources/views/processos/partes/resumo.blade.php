@@ -14,7 +14,7 @@
 <div x-show="aba === 'informacoes'" class="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
     {{-- Coluna da esquerda (70%) --}}
     <div class="min-w-0 space-y-6">
-        <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-dados-processo">
+        <section data-personalizavel="processos.bloco_dados" class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-dados-processo">
             <h2 id="titulo-dados-processo" class="mb-4 font-semibold text-titulo">Dados do processo</h2>
             <dl class="grid gap-x-6 gap-y-3 text-base sm:grid-cols-2">
                 <div><dt class="text-texto-secundario">Ação</dt><dd class="text-titulo">{{ $processo->tipo_acao ?: '—' }}</dd></div>
@@ -27,7 +27,7 @@
             </dl>
         </section>
 
-        <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-partes">
+        <section data-personalizavel="processos.bloco_partes" class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-partes">
             <h2 id="titulo-partes" class="mb-4 font-semibold text-titulo">Partes</h2>
             <ul class="mb-4 divide-y divide-borda text-base">
                 @forelse ($processo->contatos->unique(fn ($contato) => $contato->id.'-'.$contato->pivot->qualificacao_id) as $parte)
@@ -58,7 +58,7 @@
             @endcan
         </section>
 
-        <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-ultimos-historicos">
+        <section data-personalizavel="processos.bloco_historicos" class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-ultimos-historicos">
             <div class="mb-4 flex items-center justify-between">
                 <h2 id="titulo-ultimos-historicos" class="font-semibold text-titulo">Últimos históricos</h2>
                 <button type="button" @click="aba = 'andamentos'" class="text-base text-acento-forte hover:underline" aria-label="Abrir o histórico completo">Ver histórico ↗</button>
@@ -76,12 +76,12 @@
             </ul>
         </section>
 
-        <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-recursos">
+        <section data-personalizavel="processos.bloco_recursos" class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-recursos">
             <h2 id="titulo-recursos" class="mb-2 font-semibold text-titulo">Recursos e desdobramentos</h2>
             <p class="text-base text-texto-suave">Nenhum recurso ou desdobramento cadastrado.</p>
         </section>
 
-        <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-apensos">
+        <section data-personalizavel="processos.bloco_apensos" class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-apensos">
             <h2 id="titulo-apensos" class="mb-2 font-semibold text-titulo">Apensos</h2>
             @forelse ($processo->vinculados as $vinculo)
                 @if ($vinculo->processo && $vinculo->processo->visivelPara(auth()->user()))
@@ -97,7 +97,7 @@
 
     {{-- Coluna da direita (30%) --}}
     <div class="min-w-0 space-y-6">
-        <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-proximas">
+        <section data-personalizavel="processos.bloco_proximas" class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-proximas">
             <div class="mb-4 flex items-center justify-between">
                 <h2 id="titulo-proximas" class="font-semibold text-titulo">Próximas atividades</h2>
                 <button type="button" @click="aba = 'atividades'" class="text-base text-acento-forte hover:underline" aria-label="Abrir atividades">Ver ↗</button>
@@ -115,12 +115,12 @@
             </ul>
         </section>
 
-        <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-atendimentos">
+        <section data-personalizavel="processos.bloco_atendimentos" class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-atendimentos">
             <h2 id="titulo-atendimentos" class="mb-2 font-semibold text-titulo">Atendimentos</h2>
             <p class="text-base text-texto-suave">Nenhum atendimento relacionado.</p>
         </section>
 
-        <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-honorarios-bloco">
+        <section data-personalizavel="processos.bloco_honorarios" class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-honorarios-bloco">
             <h2 id="titulo-honorarios-bloco" class="mb-4 font-semibold text-titulo">Honorários</h2>
             <dl class="space-y-2 text-base">
                 <div class="flex justify-between"><dt class="text-texto-secundario">Faturado</dt><dd>{{ \App\Support\Avisos::dinheiro($resumoFinanceiro['honorarios']['faturado']) }}</dd></div>
@@ -130,7 +130,7 @@
             <a href="{{ route('processos.exito', $processo) }}" class="mt-3 inline-block text-base text-acento-forte hover:underline">Honorário de êxito</a>
         </section>
 
-        <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-despesas">
+        <section data-personalizavel="processos.bloco_despesas" class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-despesas">
             <h2 id="titulo-despesas" class="mb-4 font-semibold text-titulo">Despesas</h2>
             <dl class="space-y-2 text-base">
                 <div class="flex justify-between"><dt class="text-texto-secundario">Reembolsado</dt><dd>{{ \App\Support\Avisos::dinheiro($resumoFinanceiro['despesas']['faturado']) }}</dd></div>

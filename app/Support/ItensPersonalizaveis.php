@@ -39,6 +39,15 @@ class ItensPersonalizaveis
         'contratos.botao_novo' => ['pagina' => 'Contratos', 'rotulo' => 'Botão Novo contrato (fundo)', 'padrao' => '#A8A254'],
         'mensagens.botao_novo' => ['pagina' => 'Mensagens', 'rotulo' => 'Botão Nova mensagem (fundo)', 'padrao' => '#A8A254'],
         'financeiro.botao_novo' => ['pagina' => 'Financeiro', 'rotulo' => 'Botão Novo lançamento (fundo)', 'padrao' => '#A8A254'],
+        'processos.bloco_dados' => ['pagina' => 'Ficha do processo', 'rotulo' => 'Dados do processo (fundo)', 'padrao' => '#FFFFFF'],
+        'processos.bloco_partes' => ['pagina' => 'Ficha do processo', 'rotulo' => 'Partes (fundo)', 'padrao' => '#FFFFFF'],
+        'processos.bloco_historicos' => ['pagina' => 'Ficha do processo', 'rotulo' => 'Últimos históricos (fundo)', 'padrao' => '#FFFFFF'],
+        'processos.bloco_recursos' => ['pagina' => 'Ficha do processo', 'rotulo' => 'Recursos e desdobramentos (fundo)', 'padrao' => '#FFFFFF'],
+        'processos.bloco_apensos' => ['pagina' => 'Ficha do processo', 'rotulo' => 'Apensos (fundo)', 'padrao' => '#FFFFFF'],
+        'processos.bloco_proximas' => ['pagina' => 'Ficha do processo', 'rotulo' => 'Próximas atividades (fundo)', 'padrao' => '#FFFFFF'],
+        'processos.bloco_atendimentos' => ['pagina' => 'Ficha do processo', 'rotulo' => 'Atendimentos (fundo)', 'padrao' => '#FFFFFF'],
+        'processos.bloco_honorarios' => ['pagina' => 'Ficha do processo', 'rotulo' => 'Honorários (fundo)', 'padrao' => '#FFFFFF'],
+        'processos.bloco_despesas' => ['pagina' => 'Ficha do processo', 'rotulo' => 'Despesas (fundo)', 'padrao' => '#FFFFFF'],
     ];
 
     /**
