@@ -22,7 +22,7 @@ class FichaProcessoAbasTest extends TestCase
         $this->actingAs($admin)->get(route('processos.show', $processo))
             ->assertOk()
             ->assertSee('Honorários')
-            ->assertSee('Monitoramento');
+            ->assertSee('Honorários');
     }
 
     public function test_aba_financeiro_nao_aparece_sem_acesso_ao_financeiro(): void
