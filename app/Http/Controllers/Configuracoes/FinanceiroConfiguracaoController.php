@@ -12,6 +12,7 @@ use App\Models\RegraRateio;
 use App\Models\RegraRetencao;
 use App\Models\User;
 use App\Services\ExtratoFinanceiro;
+use App\Support\DatasPagamento;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -40,6 +41,28 @@ class FinanceiroConfiguracaoController extends Controller
     /**
      * Gera agora os arquivos do mês anterior (o mesmo que o agendamento do dia 1º faz).
      */
+    /**
+     * Datas de pagamento de salário, comissão e excedente de comissões. Só o administrador.
+     */
+    public function salvarDatasPagamento(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()?->eAdministrador(), 403, 'Só o administrador altera as datas de pagamento.');
+
+        $dados = $request->validate([
+            'salario' => ['required', 'integer', 'between:1,31'],
+            'comissao' => ['required', 'integer', 'between:1,31'],
+            'excedente_comissao' => ['required', 'in:ultimo'.implode('', array_map(fn (int $dia): string => ','.$dia, range(1, 31)))],
+        ]);
+
+        DatasPagamento::salvar([
+            'salario' => (int) $dados['salario'],
+            'comissao' => (int) $dados['comissao'],
+            'excedente_comissao' => $dados['excedente_comissao'] === 'ultimo' ? 'ultimo' : (int) $dados['excedente_comissao'],
+        ]);
+
+        return redirect()->route('configuracoes.financeiro.index')->with('status', 'Datas de pagamento salvas.');
+    }
+
     public function arquivar(ExtratoFinanceiro $extratos): RedirectResponse
     {
         if (ConexaoOneDrive::atual()?->financeiro_item_id === null) {

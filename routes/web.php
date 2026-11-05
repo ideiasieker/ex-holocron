@@ -371,6 +371,7 @@ Route::middleware('auth')->group(function () {
     // Revisão da importação do Astrea (só administrador; o controller confere).
     // Configurações › Financeiro: pasta dos extratos e lançamentos (só administradores).
     Route::middleware('can:configuracoes.editar')->get('/configuracoes/financeiro', [FinanceiroConfiguracaoController::class, 'index'])->name('configuracoes.financeiro.index');
+    Route::middleware('can:configuracoes.editar')->put('/configuracoes/financeiro/datas-pagamento', [FinanceiroConfiguracaoController::class, 'salvarDatasPagamento'])->name('configuracoes.financeiro.datas');
     Route::middleware('can:configuracoes.editar')->post('/configuracoes/financeiro/arquivar', [FinanceiroConfiguracaoController::class, 'arquivar'])->name('configuracoes.financeiro.arquivar');
 
     // Configurações › Escritório: dados usados como campos nos modelos de documento (só administradores).

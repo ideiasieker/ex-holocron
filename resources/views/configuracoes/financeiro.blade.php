@@ -38,6 +38,31 @@
     </section>
 
     {{-- Caixas: incluir, editar, excluir (com motivo) e restaurar. --}}
+    {{-- Datas de pagamento: salário, comissão e excedente de comissões. Editáveis pelo administrador. --}}
+    @php($datas = \App\Support\DatasPagamento::atuais())
+    <section data-personalizavel="configuracoes.financeiro.bloco_datas_pagamento" class="mt-8 max-w-4xl rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-datas-pagamento">
+        <h2 id="titulo-datas-pagamento" class="mb-2 font-semibold text-titulo">Datas de pagamento</h2>
+        <p class="mb-4 text-base text-texto-secundario">Usadas no fechamento de honorários e comissões. Altere quando precisar.</p>
+        <form method="POST" action="{{ route('configuracoes.financeiro.datas') }}" class="flex flex-wrap items-end gap-4 text-base">
+            @csrf
+            @method('PUT')
+            <label class="flex flex-col">Salário (dia do mês)
+                <input name="salario" type="number" min="1" max="31" value="{{ $datas['salario'] }}" class="w-24 rounded-pill bg-areia-clara px-3 py-2 outline-none">
+            </label>
+            <label class="flex flex-col">Comissão de quem não tem salário (dia do mês)
+                <input name="comissao" type="number" min="1" max="31" value="{{ $datas['comissao'] }}" class="w-24 rounded-pill bg-areia-clara px-3 py-2 outline-none">
+            </label>
+            <label class="flex flex-col">Excedente de comissões
+                <select name="excedente_comissao" class="rounded-pill bg-areia-clara px-3 py-2 outline-none">
+                    <option value="ultimo" @selected($datas['excedente_comissao'] === 'ultimo')>Último dia do mês</option>
+                    @foreach (range(1, 31) as $dia)
+                        <option value="{{ $dia }}" @selected((string) $datas['excedente_comissao'] === (string) $dia)>Dia {{ $dia }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <button type="submit" class="rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">Salvar datas</button>
+        </form>
+    </section>
     <section data-personalizavel="configuracoes.financeiro.bloco_caixas" class="mt-8 max-w-4xl rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-caixas">
         <h2 id="titulo-caixas" class="mb-4 font-semibold text-titulo">Caixas</h2>
 

@@ -48,6 +48,7 @@ class ItensPersonalizaveis
         'processos.bloco_atendimentos' => ['pagina' => 'Ficha do processo', 'rotulo' => 'Atendimentos (fundo)', 'padrao' => '#FFFFFF'],
         'processos.bloco_honorarios' => ['pagina' => 'Ficha do processo', 'rotulo' => 'Honorários (fundo)', 'padrao' => '#FFFFFF'],
         'processos.bloco_despesas' => ['pagina' => 'Ficha do processo', 'rotulo' => 'Despesas (fundo)', 'padrao' => '#FFFFFF'],
+        'configuracoes.financeiro.bloco_datas_pagamento' => ['pagina' => 'Configurações', 'rotulo' => 'Datas de pagamento (fundo)', 'padrao' => '#FFFFFF'],
         'tarefas.ficha.bloco_historico' => ['pagina' => 'Tarefas', 'rotulo' => 'Histórico (fundo)', 'padrao' => '#FFFFFF'],
         'tarefas.ficha.bloco_comentarios' => ['pagina' => 'Tarefas', 'rotulo' => 'Comentários (fundo)', 'padrao' => '#FFFFFF'],
         'agenda.evento_form.bloco_vinculo' => ['pagina' => 'Agenda', 'rotulo' => 'Vínculo (fundo)', 'padrao' => '#FFFFFF'],
