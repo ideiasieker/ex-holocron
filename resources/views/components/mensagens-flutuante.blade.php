@@ -1,10 +1,15 @@
 {{-- Mensagens em janela flutuante (botão no canto, como o chat de sites). Abre ao clicar; fecha pelo X, pela tecla Esc ou clicando fora. O conteúdo é a própria tela de Mensagens, em modo embed. --}}
 <div
     class="fixed bottom-6 right-6 z-50 print:hidden"
-    x-data="{ aberto: false }"
+    x-data="{ aberto: false, novas: {{ \Illuminate\Support\Facades\DB::table('mensagem_destinatario')->where('usuario_id', auth()->id())->whereNull('lida_em')->count() }}, aviso: null, avisoTimer: null }"
+    x-init="if (window.Echo) { window.Echo.private('usuario.{{ auth()->id() }}').listen('.mensagem.recebida', (evento) => { if (! aberto) { novas++; } aviso = evento.remetente; clearTimeout(avisoTimer); avisoTimer = setTimeout(() => aviso = null, 6000); }); }"
     @click.outside="aberto = false"
     @keydown.escape.window="aberto = false"
 >
+    <div x-show="aviso" x-cloak x-transition class="absolute bottom-16 right-0 mb-2 whitespace-nowrap rounded-pill bg-superficie px-4 py-2 text-base shadow-suave ring-1 ring-acento-forte">
+        Nova mensagem de <span class="font-semibold" x-text="aviso"></span>
+    </div>
+
     <div
         x-cloak
         x-show="aberto"
@@ -27,11 +32,12 @@
 
     <button
         type="button"
-        @click="aberto = ! aberto"
-        class="flex size-14 items-center justify-center rounded-full bg-superficie text-titulo shadow-suave hover:bg-acento-suave"
+        @click="aberto = ! aberto; if (aberto) { novas = 0; }"
+        class="relative flex size-14 items-center justify-center rounded-full bg-superficie text-titulo shadow-suave hover:bg-acento-suave"
         :aria-expanded="aberto"
         aria-label="Abrir mensagens"
     >
+        <span x-show="novas > 0" x-cloak class="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-xs font-semibold text-white" x-text="novas"></span>
         <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
     </button>
 </div>
