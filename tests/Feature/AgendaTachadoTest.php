@@ -30,7 +30,7 @@ class AgendaTachadoTest extends TestCase
         $this->assertSame('#B91C1C', CoresAgenda::corDoTextoDoItem($atrasado));
         $this->assertSame('#15803D', CoresAgenda::corDoTextoDoItem($hoje));
         $this->assertNull(CoresAgenda::corDoTextoDoItem($futuro));
-        $this->assertSame('#9CA3AF', CoresAgenda::corDoTextoDoItem($concluido));
+        $this->assertNull(CoresAgenda::corDoTextoDoItem($concluido));
     }
 
     public function test_item_concluido_ou_encerrado_fica_tachado(): void

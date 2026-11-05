@@ -124,13 +124,16 @@ final class CoresAgenda
      */
     public static function corDoTextoDoItem(array $item): ?string
     {
-        // Concluído: título em cinza claro.
+        // Realizado: cor de fonte padrão (o título fica riscado). Cancelado: cinza (também riscado).
         if (($item['status'] ?? 'aberto') === 'concluido') {
+            return null;
+        }
+
+        if (($item['status'] ?? 'aberto') === 'cancelado') {
             return '#9CA3AF';
         }
 
         return match (self::estadoDoItem($item)) {
-            null => '#1D4ED8',
             'atrasado' => '#B91C1C',
             'hoje' => '#15803D',
             default => null,
