@@ -127,6 +127,13 @@ class Processo extends Model
             }
         });
 
+        // Processo encerrado (etapa Concluído, status "Encerrados") deixa de ser consultado no DataJud.
+        static::saved(function (Processo $processo): void {
+            if ($processo->etapa === EtapaProcesso::Concluido && ($processo->wasRecentlyCreated || $processo->wasChanged('etapa'))) {
+                ProcessoMonitorado::query()->where('processo_id', $processo->id)->update(['ativo' => false, 'proxima_consulta_em' => null]);
+            }
+        });
+
         // Todo processo judicial com CNJ válido entra no monitoramento DataJud (andamentos e publicações).
         static::saved(function (Processo $processo): void {
             if ($processo->tipo === TipoProcesso::Judicial && $processo->numero_cnj !== null) {
