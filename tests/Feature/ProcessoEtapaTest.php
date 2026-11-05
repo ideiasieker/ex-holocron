@@ -99,7 +99,7 @@ class ProcessoEtapaTest extends TestCase
         $administrador = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Administrador]);
 
         $this->actingAs($administrador)
-            ->get(route('processos.index', ['etapa' => ['concluido']]))
+            ->get(route('processos.index', ['etapa' => 'concluido']))
             ->assertOk()
             ->assertSee(route('processos.show', $encerrado))
             ->assertDontSee(route('processos.show', $inicial));
