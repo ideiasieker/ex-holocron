@@ -165,11 +165,12 @@
                     <th scope="col" class="w-10 px-3 py-3"><span class="sr-only">Selecionar</span></th>
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'estrela', 'rotulo' => '', 'acessivel' => 'Favorito'])
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'consulta', 'rotulo' => '', 'acessivel' => 'Vínculo com o DataJud'])
+                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'etiquetas', 'rotulo' => '', 'acessivel' => 'Etiquetas'])
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'titulo', 'rotulo' => 'Processo'])
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'cliente', 'rotulo' => 'Cliente · pasta'])
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'foro', 'rotulo' => 'Ação/Foro'])
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'movimentacao', 'rotulo' => 'Últ. mov.'])
-                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'etiquetas', 'rotulo' => '', 'acessivel' => 'Etiquetas e edição'])
+                    <th scope="col" class="w-12 px-3 py-3"><span class="sr-only">Editar</span></th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-borda">
@@ -218,15 +219,28 @@
                                 </form>
                             @endif
                         </td>
+                        {{-- Etiquetas (só o ícone): logo depois do Wi-Fi. --}}
                         <td class="px-3 py-3">
-                            <div class="flex items-start justify-between gap-2">
-                                <a href="{{ route('processos.show', $processo) }}" class="font-medium text-titulo hover:underline">{{ $processo->tipo_acao ?: 'Ação sem nome' }}</a>
-                            </div>
-                            <div x-data="{ copiado: false }" class="flex items-center gap-2">
-                                <button type="button" title="Copiar número" class="whitespace-nowrap text-titulo hover:underline"
+                            @can('processos.editar')
+                                <form method="POST" action="{{ route('processos.etiquetas', $processo) }}">
+                                    @csrf
+                                    <x-etiquetas em="processo" :selecionadas="$processo->etiquetas->pluck('id')->all()" :salvar-ao-alterar="true" apenas-icone />
+                                </form>
+                            @endcan
+                        </td>
+                        {{-- Processo: título (+4px, 600), situação e número copiável, e as etiquetas (-4px, negrito). --}}
+                        <td class="px-3 py-3">
+                            <a href="{{ route('processos.show', $processo) }}" class="block text-[calc(1rem_+_4px)] font-semibold text-titulo hover:underline">{{ \App\Support\NomeProprio::normalizar($processo->tipo_acao ?: 'Ação sem nome', \App\Enums\TipoPessoa::Fisica) }}</a>
+                            <div x-data="{ copiado: false }" class="mt-0.5 flex flex-wrap items-center gap-2 text-base">
+                                <span>{{ $processo->situacao === \App\Enums\SituacaoProcesso::Ativo ? 'Processo ativo' : 'Processo encerrado' }}</span>
+                                <span class="text-texto-suave" aria-hidden="true">|</span>
+                                <button type="button" title="Copiar número" class="whitespace-nowrap text-titulo underline hover:no-underline"
                                     @click="navigator.clipboard.writeText(@js($numero ?? '')); copiado = true; setTimeout(() => copiado = false, 1500)">{{ $numero ?? 'Extrajudicial' }}</button>
                                 <span x-show="copiado" x-cloak class="text-base text-acento-forte">copiado</span>
                             </div>
+                            @if ($processo->etiquetas->isNotEmpty())
+                                <p class="mt-0.5 text-[calc(1rem_-_4px)] font-bold text-texto">{{ $processo->etiquetas->pluck('nome')->implode(' · ') }}</p>
+                            @endif
                         </td>
                         <td class="px-3 py-3">
                             @if ($cliente)
@@ -274,10 +288,6 @@
                         <td class="px-3 py-3">
                             <div class="flex items-center justify-end gap-2">
                                 @can('processos.editar')
-                                    <form method="POST" action="{{ route('processos.etiquetas', $processo) }}">
-                                        @csrf
-                                        <x-etiquetas em="processo" :selecionadas="$processo->etiquetas->pluck('id')->all()" :salvar-ao-alterar="true" apenas-icone />
-                                    </form>
                                     <a href="{{ route('processos.edit', $processo) }}" title="Editar processo" aria-label="Editar processo {{ $numero ?? 'extrajudicial' }}" class="shrink-0 rounded-pill p-1 text-texto-secundario hover:bg-acento-suave hover:text-titulo"><x-icone nome="editar" pequeno /></a>
                                 @endcan
                             </div>
