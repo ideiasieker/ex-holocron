@@ -57,6 +57,59 @@
         {{-- Informações --}}
         @include('processos.partes.resumo')
 
+        {{-- Andamentos --}}
+        <div x-show="aba === 'andamentos'" x-cloak class="space-y-4">
+            @php($pendenciasDataJud = in_array(auth()->user()->perfil, [\App\Enums\Perfil::Administrador, \App\Enums\Perfil::AdvogadoPrincipal], true) ? \App\Services\CapaDataJud::pendentes($processo) : collect())
+            @if ($pendenciasDataJud->isNotEmpty())
+                <section class="space-y-3 rounded-card bg-superficie p-6 shadow-suave" aria-label="Trocas pendentes do DataJud">
+                    <h2 class="font-semibold text-titulo">Trocas pendentes do DataJud</h2>
+                    @foreach ($pendenciasDataJud as $pendencia)
+                        <div class="flex flex-wrap items-center gap-3 text-base">
+                            <span><strong>{{ $pendencia->data['rotulo'] }}:</strong> {{ $pendencia->data['atual'] }} → {{ $pendencia->data['novo'] }}</span>
+                            <form method="POST" action="{{ route('processos.datajud.pendencia', [$processo, $pendencia->id]) }}">@csrf<input type="hidden" name="acao" value="aprovar"><button type="submit" class="rounded-pill bg-acento px-3 py-1 font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="aprovar" pequeno class="inline align-[-0.15em]" /> Aprovar</button></form>
+                            <form method="POST" action="{{ route('processos.datajud.pendencia', [$processo, $pendencia->id]) }}">@csrf<input type="hidden" name="acao" value="recusar"><button type="submit" class="rounded-pill px-3 py-1 text-red-700 hover:bg-superficie"><x-icone nome="recusar" pequeno class="inline align-[-0.15em]" /> Recusar</button></form>
+                        </div>
+                    @endforeach
+                </section>
+            @endif
+
+            @if ($podeEditar)
+                @if ($monitoramento?->ativo)
+                    <p class="text-base text-texto-secundario">As movimentações do DataJud são atualizadas automaticamente, entre 18h e 6h, pelo menos duas vezes por semana.</p>
+                @endif
+
+                <form method="POST" action="{{ route('processos.andamentos.store', $processo) }}" class="grid gap-3 rounded-card bg-superficie p-6 shadow-suave sm:grid-cols-4">
+                    @csrf
+                    <div>
+                        <label for="andamento-data" class="{{ $rotulo }}">Data</label>
+                        <input id="andamento-data" name="data" type="datetime-local" required value="{{ old('data', now()->format('Y-m-d\TH:i')) }}" class="{{ $campo }}">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label for="andamento-descricao" class="{{ $rotulo }}">Andamento</label>
+                        <textarea id="andamento-descricao" name="descricao" rows="2" required maxlength="10000" class="block w-full rounded-card bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">{{ old('descricao') }}</textarea>
+                    </div>
+                    @if ($errors->andamento->any())
+                        <p class="text-base text-red-700 sm:col-span-4">{{ $errors->andamento->first() }}</p>
+                    @endif
+                    <div class="sm:col-span-4">
+                        <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Registrar andamento</button>
+                        <span class="ml-2 text-base text-texto-secundario">Os andamentos automáticos do DataJud entram na Fase 4.</span>
+                    </div>
+                </form>
+            @endif
+
+            @include('processos.partes.historico')
+        </div>
+
+        {{-- Documentos: explorador da pasta do processo no OneDrive, embutido na ficha (modo embed). --}}
+        <div x-show="aba === 'documentos'" x-cloak class="rounded-card bg-superficie p-4 shadow-suave">
+            @can('documentos.acessar')
+                <iframe src="{{ route('arquivos.index', ['processo' => $processo->codigo_publico, 'embed' => 1]) }}" title="Documentos do processo" class="h-[70vh] w-full rounded-card border-0 bg-superficie"></iframe>
+            @else
+                <p class="text-base text-texto-secundario">Você não tem acesso aos documentos.</p>
+            @endcan
+        </div>
+
         <div x-show="aba === 'atividades'" x-cloak class="grid gap-6 lg:grid-cols-2">
             <section class="rounded-card bg-superficie p-6 shadow-suave">
                 <div class="mb-4 flex items-center justify-between">
