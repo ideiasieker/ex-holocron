@@ -170,7 +170,7 @@
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'movimentacao', 'rotulo' => 'Últ. mov.'])
                 </tr>
             </thead>
-            <tbody>
+            <tbody class="divide-y divide-borda">
                 @forelse ($processos as $processo)
                     @php
                         $cliente = $processo->contatos->firstWhere('pivot.principal', true) ?? $processo->contatos->first();
