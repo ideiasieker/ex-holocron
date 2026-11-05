@@ -1,7 +1,9 @@
 @php
     $usuario = auth()->user();
     $naoLidas = $usuario->unreadNotifications()->whereNull('arquivada_em')->count();
-    $ultimasNotificacoes = $usuario->notifications()->whereNull('arquivada_em')->limit(8)->get();
+    // Todas as não lidas (não descartadas) aparecem; das lidas, só as 8 mais recentes.
+    $ultimasNotificacoes = $usuario->unreadNotifications()->whereNull('arquivada_em')->latest()->get()
+        ->concat($usuario->readNotifications()->whereNull('arquivada_em')->latest()->limit(8)->get());
 @endphp
 
 {{-- Topbar (tarefa D2): busca global, atalho "+", tamanho da fonte, notificações e usuário. --}}
@@ -83,13 +85,30 @@
     </div>
 
     {{-- Notificações --}}
-    <div class="relative" x-data="{ aberto: false }" @click.outside="aberto = false">
+    <div class="relative" x-data="{ aberto: false, aviso: null }" @click.outside="aberto = false">
         <button type="button" @click="aberto = ! aberto" class="relative rounded-pill p-2 text-titulo hover:bg-areia" :aria-expanded="aberto" aria-label="Notificações{{ $naoLidas ? ", {$naoLidas} não lidas" : '' }}">
             <x-icone nome="sino" />
             @if ($naoLidas > 0)
                 <span class="absolute -right-0.5 -top-0.5 flex min-w-5 items-center justify-center rounded-full bg-acento px-1 text-base font-semibold text-titulo">{{ $naoLidas > 99 ? '99+' : $naoLidas }}</span>
             @endif
         </button>
+
+        {{-- Janela do aviso: só o conteúdo e o botão de fechar. Não tem navegação para a lista. --}}
+        <div x-cloak x-show="aviso" x-transition.opacity class="fixed inset-0 z-50 flex items-center justify-center bg-areia/70 p-4 backdrop-blur-sm print:hidden"
+            @click.self="aviso = null" @keydown.escape.window="aviso = null" role="dialog" aria-modal="true" :aria-label="aviso?.titulo">
+            <div class="w-full max-w-lg rounded-card bg-superficie shadow-suave ring-1 ring-borda">
+                <div class="flex items-center justify-end border-b border-borda px-3 py-2">
+                    <button type="button" @click="aviso = null" class="rounded-pill p-1.5 text-texto-secundario hover:bg-areia-clara hover:text-titulo" aria-label="Fechar">
+                        <x-icone nome="cancelar" pequeno />
+                    </button>
+                </div>
+                <div class="p-6">
+                    <p class="text-base text-texto-suave" x-text="aviso?.data"></p>
+                    <h3 class="mt-1 text-base font-semibold text-titulo" x-text="aviso?.titulo"></h3>
+                    <p class="mt-3 whitespace-pre-line text-base text-texto" x-text="aviso?.mensagem"></p>
+                </div>
+            </div>
+        </div>
 
         <div x-cloak x-show="aberto" x-transition.opacity class="absolute right-0 mt-2 w-80 rounded-card bg-superficie p-2 shadow-suave">
             <div class="flex items-center justify-between px-3 py-2">
@@ -110,7 +129,13 @@
                         $url = $notificacao->data['url'] ?? null;
                     @endphp
                     <div @class(['flex items-center gap-2 rounded-card px-3 py-2', 'bg-acento-suave' => ! $lida, 'bg-areia-clara' => $lida])>
-                        <p @class(['min-w-0 flex-1 truncate text-base', 'font-semibold text-titulo' => ! $lida, 'text-texto-secundario' => $lida]) title="{{ $notificacao->data['titulo'] ?? 'Aviso' }}">{{ $notificacao->data['titulo'] ?? 'Aviso' }}</p>
+                        {{-- Título: abre o conteúdo do aviso numa janela (sem navegação para a lista). --}}
+                        <button
+                            type="button"
+                            @click="aviso = @js(['titulo' => $notificacao->data['titulo'] ?? 'Aviso', 'mensagem' => $notificacao->data['mensagem'] ?? '', 'data' => $notificacao->created_at->format('d/m/Y H:i')])"
+                            @class(['min-w-0 flex-1 truncate text-left text-base hover:underline', 'font-semibold text-titulo' => ! $lida, 'text-texto-secundario' => $lida])
+                            title="{{ $notificacao->data['titulo'] ?? 'Aviso' }}"
+                        >{{ $notificacao->data['titulo'] ?? 'Aviso' }}</button>
 
                         {{-- Olho: abre a notificação no lightbox. --}}
                         @if ($url)

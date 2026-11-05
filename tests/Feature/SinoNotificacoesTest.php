@@ -33,7 +33,6 @@ class SinoNotificacoesTest extends TestCase
         $this->actingAs($usuario)->get(route('inicio'))
             ->assertOk()
             ->assertSee('Prazo próximo')
-            ->assertDontSee('Texto que não aparece no sino')
             ->assertSee('href="/prazos" data-lightbox', false)
             ->assertSee(route('notificacoes.arquivar', $id), false)
             ->assertSee(route('notificacoes.lida', $id), false);
@@ -48,6 +47,31 @@ class SinoNotificacoesTest extends TestCase
             ->assertOk()
             ->assertDontSee('aria-label="Ver notificação"', false)
             ->assertSee(route('notificacoes.nao_lida', $id), false);
+    }
+
+    public function test_todas_as_nao_lidas_aparecem_no_sino_mesmo_passando_de_oito(): void
+    {
+        $usuario = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
+        for ($i = 1; $i <= 10; $i++) {
+            $this->aviso($usuario, "Aviso não lido {$i}");
+        }
+
+        $resposta = $this->actingAs($usuario)->get(route('inicio'))->assertOk();
+
+        for ($i = 1; $i <= 10; $i++) {
+            $resposta->assertSee("Aviso não lido {$i}");
+        }
+    }
+
+    public function test_titulo_abre_o_conteudo_do_aviso_sem_navegacao_para_a_lista(): void
+    {
+        $usuario = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
+        $this->aviso($usuario, 'Conteúdo abre aqui');
+
+        $this->actingAs($usuario)->get(route('inicio'))
+            ->assertOk()
+            ->assertSee('x-text="aviso?.mensagem"', false)
+            ->assertSee('Texto que não aparece no sino');
     }
 
     public function test_descartar_tira_do_sino(): void
