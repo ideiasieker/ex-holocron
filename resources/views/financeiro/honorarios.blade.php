@@ -1,8 +1,36 @@
 @php $real = fn ($valor): string => 'R$ '.number_format((float) $valor, 2, ',', '.'); @endphp
 
-<x-layouts.app titulo="Honorários">
+<x-layouts.app titulo="Honorários" sem-titulo>
     @if ($errors->any())
         <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->first() }}</p>
+    @endif
+
+    {{-- Faturamento de honorários do mês atual: total e por caixa. --}}
+    <div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div class="rounded-card bg-superficie p-4 shadow-suave">
+            <p class="text-base text-texto-secundario">Faturamento mensal total do escritório</p>
+            <p class="text-xl font-semibold text-titulo">{{ $real($kpisMes['total']) }}</p>
+        </div>
+        <div class="rounded-card bg-superficie p-4 shadow-suave">
+            <p class="text-base text-texto-secundario">Caixa Djuric Advocacia</p>
+            <p class="text-xl font-semibold text-titulo">{{ $real($kpisMes['djuric']) }}</p>
+        </div>
+        <div class="rounded-card bg-superficie p-4 shadow-suave">
+            <p class="text-base text-texto-secundario">Caixa Criminal</p>
+            <p class="text-xl font-semibold text-titulo">{{ $real($kpisMes['criminal']) }}</p>
+        </div>
+    </div>
+
+    @if ($veTudo && $aPagarPorUsuario->isNotEmpty())
+        {{-- Valor a pagar por usuário: só quem tem valor a receber. --}}
+        <section class="mb-6 rounded-card bg-superficie p-4 shadow-suave">
+            <h2 class="mb-3 font-semibold text-titulo">Valor a pagar por usuário</h2>
+            <ul class="divide-y divide-borda text-base">
+                @foreach ($aPagarPorUsuario as $linha)
+                    <li class="flex justify-between py-2"><span>{{ $linha['nome'] }}</span><span class="font-medium text-titulo">{{ $real($linha['valor']) }}</span></li>
+                @endforeach
+            </ul>
+        </section>
     @endif
 
     @if ($veTudo)

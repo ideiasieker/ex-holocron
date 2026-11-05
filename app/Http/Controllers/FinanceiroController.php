@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\EscopoRegraRateio;
 use App\Enums\Perfil;
 use App\Enums\SituacaoLancamento;
+use App\Enums\SituacaoRateio;
 use App\Enums\TipoBeneficiario;
 use App\Enums\TipoLancamento;
 use App\Exceptions\RateioInvalidoException;
@@ -30,6 +31,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -294,6 +296,8 @@ class FinanceiroController extends Controller
                 ->get() : collect(),
             'nomes' => User::query()->pluck('name', 'id'),
             'contatos' => Contato::query()->whereIn('id', LancamentoRateio::query()->where('beneficiario_tipo', TipoBeneficiario::Contato)->select('beneficiario_id'))->pluck('nome', 'id'),
+            'kpisMes' => $this->kpisDeHonorariosDoMes(),
+            'aPagarPorUsuario' => $veTudo ? $this->aPagarPorUsuario() : collect(),
         ]);
     }
 
@@ -539,5 +543,51 @@ class FinanceiroController extends Controller
             'faturamento_criminal' => $faturamentoDo('Criminal'),
             'saldo_impostos' => $entradas - $saidas,
         ];
+    }
+
+    /**
+     * Faturamento de honorários do mês atual: total do escritório e por caixa Djuric Advocacia e Criminal.
+     *
+     * @return array<string, float>
+     */
+    private function kpisDeHonorariosDoMes(): array
+    {
+        $inicio = now()->startOfMonth();
+        $fim = now()->endOfMonth();
+        $base = fn () => Lancamento::query()
+            ->where('honorario', true)
+            ->where('tipo', TipoLancamento::Receita)
+            ->where('situacao', '!=', SituacaoLancamento::Cancelado)
+            ->whereBetween('data_competencia', [$inicio, $fim]);
+        $do = fn (string $palavra): float => (float) $base()
+            ->whereIn('caixa_id', Caixa::query()->where('nome', 'like', '%'.$palavra.'%')->pluck('id'))
+            ->sum('valor');
+
+        return [
+            'total' => (float) $base()->sum('valor'),
+            'djuric' => $do('Djuric'),
+            'criminal' => $do('Criminal'),
+        ];
+    }
+
+    /**
+     * Valor a pagar de honorários por usuário, só dos que têm algo a receber.
+     *
+     * @return Collection<int, array{nome: string, valor: float}>
+     */
+    private function aPagarPorUsuario(): Collection
+    {
+        return LancamentoRateio::query()
+            ->where('beneficiario_tipo', TipoBeneficiario::Usuario)
+            ->whereIn('situacao', [SituacaoRateio::Previsto, SituacaoRateio::Liberado])
+            ->get(['beneficiario_id', 'valor_aplicado'])
+            ->groupBy('beneficiario_id')
+            ->map(fn (Collection $linhas, $id): array => [
+                'nome' => (string) User::query()->whereKey($id)->value('name'),
+                'valor' => (float) $linhas->sum('valor_aplicado'),
+            ])
+            ->filter(fn (array $linha): bool => $linha['valor'] > 0)
+            ->sortByDesc('valor')
+            ->values();
     }
 }
