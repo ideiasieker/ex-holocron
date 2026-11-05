@@ -13,6 +13,7 @@ use App\Models\Lancamento;
 use App\Models\LancamentoRateio;
 use App\Models\Processo;
 use App\Models\RegraRateio;
+use App\Models\TransferenciaCaixa;
 use App\Models\User;
 use App\Models\ValorRetido;
 use App\Support\Avisos;
@@ -61,12 +62,13 @@ class Financeiro
                 'criado_por' => $autor->id,
             ]);
 
+            // Retenções vigentes (todos os caixas, exceto salários): transferência automática e aprovada.
+            // Vêm antes do rateio: a retenção é hierarquicamente superior, e o rateio incide sobre o líquido.
+            app(RegrasRetencao::class)->aplicar($lancamento);
+
             if ($lancamento->exigeRateio() && $lancamento->regra_rateio_id !== null) {
                 $this->congelarRateio($lancamento);
             }
-
-            // Retenções vigentes (todos os caixas, exceto salários): transferência automática e aprovada.
-            app(RegrasRetencao::class)->aplicar($lancamento);
 
             if ($autor->perfil !== Perfil::Administrador) {
                 Avisos::paraAdministradores(
@@ -275,7 +277,9 @@ class Financeiro
             return;
         }
 
-        $totalCentavos = (int) round(((float) $lancamento->valor) * 100);
+        // Base do rateio: o valor líquido, já descontadas as retenções do lançamento (retenção é superior ao rateio).
+        $retido = (float) TransferenciaCaixa::query()->where('lancamento_retencao_id', $lancamento->id)->sum('valor');
+        $totalCentavos = (int) round(((float) $lancamento->valor - $retido) * 100);
         $agora = now();
 
         $partes = $regra->itens->mapWithKeys(fn ($item): array => [
