@@ -251,12 +251,12 @@
                                 @endif
                             </div>
                         </td>
-                        <td class="px-3 py-3">
+                        <td class="px-3 py-3 text-center">
+                            {{-- Só a data da última movimentação; sem movimentação, um hífen. --}}
                             @if ($ultimaMovimentacao)
-                                <div class="whitespace-nowrap tabular-nums">{{ $ultimaMovimentacao->data->format('d/m/Y') }}</div>
-                                <div class="text-base text-texto-secundario">{{ \Illuminate\Support\Str::limit($ultimaMovimentacao->descricao, 90) }}</div>
+                                <span class="whitespace-nowrap tabular-nums">{{ $ultimaMovimentacao->data->format('d/m/Y') }}</span>
                             @else
-                                <span class="text-texto-suave">Sem movimentação</span>
+                                <span class="text-texto-suave">-</span>
                             @endif
                         </td>
                         {{-- Última coluna: etiquetas (só o ícone; inclui e remove ali) e o lápis, que abre a edição em página. --}}
