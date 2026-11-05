@@ -18,20 +18,21 @@
         @csrf
         @if ($regra) @method('PUT') @endif
 
-        @unless ($regra)
+        {{-- Todos os campos editáveis, inclusive na edição. Já congelados nos lançamentos, os valores não mudam. --}}
+        <div class="space-y-4">
             <div class="grid gap-4 md:grid-cols-2">
-                <div class="md:col-span-2"><label for="nome" class="mb-1 block text-base font-medium">Nome</label><input id="nome" name="nome" value="{{ old('nome') }}" required maxlength="255" placeholder="ex.: Criminal padrão" class="{{ $campo }}"></div>
+                <div class="md:col-span-2"><label for="nome" class="mb-1 block text-base font-medium">Nome</label><input id="nome" name="nome" value="{{ old('nome', $regra?->nome) }}" required maxlength="255" placeholder="ex.: Criminal padrão" class="{{ $campo }}"></div>
                 <div>
                     <label for="escopo" class="mb-1 block text-base font-medium">Escopo</label>
                     <select id="escopo" name="escopo" class="{{ $campo }}">
-                        @foreach (\App\Enums\EscopoRegraRateio::cases() as $escopo)<option value="{{ $escopo->value }}" @selected(old('escopo') === $escopo->value)>{{ $escopo->rotulo() }}</option>@endforeach
+                        @foreach (\App\Enums\EscopoRegraRateio::cases() as $escopo)<option value="{{ $escopo->value }}" @selected(old('escopo', $regra?->escopo?->value) === $escopo->value)>{{ $escopo->rotulo() }}</option>@endforeach
                     </select>
                 </div>
                 <div>
                     <label for="area_id" class="mb-1 block text-base font-medium">Área (escopo por área)</label>
                     <select id="area_id" name="area_id" class="{{ $campo }}">
                         <option value="">—</option>
-                        @foreach ($areas as $area)<option value="{{ $area->id }}" @selected((int) old('area_id') === $area->id)>{{ $area->nome }}</option>@endforeach
+                        @foreach ($areas as $area)<option value="{{ $area->id }}" @selected((int) old('area_id', $regra?->area_id) === $area->id)>{{ $area->nome }}</option>@endforeach
                     </select>
                 </div>
                 <label class="flex items-center gap-2 text-base md:col-span-2">
@@ -42,14 +43,13 @@
                     <label for="caixa_id" class="mb-1 block text-base font-medium">Caixa (escopo por caixa)</label>
                     <select id="caixa_id" name="caixa_id" class="{{ $campo }}">
                         <option value="">—</option>
-                        @foreach ($caixas ?? [] as $caixa)<option value="{{ $caixa->id }}" @selected((int) old('caixa_id') === $caixa->id)>{{ $caixa->nome }}</option>@endforeach
+                        @foreach ($caixas ?? [] as $caixa)<option value="{{ $caixa->id }}" @selected((int) old('caixa_id', $regra?->caixa_id) === $caixa->id)>{{ $caixa->nome }}</option>@endforeach
                     </select>
                 </div>
-                <div><label for="vigencia_inicio" class="mb-1 block text-base font-medium">Vale a partir de</label><input id="vigencia_inicio" name="vigencia_inicio" type="date" value="{{ old('vigencia_inicio', today()->format('Y-m-d')) }}" required class="{{ $campo }}"></div>
+                <div><label for="vigencia_inicio" class="mb-1 block text-base font-medium">Vale a partir de</label><input id="vigencia_inicio" name="vigencia_inicio" type="date" value="{{ old('vigencia_inicio', $regra?->vigencia_inicio?->format('Y-m-d') ?? today()->format('Y-m-d')) }}" required class="{{ $campo }}"></div>
             </div>
-        @else
-            <p class="text-base text-texto-secundario">Mudar os beneficiários só afeta lançamentos futuros; os já congelados não mudam (D07).</p>
-        @endunless
+            <p class="text-base text-texto-secundario">Mudar a regra só afeta lançamentos futuros; os já congelados não mudam (D07).</p>
+        </div>
 
         <fieldset>
             <legend class="mb-2 text-base font-medium">Beneficiários (a soma precisa dar 100%)</legend>

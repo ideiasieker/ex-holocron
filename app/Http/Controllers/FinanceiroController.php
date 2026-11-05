@@ -319,7 +319,14 @@ class FinanceiroController extends Controller
 
         try {
             if ($regra) {
-                $regras->substituirItens($regra, $itens, $request->user());
+                $regras->atualizar($regra, [
+                    'nome' => $dados['nome'] ?? $regra->nome,
+                    'escopo' => $dados['escopo'] ?? $regra->escopo,
+                    'area_id' => $dados['area_id'] ?? null,
+                    'caixa_id' => $dados['caixa_id'] ?? null,
+                    'excluir_salarios' => $request->boolean('excluir_salarios'),
+                    'vigencia_inicio' => $dados['vigencia_inicio'] ?? $regra->vigencia_inicio,
+                ], $itens, $request->user());
             } else {
                 $regra = $regras->criar([
                     'nome' => $dados['nome'],

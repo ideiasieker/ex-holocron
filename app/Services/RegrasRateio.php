@@ -41,6 +41,27 @@ class RegrasRateio
     }
 
     /**
+     * Edita a regra inteira (nome, escopo, área, caixa, vigência, salários e beneficiários).
+     * Lançamentos já congelados não mudam: a regra vale só para os próximos.
+     *
+     * @param  array<string, mixed>  $dados
+     * @param  list<array<string, mixed>>  $itens
+     */
+    public function atualizar(RegraRateio $regra, array $dados, array $itens, User $autor): RegraRateio
+    {
+        $this->exigirPermissao($autor);
+        $this->validar($dados, $itens);
+
+        return DB::transaction(function () use ($regra, $dados, $itens): RegraRateio {
+            $regra->update($dados);
+            $regra->itens()->get()->each->delete();
+            $this->gravarItens($regra, $itens);
+
+            return $regra;
+        });
+    }
+
+    /**
      * @param  list<array{beneficiario_tipo: TipoBeneficiario|string, beneficiario_id: int, percentual: float|int|string, papel?: ?string}>  $itens
      */
     public function substituirItens(RegraRateio $regra, array $itens, User $autor): RegraRateio
