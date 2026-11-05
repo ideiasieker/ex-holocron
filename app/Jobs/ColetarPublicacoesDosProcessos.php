@@ -36,7 +36,13 @@ class ColetarPublicacoesDosProcessos implements ShouldQueue
     /**
      * @param  ?list<int>  $lote  ids dos monitorados deste lote (leitura por período, em partes).
      */
-    public function __construct(private ?string $desde = null, private ?string $ate = null, private ?array $lote = null) {}
+    /** Tarefas antigas da fila não têm o lote: o padrão evita erro ao reprocessá-las. */
+    private ?array $lote = null;
+
+    public function __construct(private ?string $desde = null, private ?string $ate = null, ?array $lote = null)
+    {
+        $this->lote = $lote;
+    }
 
     /** Intervalo entre processos, em microssegundos (500 ms), para não sobrecarregar a API. */
     private const ESPACAMENTO_US = 500_000;
