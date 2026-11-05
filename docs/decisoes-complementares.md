@@ -259,3 +259,12 @@ Decidida pelo administrador em 31/10/2026.
 - `emails_sincronizados`: incluir `direcao` (recebido ou enviado), `alias_id`, `usuario_id`, `thread_id`, `processo_id` (nullable) e `lixeira` (soft delete).
 - Tabela de auditoria: incluir a ação `visualizar_email_alheio`.
 - Tarefas da Fase 2 (bloco E7) e Fase 4 (integração Webmail) devem ser atualizadas para refletir estas decisões.
+
+## D63 — Cofre de códigos TOTP de sistemas de terceiros
+Decidida pelo administrador em 05/11/2026. Número D63 porque D26 a D28 já estão em uso (e-mails e mensagens) e a numeração vai até D62.
+- Guarda as contas de acesso que o escritório usa em sistemas de terceiros (tribunais, portais, bancos etc.) e gera os códigos TOTP delas dentro do Holocron. Não se confunde com o 2FA de entrada no Holocron (D33 e C2).
+- Visibilidade: o código é visto pelo dono do cadastro, pelo Administrador e por quem recebeu compartilhamento. Compartilhar é uma ação de dono ou administrador, registrada em auditoria. Nenhum outro perfil vê a conta.
+- Segredo criptografado no banco com o cast `encrypted` (mesma `APP_KEY` dos segredos de 2FA e das senhas de e-mail). O segredo nunca vai ao navegador: a tela recebe só o código e os segundos restantes.
+- Cada geração de código é auditada (usuário, conta e data, D14). Exclusão é lógica, com o fluxo de `solicitacoes_exclusao`.
+- Segredos de produção não são copiados para o dev (regra de dados fictícios do CLAUDE.md).
+- Pontos em aberto: habilidades de permissão (D35), fase de entrega e se o bloqueio por tentativas (D30) vale também para a geração de códigos.
