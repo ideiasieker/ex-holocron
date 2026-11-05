@@ -25,6 +25,7 @@ use App\Support\Avisos;
 use App\Support\Exportacao;
 use App\Support\NumeroCnj;
 use App\Support\OrdenarLista;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -154,6 +155,9 @@ class MensagemController extends Controller
             return Exportacao::responder($formato, 'mensagens-internas-'.now()->format('Y-m-d-His'), 'Mensagens internas', ['Data', 'Assunto', 'Remetente', 'Destinatários', 'Processo'], $linhas);
         }
 
+        // Aba de mensagens internas: uma linha por pessoa (1 a 1) e uma por grupo (mais de duas pessoas).
+        $secoes = $aba === 'internas' ? $this->secoesDasConversas(clone $conversas, $usuario) : null;
+
         $conversas = $conversas->paginate(30)->withQueryString();
 
         $naoLidas = MensagemInterna::query()
@@ -162,7 +166,54 @@ class MensagemController extends Controller
             ->map(fn (MensagemInterna $mensagem): int => $mensagem->resposta_a_id ?? $mensagem->id)
             ->flip();
 
-        return view('mensagens.index', ['conversas' => $conversas, 'aba' => $aba, 'naoLidas' => $naoLidas, 'admin' => $usuario->perfil === Perfil::Administrador]);
+        return view('mensagens.index', ['conversas' => $conversas, 'secoes' => $secoes, 'aba' => $aba, 'naoLidas' => $naoLidas, 'admin' => $usuario->perfil === Perfil::Administrador]);
+    }
+
+    /**
+     * Conversas agrupadas por participante: pessoas (conversa 1 a 1) e grupos (mais de duas pessoas).
+     * Cada linha leva à conversa mais recente daquele grupo de participantes.
+     *
+     * @return array{pessoas: list<array{conversa: MensagemInterna, nomes: string, nao_lida: bool}>, grupos: list<array{conversa: MensagemInterna, nomes: string, nao_lida: bool}>}
+     */
+    private function secoesDasConversas(Builder $consulta, User $usuario): array
+    {
+        $linhas = $consulta
+            ->with(['remetente:id,name', 'destinatarios:id,name'])
+            ->limit(300)
+            ->get()
+            ->map(function (MensagemInterna $conversa) use ($usuario): array {
+                $outros = $conversa->destinatarios->push($conversa->remetente)
+                    ->filter()
+                    ->unique('id')
+                    ->reject(fn (User $pessoa): bool => $pessoa->id === $usuario->id)
+                    ->values();
+
+                return [
+                    'conversa' => $conversa,
+                    'chave' => $outros->pluck('id')->sort()->implode(','),
+                    'nomes' => $outros->pluck('name')->implode(', '),
+                    'tamanho' => $outros->count(),
+                ];
+            })
+            ->unique('chave');
+
+        // Conversas com alguma mensagem não lida para o usuário (mesmo critério da lista).
+        $naoLidas = MensagemInterna::query()
+            ->whereHas('destinatarios', fn ($d) => $d->whereKey($usuario->id)->whereNull('mensagem_destinatario.lida_em'))
+            ->get(['id', 'resposta_a_id'])
+            ->map(fn (MensagemInterna $mensagem): int => $mensagem->resposta_a_id ?? $mensagem->id)
+            ->flip();
+
+        $montar = fn (array $linha): array => [
+            'conversa' => $linha['conversa'],
+            'nomes' => $linha['nomes'],
+            'nao_lida' => $naoLidas->has($linha['conversa']->id),
+        ];
+
+        return [
+            'pessoas' => $linhas->where('tamanho', 1)->map($montar)->values()->all(),
+            'grupos' => $linhas->where('tamanho', '>', 1)->map($montar)->values()->all(),
+        ];
     }
 
     /**
