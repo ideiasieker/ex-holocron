@@ -132,7 +132,15 @@
     </form>
 
     {{-- Linha abaixo dos filtros: exportação e novo processo. --}}
-    <div class="mb-3 flex flex-wrap items-center justify-end gap-3">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-base text-texto-secundario">
+            @if ($processos->total() > 0)
+                Exibindo {{ $processos->firstItem() }}–{{ $processos->lastItem() }} de {{ $processos->total() }} {{ $processos->total() === 1 ? 'processo' : 'processos' }}
+            @else
+                0 processos
+            @endif
+        </p>
+        <div class="flex flex-wrap items-center gap-3">
         {{-- Estrela: liga e desliga o filtro de processos importantes. --}}
         <a href="{{ request()->fullUrlWithQuery(['importantes' => ($filtros['importantes'] ?? false) ? null : 1, 'page' => null]) }}"
             title="Só processos importantes" aria-label="Só processos importantes"
@@ -142,17 +150,7 @@
         @can('processos.criar')
             <a href="{{ route('processos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo processo</a>
         @endcan
-    </div>
-
-    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <p class="text-base text-texto-secundario">
-            @if ($processos->total() > 0)
-                Exibindo {{ $processos->firstItem() }}–{{ $processos->lastItem() }} de {{ $processos->total() }} {{ $processos->total() === 1 ? 'processo' : 'processos' }}
-            @else
-                0 processos
-            @endif
-        </p>
-
+        </div>
     </div>
 
     <div data-atualizavel class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
