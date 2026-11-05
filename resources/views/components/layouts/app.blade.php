@@ -192,7 +192,8 @@
                 <x-topbar />
             @endunless
 
-            <main class="px-6 pb-10">
+            {{-- Início não tem cabeçalho com título: o conteúdo começa com um respiro abaixo da topbar. --}}
+            <main @class(['px-6 pb-10', 'pt-6' => request()->routeIs('inicio')])>
                 {{-- Cabeçalho: título e, opcionalmente, ações ao lado (slot "acoes"). --}}
                 @unless ($embed || request()->routeIs('inicio'))
                     @isset($direita)
