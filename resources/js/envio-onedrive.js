@@ -108,10 +108,19 @@ export default (config) => ({
 
     // Arrastar um item do Holocron.
     arrastar(evento, id, nome) {
-        // Só este item é arrastado: limpa qualquer seleção de texto da tela (senão o navegador leva o bloco selecionado).
+        evento.stopPropagation();
         window.getSelection()?.removeAllRanges();
         evento.dataTransfer.setData(TIPO_ITEM, JSON.stringify({ id, nome }));
+        evento.dataTransfer.setData('text/plain', nome);
         evento.dataTransfer.effectAllowed = 'move';
+
+        // A imagem que acompanha o cursor é só este item (e não a seleção de várias linhas da tela).
+        const rotulo = document.createElement('div');
+        rotulo.textContent = nome;
+        rotulo.style.cssText = 'position:fixed;top:-1000px;left:-1000px;max-width:20rem;padding:.375rem .75rem;border-radius:9999px;background:#FFFFFF;color:#2F2F2D;font:14px system-ui,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+        document.body.appendChild(rotulo);
+        evento.dataTransfer.setDragImage(rotulo, 12, 12);
+        setTimeout(() => rotulo.remove(), 0);
     },
 
     sobre(evento, id) {
