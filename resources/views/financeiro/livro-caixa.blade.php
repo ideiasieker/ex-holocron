@@ -1,4 +1,4 @@
-<x-layouts.app titulo="Livro Caixa">
+<x-layouts.app titulo="Livro Caixa" sem-titulo>
     <div class="mb-4 flex justify-end gap-3 text-base">
         <a href="{{ route('financeiro.transferencias.index') }}" class="text-acento-forte hover:underline">Transferências entre caixas</a>
     </div>
@@ -6,6 +6,26 @@
         $real = fn ($valor): string => 'R$ '.number_format((float) $valor, 2, ',', '.');
         $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-base outline-none';
     @endphp
+
+    {{-- Indicadores da busca atual: faturamento do escritório, dos caixas Djuric Advocacia e Criminal, e saldo do caixa Impostos. --}}
+    <div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div class="rounded-card bg-superficie p-4 shadow-suave">
+            <p class="text-base text-texto-secundario">Faturamento total do escritório</p>
+            <p class="text-xl font-semibold text-titulo">{{ $real($kpis['faturamento_total']) }}</p>
+        </div>
+        <div class="rounded-card bg-superficie p-4 shadow-suave">
+            <p class="text-base text-texto-secundario">Caixa Djuric Advocacia</p>
+            <p class="text-xl font-semibold text-titulo">{{ $real($kpis['faturamento_djuric']) }}</p>
+        </div>
+        <div class="rounded-card bg-superficie p-4 shadow-suave">
+            <p class="text-base text-texto-secundario">Caixa Criminal</p>
+            <p class="text-xl font-semibold text-titulo">{{ $real($kpis['faturamento_criminal']) }}</p>
+        </div>
+        <div class="rounded-card bg-superficie p-4 shadow-suave">
+            <p class="text-base text-texto-secundario">Caixa Impostos</p>
+            <p @class(['text-xl font-semibold', 'text-green-700' => $kpis['saldo_impostos'] >= 0, 'text-red-700' => $kpis['saldo_impostos'] < 0])>{{ $real($kpis['saldo_impostos']) }}</p>
+        </div>
+    </div>
 
     @if ($errors->any())
         <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->first() }}</p>

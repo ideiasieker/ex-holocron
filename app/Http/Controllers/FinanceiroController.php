@@ -448,6 +448,7 @@ class FinanceiroController extends Controller
             'filtros' => $filtros,
             'totalReceitas' => (float) (clone $pagos)->where('tipo', TipoLancamento::Receita)->sum('valor'),
             'totalDespesas' => (float) (clone $pagos)->where('tipo', TipoLancamento::Despesa)->sum('valor'),
+            'kpis' => $this->indicadoresDoLivroCaixa($consulta),
             'bloqueios' => Gate::allows('administrar-financeiro')
                 ? BloqueioHonorario::query()->ativos()->with(['usuario:id,name', 'processo:id,codigo_publico,numero_cnj,objeto'])->latest()->get()
                 : collect(),
@@ -513,5 +514,30 @@ class FinanceiroController extends Controller
         }
 
         return back()->with('status', $mensagem);
+    }
+
+    /**
+     * Indicadores do livro caixa, seguindo os filtros da busca: faturamento do escritório e de cada caixa, e saldo do caixa de impostos.
+     *
+     * @return array<string, float>
+     */
+    private function indicadoresDoLivroCaixa(Builder $consulta): array
+    {
+        $ativos = fn () => (clone $consulta)->reorder()->where('situacao', '!=', SituacaoLancamento::Cancelado);
+        $caixasComNome = fn (string $palavra) => Caixa::query()->where('nome', 'like', '%'.$palavra.'%')->pluck('id');
+        $faturamentoDo = fn (string $palavra): float => (float) $ativos()
+            ->whereIn('caixa_id', $caixasComNome($palavra))
+            ->where('tipo', TipoLancamento::Receita)
+            ->sum('valor');
+
+        $entradas = (float) $ativos()->whereIn('caixa_id', $caixasComNome('Impostos'))->where('tipo', TipoLancamento::Receita)->sum('valor_pago');
+        $saidas = (float) $ativos()->whereIn('caixa_id', $caixasComNome('Impostos'))->where('tipo', TipoLancamento::Despesa)->sum('valor_pago');
+
+        return [
+            'faturamento_total' => (float) $ativos()->where('tipo', TipoLancamento::Receita)->sum('valor'),
+            'faturamento_djuric' => $faturamentoDo('Djuric'),
+            'faturamento_criminal' => $faturamentoDo('Criminal'),
+            'saldo_impostos' => $entradas - $saidas,
+        ];
     }
 }
