@@ -17,6 +17,7 @@ use App\Services\FluxoJuridico;
 use App\Services\Tarefas;
 use Database\Seeders\QualificacoesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 /**
@@ -40,6 +41,7 @@ class TarefaTelasTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Carbon::setTestNow(Carbon::parse('2026-11-04 10:00', 'America/Sao_Paulo'));
 
         $this->seed(QualificacoesSeeder::class);
         $this->administrador = User::factory()->administrador()->semDoisFatores()->create();
@@ -289,5 +291,11 @@ class TarefaTelasTest extends TestCase
         // Lista padrão: do 1º dia ao último dia do ano vigente.
         $this->actingAs($this->advogado)->get(route('tarefas.index'))->assertSee('Daqui a três dias')->assertDontSee('No ano que vem');
         $this->actingAs($this->advogado)->get(route('tarefas.index', ['modo' => 'todas']))->assertSee('Daqui a três dias')->assertSee('No ano que vem');
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
     }
 }

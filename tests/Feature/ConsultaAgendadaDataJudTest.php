@@ -23,6 +23,7 @@ class ConsultaAgendadaDataJudTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Carbon::setTestNow(Carbon::parse('2026-11-04 10:00', 'America/Sao_Paulo'));
         config(['services.datajud.chave' => 'chave-de-teste', 'services.datajud.url' => 'https://datajud.teste']);
     }
 
@@ -162,5 +163,11 @@ class ConsultaAgendadaDataJudTest extends TestCase
         $monitorado = ProcessoMonitorado::query()->where('processo_id', $processo->id)->sole();
         $this->assertTrue($monitorado->ativo);
         $this->assertNull($monitorado->proxima_consulta_em);
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
     }
 }

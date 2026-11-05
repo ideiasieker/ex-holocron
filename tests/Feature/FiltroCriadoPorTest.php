@@ -6,6 +6,7 @@ use App\Models\Evento;
 use App\Models\Processo;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class FiltroCriadoPorTest extends TestCase
@@ -21,6 +22,7 @@ class FiltroCriadoPorTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Carbon::setTestNow(Carbon::parse('2026-11-04 10:00', 'America/Sao_Paulo'));
         $this->administrador = User::factory()->administrador()->semDoisFatores()->create();
         $this->ana = User::factory()->semDoisFatores()->create(['name' => 'Ana Teste']);
         $this->bruno = User::factory()->semDoisFatores()->create(['name' => 'Bruno Teste']);
@@ -54,5 +56,11 @@ class FiltroCriadoPorTest extends TestCase
             ->get(route('agenda.index', ['modo' => 'lista', 'de' => now()->addDay()->toDateString(), 'pessoa' => '', 'criado_por' => $this->ana->id]))
             ->assertSee('Reuniao da Ana')
             ->assertDontSee('Reuniao do Bruno');
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
     }
 }
