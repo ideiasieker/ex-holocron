@@ -25,14 +25,17 @@ class ColetarPublicacoesDosProcessos implements ShouldQueue
 
     /**
      * @param  ?string  $desde  data (AAAA-MM-DD) a partir da qual importar; sem ela, só os últimos 2 dias.
+     * @param  ?string  $ate  data (AAAA-MM-DD) até a qual importar; sem ela, sem limite superior.
      */
-    public function __construct(private ?string $desde = null) {}
+    public function __construct(private ?string $desde = null, private ?string $ate = null) {}
 
     /** Intervalo entre processos, em microssegundos (500 ms), para não sobrecarregar a API. */
     private const ESPACAMENTO_US = 500_000;
 
     public function handle(ComunicaPje $comunica, ImportadorComunica $importador): void
     {
+        $limiteSuperior = $this->ate !== null ? Carbon::parse($this->ate, 'America/Sao_Paulo')->endOfDay() : null;
+
         $limite = $this->desde !== null
             ? Carbon::parse($this->desde, 'America/Sao_Paulo')->startOfDay()
             : now('America/Sao_Paulo')->subDays(2)->startOfDay();
@@ -59,7 +62,8 @@ class ColetarPublicacoesDosProcessos implements ShouldQueue
 
                     $itens
                         ->filter(fn (array $item): bool => filled($item['data_disponibilizacao'] ?? null)
-                            && Carbon::parse($item['data_disponibilizacao'])->gte($limite))
+                            && Carbon::parse($item['data_disponibilizacao'])->gte($limite)
+                            && ($limiteSuperior === null || Carbon::parse($item['data_disponibilizacao'])->lte($limiteSuperior)))
                         ->each(function (array $item) use ($importador, $monitorado): void {
                             // Mesma publicação já gravada (chave de deduplicação): ignora, sem parar a coleta.
                             try {

@@ -10,9 +10,10 @@ use Illuminate\Support\Carbon;
 
 /**
  * Leitura única do histórico das publicações de todos os processos monitorados, a partir de uma data.
+ * Fraciona por mês: cada mês vira uma tarefa na fila, então uma parada afeta só o mês em curso.
  */
 #[Signature('publicacoes:reler-processos {--desde=2026-01-01 : Data inicial (AAAA-MM-DD) das publicações a importar}')]
-#[Description('Lê o DJEN de todos os processos monitorados desde a data informada, em segundo plano (fila).')]
+#[Description('Lê o DJEN de todos os processos monitorados desde a data informada, em tarefas mensais pela fila.')]
 class RelerPublicacoesDosProcessos extends Command
 {
     public function handle(): int
@@ -25,9 +26,18 @@ class RelerPublicacoesDosProcessos extends Command
             return self::FAILURE;
         }
 
-        ColetarPublicacoesDosProcessos::dispatch($desde->toDateString());
+        $hoje = now('America/Sao_Paulo')->startOfDay();
+        $tarefas = 0;
 
-        $this->info('Leitura dos processos monitorados enviada para a fila, desde '.$desde->format('d/m/Y').'. Execute um worker da fila para processar.');
+        for ($inicio = $desde->copy()->startOfMonth(); $inicio->lte($hoje); $inicio->addMonth()) {
+            $inicioDoPeriodo = $inicio->lt($desde) ? $desde->copy() : $inicio->copy();
+            $fimDoPeriodo = $inicio->copy()->endOfMonth()->min($hoje);
+
+            ColetarPublicacoesDosProcessos::dispatch($inicioDoPeriodo->toDateString(), $fimDoPeriodo->toDateString());
+            $tarefas++;
+        }
+
+        $this->info("{$tarefas} tarefas de leitura enviadas para a fila, desde {$desde->format('d/m/Y')} até hoje. Execute um worker da fila para processar.");
 
         return self::SUCCESS;
     }
