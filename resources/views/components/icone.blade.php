@@ -117,6 +117,9 @@
         @case('wifi')
             <path d="M2 8.8a15 15 0 0 1 20 0" /><path d="M5 12.5a10 10 0 0 1 14 0" /><path d="M8.5 16.1a5 5 0 0 1 7 0" /><circle cx="12" cy="19.5" r="1" fill="currentColor" />
             @break
+        @case('csv')
+            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><text x="12" y="17" font-size="5.5" fill="currentColor" stroke="none" text-anchor="middle" font-family="sans-serif" font-weight="700">CSV</text>
+            @break
         @case('conexao')
             <path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5" />
             @break

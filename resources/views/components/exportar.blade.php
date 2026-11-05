@@ -3,7 +3,7 @@
 @php
     // Formato => [rótulo para leitores de tela e dica, ícone].
     $formatos = [
-        'csv' => ['Exportar em CSV', 'planilha'],
+        'csv' => ['Exportar em CSV', 'csv'],
         'xlsx' => ['Exportar em Excel', 'planilha'],
         'pdf' => ['Exportar em PDF', 'pdf'],
         'docx' => ['Exportar em Word', 'documento'],
