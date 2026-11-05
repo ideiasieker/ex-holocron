@@ -71,55 +71,50 @@
         </div>
     </form>
 
-    <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
-        <table class="lista-cartoes w-full min-w-[48rem] text-left text-base">
-            <thead class="text-base uppercase tracking-wide text-texto-secundario">
-                <tr>
-                    <x-coluna-ordenavel campo="data" rotulo="Data" />
-                    <th scope="col" class="px-4 py-3 font-medium">Aviso</th>
-                    <x-coluna-ordenavel campo="estado" rotulo="Estado" />
-                    <th scope="col" class="px-4 py-3 font-medium">Ações</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($notificacoes as $notificacao)
-                    @php $naoLida = $notificacao->read_at === null; @endphp
-                    <tr @class(['hover:bg-areia-clara', 'bg-acento-suave' => $naoLida])>
-                        <td class="whitespace-nowrap px-4 py-3">{{ $notificacao->created_at->format('d/m/Y H:i') }}</td>
-                        <td class="px-4 py-3">
-                            @if (! empty($notificacao->data['url']))
-                                <a href="{{ $notificacao->data['url'] }}" @class(['hover:underline', 'font-semibold text-titulo' => $naoLida])>{{ $notificacao->data['titulo'] ?? 'Aviso' }}</a>
-                            @else
-                                <span @class(['text-titulo', 'font-semibold' => $naoLida])>{{ $notificacao->data['titulo'] ?? 'Aviso' }}</span>
-                            @endif
-                            <p class="text-texto-secundario">{{ \Illuminate\Support\Str::limit($notificacao->data['mensagem'] ?? '', 160) }}</p>
-                        </td>
-                        <td class="px-4 py-3">
-                            <span @class(['rounded-pill px-3 py-1 text-base font-medium', 'bg-acento text-titulo' => $naoLida, 'bg-areia-clara' => ! $naoLida])>{{ $naoLida ? 'Não lida' : 'Lida' }}</span>
-                        </td>
-                        <td class="px-4 py-3">
-                            <div class="flex flex-wrap gap-2 text-base">
-                                @if ($naoLida)
-                                    <form method="POST" action="{{ route('notificacoes.lida', $notificacao->id) }}">@csrf<button class="rounded-pill bg-superficie px-3 py-1 hover:bg-acento-suave">Marcar como lida</button></form>
-                                @else
-                                    <form method="POST" action="{{ route('notificacoes.nao_lida', $notificacao->id) }}">@csrf<button class="rounded-pill bg-superficie px-3 py-1 hover:bg-acento-suave">Marcar como não lida</button></form>
-                                @endif
-                                @if ($notificacao->arquivada_em)
-                                    <form method="POST" action="{{ route('notificacoes.desarquivar', $notificacao->id) }}">@csrf<button class="rounded-pill bg-superficie px-3 py-1 hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar à caixa</button></form>
-                                @else
-                                    <form method="POST" action="{{ route('notificacoes.arquivar', $notificacao->id) }}">@csrf<button class="rounded-pill bg-superficie px-3 py-1 hover:bg-acento-suave"><x-icone nome="arquivar" pequeno class="inline align-[-0.15em]" /> Arquivar</button></form>
-                                @endif
-                            </div>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="4" class="px-4 py-6 text-center text-texto-secundario">Nenhuma notificação encontrada.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+    {{-- Mesmo padrão do sino da topbar: só o título, olho para abrir, check para lida/não lida e X para descartar (na aba Arquivadas, voltar à caixa). --}}
+    <ul class="space-y-2">
+        @forelse ($notificacoes as $notificacao)
+            @php
+                $naoLida = $notificacao->read_at === null;
+                $url = $notificacao->data['url'] ?? null;
+                $arquivada = $notificacao->arquivada_em !== null;
+            @endphp
+            <li @class(['flex items-center gap-2 rounded-card px-4 py-3', 'bg-acento-suave' => $naoLida, 'bg-superficie shadow-suave' => ! $naoLida])>
+                <p @class(['min-w-0 flex-1 truncate text-base', 'font-semibold text-titulo' => $naoLida, 'text-texto-secundario' => ! $naoLida]) title="{{ $notificacao->data['titulo'] ?? 'Aviso' }}">{{ $notificacao->data['titulo'] ?? 'Aviso' }}</p>
+
+                @if ($url)
+                    <a href="{{ $url }}" data-lightbox aria-label="Ver notificação" title="Ver" class="shrink-0 rounded-pill p-1 text-texto-secundario hover:bg-superficie hover:text-titulo">
+                        <x-icone nome="ver" pequeno />
+                    </a>
+                @endif
+
+                <form method="POST" action="{{ $naoLida ? route('notificacoes.lida', $notificacao->id) : route('notificacoes.nao_lida', $notificacao->id) }}" class="shrink-0">
+                    @csrf
+                    <button type="submit" aria-label="{{ $naoLida ? 'Marcar como lida' : 'Marcar como não lida' }}" title="{{ $naoLida ? 'Marcar como lida' : 'Marcar como não lida' }}" class="rounded-pill p-1 text-texto-secundario hover:bg-superficie hover:text-titulo">
+                        <x-icone :nome="$naoLida ? 'aprovar' : 'voltar'" pequeno />
+                    </button>
+                </form>
+
+                @if ($arquivada)
+                    <form method="POST" action="{{ route('notificacoes.desarquivar', $notificacao->id) }}" class="shrink-0">
+                        @csrf
+                        <button type="submit" aria-label="Voltar à caixa" title="Voltar à caixa" class="rounded-pill p-1 text-texto-secundario hover:bg-superficie hover:text-titulo">
+                            <x-icone nome="arquivar" pequeno />
+                        </button>
+                    </form>
+                @else
+                    <form method="POST" action="{{ route('notificacoes.arquivar', $notificacao->id) }}" class="shrink-0">
+                        @csrf
+                        <button type="submit" aria-label="Descartar notificação" title="Descartar" class="rounded-pill p-1 text-texto-secundario hover:bg-superficie hover:text-red-700">
+                            <x-icone nome="cancelar" pequeno />
+                        </button>
+                    </form>
+                @endif
+            </li>
+        @empty
+            <li class="rounded-card bg-superficie px-4 py-6 text-center text-base text-texto-secundario shadow-suave">Nenhuma notificação encontrada.</li>
+        @endforelse
+    </ul>
 
     <div class="mt-6">{{ $notificacoes->links() }}</div>
 </x-layouts.app>
