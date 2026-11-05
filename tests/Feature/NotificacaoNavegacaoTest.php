@@ -26,7 +26,7 @@ class NotificacaoNavegacaoTest extends TestCase
 
         // Lista: a mais nova primeiro. Marcar o meio como lida abre a mais antiga, ainda não lida.
         $this->actingAs($usuario)->post(route('notificacoes.lida', $ids[1]), ['seguir' => '1'])
-            ->assertRedirect(route('notificacoes.show', $ids[0]));
+            ->assertRedirect(route('notificacoes.index', ['sel' => $ids[0]]));
 
         $this->assertNotNull($usuario->notifications()->whereKey($ids[1])->first()->read_at);
     }

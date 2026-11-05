@@ -63,6 +63,9 @@ class NotificacaoController extends Controller
             'naoLidas' => $request->user()->unreadNotifications()->count(),
             'arquivadas' => $request->user()->notifications()->whereNotNull('arquivada_em')->count(),
             'lembretesComFalha' => $this->lembretesComFalha($request),
+            'selecionada' => $selecionada = $this->selecionada($request),
+            'anteriorSel' => $selecionada ? $this->vizinha($request, $selecionada, true) : null,
+            'proximaSel' => $selecionada ? $this->vizinha($request, $selecionada, false) : null,
         ]);
     }
 
@@ -130,7 +133,7 @@ class NotificacaoController extends Controller
             $seguinte = $this->proximaNaoLida($request, $notificacao);
 
             return $seguinte !== null
-                ? redirect()->route('notificacoes.show', $seguinte->id)
+                ? redirect()->route('notificacoes.index', ['sel' => $seguinte->id])
                 : redirect()->route('notificacoes.index');
         }
 
@@ -176,11 +179,26 @@ class NotificacaoController extends Controller
         return back();
     }
 
+    /**
+     * Notificação aberta no painel de leitura da lista (sel=ID), quando houver.
+     */
+    private function selecionada(Request $request): ?DatabaseNotification
+    {
+        $id = $request->query('sel');
+
+        return $id === null ? null : $request->user()->notifications()->whereKey($id)->first();
+    }
+
     public function arquivar(Request $request, string $notificacao): RedirectResponse
     {
-        $request->user()->notifications()->whereKey($notificacao)->update(['arquivada_em' => now()]);
+        $atual = $request->user()->notifications()->whereKey($notificacao)->firstOrFail();
+        $seguinte = $request->boolean('seguir') ? ($this->vizinha($request, $atual, false) ?? $this->vizinha($request, $atual, true)) : null;
 
-        return back();
+        $atual->update(['arquivada_em' => now()]);
+
+        return $seguinte !== null
+            ? redirect()->route('notificacoes.index', ['sel' => $seguinte->id])
+            : redirect()->route('notificacoes.index');
     }
 
     public function desarquivar(Request $request, string $notificacao): RedirectResponse

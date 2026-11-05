@@ -71,55 +71,64 @@
         </div>
     </form>
 
-    <div data-personalizavel="notificacoes.tabela" class="overflow-x-auto rounded-card bg-superficie shadow-suave">
-        <table class="lista-cartoes w-full min-w-[40rem] text-left text-base">
-            <thead class="text-base uppercase tracking-wide text-texto-secundario">
-                <tr class="border-b border-borda">
-                    <th scope="col" class="px-4 py-3 font-medium">Data</th>
-                    <th scope="col" class="px-4 py-3 font-medium">Título</th>
-                    <th scope="col" class="px-4 py-3 font-medium"><span class="sr-only">Ações</span></th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($notificacoes as $notificacao)
-                    @php
-                        $naoLida = $notificacao->read_at === null;
-                        $arquivada = $notificacao->arquivada_em !== null;
-                    @endphp
-                    <tr @class(['border-b border-borda last:border-0', 'bg-acento-suave' => $naoLida, 'hover:bg-areia-clara' => ! $naoLida])>
-                        <td class="whitespace-nowrap px-4 py-3">{{ $notificacao->created_at?->format('d/m/Y H:i') }}</td>
-                        <td @class(['px-4 py-3', 'font-semibold text-titulo' => $naoLida, 'text-texto-secundario' => ! $naoLida])>
-                            <a href="{{ route('notificacoes.show', $notificacao->id) }}" class="hover:underline">{{ $notificacao->data['titulo'] ?? 'Aviso' }}</a>
-                        </td>
-                        <td class="whitespace-nowrap px-4 py-3">
-                            <div class="flex items-center justify-end gap-2">
-                                <a href="{{ route('notificacoes.show', $notificacao->id) }}" aria-label="Ver notificação" title="Ver" class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave"><x-icone nome="ver" /></a>
-                                <form method="POST" action="{{ $naoLida ? route('notificacoes.lida', $notificacao->id) : route('notificacoes.nao_lida', $notificacao->id) }}">
-                                    @csrf
-                                    <button type="submit" aria-label="{{ $naoLida ? 'Marcar como lida' : 'Marcar como não lida' }}" title="{{ $naoLida ? 'Marcar como lida' : 'Marcar como não lida' }}" class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave"><x-icone :nome="$naoLida ? 'aprovar' : 'voltar'" /></button>
-                                </form>
-                                @if ($arquivada)
-                                    <form method="POST" action="{{ route('notificacoes.desarquivar', $notificacao->id) }}">
-                                        @csrf
-                                        <button type="submit" aria-label="Voltar à caixa" title="Voltar à caixa" class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave"><x-icone nome="arquivar" /></button>
-                                    </form>
-                                @else
-                                    <form method="POST" action="{{ route('notificacoes.arquivar', $notificacao->id) }}">
-                                        @csrf
-                                        <button type="submit" aria-label="Arquivar notificação" title="Arquivar" class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave"><x-icone nome="arquivar" /></button>
-                                    </form>
-                                @endif
-                            </div>
-                        </td>
+    <div class="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div data-personalizavel="notificacoes.tabela" class="min-w-0 overflow-x-auto rounded-card bg-superficie shadow-suave">
+            <table class="lista-cartoes w-full text-left text-base">
+                <thead class="text-base uppercase tracking-wide text-texto-secundario">
+                    <tr class="border-b border-borda">
+                        <th scope="col" class="px-4 py-3 font-medium">Data</th>
+                        <th scope="col" class="px-4 py-3 font-medium">Título</th>
+                        <th scope="col" class="px-4 py-3 font-medium"><span class="sr-only">Ações</span></th>
                     </tr>
-                @empty
-                    <tr>
-                        <td colspan="3" class="px-4 py-6 text-center text-texto-secundario">Nenhuma notificação encontrada.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+                </thead>
+                <tbody>
+                    @forelse ($notificacoes as $notificacao)
+                        @php
+                            $naoLida = $notificacao->read_at === null;
+                            $arquivada = $notificacao->arquivada_em !== null;
+                            $ehSelecionada = $selecionada?->id === $notificacao->id;
+                        @endphp
+                        <tr @class(['border-b border-borda last:border-0', 'bg-acento-suave' => $ehSelecionada, 'bg-acento-suave/50' => $naoLida && ! $selecionada, 'hover:bg-areia-clara' => ! $ehSelecionada])>
+                            <td class="whitespace-nowrap px-4 py-3">{{ $notificacao->created_at?->format('d/m/Y H:i') }}</td>
+                            <td @class(['px-4 py-3', 'font-semibold text-titulo' => $naoLida, 'text-texto-secundario' => ! $naoLida])>
+                                <a href="{{ route('notificacoes.index', [...request()->except('sel'), 'sel' => $notificacao->id]) }}" class="hover:underline">{{ $notificacao->data['titulo'] ?? 'Aviso' }}</a>
+                            </td>
+                            <td class="whitespace-nowrap px-4 py-3">
+                                <div class="flex items-center justify-end gap-2">
+                                    <form method="POST" action="{{ $naoLida ? route('notificacoes.lida', $notificacao->id) : route('notificacoes.nao_lida', $notificacao->id) }}">
+                                        @csrf
+                                        <button type="submit" aria-label="{{ $naoLida ? 'Marcar como lida' : 'Marcar como não lida' }}" title="{{ $naoLida ? 'Marcar como lida' : 'Marcar como não lida' }}" class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave"><x-icone :nome="$naoLida ? 'aprovar' : 'voltar'" /></button>
+                                    </form>
+                                    @if ($arquivada)
+                                        <form method="POST" action="{{ route('notificacoes.desarquivar', $notificacao->id) }}">
+                                            @csrf
+                                            <button type="submit" aria-label="Voltar à caixa" title="Voltar à caixa" class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave"><x-icone nome="arquivar" /></button>
+                                        </form>
+                                    @else
+                                        <form method="POST" action="{{ route('notificacoes.arquivar', $notificacao->id) }}">
+                                            @csrf
+                                            <button type="submit" aria-label="Arquivar notificação" title="Arquivar" class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave"><x-icone nome="arquivar" /></button>
+                                        </form>
+                                    @endif
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="3" class="px-4 py-6 text-center text-texto-secundario">Nenhuma notificação encontrada.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+            <div class="p-3">{{ $notificacoes->links() }}</div>
+        </div>
 
-    <div class="mt-6">{{ $notificacoes->links() }}</div>
+        <div class="min-w-0">
+            @if ($selecionada)
+                @include('notificacoes.partes.painel', ['notificacao' => $selecionada])
+            @else
+                <div class="rounded-card bg-superficie p-6 text-base text-texto-secundario shadow-suave">Escolha uma notificação na lista para ler aqui.</div>
+            @endif
+        </div>
+    </div>
 </x-layouts.app>
