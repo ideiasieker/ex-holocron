@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\Polo;
 use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\NormalizaBusca;
 use App\Models\Concerns\RegistraExclusao;
@@ -24,7 +23,7 @@ class Qualificacao extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['nome', 'polo', 'representa_cliente', 'parte_contraria', 'ativo'];
+    protected $fillable = ['nome', 'representa_cliente', 'parte_contraria', 'ativo'];
 
     /**
      * @return array<string, mixed>
@@ -32,7 +31,6 @@ class Qualificacao extends Model
     protected function casts(): array
     {
         return [
-            'polo' => Polo::class,
             'representa_cliente' => 'boolean',
             'parte_contraria' => 'boolean',
             'ativo' => 'boolean',

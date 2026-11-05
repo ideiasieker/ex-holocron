@@ -105,7 +105,6 @@ class ContatoTest extends TestCase
         $this->seed(QualificacoesSeeder::class);
 
         $this->assertSame(30, Qualificacao::query()->count());
-        $this->assertSame('passivo', Qualificacao::pesquisar('reu')->sole()->polo->value);
         $this->assertSame(['Cliente'], Qualificacao::query()->where('representa_cliente', true)->pluck('nome')->all());
         $this->assertTrue(Qualificacao::pesquisar('parte contraria')->exists());
     }

@@ -47,7 +47,7 @@ trait VinculaContatos
     {
         $this->contatos()->attach($contato->id, [
             'qualificacao_id' => $qualificacao->id,
-            'polo' => ($polo ?? $qualificacao->polo)?->value,
+            'polo' => $polo?->value,
             'principal' => $principal,
         ]);
 

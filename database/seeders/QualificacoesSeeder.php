@@ -19,47 +19,47 @@ use Illuminate\Database\Seeder;
 class QualificacoesSeeder extends Seeder
 {
     /**
-     * @var list<array{nome: string, polo: ?Polo, representa_cliente: bool, parte_contraria?: bool}>
+     * @var list<array{nome: string, representa_cliente: bool, parte_contraria?: bool}>
      */
     private const INICIAIS = [
-        ['nome' => 'Cliente', 'polo' => null, 'representa_cliente' => true, 'parte_contraria' => false],
+        ['nome' => 'Cliente', 'representa_cliente' => true, 'parte_contraria' => false],
 
         // Polo ativo.
-        ['nome' => 'Autor', 'polo' => Polo::Ativo, 'representa_cliente' => false],
-        ['nome' => 'Requerente', 'polo' => Polo::Ativo, 'representa_cliente' => false],
-        ['nome' => 'Exequente', 'polo' => Polo::Ativo, 'representa_cliente' => false],
-        ['nome' => 'Reclamante', 'polo' => Polo::Ativo, 'representa_cliente' => false],
-        ['nome' => 'Impetrante', 'polo' => Polo::Ativo, 'representa_cliente' => false],
-        ['nome' => 'Embargante', 'polo' => Polo::Ativo, 'representa_cliente' => false],
-        ['nome' => 'Apelante', 'polo' => Polo::Ativo, 'representa_cliente' => false],
-        ['nome' => 'Agravante', 'polo' => Polo::Ativo, 'representa_cliente' => false],
-        ['nome' => 'Recorrente', 'polo' => Polo::Ativo, 'representa_cliente' => false],
-        ['nome' => 'Querelante', 'polo' => Polo::Ativo, 'representa_cliente' => false],
-        ['nome' => 'Notificante', 'polo' => Polo::Ativo, 'representa_cliente' => false],
+        ['nome' => 'Autor', 'representa_cliente' => false],
+        ['nome' => 'Requerente', 'representa_cliente' => false],
+        ['nome' => 'Exequente', 'representa_cliente' => false],
+        ['nome' => 'Reclamante', 'representa_cliente' => false],
+        ['nome' => 'Impetrante', 'representa_cliente' => false],
+        ['nome' => 'Embargante', 'representa_cliente' => false],
+        ['nome' => 'Apelante', 'representa_cliente' => false],
+        ['nome' => 'Agravante', 'representa_cliente' => false],
+        ['nome' => 'Recorrente', 'representa_cliente' => false],
+        ['nome' => 'Querelante', 'representa_cliente' => false],
+        ['nome' => 'Notificante', 'representa_cliente' => false],
 
         // Polo passivo.
-        ['nome' => 'Réu', 'polo' => Polo::Passivo, 'representa_cliente' => false],
-        ['nome' => 'Requerido', 'polo' => Polo::Passivo, 'representa_cliente' => false],
-        ['nome' => 'Executado', 'polo' => Polo::Passivo, 'representa_cliente' => false],
-        ['nome' => 'Reclamado', 'polo' => Polo::Passivo, 'representa_cliente' => false],
-        ['nome' => 'Impetrado', 'polo' => Polo::Passivo, 'representa_cliente' => false],
-        ['nome' => 'Autoridade coatora', 'polo' => Polo::Passivo, 'representa_cliente' => false],
-        ['nome' => 'Embargado', 'polo' => Polo::Passivo, 'representa_cliente' => false],
-        ['nome' => 'Apelado', 'polo' => Polo::Passivo, 'representa_cliente' => false],
-        ['nome' => 'Agravado', 'polo' => Polo::Passivo, 'representa_cliente' => false],
-        ['nome' => 'Recorrido', 'polo' => Polo::Passivo, 'representa_cliente' => false],
-        ['nome' => 'Querelado', 'polo' => Polo::Passivo, 'representa_cliente' => false],
-        ['nome' => 'Notificado', 'polo' => Polo::Passivo, 'representa_cliente' => false],
+        ['nome' => 'Réu', 'representa_cliente' => false],
+        ['nome' => 'Requerido', 'representa_cliente' => false],
+        ['nome' => 'Executado', 'representa_cliente' => false],
+        ['nome' => 'Reclamado', 'representa_cliente' => false],
+        ['nome' => 'Impetrado', 'representa_cliente' => false],
+        ['nome' => 'Autoridade coatora', 'representa_cliente' => false],
+        ['nome' => 'Embargado', 'representa_cliente' => false],
+        ['nome' => 'Apelado', 'representa_cliente' => false],
+        ['nome' => 'Agravado', 'representa_cliente' => false],
+        ['nome' => 'Recorrido', 'representa_cliente' => false],
+        ['nome' => 'Querelado', 'representa_cliente' => false],
+        ['nome' => 'Notificado', 'representa_cliente' => false],
 
         // Sem polo definido: conta sempre como parte contrária.
-        ['nome' => 'Parte contrária', 'polo' => null, 'representa_cliente' => false, 'parte_contraria' => true],
+        ['nome' => 'Parte contrária', 'representa_cliente' => false, 'parte_contraria' => true],
 
         // Outros envolvidos.
-        ['nome' => 'Terceiro interessado', 'polo' => Polo::Terceiro, 'representa_cliente' => false],
-        ['nome' => 'Representante legal', 'polo' => null, 'representa_cliente' => false],
-        ['nome' => 'Testemunha', 'polo' => null, 'representa_cliente' => false],
-        ['nome' => 'Perito', 'polo' => null, 'representa_cliente' => false],
-        ['nome' => 'Assistente técnico', 'polo' => null, 'representa_cliente' => false],
+        ['nome' => 'Terceiro interessado', 'representa_cliente' => false],
+        ['nome' => 'Representante legal', 'representa_cliente' => false],
+        ['nome' => 'Testemunha', 'representa_cliente' => false],
+        ['nome' => 'Perito', 'representa_cliente' => false],
+        ['nome' => 'Assistente técnico', 'representa_cliente' => false],
     ];
 
     public function run(): void

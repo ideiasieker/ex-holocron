@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Configuracoes;
 
 use App\Enums\MostrarEtiquetaEm;
-use App\Enums\Polo;
 use App\Enums\TipoEtiqueta;
 use App\Http\Controllers\Controller;
 use App\Models\Qualificacao;
@@ -38,7 +37,6 @@ class ListaAuxiliarController extends Controller
             'itens' => $definicao['model']::query()->orderBy('nome')->get(),
             // Excluídos: aparecem para restaurar (só o administrador restaura, regra do model).
             'excluidos' => $definicao['model']::onlyTrashed()->orderBy('nome')->get(),
-            'polos' => Polo::cases(),
         ]);
     }
 
@@ -115,7 +113,6 @@ class ListaAuxiliarController extends Controller
         $regras = ['nome' => ['required', 'string', 'max:80']];
 
         if ($lista === 'qualificacoes') {
-            $regras['polo'] = ['nullable', Rule::enum(Polo::class)];
             $regras['representa_cliente'] = ['boolean'];
             $regras['parte_contraria'] = ['boolean'];
         }
@@ -146,7 +143,6 @@ class ListaAuxiliarController extends Controller
         }
 
         if ($lista === 'qualificacoes') {
-            $dados['polo'] = $dados['polo'] ?? null;
             $dados['representa_cliente'] = $request->boolean('representa_cliente');
             $dados['parte_contraria'] = $request->boolean('parte_contraria');
 

@@ -65,9 +65,6 @@
                         @if ($item->representa_cliente)
                             <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-acento-forte">Torna o contato Cliente</span>
                         @endif
-                        @if ($item->polo)
-                            <span class="rounded-pill bg-areia-clara px-3 py-1 text-base">{{ $item->polo->rotulo() }}</span>
-                        @endif
                     @endif
 
                     @if (method_exists($item, 'eDoSistema') && $item->eDoSistema())

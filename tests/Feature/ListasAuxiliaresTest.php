@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Enums\Perfil;
-use App\Enums\Polo;
 use App\Enums\SituacaoPrazo;
 use App\Models\Area;
 use App\Models\EstadoPrazo;
@@ -92,18 +91,16 @@ class ListasAuxiliaresTest extends TestCase
         $this->assertSame(1, Area::query()->where('nome_busca', 'civel')->count());
     }
 
-    public function test_qualificacao_guarda_polo_e_se_torna_cliente(): void
+    public function test_qualificacao_se_torna_cliente_sem_polo(): void
     {
         $this->entrarComoAdministrador();
 
         $this->post(route('configuracoes.listas.store', 'qualificacoes'), [
             'nome' => 'Litisconsorte',
-            'polo' => Polo::Ativo->value,
             'representa_cliente' => '1',
         ]);
 
         $qualificacao = Qualificacao::query()->where('nome', 'Litisconsorte')->sole();
-        $this->assertSame(Polo::Ativo, $qualificacao->polo);
         $this->assertTrue($qualificacao->representa_cliente);
     }
 

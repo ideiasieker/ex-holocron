@@ -170,6 +170,7 @@ class ProcessoTelasTest extends TestCase
         $this->actingAs($this->advogado)->post(route('processos.partes.store', $processoB), [
             'contato_id' => $maria->id,
             'qualificacao_id' => $this->qualificacao('Réu')->id,
+            'polo' => 'passivo',
         ])->assertRedirect();
 
         $this->assertTrue(app(ConflitosDeInteresse::class)->temConflito($maria));
@@ -195,10 +196,10 @@ class ProcessoTelasTest extends TestCase
         // João sem polo no vínculo de cliente, mas também cadastrado como Requerido: o polo dele é passivo.
         [$maria, , $processoB] = $this->mariaEJoao(null);
         $joao = $processoB->contatos()->first();
-        app(Processos::class)->vincular($processoB, $joao, $this->qualificacao('Requerido'), null);
+        app(Processos::class)->vincular($processoB, $joao, $this->qualificacao('Requerido'), Polo::Passivo);
 
         // Maria como Ré fica do mesmo lado de João: sem conflito.
-        app(Processos::class)->vincular($processoB, $maria, $this->qualificacao('Réu'), null);
+        app(Processos::class)->vincular($processoB, $maria, $this->qualificacao('Réu'), Polo::Passivo);
         $this->assertFalse(app(ConflitosDeInteresse::class)->temConflito($maria));
 
         // Mudando o polo de Maria para ativo, ela fica contra João: conflito e aviso.
@@ -213,7 +214,7 @@ class ProcessoTelasTest extends TestCase
     {
         [$maria, , $processoB] = $this->mariaEJoao(null);
 
-        app(Processos::class)->vincular($processoB, $maria, $this->qualificacao('Executado'), null);
+        app(Processos::class)->vincular($processoB, $maria, $this->qualificacao('Executado'), Polo::Passivo);
 
         $this->assertTrue(app(ConflitosDeInteresse::class)->temConflito($maria));
     }

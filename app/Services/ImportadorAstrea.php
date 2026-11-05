@@ -715,7 +715,7 @@ class ImportadorAstrea
 
             if ($contato instanceof Contato) {
                 $qualificacao = $this->qualificacao($qualificacoesPartes[$posicao] ?? null);
-                $this->ligarContato($registro, $contato, $qualificacao, $qualificacao->polo, ($partesPrincipais[$posicao] ?? '') === 'Sim');
+                $this->ligarContato($registro, $contato, $qualificacao, null, ($partesPrincipais[$posicao] ?? '') === 'Sim');
             }
         }
     }

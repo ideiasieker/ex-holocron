@@ -141,7 +141,6 @@ class ConflitosDeInteresse
      */
     public function verificarVinculo(Processo $registro, Contato $contato, Qualificacao $qualificacao, ?Polo $polo = null): void
     {
-        $polo ??= $qualificacao->polo;
         $relevante = $qualificacao->representa_cliente
             || $qualificacao->parte_contraria
             || in_array($polo?->value, self::POLOS_OPOSTOS, true);

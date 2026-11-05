@@ -17,7 +17,6 @@ class QualificacaoFactory extends Factory
     {
         return [
             'nome' => ucfirst(fake('pt_BR')->unique()->words(2, true)),
-            'polo' => null,
             'representa_cliente' => false,
             'ativo' => true,
         ];
