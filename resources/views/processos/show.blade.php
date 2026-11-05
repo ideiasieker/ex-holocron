@@ -288,8 +288,13 @@
 
         {{-- Prazos e audiências do processo --}}
         {{-- Documentos: pasta do cliente no OneDrive, dentro da ficha (a ser embutida no explorador). --}}
-        <div x-show="aba === 'documentos'" x-cloak class="rounded-card bg-superficie p-6 shadow-suave">
-            <p class="text-base text-texto-secundario">Pasta do cliente no OneDrive. A navegação fica restrita às subpastas dela.</p>
+        {{-- Documentos: explorador da pasta do processo no OneDrive, embutido na ficha (modo embed). --}}
+        <div x-show="aba === 'documentos'" x-cloak class="rounded-card bg-superficie p-4 shadow-suave">
+            @can('documentos.acessar')
+                <iframe src="{{ route('arquivos.index', ['processo' => $processo->codigo_publico, 'embed' => 1]) }}" title="Documentos do processo" class="h-[70vh] w-full rounded-card border-0 bg-superficie"></iframe>
+            @else
+                <p class="text-base text-texto-secundario">Você não tem acesso aos documentos.</p>
+            @endcan
         </div>
 
         <div x-show="aba === 'atividades'" x-cloak class="grid gap-6 lg:grid-cols-2">
