@@ -25,7 +25,7 @@
         <div class="flex flex-wrap items-center justify-center gap-2 justify-self-center text-base">
             <span class="rounded-pill bg-acento-suave px-3 py-1 font-medium text-acento-forte">{{ $publicacao->situacao->rotulo() }}</span>
             @if ($publicacao->tratada_em)
-                <span class="text-texto-secundario">em {{ $publicacao->tratada_em->format('d/m/Y H:i') }}</span>
+                <span class="text-texto-secundario">em {{ $publicacao->tratada_em->copy()->setTimezone('America/Sao_Paulo')->format('d/m/Y H:i') }}</span>
             @endif
         </div>
         <div class="justify-self-end">
@@ -49,7 +49,7 @@
                 <div><dt class="text-base text-texto-secundario">Tipo</dt><dd class="text-base">{{ $publicacao->tipo_ato ?? '—' }}</dd></div>
                 <div><dt class="text-base text-texto-secundario">Disponibilização</dt><dd class="text-base">{{ $publicacao->data_disponibilizacao?->format('d/m/Y') ?? '—' }}</dd></div>
                 <div><dt class="text-base text-texto-secundario">Publicação</dt><dd class="text-base">{{ $publicacao->data_publicacao?->format('d/m/Y') ?? '—' }}</dd></div>
-                <div><dt class="text-base text-texto-secundario">Recebida em</dt><dd class="text-base">{{ $publicacao->coletado_em->format('d/m/Y H:i') }}</dd></div>
+                <div><dt class="text-base text-texto-secundario">Recebida em</dt><dd class="text-base">{{ $publicacao->coletado_em->copy()->setTimezone('America/Sao_Paulo')->format('d/m/Y H:i') }}</dd></div>
                 <div class="sm:col-span-3"><dt class="text-base text-texto-secundario">Encontrada pela OAB</dt><dd class="text-base">{{ $publicacao->oabs->map(fn ($oab) => $oab->nomeExibido().' · '.$oab->inscricao())->implode('; ') ?: '—' }}</dd></div>
             </dl>
             {{-- HTML da publicação, limpo pelo sanitizador (só tags de formatação e tabelas). --}}
