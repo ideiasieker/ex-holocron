@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\AcaoAuditoria;
 use App\Enums\DirecaoEmail;
 use App\Enums\Perfil;
+use App\Events\MensagemInternaRecebida;
 use App\Models\CaixaEmail;
 use App\Models\ContatoEmail;
 use App\Models\EmailSincronizado;
@@ -622,6 +623,7 @@ class MensagemController extends Controller
         $mensagem->destinatarios()->sync($destinatarios);
 
         foreach (User::query()->whereIn('id', $destinatarios)->get() as $usuario) {
+            MensagemInternaRecebida::dispatch($mensagem, $usuario->id);
             Avisos::paraUsuario($usuario, 'mensagem_interna', 'Mensagem de '.$remetente->name, Str::limit($mensagem->assunto ?? $mensagem->corpo, 120), ['mensagem_id' => $mensagem->id]);
         }
     }

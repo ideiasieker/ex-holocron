@@ -12,7 +12,7 @@
     @endif
 
     {{-- Conversa em balões: as suas à direita, as recebidas à esquerda. --}}
-    <div class="flex flex-col gap-3">
+    <div data-atualizavel class="flex flex-col gap-3">
         @foreach ($mensagens as $mensagem)
             @php($minha = $mensagem->remetente_id === auth()->id())
             <div @class(['flex', 'justify-end' => $minha, 'justify-start' => ! $minha])>
@@ -37,4 +37,18 @@
     @endif
 
     <a href="{{ route('mensagens.index') }}" class="mt-6 inline-block text-base text-acento-forte hover:underline"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar às mensagens</a>
+<script>
+    // Tempo real: quando chega mensagem desta conversa, a área da conversa é atualizada sem recarregar a página.
+    document.addEventListener('DOMContentLoaded', () => {
+        if (! window.Echo) {
+            return;
+        }
+
+        window.Echo.private('usuario.{{ auth()->id() }}').listen('.mensagem.recebida', (evento) => {
+            if (evento.raiz === '{{ $raiz->id }}' && window.navegarSemRecarregar) {
+                window.navegarSemRecarregar(window.location.href);
+            }
+        });
+    });
+</script>
 </x-layouts.app>
