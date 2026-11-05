@@ -148,12 +148,12 @@
             @class(['rounded-pill px-2 py-1 text-lg leading-none hover:bg-areia-clara', 'text-yellow-400' => ($filtros['importantes'] ?? false), 'text-texto-suave' => ! ($filtros['importantes'] ?? false)])>★</a>
         <x-exportar :imprimir="true" />
         @can('processos.criar')
-            <a href="{{ route('processos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo processo</a>
+            <a href="{{ route('processos.create') }}" data-personalizavel="processos.botao_novo" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo processo</a>
         @endcan
         </div>
     </div>
 
-    <div data-atualizavel class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
+    <div data-atualizavel data-personalizavel="processos.tabela" class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
         <table class="lista-cartoes w-full min-w-[60rem] text-left text-base">
             <thead class="text-base font-bold uppercase tracking-wide text-texto-secundario">
                 <tr class="border-b border-borda">

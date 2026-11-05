@@ -32,6 +32,10 @@
         @if ($corPersonalizada = \App\Support\TemaVisual::css(auth()->user()))
             <style>{!! $corPersonalizada !!}</style>
         @endif
+        {{-- Cores por item, definidas pelo administrador para o tema Dashboard (Configurações › Aparência). --}}
+        @if ($corDosItens = \App\Support\ItensPersonalizaveis::css())
+            <style>{!! $corDosItens !!}</style>
+        @endif
     </head>
     <body
         class="min-h-screen bg-pagina font-sans text-base text-texto antialiased"

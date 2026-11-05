@@ -21,6 +21,7 @@ use App\Models\WorkflowRegra;
 use App\Services\FluxosDeTarefas;
 use App\Services\Permissoes;
 use App\Support\CoresAgenda;
+use App\Support\ItensPersonalizaveis;
 use App\Support\PainelInicial;
 use App\Support\TemaVisual;
 use Illuminate\Http\RedirectResponse;
@@ -213,6 +214,9 @@ class SistemaController extends Controller
             'podeGerirAgenda' => CoresAgenda::podeGerir($usuario),
             'tiposAgenda' => CoresAgenda::TIPOS,
             'estadosAgenda' => CoresAgenda::ESTADOS,
+            'itensPersonalizaveis' => ItensPersonalizaveis::ITENS,
+            'itensSalvos' => ItensPersonalizaveis::doEscritorio(),
+            'podeGerirItens' => $usuario->eAdministrador(),
         ]);
     }
 
@@ -277,6 +281,23 @@ class SistemaController extends Controller
     /**
      * Cores da agenda do usuário: tipo (evento, audiência, prazo, tarefa) por estado (atrasado, dia da execução, futuro).
      */
+    /**
+     * Cores de cada item de tela, salvas no tema Dashboard para todos. Só o administrador.
+     */
+    public function salvarItensPersonalizados(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()?->eAdministrador(), 403, 'Só o administrador define as cores dos itens.');
+
+        $dados = $request->validate([
+            'itens' => ['nullable', 'array'],
+            'itens.*' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+        ], ['itens.*.regex' => 'Escolha uma cor válida.']);
+
+        ItensPersonalizaveis::salvar($dados['itens'] ?? []);
+
+        return redirect()->route('configuracoes.aparencia')->with('status', 'Cores dos itens salvas no tema Dashboard, para todos os usuários.');
+    }
+
     public function salvarCoresAgenda(Request $request): RedirectResponse
     {
         abort_unless(CoresAgenda::podeGerir($request->user()), 403);

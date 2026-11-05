@@ -409,6 +409,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/configuracoes/aparencia/tema/{tema}', 'aplicarTema')->where('tema', '[a-z-]+')->name('configuracoes.aparencia.tema');
         Route::post('/configuracoes/aparencia/padrao/{tema}', 'definirTemaPadrao')->where('tema', '[a-z-]+')->name('configuracoes.aparencia.padrao');
         Route::put('/configuracoes/aparencia/painel', 'salvarPainel')->name('configuracoes.aparencia.painel');
+        Route::put('/configuracoes/aparencia/itens', 'salvarItensPersonalizados')->name('configuracoes.aparencia.itens');
         Route::put('/configuracoes/aparencia/agenda', 'salvarCoresAgenda')->name('configuracoes.aparencia.agenda');
         Route::delete('/configuracoes/aparencia/agenda', 'restaurarCoresAgenda')->name('configuracoes.aparencia.agenda.restaurar');
     });

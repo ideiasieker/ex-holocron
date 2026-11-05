@@ -97,6 +97,32 @@
         </form>
     </section>
 
+    {{-- Cores de cada item de tela: salvas no tema Dashboard, para todos os usuários. Só o administrador. --}}
+    @if ($podeGerirItens)
+        <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-itens">
+            <h2 id="titulo-itens" class="mb-2 font-semibold text-titulo">Cores dos itens</h2>
+            <p class="mb-4 text-base text-texto-secundario">Cada bloco e botão pode ter a sua cor. Ao salvar, a cor vale no tema Dashboard, que o escritório oferece a todos os usuários.</p>
+            <form method="POST" action="{{ route('configuracoes.aparencia.itens') }}" class="space-y-4">
+                @csrf
+                @method('PUT')
+                @foreach (collect($itensPersonalizaveis)->groupBy('pagina') as $pagina => $itens)
+                    <div>
+                        <h3 class="mb-2 font-medium text-titulo">{{ $pagina }}</h3>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            @foreach ($itens as $chave => $item)
+                                <label class="flex items-center justify-between gap-3 text-base">
+                                    <span>{{ $item['rotulo'] }}</span>
+                                    <input type="color" name="itens[{{ $chave }}]" value="{{ $itensSalvos[$chave] ?? $item['padrao'] }}" class="h-9 w-16 cursor-pointer rounded-pill bg-areia-clara">
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+                @endforeach
+                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Salvar no tema Dashboard</button>
+            </form>
+        </section>
+    @endif
+
     {{-- Cores da agenda do escritório: só administradores e advogado principal veem e alteram. --}}
     @if ($podeGerirAgenda)
     {{-- Cores da agenda: cada tipo de item em três situações (atrasado, dia da execução, data futura). --}}

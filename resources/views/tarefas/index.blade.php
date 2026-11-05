@@ -19,7 +19,7 @@
                     <button type="button" @click="window.print()" title="Imprimir lista" aria-label="Imprimir lista" class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" /></button>
             @endif
             @can('tarefas.criar')
-                <a data-lightbox href="{{ route('tarefas.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Nova tarefa</a>
+                <a data-lightbox href="{{ route('tarefas.create') }}" data-personalizavel="tarefas.botao_nova" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Nova tarefa</a>
             @endcan
         </div>
     </div>
@@ -148,7 +148,7 @@
             </div>
         </div>
 
-        <div data-atualizavel class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
+        <div data-atualizavel data-personalizavel="tarefas.tabela" class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
             <table class="lista-cartoes w-full min-w-[56rem] text-left text-base">
                 <thead class="text-base uppercase tracking-wide text-texto-secundario">
                     <tr>

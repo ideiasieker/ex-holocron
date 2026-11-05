@@ -2,7 +2,7 @@
     {{-- Três colunas: tarefas (metade da largura), andamento processual e agenda e dados. --}}
     <div class="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
         {{-- Tarefas: filtros por responsável e situação (vazio = todos). Cada tarefa tem 3 colunas: ações, dados e ícones. --}}
-        <section class="rounded-card bg-superficie p-6 shadow-suave">
+        <section data-personalizavel="inicio.blocos" class="rounded-card bg-superficie p-6 shadow-suave">
             <div class="mb-4 flex items-center">
                 <h2 class="flex-1 text-base font-medium text-texto-secundario">Tarefas</h2>
                 <a href="{{ route('tarefas.index') }}" class="text-base text-acento-forte hover:underline"><x-icone nome="ver" pequeno class="inline align-[-0.15em]" /> Ver todas</a>
@@ -110,7 +110,7 @@
         </section>
 
         {{-- Movimentação processual: só o título por enquanto. --}}
-        <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-movimentacao">
+        <section data-personalizavel="inicio.blocos" class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-movimentacao">
             <div class="mb-4 flex items-center">
                 <h2 id="titulo-movimentacao" class="flex-1 text-base font-medium text-titulo">Movimentação processual</h2>
             </div>
