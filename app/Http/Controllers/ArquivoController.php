@@ -256,7 +256,7 @@ class ArquivoController extends Controller
         $voltar = route('arquivos.index', [...$this->contextoDaRequisicao($request), 'pasta' => $dados['pasta'] ?? null]);
 
         try {
-            $this->exigirNaoEstrutural($dados['item']);
+            $this->exigirNaoEstrutural($dados['item'], permitirSubpastasDeCliente: true);
             $antes = $this->onedrive->dados($dados['item'])['name'] ?? null;
             $novo = $this->onedrive->renomear($dados['item'], PastasOneDrive::nomeDePasta($dados['nome']));
         } catch (OneDriveException $erro) {
@@ -290,9 +290,18 @@ class ArquivoController extends Controller
      * A estrutura não muda por aqui: raiz, PROCESSOS, pastas das áreas e as
      * pastas ligadas a clientes e processos (os vínculos dependem delas).
      */
-    private function exigirNaoEstrutural(string $itemId): void
+    private function exigirNaoEstrutural(string $itemId, bool $permitirSubpastasDeCliente = false): void
     {
         $nome = (string) ($this->onedrive->dados($itemId)['name'] ?? '');
+
+        // Renomear: a pasta principal do cliente é protegida, mas as subpastas dele podem ser renomeadas.
+        if ($permitirSubpastasDeCliente && PastaOneDrive::query()
+            ->where('item_id', $itemId)
+            ->where('referencia_type', (new Contato)->getMorphClass())
+            ->whereNotIn('tipo', [PastaOneDrive::PRINCIPAL, PastaOneDrive::ANTERIOR])
+            ->exists()) {
+            return;
+        }
 
         if ($this->estrutural($itemId, $nome)) {
             throw new OneDriveException("\"{$nome}\" faz parte da estrutura do escritório (raiz, PROCESSOS, área, cliente ou processo) e não é movida nem renomeada pelo Holocron.");

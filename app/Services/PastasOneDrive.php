@@ -133,11 +133,13 @@ class PastasOneDrive
      */
     public function associar(Model $registro, string $itemId, bool $atual, ?int $autorId = null): PastaOneDrive
     {
-        $existente = PastaOneDrive::query()->where('item_id', $itemId)->whereIn('tipo', [PastaOneDrive::PRINCIPAL, PastaOneDrive::ANTERIOR])->first();
 
-        if ($existente !== null && ! ($existente->referencia_type === $registro->getMorphClass() && $existente->referencia_id === $registro->getKey())) {
-            throw new OneDriveException('Esta pasta já está associada a outro cliente ou processo.');
-        }
+        // Uma pasta pode estar ligada a mais de um cliente. Só não duplica o vínculo do mesmo registro.
+        $existente = PastaOneDrive::query()
+            ->where('referencia_type', $registro->getMorphClass())
+            ->where('referencia_id', $registro->getKey())
+            ->where('item_id', $itemId)
+            ->first();
 
         $item = $this->onedrive->dados($itemId);
 
