@@ -123,4 +123,10 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Contato::class);
     }
+
+    /** Equipes a que o usuário pertence (a busca por equipe usa esta relação). */
+    public function equipes(): BelongsToMany
+    {
+        return $this->belongsToMany(Equipe::class, 'equipe_usuario', 'usuario_id', 'equipe_id')->withTimestamps();
+    }
 }

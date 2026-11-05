@@ -69,9 +69,7 @@ class ProcessoController extends Controller
             'q' => ['nullable', 'string', 'max:100'],
             'tipo' => ['nullable', 'array'],
             'tipo.*' => ['in:judicial,extrajudicial'],
-            'situacao' => ['nullable', 'array'],
-            'situacao.*' => ['in:'.collect(SituacaoProcesso::cases())->pluck('value')->implode(',')],
-            'etapa' => ['nullable', 'array'],
+            'etapa' => ['nullable', 'in:fazer,em_andamento,concluido'],
             'etapa.*' => ['in:'.collect(EtapaProcesso::cases())->pluck('value')->implode(',')],
             'status' => ['nullable', 'in:ativos,encerrados'],
             'responsavel' => ['nullable', 'array'],
@@ -122,8 +120,7 @@ class ProcessoController extends Controller
             }))
             // Filtros de marcação múltipla: qualquer um dos valores marcados.
             ->when(filled($filtros['tipo'] ?? null), fn (Builder $consulta) => $consulta->whereIn('tipo', $filtros['tipo']))
-            ->when(filled($filtros['situacao'] ?? null), fn (Builder $consulta) => $consulta->whereIn('situacao', $filtros['situacao']))
-            ->when(filled($filtros['etapa'] ?? null), fn (Builder $consulta) => $consulta->whereIn('etapa', $filtros['etapa']))
+            ->when(filled($filtros['etapa'] ?? null), fn (Builder $consulta) => $consulta->where('etapa', $filtros['etapa']))
             ->when(($filtros['status'] ?? null) === 'ativos', fn (Builder $consulta) => $consulta->where('etapa', '!=', EtapaProcesso::Concluido))
             ->when(($filtros['status'] ?? null) === 'encerrados', fn (Builder $consulta) => $consulta->where('etapa', EtapaProcesso::Concluido))
             ->when(filled($filtros['mov_tipo'] ?? null), fn (Builder $consulta) => $this->filtrarPorMovimentacao($consulta, $filtros))
@@ -471,7 +468,7 @@ class ProcessoController extends Controller
         return match ($filtros['buscar_por']) {
             'responsavel' => $consulta->whereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->where('name', 'like', $like)),
             'cliente' => $consulta->whereHas('contatos', fn (Builder $contatos) => $contatos->where('nome', 'like', $like)),
-            'equipe' => $consulta->whereHas('equipe', fn (Builder $equipe) => $equipe->where('nome', 'like', $like)),
+            'equipe' => $consulta->whereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereHas('equipes', fn (Builder $equipes) => $equipes->where('nome', 'like', $like))),
         };
     }
 
