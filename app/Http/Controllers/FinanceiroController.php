@@ -270,21 +270,15 @@ class FinanceiroController extends Controller
         ]);
     }
 
-    public function novaRegra(?RegraRateio $regra = null): View
+    // As regras de rateio são geridas em Configurações › Financeiro.
+    public function novaRegra(?RegraRateio $regra = null): RedirectResponse
     {
         Gate::authorize('gerir-regras-rateio');
 
-        return view('financeiro.regra-form', [
-            'regra' => $regra?->load('itens'),
-            'areas' => Area::query()->orderBy('nome')->get(['id', 'nome']),
-            'caixas' => Caixa::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
-            'estagiarios' => User::query()->where('perfil', Perfil::Estagiario)->where('ativo', true)->orderBy('name')->get(['id', 'name']),
-            'categorias' => CategoriaLancamento::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome', 'eh_salario']),
-            'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
-        ]);
+        return redirect()->route('configuracoes.financeiro.index');
     }
 
-    public function editarRegra(RegraRateio $regra): View
+    public function editarRegra(RegraRateio $regra): RedirectResponse
     {
         return $this->novaRegra($regra);
     }
@@ -342,7 +336,7 @@ class FinanceiroController extends Controller
             throw ValidationException::withMessages(['itens' => $erro->getMessage()]);
         }
 
-        return redirect()->route('financeiro.honorarios')->with('status', "Regra \"{$regra->nome}\" salva. Lançamentos já congelados não mudam.");
+        return redirect()->route('configuracoes.financeiro.index')->with('status', "Regra \"{$regra->nome}\" salva. Lançamentos já congelados não mudam.");
     }
 
     // ---------------------------------------------------------------- Livro Caixa

@@ -2,13 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Caixa;
 use App\Models\RegraRetencao;
 use App\Services\RegrasRetencao;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 
 /**
  * Regras de retenção percentual sobre as receitas de todos os caixas.
@@ -16,12 +14,12 @@ use Illuminate\View\View;
  */
 class FinanceiroRetencaoController extends Controller
 {
-    public function index(): View
+    /**
+     * As retenções são geridas em Configurações › Financeiro.
+     */
+    public function index(): RedirectResponse
     {
-        return view('financeiro.retencoes', [
-            'regras' => RegraRetencao::query()->with('caixaDestino:id,nome')->orderBy('nome')->get(),
-            'caixas' => Caixa::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
-        ]);
+        return redirect()->route('configuracoes.financeiro.index');
     }
 
     public function store(Request $request, RegrasRetencao $retencoes): RedirectResponse

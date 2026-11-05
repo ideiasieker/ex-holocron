@@ -23,9 +23,9 @@ class ListaRestauracaoTest extends TestCase
         $this->actingAs($admin)->post(route('configuracoes.listas.store', 'caixas'), ['nome' => 'Djuric & Djuric', 'ativo' => 1])
             ->assertSessionHasErrors(['nome' => '"Djuric & Djuric" já existe, mas foi excluído. Peça a restauração em vez de criar de novo.']);
 
-        $this->actingAs($admin)->get(route('configuracoes.listas.index', 'caixas'))
+        $this->actingAs($admin)->get(route('configuracoes.financeiro.index'))
             ->assertOk()
-            ->assertSee('Excluídos')
+            ->assertSee('Excluídas')
             ->assertSee('Cadastro de teste');
 
         $this->actingAs($admin)->post(route('configuracoes.listas.restaurar', ['caixas', $id]))->assertRedirect();

@@ -22,8 +22,13 @@ use Illuminate\View\View;
  */
 class ListaAuxiliarController extends Controller
 {
-    public function index(string $lista): View
+    public function index(string $lista): View|RedirectResponse
     {
+        // Caixas ficam em Configurações › Financeiro.
+        if ($lista === 'caixas') {
+            return redirect()->route('configuracoes.financeiro.index');
+        }
+
         $definicao = $this->definicao($lista);
 
         return view('configuracoes.listas', [
@@ -215,6 +220,10 @@ class ListaAuxiliarController extends Controller
 
     private function voltar(string $lista, string $mensagem): RedirectResponse
     {
+        if ($lista === 'caixas') {
+            return redirect()->route('configuracoes.financeiro.index')->with('status', $mensagem);
+        }
+
         return redirect()->route('configuracoes.listas.index', $lista)->with('status', $mensagem);
     }
 }

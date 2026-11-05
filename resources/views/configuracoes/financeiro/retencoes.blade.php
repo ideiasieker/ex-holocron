@@ -3,11 +3,6 @@
     $rotulo = 'mb-1 block text-base font-medium';
 @endphp
 
-<x-layouts.app titulo="Regras de retenção">
-    @if (session('status'))
-        <p class="mb-4 rounded-card bg-acento-suave p-4 text-base text-acento-forte">{{ session('status') }}</p>
-    @endif
-
     {{-- Descrição: a retenção vale para as receitas de todos os caixas e é transferida, já aprovada, para o caixa de destino. --}}
     <p class="mb-6 text-base text-texto-secundario">Cada receita lançada, em qualquer caixa, retém o percentual e transfere o valor para o caixa de destino. Lançamentos já feitos não mudam.</p>
 
@@ -81,4 +76,3 @@
             <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhuma regra de retenção cadastrada.</p>
         @endforelse
     </section>
-</x-layouts.app>

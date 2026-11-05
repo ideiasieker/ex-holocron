@@ -2,8 +2,15 @@
 
 namespace App\Http\Controllers\Configuracoes;
 
+use App\Enums\Perfil;
 use App\Http\Controllers\Controller;
+use App\Models\Area;
+use App\Models\Caixa;
+use App\Models\CategoriaLancamento;
 use App\Models\ConexaoOneDrive;
+use App\Models\RegraRateio;
+use App\Models\RegraRetencao;
+use App\Models\User;
 use App\Services\ExtratoFinanceiro;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,6 +24,15 @@ class FinanceiroConfiguracaoController extends Controller
     public function index(Request $request): View
     {
         return view('configuracoes.financeiro', [
+            'caixasLista' => Caixa::query()->orderBy('nome')->get(),
+            'caixasExcluidas' => Caixa::onlyTrashed()->orderBy('nome')->get(),
+            'caixas' => Caixa::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
+            'regras' => RegraRetencao::query()->with('caixaDestino:id,nome')->orderBy('nome')->get(),
+            'regrasRateio' => RegraRateio::query()->with(['itens', 'area'])->orderBy('nome')->get(),
+            'areas' => Area::query()->orderBy('nome')->get(['id', 'nome']),
+            'estagiarios' => User::query()->where('perfil', Perfil::Estagiario)->where('ativo', true)->orderBy('name')->get(['id', 'name']),
+            'categorias' => CategoriaLancamento::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome', 'eh_salario']),
+            'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'conexao' => ConexaoOneDrive::atual(),
         ]);
     }

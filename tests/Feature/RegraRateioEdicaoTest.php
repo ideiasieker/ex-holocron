@@ -26,7 +26,7 @@ class RegraRateioEdicaoTest extends TestCase
         ])->assertSessionHasNoErrors();
         $regra = RegraRateio::query()->firstOrFail();
 
-        $this->actingAs($admin)->get(route('financeiro.regras.editar', $regra))
+        $this->actingAs($admin)->get(route('configuracoes.financeiro.index'))
             ->assertOk()
             ->assertSee('value="Criminal padrão"', false)
             ->assertSee('value="2026-01-01"', false);

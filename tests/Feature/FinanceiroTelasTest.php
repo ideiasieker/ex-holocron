@@ -49,7 +49,8 @@ class FinanceiroTelasTest extends TestCase
         $this->actingAs($admin)->post(route('financeiro.honorarios.pagar', $linha))->assertSessionHasNoErrors();
         $this->assertSame('pago', $linha->fresh()->situacao->value);
 
-        $this->actingAs($admin)->get(route('financeiro.honorarios'))->assertOk()->assertSee('Criminal padrão')->assertSee('Gláucia');
+        $this->actingAs($admin)->get(route('financeiro.honorarios'))->assertOk()->assertSee('Gláucia');
+        $this->actingAs($admin)->get(route('configuracoes.financeiro.index'))->assertOk()->assertSee('Criminal padrão');
         $this->actingAs($admin)->get(route('financeiro.lancamentos'))->assertOk()->assertSee('Honorários iniciais');
     }
 

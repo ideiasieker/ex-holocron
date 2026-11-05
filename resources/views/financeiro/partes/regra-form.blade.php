@@ -9,7 +9,6 @@
     $itens = array_pad(array_values($itens), max(5, count($itens) + 1), []);
 @endphp
 
-<x-layouts.app :titulo="$regra ? 'Regra: '.$regra->nome : 'Nova regra de rateio'">
     @if ($errors->any())
         <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->first() }}</p>
     @endif
@@ -72,6 +71,5 @@
         </fieldset>
 
         <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Salvar regra</button>
-        <a href="{{ route('financeiro.honorarios') }}" class="ml-3 text-base text-acento-forte hover:underline"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
+        <a href="{{ route('configuracoes.financeiro.index') }}" class="ml-3 text-base text-acento-forte hover:underline"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
     </form>
-</x-layouts.app>

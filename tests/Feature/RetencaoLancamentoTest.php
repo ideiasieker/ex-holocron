@@ -106,7 +106,7 @@ class RetencaoTelaTest extends TestCase
             'vigencia_inicio' => '2026-11-01', 'excluir_salarios' => '1',
         ])->assertSessionHasNoErrors();
 
-        $this->actingAs($admin)->get(route('financeiro.retencoes.index'))
+        $this->actingAs($admin)->get(route('configuracoes.financeiro.index'))
             ->assertOk()
             ->assertSee('Retenção de teste');
         $this->assertSame(1, RegraRetencao::query()->count());

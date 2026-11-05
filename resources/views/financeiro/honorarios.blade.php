@@ -59,24 +59,4 @@
         </ul>
     </section>
 
-    @can('gerir-regras-rateio')
-        <section class="rounded-card bg-superficie p-6 shadow-suave">
-            <div class="mb-3 flex items-center">
-                <h2 class="flex-1 font-semibold text-titulo">Regras de rateio</h2>
-                <a href="{{ route('financeiro.regras.nova') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">+ Nova regra</a>
-            </div>
-            <ul class="space-y-2 text-base">
-                @forelse ($regras as $regra)
-                    <li class="flex flex-wrap items-center gap-3 rounded-pill px-3 py-2 hover:bg-areia-clara">
-                        <span class="flex-1 font-medium">{{ $regra->nome }}</span>
-                        <span class="text-base text-texto-secundario">{{ $regra->escopo->rotulo() }}{{ $regra->area ? ' · '.$regra->area->nome : '' }} · desde {{ $regra->vigencia_inicio->format('d/m/Y') }}</span>
-                        <span class="text-base">{{ $regra->itens->map(fn ($item) => number_format((float) $item->percentual, 0).'%')->implode(' / ') }}</span>
-                        <a href="{{ route('financeiro.regras.editar', $regra) }}" class="text-base text-acento-forte hover:underline"><x-icone nome="editar" pequeno class="inline align-[-0.15em]" /> Editar</a>
-                    </li>
-                @empty
-                    <li class="px-3 text-texto-suave">Nenhuma regra cadastrada.</li>
-                @endforelse
-            </ul>
-        </section>
-    @endcan
 </x-layouts.app>

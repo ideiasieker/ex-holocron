@@ -1,3 +1,10 @@
+@php
+    $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto';
+    $rotulo = 'mb-1 block text-base font-medium';
+    $botao = 'rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto';
+    $botaoExcluir = 'rounded-pill bg-red-700 px-4 py-2 text-base font-semibold text-superficie hover:bg-red-800';
+@endphp
+
 <x-layouts.app titulo="Financeiro">
     @if (session('status'))
         <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-acento-forte" role="status">{{ session('status') }}</p>
@@ -14,7 +21,7 @@
         </dl>
         @if ($conexao?->refresh_token)
             <div class="flex flex-wrap items-center gap-3">
-                <a href="{{ route('configuracoes.onedrive.index', ['escolher' => 'financeiro']) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">
+                <a href="{{ route('configuracoes.onedrive.index', ['escolher' => 'financeiro']) }}" class="{{ $botao }}">
                     {{ $conexao->financeiro_item_id ? 'Trocar pasta' : 'Escolher pasta' }}
                 </a>
                 @if ($conexao->financeiro_item_id)
@@ -30,30 +37,116 @@
         @endif
     </section>
 
-    {{-- Tudo do financeiro fica nesta tela: caixas, retenções, regras de rateio e integrações de pagamento. --}}
-    <div class="mt-8 grid max-w-4xl gap-6 md:grid-cols-2">
-        <section class="rounded-card bg-superficie p-6 shadow-suave">
-            <h2 class="mb-1 font-semibold text-titulo">Caixas</h2>
-            <p class="mb-4 text-base text-texto-secundario">Caixas do escritório: incluir, editar, excluir e restaurar.</p>
-            <a href="{{ route('configuracoes.listas.index', 'caixas') }}" class="text-base font-medium text-acento-forte hover:underline">Gerir caixas</a>
-        </section>
+    {{-- Caixas: incluir, editar, excluir (com motivo) e restaurar. --}}
+    <section class="mt-8 max-w-4xl rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-caixas">
+        <h2 id="titulo-caixas" class="mb-4 font-semibold text-titulo">Caixas</h2>
 
-        <section class="rounded-card bg-superficie p-6 shadow-suave">
-            <h2 class="mb-1 font-semibold text-titulo">Retenções</h2>
-            <p class="mb-4 text-base text-texto-secundario">Percentual retido sobre as receitas de todos os caixas, transferido para o caixa de destino.</p>
-            <a href="{{ route('financeiro.retencoes.index') }}" class="text-base font-medium text-acento-forte hover:underline">Gerir retenções</a>
-        </section>
-
-        <section class="rounded-card bg-superficie p-6 shadow-suave">
-            <h2 class="mb-1 font-semibold text-titulo">Regras de rateio</h2>
-            <p class="mb-4 text-base text-texto-secundario">Como cada honorário é dividido entre os beneficiários. Mudar a regra só afeta lançamentos futuros.</p>
-            <div class="flex flex-wrap gap-4 text-base">
-                <a href="{{ route('financeiro.honorarios') }}" class="font-medium text-acento-forte hover:underline">Ver regras</a>
-                <a href="{{ route('financeiro.regras.nova') }}" class="font-medium text-acento-forte hover:underline">Nova regra</a>
+        <form method="POST" action="{{ route('configuracoes.listas.store', 'caixas') }}" class="mb-6 flex flex-wrap items-end gap-3">
+            @csrf
+            <input type="hidden" name="ativo" value="1">
+            <div class="min-w-64 flex-1">
+                <label for="caixa-nova" class="{{ $rotulo }}">Nome da caixa</label>
+                <input id="caixa-nova" name="nome" required maxlength="80" class="{{ $campo }}">
             </div>
-        </section>
+            <button type="submit" class="{{ $botao }}">Incluir caixa</button>
+        </form>
 
-        {{-- Espaços reservados: a configuração será definida na próxima etapa. --}}
+        <ul class="space-y-2">
+            @forelse ($caixasLista as $caixa)
+                <li>
+                    <details class="rounded-card bg-areia-clara p-4">
+                        <summary class="flex cursor-pointer flex-wrap items-center justify-between gap-2 text-base">
+                            <span class="font-medium text-titulo">{{ $caixa->nome }}</span>
+                            <span class="text-texto-secundario">{{ $caixa->ativo ? 'ativa' : 'inativa' }}</span>
+                        </summary>
+                        <form method="POST" action="{{ route('configuracoes.listas.update', ['caixas', $caixa->id]) }}" class="mt-4 flex flex-wrap items-end gap-3">
+                            @csrf
+                            @method('PUT')
+                            <div class="min-w-64 flex-1">
+                                <label class="{{ $rotulo }}">Nome</label>
+                                <input name="nome" value="{{ $caixa->nome }}" required maxlength="80" class="{{ $campo }}">
+                            </div>
+                            <label class="flex items-center gap-2 text-base">
+                                <input type="hidden" name="ativo" value="0">
+                                <input type="checkbox" name="ativo" value="1" @checked($caixa->ativo) class="size-4 accent-acento-forte">
+                                Ativa
+                            </label>
+                            <button type="submit" class="{{ $botao }}">Salvar</button>
+                        </form>
+                        <form method="POST" action="{{ route('configuracoes.listas.destroy', ['caixas', $caixa->id]) }}" class="mt-4 flex flex-wrap items-end gap-3">
+                            @csrf
+                            @method('DELETE')
+                            <div class="min-w-64 flex-1">
+                                <label class="{{ $rotulo }}">Motivo da exclusão</label>
+                                <input name="motivo" required maxlength="500" class="{{ $campo }}">
+                            </div>
+                            <button type="submit" class="{{ $botaoExcluir }}">Excluir caixa</button>
+                        </form>
+                    </details>
+                </li>
+            @empty
+                <li class="px-3 text-texto-suave">Nenhuma caixa cadastrada.</li>
+            @endforelse
+        </ul>
+
+        @if ($caixasExcluidas->isNotEmpty())
+            <h3 class="mb-2 mt-6 text-base font-semibold text-titulo">Excluídas</h3>
+            <ul class="space-y-2">
+                @foreach ($caixasExcluidas as $excluida)
+                    <li class="flex flex-wrap items-center justify-between gap-3 rounded-card bg-areia-clara p-4 text-base">
+                        <div>
+                            <p class="font-medium text-texto-secundario">{{ $excluida->nome }}</p>
+                            <p class="text-texto-suave">Excluída{{ $excluida->excluido_em ? ' em '.$excluida->excluido_em->format('d/m/Y H:i') : '' }}{{ $excluida->motivo_exclusao ? ': '.$excluida->motivo_exclusao : '' }}</p>
+                        </div>
+                        @can('restaurar-registros')
+                            <form method="POST" action="{{ route('configuracoes.listas.restaurar', ['caixas', $excluida->id]) }}">
+                                @csrf
+                                <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento-forte hover:bg-acento-suave">Restaurar</button>
+                            </form>
+                        @endcan
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </section>
+
+    {{-- Retenções: criar, editar, desativar e excluir (com motivo). --}}
+    <div class="mt-8 max-w-4xl">
+        @include('configuracoes.financeiro.retencoes')
+    </div>
+
+    {{-- Regras de rateio: lista e formulário completo, na própria tela. --}}
+    @can('gerir-regras-rateio')
+        <section class="mt-8 max-w-4xl rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-rateio">
+            <h2 id="titulo-rateio" class="mb-4 font-semibold text-titulo">Regras de rateio</h2>
+            <p class="mb-4 text-base text-texto-secundario">Como cada honorário é dividido entre os beneficiários. Mudar a regra só afeta lançamentos futuros.</p>
+
+            <details class="mb-6 rounded-card bg-areia-clara p-4">
+                <summary class="cursor-pointer text-base font-medium text-titulo">+ Nova regra de rateio</summary>
+                <div class="mt-4">@include('financeiro.partes.regra-form', ['regra' => null])</div>
+            </details>
+
+            <ul class="space-y-2">
+                @forelse ($regrasRateio as $regra)
+                    <li>
+                        <details class="rounded-card bg-areia-clara p-4">
+                            <summary class="flex cursor-pointer flex-wrap items-center gap-3 text-base">
+                                <span class="flex-1 font-medium text-titulo">{{ $regra->nome }}</span>
+                                <span class="text-texto-secundario">{{ $regra->escopo->rotulo() }}{{ $regra->area ? ' · '.$regra->area->nome : '' }} · desde {{ $regra->vigencia_inicio->format('d/m/Y') }}</span>
+                                <span>{{ $regra->itens->map(fn ($item) => number_format((float) $item->percentual, 0).'%')->implode(' / ') }}</span>
+                            </summary>
+                            <div class="mt-4">@include('financeiro.partes.regra-form', ['regra' => $regra])</div>
+                        </details>
+                    </li>
+                @empty
+                    <li class="px-3 text-texto-suave">Nenhuma regra cadastrada.</li>
+                @endforelse
+            </ul>
+        </section>
+    @endcan
+
+    {{-- Espaços reservados: a configuração será definida na próxima etapa. --}}
+    <div class="mt-8 grid max-w-4xl gap-6 md:grid-cols-2">
         <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-webhook">
             <h2 id="titulo-webhook" class="mb-1 font-semibold text-titulo">Webhook</h2>
             <p class="text-base text-texto-secundario">Espaço reservado para a configuração do webhook de pagamentos.</p>
