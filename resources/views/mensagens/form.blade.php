@@ -16,7 +16,7 @@
             </div>
         </fieldset>
         <div><label for="assunto" class="mb-1 block text-base font-medium">Assunto</label><input id="assunto" name="assunto" value="{{ old('assunto') }}" required maxlength="255" class="{{ $campo }}"></div>
-        <div><label for="corpo" class="mb-1 block text-base font-medium">Mensagem</label><textarea id="corpo" name="corpo" rows="8" required maxlength="20000" class="{{ $campo }} rounded-card">{{ old('corpo') }}</textarea></div>
+        <div><label for="corpo" class="mb-1 block text-base font-medium">Mensagem</label><x-citar-pessoas id="corpo" nome="corpo" :rows="8" :valor="old('corpo', '')" classe="{{ $campo }} rounded-card" /></div>
         <x-seletor-contato nome="processo_id" rotulo="Processo (opcional)" :url="route('processos.buscar')" vazio="Nenhum processo encontrado." />
         <x-anexos-onedrive />
     <button data-personalizavel="mensagens.form.botao_enviar" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="enviar" pequeno class="inline align-[-0.15em]" /> Enviar</button>

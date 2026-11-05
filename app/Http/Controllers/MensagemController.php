@@ -227,6 +227,8 @@ class MensagemController extends Controller
             'corpo' => ['required', 'string', 'max:20000'],
             'processo_id' => ['nullable', 'integer', 'exists:processos,id'],
             'responde_a' => ['nullable', 'string', 'max:64'],
+            'citados' => ['nullable', 'array', 'max:20'],
+            'citados.*' => ['integer', 'exists:users,id'],
             'anexos_onedrive' => ['nullable', 'array', 'max:10'],
             'anexos_onedrive.*' => ['string', 'max:200'],
             'anexos_arquivos' => ['nullable', 'array', 'max:5'],
@@ -286,6 +288,37 @@ class MensagemController extends Controller
         $email->restore();
 
         return redirect()->route('mensagens.email.show', $email)->with('status', 'E-mail restaurado.');
+    }
+
+    /**
+     * Pessoas para citar numa mensagem: usuários ativos cujo nome começa com o texto digitado.
+     */
+    public function buscarUsuarios(Request $request): JsonResponse
+    {
+        $termo = trim((string) $request->query('q', ''));
+
+        $usuarios = User::query()
+            ->where('ativo', true)
+            ->when($termo !== '', fn ($consulta) => $consulta->where('name', 'like', $termo.'%'))
+            ->orderBy('name')
+            ->limit(8)
+            ->get(['id', 'name']);
+
+        return response()->json(['usuarios' => $usuarios]);
+    }
+
+    /**
+     * Avisa cada pessoa citada numa mensagem (exceto quem escreveu).
+     *
+     * @param  list<int|string>  $citados
+     */
+    private function avisarCitados(MensagemInterna $mensagem, array $citados, User $autor, string $url): void
+    {
+        $ids = collect($citados)->map(fn ($id): int => (int) $id)->reject(fn (int $id): bool => $id === $autor->id)->unique();
+
+        foreach (User::query()->whereIn('id', $ids)->get() as $usuario) {
+            Avisos::paraUsuario($usuario, 'mensagem_citada', $autor->name.' citou você', Str::limit((string) $mensagem->corpo, 120), ['url' => $url, 'mensagem_id' => $mensagem->id]);
+        }
     }
 
     /**
@@ -574,6 +607,8 @@ class MensagemController extends Controller
             'assunto' => ['required', 'string', 'max:255'],
             'corpo' => ['required', 'string', 'max:20000'],
             'processo_id' => ['nullable', 'integer', 'exists:processos,id'],
+            'citados' => ['nullable', 'array', 'max:20'],
+            'citados.*' => ['integer', 'exists:users,id'],
             'anexos_onedrive' => ['nullable', 'array', 'max:10'],
             'anexos_onedrive.*' => ['string', 'max:200'],
             'anexos_arquivos' => ['nullable', 'array', 'max:5'],
@@ -593,6 +628,7 @@ class MensagemController extends Controller
             'processo_id' => $dados['processo_id'] ?? null,
         ]);
         $this->entregar($mensagem, $dados['destinatarios'], $request->user());
+        $this->avisarCitados($mensagem, $dados['citados'] ?? [], $request->user(), route('mensagens.show', $mensagem));
         $this->gravarAnexosInternos($mensagem, $anexos, $request->user());
 
         return redirect()->route('mensagens.show', $mensagem)->with('status', 'Mensagem enviada.');
@@ -629,7 +665,7 @@ class MensagemController extends Controller
 
     public function responder(Request $request, MensagemInterna $mensagem, OneDrive $onedrive, AcessoArquivos $acesso): RedirectResponse
     {
-        $dados = $request->validate(['corpo' => ['required', 'string', 'max:20000'], 'anexos_onedrive' => ['nullable', 'array', 'max:10'], 'anexos_onedrive.*' => ['string', 'max:200']]);
+        $dados = $request->validate(['corpo' => ['required', 'string', 'max:20000'], 'citados' => ['nullable', 'array', 'max:20'], 'citados.*' => ['integer', 'exists:users,id'], 'anexos_onedrive' => ['nullable', 'array', 'max:10'], 'anexos_onedrive.*' => ['string', 'max:200']]);
         $usuario = $request->user();
         $raiz = $mensagem->resposta_a_id ? MensagemInterna::query()->findOrFail($mensagem->resposta_a_id) : $mensagem;
         $conversa = MensagemInterna::query()->with('destinatarios:id')->whereKey($raiz->id)->orWhere('resposta_a_id', $raiz->id)->get();
@@ -646,6 +682,7 @@ class MensagemController extends Controller
 
         $resposta = MensagemInterna::create(['remetente_id' => $usuario->id, 'assunto' => $raiz->assunto, 'corpo' => $dados['corpo'], 'resposta_a_id' => $raiz->id, 'processo_id' => $raiz->processo_id]);
         $this->entregar($resposta, $participantes->reject(fn (int $id): bool => $id === $usuario->id)->values()->all(), $usuario);
+        $this->avisarCitados($resposta, $dados['citados'] ?? [], $usuario, route('mensagens.show', $raiz));
         $this->gravarAnexosInternos($resposta, $anexos, $usuario);
 
         return redirect()->route('mensagens.show', $raiz)->with('status', 'Resposta enviada.');

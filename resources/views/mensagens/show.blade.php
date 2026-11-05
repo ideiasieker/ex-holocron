@@ -31,7 +31,7 @@
         <form method="POST" action="{{ route('mensagens.responder', $raiz) }}" class="mt-4 space-y-3 rounded-card bg-superficie p-5 shadow-suave">
             @csrf
             <x-anexos-onedrive />
-            <textarea name="corpo" rows="4" required maxlength="20000" placeholder="Responder a todos" aria-label="Resposta" class="block w-full rounded-card bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto"></textarea>
+            <x-citar-pessoas nome="corpo" :rows="4" placeholder="Responder a todos" classe="block w-full rounded-card bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto" />
             <button data-personalizavel="mensagens.show.botao_responder" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="resposta" pequeno class="inline align-[-0.15em]" /> Responder</button>
         </form>
     @endif
