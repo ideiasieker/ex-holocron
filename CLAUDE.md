@@ -81,7 +81,7 @@ Documentos de referência (fonte de verdade, nesta ordem em caso de conflito):
 - Sem preto na interface, exceto em textos (D36). Sidebar fixa na cor areia, `#E5E5DF`. Tela de entrada no mesmo areia.
 - Acento `#A8A254` só para preenchimento. Texto oliva usa `#8A8444` ou `#6F6A32`. Nunca `#A8A254` puro como cor de texto.
 - Cards com raio 14px. Pills do menu com raio 9px. Cards e painéis sem borda dura.
-- Listas em tabela (contatos, processos, atendimentos, publicações, tarefas etc.): cabeçalho com colunas e destaque ao passar o mouse, sem linhas separadoras entre as linhas. Linhas (bordas) só na topbar e no menu. Decisão de 03/11/2026, revertendo a de 31/10/2026 (linhas finas entre as linhas da tabela).
+- Listas em tabela (contatos, processos, atendimentos, agenda, publicações, tarefas etc.): cabeçalho com colunas, linha separadora abaixo do cabeçalho e uma linha entre cada item (`divide-y divide-borda` no corpo, `border-b border-borda` no cabeçalho), com destaque ao passar o mouse. Decisão de 05/11/2026, pedido do administrador, revertendo a de 03/11/2026. Bordas fora das tabelas só na topbar e no menu.
 - Tokens completos em `docs/contexto-v0.2.docx`, seção 4.
 - Fonte padrão de 14px em todo o site (pedido de 04/11/2026: antes 16px, depois 14px, depois 13px, agora 14px de novo). Textos com tamanho relativo ao padrão usam 1rem mais ou menos os px pedidos (ex.: calc(1rem - 2px)). O seletor de fonte da topbar aumenta e diminui sem limite. Tamanho menor só quando o usuário pedir para um lugar específico; nesse caso, comentar no código o pedido.
 

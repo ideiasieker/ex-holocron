@@ -1,4 +1,4 @@
-<x-layouts.app titulo="Mensagens">
+<x-layouts.app titulo="Mensagens" sem-titulo>
     <div class="mb-4 flex justify-end"><x-exportar /></div>
     <div class="mb-4 flex flex-wrap items-center gap-2 text-base">
         @foreach (['internas' => 'Mensagens internas', 'email' => 'E-mail'] as $chave => $rotulo)
