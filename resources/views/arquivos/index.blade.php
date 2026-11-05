@@ -66,11 +66,11 @@
             <form method="GET" action="{{ route('arquivos.index') }}" class="mt-4 grid gap-4 lg:grid-cols-2">
                 <div>
                     <x-seletor-contato nome="contato_id" rotulo="Cliente" :contato="$entidade instanceof \App\Models\Contato ? $entidade : null" />
-                    <button type="submit" class="-mt-2 rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="pasta" pequeno class="inline align-[-0.15em]" /> Abrir a pasta do cliente</button>
+                    <button data-personalizavel="arquivos.index.botao_abrir_a_pasta_do_cliente" type="submit" class="-mt-2 rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="pasta" pequeno class="inline align-[-0.15em]" /> Abrir a pasta do cliente</button>
                 </div>
                 <div>
                     <x-seletor-contato nome="processo_id" rotulo="Processo" :url="route('processos.buscar')" vazio="Nenhum processo encontrado." />
-                    <button type="submit" class="-mt-2 rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Abrir a pasta do processo</button>
+                    <button data-personalizavel="arquivos.index.botao_abrir_a_pasta_do_processo" type="submit" class="-mt-2 rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Abrir a pasta do processo</button>
                 </div>
             </form>
         </details>
@@ -97,7 +97,7 @@
                                 </select>
                             </div>
                         @endif
-                        <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Criar a pasta</button>
+                        <button data-personalizavel="arquivos.index.botao_criar_a_pasta" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Criar a pasta</button>
                     </form>
                 @endif
                 @if ($veRaiz)
@@ -199,7 +199,7 @@
                             </p>
                         </div>
                         @if ($veRaiz && ! $erro)
-                            <a href="{{ route('arquivos.compartilhar', [...$contexto, 'item' => $atual['id'], 'pasta' => $atual['id']]) }}" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave">Compartilhar esta pasta</a>
+                            <a data-personalizavel="arquivos.index.botao_compartilhar_esta_pasta" href="{{ route('arquivos.compartilhar', [...$contexto, 'item' => $atual['id'], 'pasta' => $atual['id']]) }}" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave">Compartilhar esta pasta</a>
                         @endif
                         @if ($podeEnviar && ! $erro)
                             <details class="relative">

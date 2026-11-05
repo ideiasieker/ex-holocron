@@ -34,6 +34,6 @@
                 </tbody>
             </table>
         </div>
-        <button type="submit" class="mt-4 rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Salvar permissões</button>
+        <button data-personalizavel="configuracoes.permissoes.botao_salvar_permissoes" type="submit" class="mt-4 rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Salvar permissões</button>
     </form>
 </x-layouts.app>

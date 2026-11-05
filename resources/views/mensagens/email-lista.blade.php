@@ -4,9 +4,9 @@
         @foreach (['internas' => 'Mensagens internas', 'email' => 'E-mail'] as $chave => $rotulo)
             <a href="{{ route('mensagens.index', ['aba' => $chave]) }}" @class(['rounded-pill px-4 py-2', 'bg-acento font-medium text-titulo' => $aba === $chave, 'bg-superficie hover:bg-acento-suave' => $aba !== $chave])>{{ $rotulo }}</a>
         @endforeach
-        <a href="{{ route('mensagens.create') }}" class="ml-auto rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave">+ Mensagem interna</a>
+        <a data-personalizavel="mensagens.email_lista.botao_mensagem_interna" href="{{ route('mensagens.create') }}" class="ml-auto rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave">+ Mensagem interna</a>
         @if ($aliases->isNotEmpty())
-            <a href="{{ route('mensagens.email.novo') }}" class="rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">+ Novo e-mail</a>
+            <a data-personalizavel="mensagens.email_lista.botao_novo_e_mail" href="{{ route('mensagens.email.novo') }}" class="rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">+ Novo e-mail</a>
         @endif
     </div>
 
@@ -47,7 +47,7 @@
                     @endforeach
                 </select></label>
         @endif
-        <button type="submit" class="rounded-pill bg-superficie px-4 py-2 ring-1 ring-acento hover:bg-acento-suave"><x-icone nome="filtrar" pequeno class="inline align-[-0.15em]" /> Filtrar</button>
+        <button data-personalizavel="mensagens.email_lista.botao_filtrar" type="submit" class="rounded-pill bg-superficie px-4 py-2 ring-1 ring-acento hover:bg-acento-suave"><x-icone nome="filtrar" pequeno class="inline align-[-0.15em]" /> Filtrar</button>
         <a href="{{ route('mensagens.index', ['aba' => 'email', 'pasta' => $pasta]) }}" class="rounded-pill px-3 py-2 text-acento-forte hover:bg-acento-suave">Limpar</a>
     </form>
 

@@ -16,9 +16,9 @@
         <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-acento-forte">{{ $audiencia->situacao->rotulo() }}</span>
         <span class="rounded-pill bg-superficie px-3 py-1 text-base">{{ $audiencia->modalidade->rotulo() }}</span>
         <x-etiquetas-chips :etiquetas="$audiencia->etiquetas" />
-        <a href="{{ \App\Support\GoogleAgenda::link('Audiência de '.mb_strtolower($audiencia->tipo->rotulo()).($audiencia->processo?->numeroCnjFormatado() ? ' · '.$audiencia->processo->numeroCnjFormatado() : ''), $audiencia->data_hora, null, false, collect([$audiencia->orgao, $audiencia->link ? 'Sala virtual: '.$audiencia->link : null, route('audiencias.show', $audiencia)])->filter()->implode("\n"), $audiencia->local) }}" target="_blank" rel="noopener" class="ml-auto rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="calendario" pequeno class="inline align-[-0.15em]" /> Adicionar ao Google Agenda</a>
+        <a data-personalizavel="prazos.audiencia.botao_adicionar_ao_google_agenda" href="{{ \App\Support\GoogleAgenda::link('Audiência de '.mb_strtolower($audiencia->tipo->rotulo()).($audiencia->processo?->numeroCnjFormatado() ? ' · '.$audiencia->processo->numeroCnjFormatado() : ''), $audiencia->data_hora, null, false, collect([$audiencia->orgao, $audiencia->link ? 'Sala virtual: '.$audiencia->link : null, route('audiencias.show', $audiencia)])->filter()->implode("\n"), $audiencia->local) }}" target="_blank" rel="noopener" class="ml-auto rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="calendario" pequeno class="inline align-[-0.15em]" /> Adicionar ao Google Agenda</a>
         @if ($audiencia->link)
-            <a href="{{ $audiencia->link }}" target="_blank" rel="noopener" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave">Entrar na sala</a>
+            <a data-personalizavel="prazos.audiencia.botao_entrar_na_sala" href="{{ $audiencia->link }}" target="_blank" rel="noopener" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave">Entrar na sala</a>
         @endif
         @can('prazos_audiencias.excluir')
             <details class="relative">
@@ -64,7 +64,7 @@
                         <span class="rounded-pill bg-areia-clara px-3 py-2 text-base">{{ $sugestao['prioridade']->rotulo() }}</span>
                     </div>
                 @endforeach
-                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Criar as tarefas marcadas</button>
+                <button data-personalizavel="prazos.audiencia.botao_criar_as_tarefas_marcadas" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Criar as tarefas marcadas</button>
             </form>
         </details>
     @endif
@@ -116,7 +116,7 @@
         <div class="space-y-6">
             {{-- Resultado (D-86a). Redesignar é remarcar. --}}
             @if ($designada && $podeEditar)
-                <section class="rounded-card bg-superficie p-6 shadow-suave" x-data="{ situacao: @js(old('situacao', 'realizada')) }">
+                <section data-personalizavel="prazos.audiencia.bloco_resultado" class="rounded-card bg-superficie p-6 shadow-suave" x-data="{ situacao: @js(old('situacao', 'realizada')) }">
                     <h2 class="mb-4 font-semibold text-titulo">Resultado</h2>
                     @if ($errors->resultado->any())
                         <p class="mb-3 text-base text-red-700">{{ $errors->resultado->first() }}</p>
@@ -129,7 +129,7 @@
                             <label class="flex items-center gap-2"><input type="radio" name="situacao" value="cancelada" x-model="situacao" class="accent-acento-forte"> Cancelada</label>
                         </div>
                         <textarea name="resultado" rows="3" maxlength="10000" :placeholder="situacao === 'realizada' ? 'Anotações (opcional)' : 'Motivo (obrigatório)'" aria-label="Anotações ou motivo" class="{{ $areaTexto }}">{{ old('resultado') }}</textarea>
-                        <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="salvar" pequeno class="inline align-[-0.15em]" /> Registrar</button>
+                        <button data-personalizavel="prazos.audiencia.botao_registrar" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="salvar" pequeno class="inline align-[-0.15em]" /> Registrar</button>
                     </form>
                     <p class="mt-2 text-base text-texto-secundario">Com nova data, use "Redesignar".</p>
                 </section>
@@ -185,7 +185,7 @@
                             <x-etiquetas em="audiencia" :selecionadas="$audiencia->etiquetas->pluck('id')->all()" />
                             <input name="orgao" maxlength="255" value="{{ $audiencia->orgao }}" placeholder="Órgão" aria-label="Órgão" class="{{ $campo }}">
                             <textarea name="observacoes" rows="2" maxlength="5000" placeholder="Observações" aria-label="Observações" class="{{ $areaTexto }}">{{ $audiencia->observacoes }}</textarea>
-                            <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="salvar" pequeno class="inline align-[-0.15em]" /> Salvar</button>
+                            <button data-personalizavel="prazos.audiencia.botao_salvar" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="salvar" pequeno class="inline align-[-0.15em]" /> Salvar</button>
                         </form>
                     </details>
                 </section>
@@ -194,7 +194,7 @@
     </div>
 
     @if ($pendentes->isNotEmpty())
-        <section class="mt-6 rounded-card bg-amber-100 p-6">
+        <section data-personalizavel="prazos.audiencia.bloco_pedidos_de_remarcacao_pendentes" class="mt-6 rounded-card bg-amber-100 p-6">
             <h2 class="mb-3 font-semibold text-amber-900">Pedidos de remarcação pendentes</h2>
             @foreach ($pendentes as $solicitacao)
                 <div class="mb-3">

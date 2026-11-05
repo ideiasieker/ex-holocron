@@ -43,13 +43,13 @@
 
         <div class="ml-auto flex flex-wrap gap-2">
             @if ($atendimento->link_meet)
-                <a href="{{ $atendimento->link_meet }}" target="_blank" rel="noopener" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="video" pequeno class="inline align-[-0.15em]" /> Entrar no Meet</a>
+                <a data-personalizavel="atendimentos.ficha.botao_entrar_no_meet" href="{{ $atendimento->link_meet }}" target="_blank" rel="noopener" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="video" pequeno class="inline align-[-0.15em]" /> Entrar no Meet</a>
             @endif
             @can('agenda.criar')
-                <a data-lightbox href="{{ route('eventos.create', ['atendimento' => $atendimento->codigo_publico]) }}" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave">Agendar</a>
+                <a data-personalizavel="atendimentos.ficha.botao_agendar" data-lightbox href="{{ route('eventos.create', ['atendimento' => $atendimento->codigo_publico]) }}" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave">Agendar</a>
             @endcan
             @can('atendimento.editar')
-                <a href="{{ route('atendimentos.edit', $atendimento) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="editar" pequeno class="inline align-[-0.15em]" /> Editar</a>
+                <a data-personalizavel="atendimentos.ficha.botao_editar" href="{{ route('atendimentos.edit', $atendimento) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="editar" pequeno class="inline align-[-0.15em]" /> Editar</a>
             @endcan
             @can('atendimento.excluir')
                 <details class="relative">
@@ -72,7 +72,7 @@
 
     {{-- Tarefa sugerida ao salvar, não obrigatória (D-81). --}}
     @if ($sugerirTarefa && auth()->user()->can('tarefas.criar'))
-        <section x-data="{ visivel: true }" x-show="visivel" class="mb-6 rounded-card bg-superficie shadow-suave p-6">
+        <section data-personalizavel="atendimentos.ficha.bloco_criar_uma_tarefa_para_este_atendimento" x-data="{ visivel: true }" x-show="visivel" class="mb-6 rounded-card bg-superficie shadow-suave p-6">
             <div class="mb-4 flex items-start justify-between gap-4">
                 <div>
                     <h2 class="font-semibold text-titulo">Criar uma tarefa para este atendimento?</h2>
@@ -98,7 +98,7 @@
 
         {{-- Informações --}}
         <div x-show="aba === 'informacoes'" class="grid gap-6 lg:grid-cols-2">
-            <section class="rounded-card bg-superficie p-6 shadow-suave">
+            <section data-personalizavel="atendimentos.ficha.bloco_contatos" class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Contatos</h2>
                 <ul class="space-y-3">
                     @foreach ($atendimento->contatos as $contato)
@@ -115,7 +115,7 @@
                 </ul>
             </section>
 
-            <section class="rounded-card bg-superficie p-6 shadow-suave">
+            <section data-personalizavel="atendimentos.ficha.bloco_quando_e_como" class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Quando e como</h2>
                 <dl class="grid gap-4 sm:grid-cols-2">
                     {!! $dado('Data e hora', $atendimento->realizado_em?->format('d/m/Y H:i')) !!}
@@ -137,12 +137,12 @@
                 </dl>
             </section>
 
-            <section class="rounded-card bg-superficie p-6 shadow-suave lg:col-span-2">
+            <section data-personalizavel="atendimentos.ficha.bloco_o_que_foi_conversado" class="rounded-card bg-superficie p-6 shadow-suave lg:col-span-2">
                 <h2 class="mb-2 font-semibold text-titulo">O que foi conversado</h2>
                 <p class="whitespace-pre-line text-base">{{ $atendimento->descricao }}</p>
             </section>
 
-            <section class="rounded-card bg-superficie p-6 shadow-suave">
+            <section data-personalizavel="atendimentos.ficha.bloco_resultado" class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Resultado</h2>
                 <dl class="grid gap-4">
                     {!! $dado('Resultado', $atendimento->resultado?->rotulo()) !!}
@@ -150,7 +150,7 @@
                 </dl>
             </section>
 
-            <section class="rounded-card bg-superficie p-6 shadow-suave">
+            <section data-personalizavel="atendimentos.ficha.bloco_para_o_contrato_e_a_procuracao" class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Para o contrato e a procuração</h2>
                 <dl class="grid gap-4">
                     <div>
@@ -214,7 +214,7 @@
                                             <label class="flex items-center gap-2 text-base"><input type="checkbox" name="campos[]" value="{{ $chave }}" checked class="accent-acento-forte"> {{ $rotuloCampo }}</label>
                                         @endforeach
                                     </div>
-                                    <button type="submit" class="w-full rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Abrir mensagem</button>
+                                    <button data-personalizavel="atendimentos.ficha.botao_abrir_mensagem" type="submit" class="w-full rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Abrir mensagem</button>
                                 </form>
                             </details>
 
@@ -224,7 +224,7 @@
                                     <form method="POST" action="{{ route('atendimentos.propostas.aceitar', [$atendimento, $proposta]) }}" class="absolute left-0 z-10 mt-2 w-80 rounded-card bg-superficie p-4 shadow-suave">
                                         @csrf
                                         <p class="mb-3 text-base">O cliente aceitou a versão {{ $proposta->versao }}? O processo será aberto na etapa Fazer com {{ $principal?->nome ?? 'o contato principal' }} como cliente e a tarefa Inicial de 15 dias para os responsáveis.</p>
-                                        <button type="submit" class="w-full rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Confirmar aceite</button>
+                                        <button data-personalizavel="atendimentos.ficha.botao_confirmar_aceite" type="submit" class="w-full rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Confirmar aceite</button>
                                     </form>
                                 </details>
                             @endcan
@@ -264,7 +264,7 @@
                             <textarea id="condicoes" name="condicoes" rows="3" maxlength="5000" class="{{ $areaTexto }}">{{ old('condicoes', $ultima?->condicoes) }}</textarea>
                         </div>
                         <div class="sm:col-span-2">
-                            <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">{{ $ultima ? 'Registrar versão '.($ultima->versao + 1) : 'Registrar proposta' }}</button>
+                            <button data-personalizavel="atendimentos.ficha.botao_versao_1_registrar_proposta" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">{{ $ultima ? 'Registrar versão '.($ultima->versao + 1) : 'Registrar proposta' }}</button>
                         </div>
                     </form>
                 </section>
@@ -310,7 +310,7 @@
                             <input id="documento-nome" name="nome" required maxlength="255" placeholder="Ex.: comprovante de residência" class="{{ $campo }}">
                             @error('nome', 'documento') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
                         </div>
-                        <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Incluir</button>
+                        <button data-personalizavel="atendimentos.ficha.botao_incluir" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Incluir</button>
                     </form>
                 @endcan
             </section>
@@ -324,7 +324,7 @@
                     <label for="registro-texto" class="mb-1 block text-base font-medium">Novo registro</label>
                     <textarea id="registro-texto" name="texto" rows="3" required maxlength="10000" class="{{ $areaTexto }}">{{ old('texto') }}</textarea>
                     @error('texto', 'registro') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
-                    <button type="submit" class="mt-3 rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="salvar" pequeno class="inline align-[-0.15em]" /> Registrar</button>
+                    <button data-personalizavel="atendimentos.ficha.botao_registrar" type="submit" class="mt-3 rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="salvar" pequeno class="inline align-[-0.15em]" /> Registrar</button>
                 </form>
             @endcan
 
@@ -354,7 +354,7 @@
             @endforelse
 
             @if (! $sugerirTarefa && auth()->user()->can('tarefas.criar'))
-                <section class="rounded-card bg-superficie p-6 shadow-suave">
+                <section data-personalizavel="atendimentos.ficha.bloco_nova_tarefa" class="rounded-card bg-superficie p-6 shadow-suave">
                     <h2 class="mb-4 font-semibold text-titulo">Nova tarefa</h2>
                     @include('atendimentos.partes.tarefa')
                 </section>

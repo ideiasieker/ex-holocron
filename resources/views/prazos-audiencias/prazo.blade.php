@@ -17,7 +17,7 @@
         <span class="rounded-pill bg-superficie px-3 py-1 text-base">Versão {{ $prazo->versao }}</span>
 
         <div class="ml-auto flex flex-wrap gap-2">
-            <a href="{{ \App\Support\GoogleAgenda::link('Prazo: '.$prazo->descricao, $prazo->data_fim, null, true, collect([$prazo->processo?->numeroCnjFormatado() ? 'Processo '.$prazo->processo->numeroCnjFormatado() : null, route('prazos.show', $prazo)])->filter()->implode("\n")) }}" target="_blank" rel="noopener" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="calendario" pequeno class="inline align-[-0.15em]" /> Adicionar ao Google Agenda</a>
+            <a data-personalizavel="prazos.prazo.botao_adicionar_ao_google_agenda" href="{{ \App\Support\GoogleAgenda::link('Prazo: '.$prazo->descricao, $prazo->data_fim, null, true, collect([$prazo->processo?->numeroCnjFormatado() ? 'Processo '.$prazo->processo->numeroCnjFormatado() : null, route('prazos.show', $prazo)])->filter()->implode("\n")) }}" target="_blank" rel="noopener" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="calendario" pequeno class="inline align-[-0.15em]" /> Adicionar ao Google Agenda</a>
             @can('prazos_audiencias.editar')
                 <form method="POST" action="{{ route('prazos.estado', $prazo) }}" class="flex items-center gap-2">
                     @csrf
@@ -113,7 +113,7 @@
     </div>
 
     @if ($pendentes->isNotEmpty())
-        <section class="mt-6 rounded-card bg-amber-100 p-6">
+        <section data-personalizavel="prazos.prazo.bloco_pedidos_de_remarcacao_pendentes" class="mt-6 rounded-card bg-amber-100 p-6">
             <h2 class="mb-3 font-semibold text-amber-900">Pedidos de remarcação pendentes</h2>
             @foreach ($pendentes as $solicitacao)
                 <div class="mb-3">
@@ -128,7 +128,7 @@
     @endif
 
     {{-- Histórico de versões (D08): nunca sobrescreve. --}}
-    <section class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
+    <section data-personalizavel="prazos.prazo.bloco_historico_de_versoes" class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
         <h2 class="mb-4 font-semibold text-titulo">Histórico de versões</h2>
         <ul class="space-y-3 text-base">
             @foreach ($prazo->historico->sortByDesc('versao') as $versao)

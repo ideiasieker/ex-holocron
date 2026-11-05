@@ -10,7 +10,7 @@
         <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-acento-forte" role="status">{{ session('status') }}</p>
     @endif
 
-    <section class="max-w-2xl rounded-card bg-superficie p-6 shadow-suave">
+    <section data-personalizavel="configuracoes.financeiro.bloco_pasta_dos_extratos_e_lancamentos" class="max-w-2xl rounded-card bg-superficie p-6 shadow-suave">
         <h2 class="mb-1 font-semibold text-titulo">Pasta dos extratos e lançamentos</h2>
         <p class="mb-4 text-base text-texto-secundario">
             Os extratos mensais de cada caixa e a listagem de lançamentos do mês anterior são gerados automaticamente no dia 1º e salvos nesta pasta do OneDrive.
@@ -27,7 +27,7 @@
                 @if ($conexao->financeiro_item_id)
                     <form method="POST" action="{{ route('configuracoes.financeiro.arquivar') }}">
                         @csrf
-                        <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave">Gerar agora (mês anterior)</button>
+                        <button data-personalizavel="configuracoes.financeiro.botao_gerar_agora_mes_anterior" type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave">Gerar agora (mês anterior)</button>
                     </form>
                 @endif
             </div>
@@ -38,7 +38,7 @@
     </section>
 
     {{-- Caixas: incluir, editar, excluir (com motivo) e restaurar. --}}
-    <section class="mt-8 max-w-4xl rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-caixas">
+    <section data-personalizavel="configuracoes.financeiro.bloco_caixas" class="mt-8 max-w-4xl rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-caixas">
         <h2 id="titulo-caixas" class="mb-4 font-semibold text-titulo">Caixas</h2>
 
         <form method="POST" action="{{ route('configuracoes.listas.store', 'caixas') }}" class="mb-6 flex flex-wrap items-end gap-3">
@@ -101,7 +101,7 @@
                         @can('restaurar-registros')
                             <form method="POST" action="{{ route('configuracoes.listas.restaurar', ['caixas', $excluida->id]) }}">
                                 @csrf
-                                <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento-forte hover:bg-acento-suave">Restaurar</button>
+                                <button data-personalizavel="configuracoes.financeiro.botao_restaurar" type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento-forte hover:bg-acento-suave">Restaurar</button>
                             </form>
                         @endcan
                     </li>
@@ -117,7 +117,7 @@
 
     {{-- Regras de rateio: lista e formulário completo, na própria tela. --}}
     @can('gerir-regras-rateio')
-        <section class="mt-8 max-w-4xl rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-rateio">
+        <section data-personalizavel="configuracoes.financeiro.bloco_regras_de_rateio" class="mt-8 max-w-4xl rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-rateio">
             <h2 id="titulo-rateio" class="mb-4 font-semibold text-titulo">Regras de rateio</h2>
             <p class="mb-4 text-base text-texto-secundario">Como cada honorário é dividido entre os beneficiários. Mudar a regra só afeta lançamentos futuros.</p>
 
@@ -147,12 +147,12 @@
 
     {{-- Espaços reservados: a configuração será definida na próxima etapa. --}}
     <div class="mt-8 grid max-w-4xl gap-6 md:grid-cols-2">
-        <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-webhook">
+        <section data-personalizavel="configuracoes.financeiro.bloco_webhook" class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-webhook">
             <h2 id="titulo-webhook" class="mb-1 font-semibold text-titulo">Webhook</h2>
             <p class="text-base text-texto-secundario">Espaço reservado para a configuração do webhook de pagamentos.</p>
         </section>
 
-        <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-mercadopago">
+        <section data-personalizavel="configuracoes.financeiro.bloco_mercado_pago" class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-mercadopago">
             <h2 id="titulo-mercadopago" class="mb-1 font-semibold text-titulo">Mercado Pago</h2>
             <p class="text-base text-texto-secundario">Espaço reservado para a configuração da integração com o Mercado Pago.</p>
         </section>

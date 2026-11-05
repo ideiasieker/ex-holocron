@@ -34,7 +34,7 @@
 
         <div class="ml-auto flex flex-wrap gap-2">
             @can('contatos.editar')
-                <a href="{{ route('contatos.edit', $contato) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="editar" pequeno class="inline align-[-0.15em]" /> Editar</a>
+                <a data-personalizavel="contatos.ficha.botao_editar" href="{{ route('contatos.edit', $contato) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="editar" pequeno class="inline align-[-0.15em]" /> Editar</a>
             @endcan
             @can('contatos.excluir')
                 <details class="relative">
@@ -70,7 +70,7 @@
 
         {{-- Informações: pessoais, complementares e documentação --}}
         <div x-show="aba === 'informacoes'" class="grid gap-6 lg:grid-cols-2">
-            <section class="rounded-card bg-superficie p-6 shadow-suave">
+            <section data-personalizavel="contatos.ficha.bloco_informacoes_pessoais" class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Informações pessoais</h2>
                 <dl class="grid gap-4 sm:grid-cols-2">
                     {!! $dado($pf ? 'CPF' : 'CNPJ', $contato->cpfCnpjFormatado()) !!}
@@ -102,7 +102,7 @@
                 @endif
             </section>
 
-            <section class="rounded-card bg-superficie p-6 shadow-suave">
+            <section data-personalizavel="contatos.ficha.bloco_telefones_e_mails_e_enderecos" class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Telefones, e-mails e endereços</h2>
 
                 <h3 class="mb-1 text-base text-texto-secundario">Telefones</h3>
@@ -148,7 +148,7 @@
                 </ul>
             </section>
 
-            <section class="rounded-card bg-superficie p-6 shadow-suave">
+            <section data-personalizavel="contatos.ficha.bloco_informacoes_complementares" class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Informações complementares</h2>
                 <dl class="grid gap-4 sm:grid-cols-2">
                     @if ($pf)
@@ -180,7 +180,7 @@
             </section>
 
             @if ($pf)
-                <section class="rounded-card bg-superficie p-6 shadow-suave">
+                <section data-personalizavel="contatos.ficha.bloco_documentacao" class="rounded-card bg-superficie p-6 shadow-suave">
                     <h2 class="mb-4 font-semibold text-titulo">Documentação</h2>
                     <dl class="grid gap-4 sm:grid-cols-2">
                         {!! $dado('RG', collect([$contato->rg, $contato->rg_orgao_emissor])->filter()->implode(' · ')) !!}
@@ -199,7 +199,7 @@
         <section x-show="aba === 'atendimentos'" x-cloak class="space-y-2">
             @can('atendimento.criar')
                 <div class="flex justify-end">
-                    <a href="{{ route('atendimentos.create', ['contato' => $contato->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo atendimento</a>
+                    <a data-personalizavel="contatos.ficha.botao_novo_atendimento" href="{{ route('atendimentos.create', ['contato' => $contato->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo atendimento</a>
                 </div>
             @endcan
             @forelse ($atendimentos as $atendimento)
@@ -217,7 +217,7 @@
         <section x-show="aba === 'processos'" x-cloak class="space-y-2">
             @can('processos.criar')
                 <div class="flex justify-end">
-                    <a href="{{ route('processos.create', ['contato' => $contato->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo processo</a>
+                    <a data-personalizavel="contatos.ficha.botao_novo_processo" href="{{ route('processos.create', ['contato' => $contato->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo processo</a>
                 </div>
             @endcan
             @forelse ($processos as $processo)
@@ -239,7 +239,7 @@
             <div class="rounded-card bg-superficie p-6 shadow-suave">
                 <p class="mb-4 text-base text-texto-secundario">Os documentos ficam na pasta do cliente no OneDrive{{ $contato->codigo_pasta ? ' ('.$contato->codigo_pasta.')' : '' }}.</p>
                 @can('documentos.acessar')
-                    <a href="{{ route('arquivos.index', ['contato' => $contato->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="pasta" pequeno class="inline align-[-0.15em]" /> Abrir a pasta do cliente</a>
+                    <a data-personalizavel="contatos.ficha.botao_abrir_a_pasta_do_cliente" href="{{ route('arquivos.index', ['contato' => $contato->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="pasta" pequeno class="inline align-[-0.15em]" /> Abrir a pasta do cliente</a>
                 @endcan
             </div>
         </section>

@@ -78,7 +78,7 @@
 
             <div class="mt-4 flex flex-wrap items-center gap-3 text-base">
                 <span class="text-texto-secundario">Mostrando <span x-text="contar()"></span> de {{ $monitoradas->count() }} OABs</span>
-                <button type="button" @click="limpar()" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-acento-forte hover:bg-acento-suave">Limpar filtros</button>
+                <button data-personalizavel="configuracoes.oabs.botao_limpar_filtros" type="button" @click="limpar()" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-acento-forte hover:bg-acento-suave">Limpar filtros</button>
                 <button type="button" @click="alternarTodos()" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-acento-forte hover:bg-acento-suave" :aria-expanded="abertos">
                     <span x-text="abertos ? 'Recolher todos' : 'Ampliar todos'"></span>
                 </button>
@@ -106,7 +106,7 @@
                                     </label>
                                 @endforeach
                             </div>
-                            <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Incluir na pesquisa</button>
+                            <button data-personalizavel="configuracoes.oabs.botao_incluir_na_pesquisa" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Incluir na pesquisa</button>
                         </form>
                     @endforeach
                 </div>
@@ -175,7 +175,7 @@
                     </div>
                 </fieldset>
 
-                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Incluir</button>
+                <button data-personalizavel="configuracoes.oabs.botao_incluir" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Incluir</button>
             </form>
         </details>
 
@@ -231,7 +231,7 @@
                                 Pesquisar esta OAB
                             </label>
                             <div class="flex flex-wrap items-center gap-3">
-                                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="salvar" pequeno class="inline align-[-0.15em]" /> Salvar</button>
+                                <button data-personalizavel="configuracoes.oabs.botao_salvar" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="salvar" pequeno class="inline align-[-0.15em]" /> Salvar</button>
                             </div>
                         </form>
 

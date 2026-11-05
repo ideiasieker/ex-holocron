@@ -91,7 +91,7 @@
                 @endcan
             </section>
 
-            <section class="rounded-card bg-superficie p-6 shadow-suave">
+            <section data-personalizavel="atendimentos.form.bloco_quando_e_como" class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Quando e como</h2>
 
                 <div class="grid gap-4 sm:grid-cols-2">
@@ -167,7 +167,7 @@
                 <textarea id="resultado_detalhe" name="resultado_detalhe" rows="3" maxlength="5000" class="{{ $areaTexto }}">{{ $valor('resultado_detalhe') }}</textarea>
             </section>
 
-            <section class="rounded-card bg-superficie p-6 shadow-suave">
+            <section data-personalizavel="atendimentos.form.bloco_para_o_contrato_e_a_procuracao" class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Para o contrato e a procuração</h2>
                 <label for="poderes_procuracao" class="{{ $rotulo }}">Poderes para a procuração</label>
                 <textarea id="poderes_procuracao" name="poderes_procuracao" rows="3" maxlength="10000" class="{{ $areaTexto }} mb-4">{{ $valor('poderes_procuracao') }}</textarea>
@@ -180,7 +180,7 @@
 
         <div class="flex flex-wrap items-center gap-3">
             <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">{{ $editando ? 'Salvar' : 'Registrar atendimento' }}</button>
-            <a href="{{ $editando ? route('atendimentos.show', $atendimento) : route('atendimentos.index') }}" class="rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
+            <a data-personalizavel="atendimentos.form.botao_cancelar" href="{{ $editando ? route('atendimentos.show', $atendimento) : route('atendimentos.index') }}" class="rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
             <p class="text-base text-texto-secundario">A proposta, os documentos pedidos e os registros adicionais ficam na ficha, depois de salvar.</p>
         </div>
     </form>

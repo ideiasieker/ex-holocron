@@ -6,7 +6,7 @@
 <x-layouts.app titulo="Compartilhar">
     <div class="mb-4 flex flex-wrap items-center gap-3">
         <h2 class="flex-1 font-semibold text-titulo">{{ isset($arquivo['folder']) ? '📁' : '📄' }} {{ $arquivo['name'] }}</h2>
-        <a href="{{ route('arquivos.index', [...$contexto, 'pasta' => $pasta]) }}" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar à pasta</a>
+        <a data-personalizavel="arquivos.compartilhar.botao_voltar_a_pasta" href="{{ route('arquivos.index', [...$contexto, 'pasta' => $pasta]) }}" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar à pasta</a>
     </div>
 
     @if ($errors->any())

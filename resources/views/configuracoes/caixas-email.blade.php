@@ -37,7 +37,7 @@
                         </select>
                         <label class="flex items-center gap-2 text-base"><input type="checkbox" name="ativo" value="1" @checked($caixa->ativo) class="accent-acento-forte"> Sincronizar esta caixa</label>
                         <div class="md:col-span-2 flex flex-wrap items-center gap-3">
-                            <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Salvar caixa</button>
+                            <button data-personalizavel="configuracoes.caixas_email.botao_salvar_caixa" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Salvar caixa</button>
                             @if ($caixa->ultimo_erro)
                                 <span class="text-base text-red-700">Último erro: {{ $caixa->ultimo_erro }}</span>
                             @elseif ($caixa->sincronizado_em)
@@ -54,7 +54,7 @@
 
                     <form method="POST" action="{{ route('configuracoes.caixas-email.caixas.testar', $caixa) }}" class="mt-4">
                         @csrf
-                        <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base font-medium ring-1 ring-acento hover:bg-acento-suave">Testar conexão (IMAP e SMTP)</button>
+                        <button data-personalizavel="configuracoes.caixas_email.botao_testar_conexao_imap_e_smtp" type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base font-medium ring-1 ring-acento hover:bg-acento-suave">Testar conexão (IMAP e SMTP)</button>
                     </form>
 
                     <h3 class="mb-2 mt-6 text-base font-semibold text-titulo">Aliases recebidos nesta caixa</h3>
@@ -92,7 +92,7 @@
         </div>
 
         <div class="space-y-6">
-            <section class="rounded-card bg-superficie p-6 shadow-suave">
+            <section data-personalizavel="configuracoes.caixas_email.bloco_nova_caixa" class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Nova caixa</h2>
                 <form method="POST" action="{{ route('configuracoes.caixas-email.caixas.store') }}" class="grid gap-3">
                     @csrf
@@ -110,11 +110,11 @@
                         <option value="none">Sem criptografia</option>
                     </select>
                     <label class="flex items-center gap-2 text-base"><input type="checkbox" name="ativo" value="1" checked class="accent-acento-forte"> Sincronizar esta caixa</label>
-                    <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Cadastrar caixa</button>
+                    <button data-personalizavel="configuracoes.caixas_email.botao_cadastrar_caixa" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Cadastrar caixa</button>
                 </form>
             </section>
 
-            <section class="rounded-card bg-superficie p-6 shadow-suave">
+            <section data-personalizavel="configuracoes.caixas_email.bloco_novo_alias" class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Novo alias</h2>
                 <form method="POST" action="{{ route('configuracoes.caixas-email.aliases.store') }}" class="grid gap-3">
                     @csrf
@@ -133,7 +133,7 @@
                         @endforeach
                     </select>
                     <label class="flex items-center gap-2 text-base"><input type="checkbox" name="principal" value="1" class="accent-acento-forte"> Principal deste usuário</label>
-                    <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Cadastrar alias</button>
+                    <button data-personalizavel="configuracoes.caixas_email.botao_cadastrar_alias" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Cadastrar alias</button>
                 </form>
             </section>
         </div>

@@ -67,12 +67,12 @@
             <input id="ate" type="date" name="ate" value="{{ $filtros['ate'] ?? '' }}" @change="$root.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
         </div>
 
-        <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
+        <noscript><button data-personalizavel="atendimentos.lista.botao_buscar" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
         <x-filtro-etiqueta :etiquetas="$etiquetas" :atuais="$filtros['etiquetas'] ?? []" icone />
     </form>
 
     @if ($pendencias->isNotEmpty())
-        <section class="mb-6 rounded-card bg-superficie p-4 shadow-suave" aria-labelledby="pendencias">
+        <section data-personalizavel="atendimentos.lista.bloco_em_aberto_compromissos_sem_atendimento_registrado" class="mb-6 rounded-card bg-superficie p-4 shadow-suave" aria-labelledby="pendencias">
             <h2 id="pendencias" class="mb-3 text-lg font-semibold text-titulo">Em aberto: compromissos sem atendimento registrado</h2>
             <div class="overflow-x-auto">
                 <table class="lista-cartoes w-full text-left text-base">

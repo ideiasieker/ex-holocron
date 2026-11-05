@@ -41,7 +41,7 @@
                     <option value="dispensado" @selected(($filtros['dois_fatores'] ?? '') === 'dispensado')>Dispensado</option>
                 </select>
             </div>
-            <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
+            <noscript><button data-personalizavel="usuarios.lista.botao_buscar" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
         </form>
     </section>
 

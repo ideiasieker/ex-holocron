@@ -13,12 +13,12 @@
         <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->first() }}</p>
     @endif
 
-    <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
+    <section data-personalizavel="perfil.emails.bloco_acesso" class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
         <h2 class="mb-2 font-semibold text-titulo">Acesso</h2>
         <p class="text-base">{{ auth()->user()->email }}</p>
     </section>
 
-    <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
+    <section data-personalizavel="perfil.emails.bloco_e_mails_pessoais" class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
         <h2 class="mb-4 font-semibold text-titulo">E-mails pessoais</h2>
         <ul class="space-y-2 text-base">
             @forelse ($emails as $item)
@@ -42,7 +42,7 @@
         </ul>
     </section>
 
-    <section class="rounded-card bg-superficie p-6 shadow-suave">
+    <section data-personalizavel="perfil.emails.bloco_novo_e_mail_pessoal" class="rounded-card bg-superficie p-6 shadow-suave">
         <h2 class="mb-4 font-semibold text-titulo">Novo e-mail pessoal</h2>
         <form method="POST" action="{{ route('perfil.emails.store') }}" class="flex flex-wrap items-end gap-3">
             @csrf
@@ -51,7 +51,7 @@
                 <input name="email" type="email" required class="{{ $campo }}">
             </label>
             <label class="flex items-center gap-2 text-base"><input type="checkbox" name="receber_copia" value="1" checked class="accent-acento-forte"> Receber cópia das notificações</label>
-            <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="salvar" pequeno class="inline align-[-0.15em]" /> Cadastrar</button>
+            <button data-personalizavel="perfil.emails.botao_cadastrar" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="salvar" pequeno class="inline align-[-0.15em]" /> Cadastrar</button>
         </form>
     </section>
 </x-layouts.app>

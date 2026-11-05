@@ -39,7 +39,7 @@
         @endif
 
         <div class="grid gap-6 lg:grid-cols-2">
-            <section class="rounded-card bg-superficie p-6 shadow-suave">
+            <section data-personalizavel="processos.form.bloco_identificacao" class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Identificação</h2>
 
                 <div class="mb-4 flex gap-4 text-base">
@@ -146,7 +146,7 @@
                 </div>
             </section>
 
-            <section class="rounded-card bg-superficie p-6 shadow-suave" x-show="tipo === 'judicial'">
+            <section data-personalizavel="processos.form.bloco_juizo" class="rounded-card bg-superficie p-6 shadow-suave" x-show="tipo === 'judicial'">
                 <h2 class="mb-4 font-semibold text-titulo">Juízo</h2>
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div>
@@ -190,7 +190,7 @@
 
         <div class="grid gap-6 lg:grid-cols-2">
             {{-- Responsáveis com papel livre (D-63, D-65). --}}
-            <section class="rounded-card bg-superficie p-6 shadow-suave">
+            <section data-personalizavel="processos.form.bloco_responsaveis" class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-1 font-semibold text-titulo">Responsáveis</h2>
                 <p class="mb-4 text-base text-texto-secundario">Marque quem trabalha no processo e, se quiser, o papel de cada um.</p>
                 <datalist id="papeis">
@@ -212,7 +212,7 @@
                 </div>
             </section>
 
-            <section class="rounded-card bg-superficie p-6 shadow-suave">
+            <section data-personalizavel="processos.form.bloco_quem_pode_ver" class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-1 font-semibold text-titulo">Quem pode ver</h2>
                 <p class="mb-4 text-base text-texto-secundario">Privado: só administrador, advogado principal e responsáveis. Todo acesso a processo restrito fica registrado.</p>
                 <div class="grid gap-4 sm:grid-cols-2">
@@ -263,7 +263,7 @@
 
         <div class="flex flex-wrap items-center gap-3">
             <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">{{ $editando ? 'Salvar' : 'Cadastrar processo' }}</button>
-            <a href="{{ $editando ? route('processos.show', $processo) : route('processos.index') }}" class="rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
+            <a data-personalizavel="processos.form.botao_cancelar" href="{{ $editando ? route('processos.show', $processo) : route('processos.index') }}" class="rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
         </div>
     </form>
 </x-layouts.app>

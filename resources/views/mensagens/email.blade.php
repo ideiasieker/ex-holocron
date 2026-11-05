@@ -24,7 +24,7 @@
         @endif
     </article>
 
-    <section class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
+    <section data-personalizavel="mensagens.email.bloco_processo" class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
         <h2 class="mb-2 font-semibold text-titulo">Processo</h2>
 
         @if ($email->processo)
@@ -38,7 +38,7 @@
                 <form method="POST" action="{{ route('mensagens.email.vincular', $email) }}" class="mb-4">
                     @csrf
                     <input type="hidden" name="processo_id" value="{{ $email->processoSugerido->id }}">
-                    <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Confirmar esta sugestão</button>
+                    <button data-personalizavel="mensagens.email.botao_confirmar_esta_sugestao" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Confirmar esta sugestão</button>
                 </form>
             @endif
 
@@ -53,13 +53,13 @@
                         @endforeach
                     </select>
                 </label>
-                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="vincular" pequeno class="inline align-[-0.15em]" /> Vincular</button>
+                <button data-personalizavel="mensagens.email.botao_vincular" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="vincular" pequeno class="inline align-[-0.15em]" /> Vincular</button>
             </form>
         @endif
     </section>
 
     @if (! $email->trashed() && $email->direcao === \App\Enums\DirecaoEmail::Recebido && $email->eDoUsuario(auth()->user()) && $email->endereco_id)
-        <section class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
+        <section data-personalizavel="mensagens.email.bloco_responder" class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
             <h2 id="responder" class="mb-2 font-semibold text-titulo">Responder</h2>
             <form method="POST" action="{{ route('mensagens.email.enviar') }}" class="space-y-3">
                 @csrf
@@ -68,23 +68,23 @@
                 <input type="hidden" name="para" value="{{ $email->remetente }}">
                 <input type="hidden" name="assunto" value="{{ str_starts_with(strtolower((string) $email->assunto), 're:') ? $email->assunto : 'Re: '.$email->assunto }}">
                 <textarea name="corpo" required rows="6" maxlength="20000" aria-label="Resposta" class="block w-full rounded-card bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto"></textarea>
-                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Enviar resposta</button>
+                <button data-personalizavel="mensagens.email.botao_enviar_resposta" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Enviar resposta</button>
             </form>
         </section>
     @endif
 
     @if ($email->trashed() && auth()->user()->perfil === \App\Enums\Perfil::Administrador)
-        <section class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
+        <section data-personalizavel="mensagens.email.bloco_restaurar" class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
             <h2 class="mb-2 font-semibold text-titulo">Restaurar</h2>
             <form method="POST" action="{{ route('mensagens.email.restaurar', $email) }}">
                 @csrf
-                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Restaurar da Lixeira</button>
+                <button data-personalizavel="mensagens.email.botao_restaurar_da_lixeira" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Restaurar da Lixeira</button>
             </form>
         </section>
     @endif
 
     @if (! $email->trashed())
-        <section class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
+        <section data-personalizavel="mensagens.email.bloco_excluir" class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
             <h2 class="mb-2 font-semibold text-titulo">Excluir</h2>
             <p class="mb-3 text-base text-texto-secundario">O e-mail vai para a Lixeira. Nada é apagado do servidor de e-mail.</p>
             <form method="POST" action="{{ route('mensagens.email.excluir', $email) }}" class="flex flex-wrap items-end gap-2">
@@ -93,7 +93,7 @@
                     <span class="mb-1 block font-medium">Motivo</span>
                     <input name="motivo" required maxlength="500" class="rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
                 </label>
-                <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base font-medium ring-1 ring-acento hover:bg-acento-suave">Mover para a Lixeira</button>
+                <button data-personalizavel="mensagens.email.botao_mover_para_a_lixeira" type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base font-medium ring-1 ring-acento hover:bg-acento-suave">Mover para a Lixeira</button>
             </form>
         </section>
     @endif

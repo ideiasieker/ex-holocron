@@ -15,7 +15,7 @@
 
     {{-- Banco de dados: importar do Astrea, exportar e limpar --}}
     <div class="mb-6 grid gap-4 xl:grid-cols-3">
-        <section class="rounded-card bg-superficie p-5 shadow-suave">
+        <section data-personalizavel="configuracoes.importacao_astrea.bloco_importar_do_astrea" class="rounded-card bg-superficie p-5 shadow-suave">
             <h2 class="mb-1 text-base font-semibold text-titulo">Importar do Astrea</h2>
             <p class="mb-4 text-base text-texto-secundario">Envie o backup total e, se houver, os diferenciais. Os diferenciais entram em ordem de nome de arquivo. A importação roda em segundo plano.</p>
 
@@ -89,18 +89,18 @@
             </form>
         </section>
 
-        <section class="rounded-card bg-superficie p-5 shadow-suave">
+        <section data-personalizavel="configuracoes.importacao_astrea.bloco_exportar_banco_do_holocron" class="rounded-card bg-superficie p-5 shadow-suave">
             <h2 class="mb-1 text-base font-semibold text-titulo">Exportar banco do Holocron</h2>
             <p class="mb-4 text-base text-texto-secundario">Baixa um zip com todas as tabelas (um arquivo .jsonl por tabela) e um manifesto com as contagens. Contém dados de clientes: guarde no seu computador.</p>
             <div class="flex flex-wrap gap-2">
-                <a href="{{ route('configuracoes.importacao-astrea.banco.exportar') }}" class="inline-block rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Exportar banco</a>
+                <a data-personalizavel="configuracoes.importacao_astrea.botao_exportar_banco" href="{{ route('configuracoes.importacao-astrea.banco.exportar') }}" class="inline-block rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Exportar banco</a>
             </div>
             <h3 class="mb-1 mt-6 text-base font-semibold text-titulo">Exportação completa do sistema</h3>
             <p class="mb-4 text-base text-texto-secundario">Zip com o banco, o código, os arquivos do armazenamento e o .env, para instalar em outro servidor ou testar localmente. Contém dados de clientes e senhas: guarde no seu computador e não envie por canais abertos.</p>
-            <a href="{{ route('configuracoes.importacao-astrea.sistema.exportar') }}" class="inline-block rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Exportar sistema completo</a>
+            <a data-personalizavel="configuracoes.importacao_astrea.botao_exportar_sistema_completo" href="{{ route('configuracoes.importacao-astrea.sistema.exportar') }}" class="inline-block rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Exportar sistema completo</a>
         </section>
 
-        <section class="rounded-card bg-superficie p-5 shadow-suave">
+        <section data-personalizavel="configuracoes.importacao_astrea.bloco_limpar_banco_de_dados" class="rounded-card bg-superficie p-5 shadow-suave">
             <h2 class="mb-1 text-base font-semibold text-titulo">Limpar banco de dados</h2>
             <p class="mb-4 text-base text-texto-secundario">
                 Apaga {{ count($tabelasLimpaveis) }} tabelas de dados (processos, contatos, financeiro, agenda, e-mails, importações) e todos os usuários, menos a sua conta.
@@ -127,7 +127,7 @@
     </div>
 
     {{-- Dados por área: exportar, importar e limpar cada área --}}
-    <section class="mb-6 rounded-card bg-superficie p-5 shadow-suave">
+    <section data-personalizavel="configuracoes.importacao_astrea.bloco_dados_por_area" class="mb-6 rounded-card bg-superficie p-5 shadow-suave">
         <h2 class="mb-1 text-base font-semibold text-titulo">Dados por área</h2>
         <p class="mb-4 text-base text-texto-secundario">
             Exporte, importe ou limpe só uma área. Importar exige área vazia. Limpar desliga as ligações de outras áreas (campos opcionais viram vazio) e recusa se alguma ligação obrigatória impedir.

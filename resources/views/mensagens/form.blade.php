@@ -19,6 +19,6 @@
         <div><label for="corpo" class="mb-1 block text-base font-medium">Mensagem</label><textarea id="corpo" name="corpo" rows="8" required maxlength="20000" class="{{ $campo }} rounded-card">{{ old('corpo') }}</textarea></div>
         <x-seletor-contato nome="processo_id" rotulo="Processo (opcional)" :url="route('processos.buscar')" vazio="Nenhum processo encontrado." />
         <x-anexos-onedrive />
-    <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="enviar" pequeno class="inline align-[-0.15em]" /> Enviar</button>
+    <button data-personalizavel="mensagens.form.botao_enviar" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="enviar" pequeno class="inline align-[-0.15em]" /> Enviar</button>
     </form>
 </x-layouts.app>

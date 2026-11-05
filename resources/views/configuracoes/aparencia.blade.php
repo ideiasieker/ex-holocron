@@ -1,7 +1,7 @@
 <x-layouts.app titulo="Aparência">
     @if (auth()->user()->eAdministrador())
         {{-- Temas oferecidos: quais aparecem na lista de temas para os usuários. --}}
-        <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-temas-oferecidos">
+        <section data-personalizavel="configuracoes.aparencia.bloco_temas_oferecidos" class="mb-6 rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-temas-oferecidos">
             <h2 id="titulo-temas-oferecidos" class="font-semibold text-titulo">Temas oferecidos</h2>
             <p class="mb-4 text-base text-texto-secundario">Escolha quais temas os usuários podem usar. O tema padrão precisa estar entre os oferecidos.</p>
             <form method="POST" action="{{ route('configuracoes.aparencia.temas_oferecidos') }}" class="flex flex-wrap gap-4 text-base">
@@ -13,12 +13,12 @@
                         {{ $tema['rotulo'] }}
                     </label>
                 @endforeach
-                <button type="submit" class="rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">Salvar temas oferecidos</button>
+                <button data-personalizavel="configuracoes.aparencia.botao_salvar_temas_oferecidos" type="submit" class="rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">Salvar temas oferecidos</button>
             </form>
         </section>
 
         {{-- Tema padrão do escritório: vale para quem não escolheu cores próprias. --}}
-        <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
+        <section data-personalizavel="configuracoes.aparencia.bloco_tema_padrao_do_escritorio" class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
             <h2 class="font-semibold text-titulo">Tema padrão do escritório</h2>
             <p class="mb-4 text-base text-texto-secundario">Vale para quem não escolheu cores próprias. Atual: {{ $temaPadrao ? $temas[$temaPadrao]['rotulo'] : 'Atual (areia e oliva)' }}.</p>
             <div class="flex flex-wrap gap-2">
@@ -36,7 +36,7 @@
         </section>
     @endif
 
-    <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
+    <section data-personalizavel="configuracoes.aparencia.bloco_temas" class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
         <div class="mb-5">
             <h2 class="font-semibold text-titulo">Temas</h2>
             <p class="text-base text-texto-secundario">Escolha um tema pronto para o seu usuário. Você pode ajustar cores uma a uma logo abaixo. Etiquetas mantêm as cores definidas em Configurações › Listas.</p>
@@ -70,7 +70,7 @@
                     @unless ($emUso)
                         <form method="POST" action="{{ route('configuracoes.aparencia.tema', $chave) }}">
                             @csrf
-                            <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base font-medium text-titulo hover:bg-acento-suave">Aplicar tema</button>
+                            <button data-personalizavel="configuracoes.aparencia.botao_aplicar_tema" type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base font-medium text-titulo hover:bg-acento-suave">Aplicar tema</button>
                         </form>
                     @endunless
                 </div>
@@ -89,7 +89,7 @@
         @endif
     </section>
 
-    <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
+    <section data-personalizavel="configuracoes.aparencia.bloco_personalizar_cores" class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
         <h2 class="mb-1 font-semibold text-titulo">Personalizar cores</h2>
         <p class="mb-4 text-base text-texto-secundario">Ajuste cada cor do seu usuário. Ao salvar, valem as cores escolhidas aqui, mesmo depois de aplicar um tema.</p>
 
@@ -116,7 +116,7 @@
 
     {{-- Cores de cada item de tela: salvas no tema Dashboard, para todos os usuários. Só o administrador. --}}
     @if ($podeGerirItens)
-        <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-itens">
+        <section data-personalizavel="configuracoes.aparencia.bloco_cores_dos_itens" class="mb-6 rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-itens">
             <h2 id="titulo-itens" class="mb-2 font-semibold text-titulo">Cores dos itens</h2>
             <p class="mb-4 text-base text-texto-secundario">Cada bloco e botão pode ter a sua cor. Ao salvar, a cor vale no tema Dashboard, que o escritório oferece a todos os usuários.</p>
             <form method="POST" action="{{ route('configuracoes.aparencia.itens') }}" class="space-y-4">
@@ -136,7 +136,7 @@
                         </div>
                     </div>
                 @endforeach
-                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Salvar no tema Dashboard</button>
+                <button data-personalizavel="configuracoes.aparencia.botao_salvar_no_tema_dashboard" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Salvar no tema Dashboard</button>
             </form>
 
             @foreach (collect($itensPersonalizaveis) as $chave => $item)
@@ -151,7 +151,7 @@
     {{-- Cores da agenda do escritório: só administradores e advogado principal veem e alteram. --}}
     @if ($podeGerirAgenda)
     {{-- Cores da agenda: cada tipo de item em três situações (atrasado, dia da execução, data futura). --}}
-    <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
+    <section data-personalizavel="configuracoes.aparencia.bloco_cores_da_agenda" class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
         <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
             <div>
                 <h2 class="font-semibold text-titulo">Cores da agenda</h2>

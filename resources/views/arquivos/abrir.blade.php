@@ -11,12 +11,12 @@
         @endphp
         @if ($programa && ! empty($arquivo['webUrl']) && ! config('services.microsoft.somente_leitura') && auth()->user()->can('documentos.editar'))
             {{-- Salvam no mesmo arquivo do OneDrive; as versões ficam lá. --}}
-            <a href="{{ $arquivo['webUrl'] }}" target="_blank" rel="noopener" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="editar" pequeno class="inline align-[-0.15em]" /> Editar online</a>
-            <a href="{{ $programa }}:ofe|u|{{ $arquivo['webUrl'] }}" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave"><x-icone nome="editar" pequeno class="inline align-[-0.15em]" /> Editar no computador</a>
+            <a data-personalizavel="arquivos.abrir.botao_editar_online" href="{{ $arquivo['webUrl'] }}" target="_blank" rel="noopener" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="editar" pequeno class="inline align-[-0.15em]" /> Editar online</a>
+            <a data-personalizavel="arquivos.abrir.botao_editar_no_computador" href="{{ $programa }}:ofe|u|{{ $arquivo['webUrl'] }}" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave"><x-icone nome="editar" pequeno class="inline align-[-0.15em]" /> Editar no computador</a>
         @endif
-        <a href="{{ route('arquivos.baixar', [...$contexto, 'item' => $arquivo['id']]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="baixar" pequeno class="inline align-[-0.15em]" /> Baixar</a>
-        <a href="{{ route('arquivos.versoes', [...$contexto, 'item' => $arquivo['id'], 'pasta' => request('pasta')]) }}" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave">Versões</a>
-        <a href="{{ $voltar }}" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar à pasta</a>
+        <a data-personalizavel="arquivos.abrir.botao_baixar" href="{{ route('arquivos.baixar', [...$contexto, 'item' => $arquivo['id']]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="baixar" pequeno class="inline align-[-0.15em]" /> Baixar</a>
+        <a data-personalizavel="arquivos.abrir.botao_versoes" href="{{ route('arquivos.versoes', [...$contexto, 'item' => $arquivo['id'], 'pasta' => request('pasta')]) }}" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave">Versões</a>
+        <a data-personalizavel="arquivos.abrir.botao_voltar_a_pasta" href="{{ $voltar }}" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar à pasta</a>
     </div>
 
     @if ($erro)

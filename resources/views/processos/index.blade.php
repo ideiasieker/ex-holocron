@@ -128,7 +128,7 @@
             <input type="hidden" name="direcao" value="{{ $direcaoAtual }}">
         @endif
 
-        <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
+        <noscript><button data-personalizavel="processos.lista.botao_buscar" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
     </form>
 
     {{-- Linha abaixo dos filtros: exportação e novo processo. --}}

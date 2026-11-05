@@ -72,7 +72,7 @@
 
         <div class="grid gap-6 lg:grid-cols-2">
             {{-- Vínculo: processo, caso, atendimento ou nenhum (núcleo D-42, D-43). --}}
-            <section class="rounded-card bg-superficie p-6 shadow-suave">
+            <section data-personalizavel="tarefas.form.bloco_vinculo" class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Vínculo</h2>
                 <div class="mb-4 flex flex-wrap gap-4 text-base">
                     <label class="flex items-center gap-2"><input type="radio" name="vinculo_tipo" value="nenhum" x-model="vinculo" class="accent-acento-forte"> Sem vínculo</label>
@@ -93,7 +93,7 @@
                 @endforeach
             </section>
 
-            <section class="rounded-card bg-superficie p-6 shadow-suave">
+            <section data-personalizavel="tarefas.form.bloco_responsaveis" class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Responsáveis</h2>
                 <div class="grid gap-1 sm:grid-cols-2">
                     @foreach ($usuarios as $usuario)
@@ -108,7 +108,7 @@
 
         <div class="flex flex-wrap items-center gap-3">
             <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">{{ $editando ? 'Salvar' : 'Criar tarefa' }}</button>
-            <a href="{{ $editando ? route('tarefas.show', $tarefa) : route('tarefas.index') }}" class="rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
+            <a data-personalizavel="tarefas.form.botao_cancelar" href="{{ $editando ? route('tarefas.show', $tarefa) : route('tarefas.index') }}" class="rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
         </div>
     </form>
 </x-layouts.app>

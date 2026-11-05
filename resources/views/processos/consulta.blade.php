@@ -60,7 +60,7 @@
             @error('fim') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
         </div>
         <div class="flex items-end sm:col-span-6">
-            <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Consultar</button>
+            <button data-personalizavel="processos.consulta.botao_consultar" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Consultar</button>
             <span class="ml-4 text-base text-texto-suave">OAB: comunicações do período no DJEN, em todos os tribunais. Número: comunicações do DJEN e capa do DataJud.</span>
         </div>
     </form>

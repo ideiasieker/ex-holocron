@@ -13,7 +13,7 @@
         <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">O OneDrive ainda não está conectado.</p>
     @else
         <div class="grid gap-6 lg:grid-cols-2">
-            <section class="rounded-card bg-superficie p-6 shadow-suave">
+            <section data-personalizavel="usuarios.pastas.bloco_pastas_liberadas" class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-3 font-semibold text-titulo">Pastas liberadas</h2>
                 <ul class="space-y-2 text-base">
                     @forelse ($liberadas as $liberada)
@@ -41,7 +41,7 @@
                 </ul>
             </section>
 
-            <section class="rounded-card bg-superficie p-6 shadow-suave">
+            <section data-personalizavel="usuarios.pastas.bloco_liberar_uma_pasta" class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-1 font-semibold text-titulo">Liberar uma pasta</h2>
                 <p class="mb-3 flex flex-wrap gap-1 text-base text-texto-secundario">
                     @foreach ($caminho as $parte)

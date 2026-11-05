@@ -73,7 +73,7 @@
             </details>
         </div>
 
-        <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
+        <noscript><button data-personalizavel="contatos.lista.botao_buscar" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
     </form>
 
     {{-- Índice alfabético (como no Astrea). Mantém os outros filtros. --}}
@@ -90,7 +90,7 @@
     </nav>
 
     <x-exportar :imprimir="false" />
-    <button type="button" @click="window.print()" class="rounded-pill bg-areia-clara px-4 py-2 text-base font-medium text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" pequeno class="inline align-[-0.15em]" /> Imprimir</button>
+    <button data-personalizavel="contatos.lista.botao_imprimir" type="button" @click="window.print()" class="rounded-pill bg-areia-clara px-4 py-2 text-base font-medium text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" pequeno class="inline align-[-0.15em]" /> Imprimir</button>
     @can('contatos.criar')
         <a data-personalizavel="contatos.botao_novo" href="{{ route('contatos.create') }}" class="ml-auto rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Novo contato</a>
     @endcan

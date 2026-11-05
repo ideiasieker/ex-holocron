@@ -198,7 +198,7 @@
             <label for="q" class="mb-1 block text-base font-medium">Buscar</label>
             <x-busca-sugestoes modulo="agenda" :valor="$filtros['q'] ?? ''" id="q" name="q" placeholder="Título, descrição ou local" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto" />
         </div>
-        <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="filtrar" pequeno class="inline align-[-0.15em]" /> Filtrar</button></noscript>
+        <noscript><button data-personalizavel="agenda.lista.botao_filtrar" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="filtrar" pequeno class="inline align-[-0.15em]" /> Filtrar</button></noscript>
 
         {{-- Etiqueta: só o ícone, último item do bloco de filtros. --}}
         <x-filtro-etiqueta :etiquetas="$etiquetas" :atuais="$filtros['etiquetas'] ?? []" icone />

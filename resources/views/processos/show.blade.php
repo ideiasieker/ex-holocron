@@ -53,7 +53,7 @@
         <div x-show="aba === 'andamentos'" x-cloak class="space-y-4">
             @php($pendenciasDataJud = in_array(auth()->user()->perfil, [\App\Enums\Perfil::Administrador, \App\Enums\Perfil::AdvogadoPrincipal], true) ? \App\Services\CapaDataJud::pendentes($processo) : collect())
             @if ($pendenciasDataJud->isNotEmpty())
-                <section class="space-y-3 rounded-card bg-superficie p-6 shadow-suave" aria-label="Trocas pendentes do DataJud">
+                <section data-personalizavel="processos.ficha.bloco_trocas_pendentes_do_datajud" class="space-y-3 rounded-card bg-superficie p-6 shadow-suave" aria-label="Trocas pendentes do DataJud">
                     <h2 class="font-semibold text-titulo">Trocas pendentes do DataJud</h2>
                     @foreach ($pendenciasDataJud as $pendencia)
                         <div class="flex flex-wrap items-center gap-3 text-base">
@@ -84,7 +84,7 @@
                         <p class="text-base text-red-700 sm:col-span-4">{{ $errors->andamento->first() }}</p>
                     @endif
                     <div class="sm:col-span-4">
-                        <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Registrar andamento</button>
+                        <button data-personalizavel="processos.ficha.botao_registrar_andamento" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Registrar andamento</button>
                         <span class="ml-2 text-base text-texto-secundario">Os andamentos automáticos do DataJud entram na Fase 4.</span>
                     </div>
                 </form>
@@ -103,7 +103,7 @@
         </div>
 
         <div x-show="aba === 'atividades'" x-cloak class="grid gap-6 lg:grid-cols-2">
-            <section class="rounded-card bg-superficie p-6 shadow-suave">
+            <section data-personalizavel="processos.ficha.bloco_prazos" class="rounded-card bg-superficie p-6 shadow-suave">
                 <div class="mb-4 flex items-center justify-between">
                     <h2 class="font-semibold text-titulo">Prazos</h2>
                     @can('prazos_audiencias.criar')
@@ -121,7 +121,7 @@
                     @endforelse
                 </ul>
             </section>
-            <section class="rounded-card bg-superficie p-6 shadow-suave">
+            <section data-personalizavel="processos.ficha.bloco_audiencias" class="rounded-card bg-superficie p-6 shadow-suave">
                 <div class="mb-4 flex items-center justify-between">
                     <h2 class="font-semibold text-titulo">Audiências</h2>
                     @can('prazos_audiencias.criar')
@@ -144,7 +144,7 @@
         {{-- Tarefas --}}
         <div x-show="aba === 'atividades'" x-cloak class="space-y-2">
             @can('tarefas.criar')
-                <div class="flex justify-end"><a data-lightbox href="{{ route('tarefas.create', ['processo' => $processo->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Nova tarefa</a></div>
+                <div class="flex justify-end"><a data-personalizavel="processos.ficha.botao_nova_tarefa" data-lightbox href="{{ route('tarefas.create', ['processo' => $processo->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Nova tarefa</a></div>
             @endcan
             @forelse ($processo->tarefas as $tarefa)
                 <a data-lightbox href="{{ route('tarefas.show', $tarefa) }}" class="flex flex-wrap items-center gap-4 rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">

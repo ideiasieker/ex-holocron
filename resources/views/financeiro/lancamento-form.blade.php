@@ -52,6 +52,6 @@
             </div>
         @endif
 
-        <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Lançar</button>
+        <button data-personalizavel="financeiro.lancamento_form.botao_lancar" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Lançar</button>
     </form>
 </x-layouts.app>

@@ -14,7 +14,7 @@
         </p>
     @endif
 
-    <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
+    <section data-personalizavel="configuracoes.onedrive.bloco_conta" class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
         <h2 class="mb-4 font-semibold text-titulo">Conta</h2>
 
         @if (! $configurado)
@@ -23,7 +23,7 @@
             <p class="mb-4 text-base text-texto-secundario">Entre com a conta Microsoft 365 do escritório, a que tem a pasta do escritório no OneDrive.</p>
             <form method="POST" action="{{ route('configuracoes.onedrive.conectar') }}">
                 @csrf
-                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Conectar ao OneDrive</button>
+                <button data-personalizavel="configuracoes.onedrive.botao_conectar_ao_onedrive" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Conectar ao OneDrive</button>
             </form>
         @else
             <dl class="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -36,9 +36,9 @@
                 <p class="mb-4 rounded-pill bg-red-50 px-4 py-2 text-base text-red-700">Último erro: {{ $conexao->ultimo_erro }}</p>
             @endif
             <div class="flex flex-wrap gap-2">
-                <a href="{{ route('configuracoes.onedrive.index', ['escolher' => 1]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">{{ $conexao->raiz_item_id ? 'Trocar a pasta raiz' : 'Escolher a pasta raiz' }}</a>
-                <a href="{{ route('configuracoes.onedrive.index', ['escolher' => 'modelos']) }}" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave">{{ $conexao->modelos_item_id ? 'Trocar a pasta de modelos' : 'Escolher a pasta de modelos' }}</a>
-                <form method="POST" action="{{ route('configuracoes.onedrive.conectar') }}">@csrf<button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave">Conectar de novo</button></form>
+                <a data-personalizavel="configuracoes.onedrive.botao_raiz_item_id_trocar_a_pasta_raiz_escolher_a_pasta_raiz" href="{{ route('configuracoes.onedrive.index', ['escolher' => 1]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">{{ $conexao->raiz_item_id ? 'Trocar a pasta raiz' : 'Escolher a pasta raiz' }}</a>
+                <a data-personalizavel="configuracoes.onedrive.botao_modelos_item_id_trocar_a_pasta_de_modelos_escolher_a_pasta_de_modelos" href="{{ route('configuracoes.onedrive.index', ['escolher' => 'modelos']) }}" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave">{{ $conexao->modelos_item_id ? 'Trocar a pasta de modelos' : 'Escolher a pasta de modelos' }}</a>
+                <form method="POST" action="{{ route('configuracoes.onedrive.conectar') }}">@csrf<button data-personalizavel="configuracoes.onedrive.botao_conectar_de_novo" type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave">Conectar de novo</button></form>
                 <form method="POST" action="{{ route('configuracoes.onedrive.desconectar') }}">@csrf @method('DELETE')<button type="submit" class="rounded-pill px-4 py-2 text-base text-red-700 hover:bg-red-50"><x-icone nome="sair" pequeno class="inline align-[-0.15em]" /> Desconectar</button></form>
             </div>
         @endif
@@ -46,7 +46,7 @@
 
     {{-- Navegador para escolher a raiz ou a pasta de modelos. --}}
     @if ($escolhendo && $conectado)
-        <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
+        <section data-personalizavel="configuracoes.onedrive.bloco_escolher_a_pasta_do_financeiro" class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
             @if ($escolhendo === 'financeiro')
                 <h2 class="mb-1 font-semibold text-titulo">Escolher a pasta do financeiro</h2>
                 <p class="mb-4 text-base text-texto-secundario">Entre na pasta onde devem ficar os extratos mensais e os lançamentos do financeiro, e clique em "Usar esta pasta".</p>
@@ -67,7 +67,7 @@
                         <form method="POST" action="{{ route(match ($escolhendo) { 'modelos' => 'configuracoes.onedrive.modelos', 'financeiro' => 'configuracoes.onedrive.financeiro', default => 'configuracoes.onedrive.raiz' }) }}" class="ml-auto">
                             @csrf
                             <input type="hidden" name="item_id" value="{{ $atual['id'] }}">
-                            <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Usar esta pasta</button>
+                            <button data-personalizavel="configuracoes.onedrive.botao_usar_esta_pasta" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Usar esta pasta</button>
                         </form>
                     @endif
                 </div>
@@ -83,7 +83,7 @@
     @endif
 
     {{-- Pasta de cada área dentro de PROCESSOS (especificação 8.3). --}}
-    <section class="rounded-card bg-superficie p-6 shadow-suave">
+    <section data-personalizavel="configuracoes.onedrive.bloco_pastas_das_areas" class="rounded-card bg-superficie p-6 shadow-suave">
         <h2 class="mb-1 font-semibold text-titulo">Pastas das áreas</h2>
         <p class="mb-4 text-base text-texto-secundario">Dentro de PROCESSOS, cada área tem a sua pasta. O prefixo forma o código do cliente (CR + número = CR001). Escreva o nome exatamente como está no OneDrive.</p>
         <form method="POST" action="{{ route('configuracoes.onedrive.areas') }}" class="space-y-2">
@@ -96,14 +96,14 @@
                     <input name="areas[{{ $area->id }}][pasta_nome]" value="{{ old('areas.'.$area->id.'.pasta_nome', $area->pasta_nome) }}" maxlength="120" placeholder="Pasta (ex.: CR - CRIMINAL)" aria-label="Pasta de {{ $area->nome }}" class="{{ $campo }} sm:col-span-2">
                 </div>
             @endforeach
-            <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Salvar as pastas das áreas</button>
+            <button data-personalizavel="configuracoes.onedrive.botao_salvar_as_pastas_das_areas" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Salvar as pastas das áreas</button>
         </form>
     </section>
 
     {{-- Próximo número de cada prefixo (ex.: N313, CR036). --}}
     @php $prefixos = $areas->pluck('pasta_prefixo')->filter()->unique()->sort()->values(); @endphp
     @if ($prefixos->isNotEmpty())
-        <section class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
+        <section data-personalizavel="configuracoes.onedrive.bloco_proximo_numero_das_pastas" class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
             <h2 class="mb-1 font-semibold text-titulo">Próximo número das pastas</h2>
             <p class="mb-4 text-base text-texto-secundario">O sistema usa sempre o maior entre este número e o que já existe na pasta, então nunca repete. Útil enquanto o OneDrive ainda sincroniza as pastas antigas.</p>
             <form method="POST" action="{{ route('configuracoes.onedrive.sequencias') }}" class="flex flex-wrap items-end gap-4">
@@ -115,14 +115,14 @@
                         <input id="proximo-{{ $prefixo }}" name="proximos[{{ $prefixo }}]" type="number" min="1" max="99999" value="{{ isset($sequencias[$prefixo]) ? $sequencias[$prefixo] + 1 : '' }}" placeholder="ex.: 313" class="{{ $campo }} w-32">
                     </div>
                 @endforeach
-                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="salvar" pequeno class="inline align-[-0.15em]" /> Salvar</button>
+                <button data-personalizavel="configuracoes.onedrive.botao_salvar" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="salvar" pequeno class="inline align-[-0.15em]" /> Salvar</button>
             </form>
         </section>
     @endif
 
-    <section class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
+    <section data-personalizavel="configuracoes.onedrive.bloco_clientes_antigos" class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
         <h2 class="mb-1 font-semibold text-titulo">Clientes antigos</h2>
         <p class="mb-4 text-base text-texto-secundario">Conferência dos clientes sem pasta e das pastas que já existem no OneDrive. O vínculo é feito depois da importação do sistema antigo.</p>
-        <a href="{{ route('configuracoes.onedrive.vincular') }}" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave">Conferir clientes e pastas</a>
+        <a data-personalizavel="configuracoes.onedrive.botao_conferir_clientes_e_pastas" href="{{ route('configuracoes.onedrive.vincular') }}" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave">Conferir clientes e pastas</a>
     </section>
 </x-layouts.app>
