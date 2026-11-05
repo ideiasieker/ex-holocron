@@ -64,6 +64,7 @@ class FinanceiroController extends Controller
             'caixa' => ['nullable', 'array'],
             'caixa.*' => ['integer'],
             'q' => ['nullable', 'string', 'max:100'],
+            'por_pagina' => ['nullable', 'in:10,25,50,100'],
         ]);
 
         $modo = $filtros['modo'] ?? 'mes';
@@ -79,7 +80,7 @@ class FinanceiroController extends Controller
         }
 
         $lancamentos = Lancamento::query()
-            ->with(['processo:id,codigo_publico,numero_cnj,objeto', 'contato:id,codigo_publico,nome'])
+            ->with(['processo:id,codigo_publico,numero_cnj,objeto', 'contato:id,codigo_publico,nome', 'formaPagamento:id,nome'])
             ->when(! $semPeriodo, fn ($consulta) => $consulta->whereBetween('data_competencia', [$periodo['de']->copy()->startOfDay(), $periodo['ate']->copy()->endOfDay()]))
             ->when($filtros['tipo'] ?? null, fn ($consulta, $tipo) => $consulta->where('tipo', $tipo))
             ->when(filled($filtros['situacao'] ?? null), fn ($consulta) => $this->porSituacaoDePagamento($consulta, $filtros['situacao']))
@@ -102,7 +103,19 @@ class FinanceiroController extends Controller
             return Exportacao::responder($formato, 'lancamentos-'.now()->format('Y-m-d-His'), 'Lançamentos', ['Competência', 'Descrição', 'Tipo', 'Contato', 'Processo', 'Situação', 'Valor'], $linhas);
         }
 
-        $lancamentos = $lancamentos->paginate(50)->withQueryString();
+        $lancamentos = $lancamentos->paginate((int) ($filtros['por_pagina'] ?? 25))->withQueryString();
+
+        // KPIs do período: entradas e saídas, já recebidas/pagas e ainda não.
+        $movimentos = Lancamento::query()
+            ->whereBetween('data_competencia', [$periodo['de']->copy()->startOfDay(), $periodo['ate']->copy()->endOfDay()])
+            ->where('situacao', '!=', SituacaoLancamento::Cancelado)
+            ->get(['tipo', 'situacao', 'valor', 'valor_pago']);
+        $kpis = [
+            'entradas_recebidas' => (float) $movimentos->where('tipo', TipoLancamento::Receita)->sum(fn (Lancamento $l): float => (float) $l->valor_pago),
+            'entradas_previstas' => (float) $movimentos->where('tipo', TipoLancamento::Receita)->sum(fn (Lancamento $l): float => max(0, (float) $l->valor - (float) $l->valor_pago)),
+            'saidas_pagas' => (float) $movimentos->where('tipo', TipoLancamento::Despesa)->sum(fn (Lancamento $l): float => (float) $l->valor_pago),
+            'saidas_a_pagar' => (float) $movimentos->where('tipo', TipoLancamento::Despesa)->sum(fn (Lancamento $l): float => max(0, (float) $l->valor - (float) $l->valor_pago)),
+        ];
 
         $totais = Lancamento::query()
             ->whereBetween('data_competencia', [$periodo['de']->copy()->startOfDay(), $periodo['ate']->copy()->endOfDay()])
@@ -120,6 +133,7 @@ class FinanceiroController extends Controller
             'modo' => $modo,
             'receitas' => (float) ($totais[TipoLancamento::Receita->value] ?? 0),
             'despesas' => (float) ($totais[TipoLancamento::Despesa->value] ?? 0),
+            'kpis' => $kpis,
         ]);
     }
 

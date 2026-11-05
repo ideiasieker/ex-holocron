@@ -122,6 +122,14 @@ class Lancamento extends Model
     }
 
     /**
+     * @return BelongsTo<FormaPagamento, $this>
+     */
+    public function formaPagamento(): BelongsTo
+    {
+        return $this->belongsTo(FormaPagamento::class, 'forma_pagamento_id');
+    }
+
+    /**
      * @return BelongsTo<Processo, $this>
      */
     public function processo(): BelongsTo
