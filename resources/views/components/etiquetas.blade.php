@@ -32,14 +32,17 @@
             @endunless
         </button>
 
-        <template x-for="etiqueta in selecionadas" :key="etiqueta.id">
-            <span @class(['inline-flex items-center gap-1 rounded-pill text-base font-medium', 'py-0.5 pl-2 pr-0.5' => $compacto, 'py-1 pl-3 pr-1' => ! $compacto]) :style="`background-color: ${etiqueta.cor}; color: ${etiqueta.texto}`">
-                <span x-text="etiqueta.nome"></span>
-                <button type="button" @click="retirar(etiqueta.id)" class="rounded-pill p-0.5 hover:opacity-80" :aria-label="`Retirar a etiqueta ${etiqueta.nome}`" title="Retirar">
-                    <x-icone nome="cancelar" pequeno />
-                </button>
-            </span>
-        </template>
+        {{-- Modo só ícone: as etiquetas aparecem na coluna da tabela, não aqui. --}}
+        @unless ($apenasIcone)
+            <template x-for="etiqueta in selecionadas" :key="etiqueta.id">
+                <span @class(['inline-flex items-center gap-1 rounded-pill text-base font-medium', 'py-0.5 pl-2 pr-0.5' => $compacto, 'py-1 pl-3 pr-1' => ! $compacto]) :style="`background-color: ${etiqueta.cor}; color: ${etiqueta.texto}`">
+                    <span x-text="etiqueta.nome"></span>
+                    <button type="button" @click="retirar(etiqueta.id)" class="rounded-pill p-0.5 hover:opacity-80" :aria-label="`Retirar a etiqueta ${etiqueta.nome}`" title="Retirar">
+                        <x-icone nome="cancelar" pequeno />
+                    </button>
+                </span>
+            </template>
+        @endunless
 
         <template x-for="etiqueta in selecionadas" :key="'campo-' + etiqueta.id">
             <input type="hidden" name="etiquetas[]" :value="etiqueta.id" @if ($formId) form="{{ $formId }}" @endif>
