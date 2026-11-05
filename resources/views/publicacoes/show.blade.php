@@ -11,33 +11,40 @@
 @endphp
 
 <x-layouts.app titulo="Publicação">
-    <div class="mb-6 flex flex-wrap items-center gap-3">
-        {{-- Situação, fonte e etiqueta: dentro da janela, vão para a barra do cabeçalho (ao lado do X). --}}
-        <div class="contents" data-barra-janela>
-            <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-acento-forte">{{ $publicacao->situacao->rotulo() }}</span>
-            <span class="rounded-pill bg-superficie px-3 py-1 text-base">{{ $publicacao->fonte->rotulo() }}</span>
+    {{-- Primeiro bloco: etiqueta (à esquerda), situação (ao centro) e fonte (à direita). --}}
+    <div class="mb-6 grid grid-cols-3 items-center gap-3 rounded-card bg-superficie p-4 shadow-suave">
+        <div class="flex min-w-0 flex-wrap items-center gap-2 justify-self-start">
             @can('publicacoes.editar')
                 <form method="POST" action="{{ route('publicacoes.etiquetas', $publicacao) }}" class="flex flex-wrap items-end gap-2">
                     @csrf
                     <x-etiquetas em="publicacao" :selecionadas="$publicacao->etiquetas->pluck('id')->all()" :salvar-ao-alterar="true" apenas-icone />
                 </form>
             @endcan
+            <x-etiquetas-chips :etiquetas="$publicacao->etiquetas" />
         </div>
-        @if ($publicacao->tratada_em)
-            <span class="text-base text-texto-secundario">em {{ $publicacao->tratada_em->format('d/m/Y H:i') }}</span>
-        @endif
-        <x-etiquetas-chips :etiquetas="$publicacao->etiquetas" />
-        {{-- Some dentro da janela (lightbox, embed=1): a janela só tem o botão de fechar. --}}
-        @unless (request()->boolean('embed'))
-            <a href="{{ route('publicacoes.index') }}" class="ml-auto rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar à lista</a>
-        @endunless
+        <div class="flex flex-wrap items-center justify-center gap-2 justify-self-center text-base">
+            <span class="rounded-pill bg-acento-suave px-3 py-1 font-medium text-acento-forte">{{ $publicacao->situacao->rotulo() }}</span>
+            @if ($publicacao->tratada_em)
+                <span class="text-texto-secundario">em {{ $publicacao->tratada_em->format('d/m/Y H:i') }}</span>
+            @endif
+        </div>
+        <div class="justify-self-end">
+            <span class="rounded-pill bg-superficie px-3 py-1 text-base ring-1 ring-borda">{{ $publicacao->fonte->rotulo() }}</span>
+        </div>
     </div>
+
+    {{-- Sem o botão de voltar dentro da janela (embed=1): a janela só tem o botão de fechar. --}}
+    @unless (request()->boolean('embed'))
+        <div class="mb-6 flex justify-end">
+            <a href="{{ route('publicacoes.index') }}" class="rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar à lista</a>
+        </div>
+    @endunless
 
     <div class="grid gap-6 lg:grid-cols-3">
         {{-- Texto e informações recebidas (D-102) --}}
         <section class="rounded-card bg-superficie p-6 shadow-suave lg:col-span-2">
             <dl class="mb-4 grid gap-4 sm:grid-cols-3">
-                <div><dt class="text-base text-texto-secundario">Processo</dt><dd class="text-base">{{ $numero ?: '—' }}</dd></div>
+                <div><dt class="text-base text-texto-secundario">Processo</dt><dd class="text-base">@if ($processo && $veProcesso)<a href="{{ route('processos.show', $processo) }}" class="font-medium text-acento-forte hover:underline">{{ $numero ?: '—' }}</a>@else{{ $numero ?: '—' }}@endif</dd></div>
                 <div><dt class="text-base text-texto-secundario">Tribunal e órgão</dt><dd class="text-base">{{ collect([$publicacao->tribunal, $publicacao->orgao])->filter()->implode(' · ') }}</dd></div>
                 <div><dt class="text-base text-texto-secundario">Tipo</dt><dd class="text-base">{{ $publicacao->tipo_ato ?? '—' }}</dd></div>
                 <div><dt class="text-base text-texto-secundario">Disponibilização</dt><dd class="text-base">{{ $publicacao->data_disponibilizacao?->format('d/m/Y') ?? '—' }}</dd></div>
@@ -58,7 +65,7 @@
                 <p class="text-base text-texto-secundario">Processo de acesso restrito.{{ $podeTratar ? ' Você recebe a OAB desta publicação e pode tratá-la.' : ' Trata quem vê o processo ou recebe a OAB da publicação.' }}</p>
             @elseif ($processo)
                 <a href="{{ route('processos.show', $processo) }}" class="font-medium text-acento-forte hover:underline">{{ $processo->numeroCnjFormatado() ?? 'Processo extrajudicial' }}</a>
-                <p class="text-base text-texto-secundario">{{ $processo->contatos->pluck('nome')->implode(', ') }}</p>
+                <p class="text-base text-texto-secundario">@foreach ($processo->contatos as $cliente)<a href="{{ route('contatos.show', $cliente) }}" class="hover:text-acento-forte hover:underline">{{ $cliente->nome }}</a>@if (! $loop->last), @endif @endforeach</p>
                 @if ($publicacao->prazo)
                     <p class="mt-3 text-base">Prazo gerado: {{ $publicacao->prazo->descricao }}, até {{ $publicacao->prazo->data_fim->format('d/m/Y') }}.</p>
                 @endif

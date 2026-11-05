@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\NivelAcesso;
 use App\Enums\Perfil;
+use App\Enums\SituacaoPublicacao;
 use App\Enums\TipoOabMonitorada;
 use App\Models\Andamento;
 use App\Models\OabMonitorada;
@@ -43,7 +44,7 @@ class InicioMovimentacaoProcessualTest extends TestCase
         $this->actingAs($admin)->get(route('inicio'))
             ->assertOk()
             ->assertViewHas('movimentacoes', fn ($movimentacoes): bool => $movimentacoes->first()['publicacao']?->id === $publicacao->id)
-            ->assertSee('data-lightbox href="'.route('publicacoes.show', $publicacao).'"', false)
+            ->assertSee('data-lightbox data-lightbox-titulo="Movimentação processual" href="'.route('publicacoes.show', $publicacao).'"', false)
             ->assertSee('aria-label="Ver publicação não lida do DJEN"', false)
             ->assertSee('hover:bg-acento-suave/70', false);
     }
@@ -54,12 +55,12 @@ class InicioMovimentacaoProcessualTest extends TestCase
         $publicacao = Publicacao::factory()->create([
             'processo_id' => Processo::factory()->create()->id,
             'data_disponibilizacao' => now()->subDay(),
-            'situacao' => \App\Enums\SituacaoPublicacao::Tratada,
+            'situacao' => SituacaoPublicacao::Tratada,
         ]);
 
         $this->actingAs($admin)->get(route('inicio'))
             ->assertOk()
-            ->assertSee('data-lightbox href="'.route('publicacoes.show', $publicacao).'"', false)
+            ->assertSee('data-lightbox data-lightbox-titulo="Movimentação processual" href="'.route('publicacoes.show', $publicacao).'"', false)
             ->assertSee('aria-label="Ver publicação tratada do DJEN"', false)
             ->assertDontSee('aria-label="Ver publicação não lida do DJEN"', false)
             ->assertDontSee('hover:bg-acento-suave/70', false)

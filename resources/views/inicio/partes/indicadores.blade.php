@@ -21,7 +21,7 @@
         @endif
         <nav class="flex gap-2" aria-label="Período do gráfico">
             @foreach (\App\Http\Controllers\InicioController::MODOS_INDICADORES as $chave => $rotulo)
-                <a href="{{ $linkIndicadores(['indicadores_modo' => $chave]) }}" @class(['rounded-pill px-3 py-1', 'bg-acento-suave font-medium text-acento-forte ring-1 ring-inset ring-white' => $indicadores['modo'] === $chave, 'bg-superficie ring-1 ring-inset ring-white hover:bg-acento-suave' => $indicadores['modo'] !== $chave])>{{ $rotulo }}</a>
+                <a href="{{ $linkIndicadores(['indicadores_modo' => $chave]) }}" @class(['rounded-pill px-3 py-1', 'bg-acento font-medium text-titulo' => $indicadores['modo'] === $chave, 'bg-superficie ring-1 ring-inset ring-white hover:bg-acento-suave' => $indicadores['modo'] !== $chave])>{{ $rotulo }}</a>
             @endforeach
         </nav>
         {{-- Anterior, Hoje e Próximo num só grupo, com borda branca. --}}

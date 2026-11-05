@@ -147,7 +147,7 @@
                                 {{-- Ícone abre a publicação do DJEN em lightbox. Não lida: olho. Tratada: tarefa. Só para linhas que vêm de publicação, e só para quem pode abri-la. --}}
                                 @if ($publicacaoDaLinha !== null)
                                     @can('publicacoes.acessar')
-                                        <a data-lightbox href="{{ route('publicacoes.show', $publicacaoDaLinha) }}" class="ml-2 inline-flex align-[-0.15em] {{ $naoLida ? 'text-acento-forte hover:text-titulo' : 'text-texto-secundario hover:text-titulo' }}" aria-label="{{ $naoLida ? 'Ver publicação não lida do DJEN' : 'Ver publicação tratada do DJEN' }}">
+                                        <a data-lightbox data-lightbox-titulo="Movimentação processual" href="{{ route('publicacoes.show', $publicacaoDaLinha) }}" class="ml-2 inline-flex align-[-0.15em] {{ $naoLida ? 'text-acento-forte hover:text-titulo' : 'text-texto-secundario hover:text-titulo' }}" aria-label="{{ $naoLida ? 'Ver publicação não lida do DJEN' : 'Ver publicação tratada do DJEN' }}">
                                             <x-icone :nome="$naoLida ? 'ver' : 'tarefa'" pequeno />
                                         </a>
                                     @endcan

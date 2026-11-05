@@ -10,50 +10,27 @@ export default function registrarLightbox(Alpine) {
     Alpine.store('lightbox', {
         url: null,
         caminho: null,
+        titulo: null,
 
-        abrir(endereco) {
+        abrir(endereco, titulo = null) {
             const destino = new URL(endereco, window.location.origin);
             destino.searchParams.set('embed', '1');
             this.caminho = destino.pathname;
+            this.titulo = titulo;
             this.url = destino.toString();
         },
 
         fechar(recarregar = false) {
             this.url = null;
             this.caminho = null;
-            document.querySelector('[data-barra-janela-destino]')?.replaceChildren();
+            this.titulo = null;
 
             if (recarregar) {
                 window.location.reload();
             }
         },
 
-        // Itens marcados com data-barra-janela, na página dentro da janela, vão para a barra do cabeçalho.
-        // Formulários levados para a barra enviam para a própria janela, não para a página de trás.
-        montarBarra(quadro) {
-            const destino = document.querySelector('[data-barra-janela-destino]');
-
-            if (! destino) {
-                return;
-            }
-
-            destino.replaceChildren();
-
-            try {
-                const origem = quadro.contentDocument?.querySelector('[data-barra-janela]');
-
-                if (origem) {
-                    destino.append(...origem.children);
-                    destino.querySelectorAll('form').forEach((formulario) => (formulario.target = 'janela-formulario'));
-                }
-            } catch (erro) {
-                // Página ainda carregando ou de outra origem: a barra fica vazia.
-            }
-        },
-
         aoCarregar(quadro) {
-            this.montarBarra(quadro);
-
             try {
                 const localAtual = quadro.contentWindow.location;
 
@@ -107,7 +84,7 @@ export default function registrarLightbox(Alpine) {
 
         if (link) {
             evento.preventDefault();
-            Alpine.store('lightbox').abrir(link.href);
+            Alpine.store('lightbox').abrir(link.href, link.dataset.lightboxTitulo ?? null);
         }
     });
 }

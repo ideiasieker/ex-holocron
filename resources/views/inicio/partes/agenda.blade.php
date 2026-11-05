@@ -25,13 +25,13 @@
             {{-- "Próximos 7 dias" é o padrão da agenda, não um filtro: não aparece entre as opções. --}}
             @foreach (\App\Http\Controllers\InicioController::MODOS_AGENDA as $chave => $rotulo)
                 @continue($chave === 'proximos')
-                <a href="{{ $linkAgenda(['agenda_modo' => $chave]) }}" @class(['rounded-pill px-3 py-1', 'bg-acento-suave font-medium text-acento-forte' => $agenda['modo'] === $chave, 'bg-superficie hover:bg-acento-suave' => $agenda['modo'] !== $chave])>{{ $rotulo }}</a>
+                <a href="{{ $linkAgenda(['agenda_modo' => $chave]) }}" @class(['rounded-pill px-3 py-1', 'bg-acento font-medium text-titulo' => $agenda['modo'] === $chave, 'bg-superficie hover:bg-acento-suave' => $agenda['modo'] !== $chave])>{{ $rotulo }}</a>
             @endforeach
         </nav>
         <div class="flex items-center gap-2">
-            <a href="{{ $linkDataAgenda($periodo['anterior']) }}" class="rounded-pill bg-areia-clara px-3 py-1 hover:bg-acento-suave" aria-label="Anterior">‹</a>
-            <a href="{{ $linkDataAgenda(today()) }}" class="rounded-pill bg-areia-clara px-3 py-1 hover:bg-acento-suave">Hoje</a>
-            <a href="{{ $linkDataAgenda($periodo['proxima']) }}" class="rounded-pill bg-areia-clara px-3 py-1 hover:bg-acento-suave" aria-label="Próximo">›</a>
+            <a href="{{ $linkDataAgenda($periodo['anterior']) }}" class="rounded-pill bg-superficie px-3 py-1 hover:bg-acento-suave" aria-label="Anterior">‹</a>
+            <a href="{{ $linkDataAgenda(today()) }}" class="rounded-pill bg-superficie px-3 py-1 hover:bg-acento-suave">Hoje</a>
+            <a href="{{ $linkDataAgenda($periodo['proxima']) }}" class="rounded-pill bg-superficie px-3 py-1 hover:bg-acento-suave" aria-label="Próximo">›</a>
         </div>
     </div>
 
