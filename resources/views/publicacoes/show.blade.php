@@ -12,18 +12,21 @@
 
 <x-layouts.app titulo="Publicação">
     <div class="mb-6 flex flex-wrap items-center gap-3">
-        <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-acento-forte">{{ $publicacao->situacao->rotulo() }}</span>
-        <span class="rounded-pill bg-superficie px-3 py-1 text-base">{{ $publicacao->fonte->rotulo() }}</span>
+        {{-- Situação, fonte e etiqueta: dentro da janela, vão para a barra do cabeçalho (ao lado do X). --}}
+        <div class="contents" data-barra-janela>
+            <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-acento-forte">{{ $publicacao->situacao->rotulo() }}</span>
+            <span class="rounded-pill bg-superficie px-3 py-1 text-base">{{ $publicacao->fonte->rotulo() }}</span>
+            @can('publicacoes.editar')
+                <form method="POST" action="{{ route('publicacoes.etiquetas', $publicacao) }}" class="flex flex-wrap items-end gap-2">
+                    @csrf
+                    <x-etiquetas em="publicacao" :selecionadas="$publicacao->etiquetas->pluck('id')->all()" :salvar-ao-alterar="true" apenas-icone />
+                </form>
+            @endcan
+        </div>
         @if ($publicacao->tratada_em)
             <span class="text-base text-texto-secundario">em {{ $publicacao->tratada_em->format('d/m/Y H:i') }}</span>
         @endif
         <x-etiquetas-chips :etiquetas="$publicacao->etiquetas" />
-        @can('publicacoes.editar')
-            <form method="POST" action="{{ route('publicacoes.etiquetas', $publicacao) }}" class="flex flex-wrap items-end gap-2">
-                @csrf
-                <x-etiquetas em="publicacao" :selecionadas="$publicacao->etiquetas->pluck('id')->all()" :salvar-ao-alterar="true" apenas-icone />
-            </form>
-        @endcan
         {{-- Some dentro da janela (lightbox, embed=1): a janela só tem o botão de fechar. --}}
         @unless (request()->boolean('embed'))
             <a href="{{ route('publicacoes.index') }}" class="ml-auto rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar à lista</a>
@@ -109,9 +112,11 @@
                 class="mt-6 space-y-4"
             >
                 @csrf
+                {{-- Um bloco só: prazo, tarefa, audiência e "li a publicação", separados por linhas. --}}
+                <section class="space-y-6 rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="font-semibold text-titulo">Tratar</h2>
 
-                <section class="rounded-card bg-superficie p-6 shadow-suave">
+                <div>
                     <label class="flex items-center gap-2 font-medium">
                         <input type="hidden" name="com_prazo" value="0">
                         <input type="checkbox" name="com_prazo" value="1" x-model="prazo" class="accent-acento-forte" @disabled($publicacao->prazo)>
@@ -160,9 +165,9 @@
                         </div>
                         <p class="text-base text-texto-secundario sm:col-span-3">Sem o fim, o sistema conta os dias a partir do início (dias úteis pulam fins de semana e feriados cadastrados). O cálculo final é do advogado responsável.</p>
                     </div>
-                </section>
+                </div>
 
-                <section class="rounded-card bg-superficie p-6 shadow-suave">
+                <div class="border-t border-borda pt-6">
                     <label class="flex items-center gap-2 font-medium">
                         <input type="hidden" name="com_tarefa" value="0">
                         <input type="checkbox" name="com_tarefa" value="1" x-model="tarefa" class="accent-acento-forte">
@@ -189,9 +194,9 @@
                             </div>
                         </fieldset>
                     </div>
-                </section>
+                </div>
 
-                <section class="rounded-card bg-superficie p-6 shadow-suave">
+                <div class="border-t border-borda pt-6">
                     <label class="flex items-center gap-2 font-medium">
                         <input type="hidden" name="com_audiencia" value="0">
                         <input type="checkbox" name="com_audiencia" value="1" x-model="audiencia" class="accent-acento-forte">
@@ -238,14 +243,15 @@
                             </div>
                         </fieldset>
                     </div>
-                </section>
+                </div>
 
-                <section class="space-y-2 rounded-card bg-superficie p-6 shadow-suave">
+                <div class="border-t border-borda pt-6 space-y-2">
                     <label class="flex items-center gap-2 text-base">
                         <input type="hidden" name="sem_acao" value="0">
                         <input type="checkbox" name="sem_acao" value="1" @checked(old('sem_acao')) class="accent-acento-forte">
                         Li a publicação e ela não pede nenhuma ação
                     </label>
+                </div>
                 </section>
 
                 <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Marcar como tratada</button>
