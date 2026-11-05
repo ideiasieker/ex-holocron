@@ -97,3 +97,14 @@
         </details>
     </div>
 </div>
+
+{{-- Palavra de segurança do cliente principal, abaixo da linha de título e dos botões. --}}
+@php($principal = $processo->contatos()->orderByPivot('principal', 'desc')->first())
+<p class="mb-4 text-base"><span class="text-texto-secundario">Palavra de segurança:</span>
+    <strong class="text-titulo">{{ $principal ? (\App\Services\PalavrasSeguranca::doContato($principal)?->palavra ?? 'será gerada com o primeiro contrato') : 'sem cliente' }}</strong></p>
+
+{{-- Honorários: o quadro completo entra na segunda coluna; por enquanto, o link de honorário de êxito. --}}
+<section class="mb-6 rounded-card bg-superficie p-4 shadow-suave" aria-labelledby="titulo-honorarios-ficha">
+    <h2 id="titulo-honorarios-ficha" class="mb-2 font-semibold text-titulo">Honorários</h2>
+    <a href="{{ route('processos.exito', $processo) }}" class="text-base text-acento-forte hover:underline">Honorário de êxito</a>
+</section>
