@@ -117,7 +117,13 @@
         @endif
     @else
         <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <p class="text-base text-texto-secundario">{{ $tarefas->total() }} {{ $tarefas->total() === 1 ? 'tarefa' : 'tarefas' }}</p>
+            <p class="text-base text-texto-secundario">
+                @if ($tarefas->total() > 0)
+                    Mostrando {{ $tarefas->firstItem() }} a {{ $tarefas->lastItem() }} de {{ $tarefas->total() }} {{ $tarefas->total() === 1 ? 'tarefa' : 'tarefas' }}
+                @else
+                    0 tarefas
+                @endif
+            </p>
 
             <div class="flex items-center gap-2 text-base print:hidden" x-data>
                 <form method="GET" action="{{ route('tarefas.index') }}" class="flex items-center gap-2">
