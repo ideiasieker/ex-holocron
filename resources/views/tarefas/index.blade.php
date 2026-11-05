@@ -143,7 +143,7 @@
                     </select>
                 </form>
             <x-exportar :imprimir="false" />
-                <button type="button" @click="window.print()" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" pequeno class="inline align-[-0.15em]" /> Imprimir</button>
+                <button type="button" @click="window.print()" title="Imprimir lista" aria-label="Imprimir lista" class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" /></button>
             </div>
         </div>
 
