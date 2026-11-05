@@ -1,6 +1,5 @@
 @php
     $seletor = 'rounded-pill bg-areia-clara px-3 py-2 text-base outline-none';
-    $grupos = ['a_concluir' => 'A concluir', 'concluidas' => 'Concluídas', 'todas' => 'Todas'];
     $colunas = [
         'pendente' => 'Pendente',
         'feita' => 'Feita, aguardando conferência',
@@ -10,16 +9,6 @@
 
 <x-layouts.app titulo="Tarefas">
     <div class="mb-6 flex flex-wrap items-center gap-3">
-        {{-- Grupos de situação (núcleo D-51) --}}
-        <nav class="flex flex-wrap gap-2" aria-label="Situação">
-            @foreach ($grupos as $chave => $rotulo)
-                <a
-                    href="{{ route('tarefas.index', [...request()->except(['grupo', 'page']), 'grupo' => $chave]) }}"
-                    @class(['rounded-pill px-4 py-2 text-base', 'bg-acento font-medium text-titulo' => $grupo === $chave, 'bg-superficie hover:bg-acento-suave' => $grupo !== $chave])
-                >{{ $rotulo }}</a>
-            @endforeach
-        </nav>
-
         <div class="ml-auto flex flex-wrap gap-2">
             <a href="{{ route('tarefas.index', [...request()->except(['exibir', 'page']), 'exibir' => 'lista']) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-acento-suave font-medium text-acento-forte' => $exibir === 'lista', 'bg-superficie hover:bg-acento-suave' => $exibir !== 'lista'])>Lista</a>
             <a href="{{ route('tarefas.index', [...request()->except(['exibir', 'page']), 'exibir' => 'kanban']) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-acento-suave font-medium text-acento-forte' => $exibir === 'kanban', 'bg-superficie hover:bg-acento-suave' => $exibir !== 'kanban'])>Quadro</a>
