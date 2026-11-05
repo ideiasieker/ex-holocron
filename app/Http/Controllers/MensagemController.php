@@ -170,6 +170,48 @@ class MensagemController extends Controller
     }
 
     /**
+     * Linha do tempo com uma pessoa: todas as conversas 1 a 1 entre o usuário e ela, em ordem cronológica.
+     * Responder usa a conversa mais recente entre os dois.
+     */
+    public function pessoa(Request $request, User $pessoa): View
+    {
+        $eu = $request->user();
+        abort_if($pessoa->id === $eu->id, 404);
+
+        $raizes = MensagemInterna::query()
+            ->whereNull('resposta_a_id')
+            ->has('destinatarios', '=', 1)
+            ->where(fn ($consulta) => $consulta
+                ->where(fn ($a) => $a->where('remetente_id', $eu->id)->whereHas('destinatarios', fn ($d) => $d->whereKey($pessoa->id)))
+                ->orWhere(fn ($b) => $b->where('remetente_id', $pessoa->id)->whereHas('destinatarios', fn ($d) => $d->whereKey($eu->id))))
+            ->orderByDesc('id')
+            ->pluck('id');
+
+        abort_if($raizes->isEmpty(), 404);
+
+        $mensagens = MensagemInterna::query()
+            ->with(['remetente:id,name', 'destinatarios:id,name', 'anexos'])
+            ->whereIn('id', $raizes)
+            ->orWhereIn('resposta_a_id', $raizes)
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->get();
+
+        foreach ($mensagens as $item) {
+            $item->destinatarios()->wherePivotNull('lida_em')->updateExistingPivot($eu->id, ['lida_em' => now()]);
+        }
+
+        return view('mensagens.show', [
+            'raiz' => MensagemInterna::query()->findOrFail($raizes->first()),
+            'mensagens' => $mensagens,
+            'sugestao' => null,
+            'participa' => true,
+            'incluiveis' => collect(),
+            'pessoa' => $pessoa,
+        ]);
+    }
+
+    /**
      * Conversas agrupadas por participante: pessoas (conversa 1 a 1) e grupos (mais de duas pessoas).
      * Cada linha leva à conversa mais recente daquele grupo de participantes.
      *
@@ -178,7 +220,7 @@ class MensagemController extends Controller
     private function secoesDasConversas(Builder $consulta, User $usuario): array
     {
         $linhas = $consulta
-            ->with(['remetente:id,name', 'destinatarios:id,name'])
+            ->with(['remetente:id,name,codigo_publico', 'destinatarios:id,name,codigo_publico'])
             ->limit(300)
             ->get()
             ->map(function (MensagemInterna $conversa) use ($usuario): array {
@@ -192,10 +234,10 @@ class MensagemController extends Controller
                     'conversa' => $conversa,
                     'chave' => $outros->pluck('id')->sort()->implode(','),
                     'nomes' => $outros->pluck('name')->implode(', '),
+                    'outro' => $outros->count() === 1 ? $outros->first() : null,
                     'tamanho' => $outros->count(),
                 ];
-            })
-            ->unique('chave');
+            });
 
         // Conversas com alguma mensagem não lida para o usuário (mesmo critério da lista).
         $naoLidas = MensagemInterna::query()
@@ -204,15 +246,25 @@ class MensagemController extends Controller
             ->map(fn (MensagemInterna $mensagem): int => $mensagem->resposta_a_id ?? $mensagem->id)
             ->flip();
 
-        $montar = fn (array $linha): array => [
-            'conversa' => $linha['conversa'],
-            'nomes' => $linha['nomes'],
-            'nao_lida' => $naoLidas->has($linha['conversa']->id),
-        ];
+        // Um item por participante: a conversa mais recente abre, e a linha fica "nova" se qualquer conversa do grupo tiver não lida.
+        $porChave = $linhas->groupBy('chave')->map(function ($grupo) use ($naoLidas): array {
+            $recente = $grupo->first();
+            $outro = $recente['outro'];
+
+            return [
+                'conversa' => $recente['conversa'],
+                'nomes' => $recente['nomes'],
+                'nao_lida' => $grupo->contains(fn (array $linha): bool => $naoLidas->has($linha['conversa']->id)),
+                'url' => $outro !== null
+                    ? route('mensagens.pessoa', $outro)
+                    : route('mensagens.show', $recente['conversa']),
+                'tamanho' => $recente['tamanho'],
+            ];
+        })->values();
 
         return [
-            'pessoas' => $linhas->where('tamanho', 1)->map($montar)->values()->all(),
-            'grupos' => $linhas->where('tamanho', '>', 1)->map($montar)->values()->all(),
+            'pessoas' => $porChave->where('tamanho', 1)->values()->all(),
+            'grupos' => $porChave->where('tamanho', '>', 1)->values()->all(),
         ];
     }
 

@@ -30,4 +30,23 @@ class MensagemAgrupadaPorPessoaTest extends TestCase
 
         $this->assertCount(2, MensagemInterna::query()->whereNull('resposta_a_id')->get());
     }
+
+    public function test_duas_conversas_com_a_mesma_pessoa_ficam_numa_linha_do_tempo(): void
+    {
+        $ana = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado, 'name' => 'Ana Teste']);
+        $bruno = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado, 'name' => 'Bruno Teste']);
+
+        $this->actingAs($ana)->post(route('mensagens.store'), ['destinatarios' => [$bruno->id], 'assunto' => 'Primeiro assunto', 'corpo' => 'Corpo um']);
+        $this->actingAs($bruno)->post(route('mensagens.store'), ['destinatarios' => [$ana->id], 'assunto' => 'Segundo assunto', 'corpo' => 'Corpo dois']);
+
+        $this->actingAs($ana)->get(route('mensagens.index', ['aba' => 'internas']))
+            ->assertOk()
+            ->assertSee('mensagens/pessoa/'.$bruno->codigo_publico)
+            ->assertDontSee('mensagens/'.MensagemInterna::query()->where('assunto', 'Primeiro assunto')->value('id'));
+
+        $this->actingAs($ana)->get(route('mensagens.pessoa', $bruno))
+            ->assertOk()
+            ->assertSee('Corpo um')
+            ->assertSee('Corpo dois');
+    }
 }

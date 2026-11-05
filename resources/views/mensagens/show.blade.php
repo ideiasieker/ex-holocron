@@ -3,10 +3,15 @@
     <div class="mb-3 flex flex-wrap items-center gap-3 rounded-card bg-superficie px-4 py-3 shadow-suave">
         <a href="{{ route('mensagens.index') }}" class="rounded-pill px-2 py-1 text-base text-acento-forte hover:bg-acento-suave" aria-label="Voltar às mensagens"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar</a>
         <div class="min-w-0 flex-1">
-            <p class="truncate font-semibold text-titulo">{{ $raiz->assunto ?: 'Mensagem' }}</p>
-            <p class="truncate text-base text-texto-secundario">{{ $raiz->remetente->name }} · {{ $raiz->destinatarios->pluck('name')->implode(', ') }}</p>
+            @if (isset($pessoa))
+                <p class="truncate font-semibold text-titulo">{{ $pessoa->name }}</p>
+                <p class="truncate text-base text-texto-secundario">Linha do tempo · {{ $mensagens->count() }} {{ $mensagens->count() === 1 ? 'mensagem' : 'mensagens' }}</p>
+            @else
+                <p class="truncate font-semibold text-titulo">{{ $raiz->assunto ?: 'Mensagem' }}</p>
+                <p class="truncate text-base text-texto-secundario">{{ $raiz->remetente->name }} · {{ $raiz->destinatarios->pluck('name')->implode(', ') }}</p>
+            @endif
         </div>
-        @if ($raiz->processo)
+        @if ($raiz->processo && ! isset($pessoa))
             <a href="{{ route('processos.show', $raiz->processo) }}" class="rounded-pill bg-acento-suave px-3 py-1 text-base text-acento-forte hover:underline">Processo {{ $raiz->processo->numeroCnjFormatado() }}</a>
         @endif
     </div>
