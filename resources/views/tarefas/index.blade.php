@@ -152,24 +152,23 @@
             <table class="lista-cartoes w-full min-w-[56rem] text-left text-base">
                 <thead class="text-base uppercase tracking-wide text-texto-secundario">
                     <tr>
-                        <x-coluna-ordenavel campo="tarefa" rotulo="Tarefa" />
-                        <x-coluna-ordenavel campo="status" rotulo="Status" />
-                        <x-coluna-ordenavel campo="prioridade" rotulo="Prioridade" />
                         <x-coluna-ordenavel campo="data" rotulo="Data" />
-                        <th scope="col" class="px-4 py-3 font-medium">Responsáveis</th>
+                        <x-coluna-ordenavel campo="tarefa" rotulo="Tarefa" />
                         <x-coluna-ordenavel campo="processo" rotulo="Processo" />
-                        <x-coluna-ordenavel campo="lista" rotulo="Lista" />
+                        <th scope="col" class="px-4 py-3 font-medium">Cliente</th>
+                        <x-coluna-ordenavel campo="prioridade" rotulo="Prioridade" />
+                        <th scope="col" class="px-4 py-3 font-medium">Responsáveis</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($tarefas as $tarefa)
                         <tr class="{{ $tarefa->classeDeFundo() }}">
+                            <td class="px-4 py-3">{{ $tarefa->data?->format('d/m/Y') ?? '—' }}</td>
                             <td class="px-4 py-3">
                                 <a data-lightbox href="{{ route('tarefas.show', $tarefa) }}" class="font-semibold {{ $tarefa->classeDoTitulo() }} hover:underline">{{ $tarefa->descricao }}</a>
                             </td>
-                            <td class="px-4 py-3">
-                                <span class="rounded-pill bg-areia-clara px-3 py-1 text-base">{{ $tarefa->situacao->rotulo() }}</span>
-                            </td>
+                            <td class="px-4 py-3">{{ $tarefa->processo?->numeroCnjFormatado() ?? $tarefa->processo?->objeto ?? '—' }}</td>
+                            <td class="px-4 py-3">{{ $tarefa->processo?->contatos->sortByDesc('pivot.principal')->first()?->nome ?? '—' }}</td>
                             <td class="px-4 py-3">
                                 @if ($tarefa->prioridade)
                                     <span class="inline-flex items-center gap-2" title="Prioridade {{ $tarefa->prioridade->rotulo() }}">
@@ -180,14 +179,11 @@
                                     —
                                 @endif
                             </td>
-                            <td class="px-4 py-3">{{ $tarefa->data?->format('d/m/Y') ?? '—' }}</td>
                             <td class="px-4 py-3">{{ $tarefa->responsaveis->pluck('name')->implode(', ') ?: '—' }}</td>
-                            <td class="px-4 py-3">{{ $tarefa->processo?->numeroCnjFormatado() ?? $tarefa->processo?->objeto ?? '—' }}</td>
-                            <td class="px-4 py-3">{{ $tarefa->lista?->nome ?? '—' }}</td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-4 py-6 text-center text-texto-secundario">Nenhuma tarefa encontrada.</td>
+                            <td colspan="6" class="px-4 py-6 text-center text-texto-secundario">Nenhuma tarefa encontrada.</td>
                         </tr>
                     @endforelse
                 </tbody>

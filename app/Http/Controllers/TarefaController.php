@@ -77,7 +77,7 @@ class TarefaController extends Controller
 
         $consulta = Tarefa::query()
             ->visiveisPara($usuario)
-            ->with(['responsaveis', 'lista', 'processo', 'atendimento', 'etiquetas'])
+            ->with(['responsaveis', 'lista', 'processo.contatos', 'atendimento', 'etiquetas'])
             ->when($filtros['etiqueta'] ?? null, fn (Builder $busca, $etiqueta) => $busca->comEtiqueta((int) $etiqueta))
             ->when(! empty($filtros['etiquetas'] ?? null), fn (Builder $busca) => $busca->comQualquerEtiqueta(array_map('intval', $filtros['etiquetas'])))
             ->withCount('comentarios')
