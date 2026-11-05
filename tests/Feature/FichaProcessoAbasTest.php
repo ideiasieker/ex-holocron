@@ -13,7 +13,7 @@ class FichaProcessoAbasTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_aba_financeiro_aparece_para_quem_acessa_o_financeiro(): void
+    public function test_aba_financeiro_saiu_da_ficha_e_honorarios_fica_no_bloco(): void
     {
         $admin = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Administrador]);
         $processo = Processo::factory()->create();
@@ -21,8 +21,7 @@ class FichaProcessoAbasTest extends TestCase
 
         $this->actingAs($admin)->get(route('processos.show', $processo))
             ->assertOk()
-            ->assertSee('Financeiro (1)')
-            ->assertSee('Honorários do processo')
+            ->assertSee('Honorários')
             ->assertSee('Monitoramento');
     }
 

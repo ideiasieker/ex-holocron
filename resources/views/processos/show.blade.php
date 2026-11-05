@@ -9,13 +9,10 @@
     $titulo = $processo->numeroCnjFormatado() ?? 'Processo extrajudicial';
 
     $abas = [
-        'informacoes' => 'Informações',
-        'partes' => 'Partes ('.$processo->contatos->count().')',
-        'equipe' => 'Equipe',
-        'andamentos' => 'Linha do tempo ('.$linhaDoTempo->count().')',
-        'agenda' => 'Prazos e audiências ('.($processo->prazos->count() + $processo->audiencias->count()).')',
-        'tarefas' => 'Tarefas ('.$processo->tarefas->count().')',
-        ...($lancamentos !== null ? ['financeiro' => 'Financeiro ('.$lancamentos->count().')'] : []),
+        'informacoes' => 'Resumo',
+        'atividades' => 'Atividades ('.($processo->tarefas->where('situacao', \App\Enums\SituacaoTarefa::Pendente)->count() + $processo->prazos->count() + $processo->audiencias->count()).')',
+        'documentos' => 'Documentos',
+        'andamentos' => 'Histórico ('.$linhaDoTempo->count().')',
     ];
 
     $abaComErro = match (true) {
@@ -434,7 +431,12 @@
         @endif
 
         {{-- Prazos e audiências do processo --}}
-        <div x-show="aba === 'agenda'" x-cloak class="grid gap-6 lg:grid-cols-2">
+        {{-- Documentos: pasta do cliente no OneDrive, dentro da ficha (a ser embutida no explorador). --}}
+        <div x-show="aba === 'documentos'" x-cloak class="rounded-card bg-superficie p-6 shadow-suave">
+            <p class="text-base text-texto-secundario">Pasta do cliente no OneDrive. A navegação fica restrita às subpastas dela.</p>
+        </div>
+
+        <div x-show="aba === 'atividades'" x-cloak class="grid gap-6 lg:grid-cols-2">
             <section class="rounded-card bg-superficie p-6 shadow-suave">
                 <div class="mb-4 flex items-center justify-between">
                     <h2 class="font-semibold text-titulo">Prazos</h2>
@@ -474,7 +476,7 @@
         </div>
 
         {{-- Tarefas --}}
-        <div x-show="aba === 'tarefas'" x-cloak class="space-y-2">
+        <div x-show="aba === 'atividades'" x-cloak class="space-y-2">
             @can('tarefas.criar')
                 <div class="flex justify-end"><a data-lightbox href="{{ route('tarefas.create', ['processo' => $processo->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Nova tarefa</a></div>
             @endcan
