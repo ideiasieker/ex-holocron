@@ -109,6 +109,16 @@
     }
 }
 
+/*
+ * Tema Dashboard: ícones coloridos. Cada ícone tem uma cor fixa, escolhida pelo nome
+ * (componente x-icone). Fora do tema Dashboard, os ícones seguem a cor do texto.
+ */
+[data-tema='dashboard'] .icone-cor-0 { color: #2F80ED; }
+[data-tema='dashboard'] .icone-cor-1 { color: #27AE60; }
+[data-tema='dashboard'] .icone-cor-2 { color: #EB5757; }
+[data-tema='dashboard'] .icone-cor-3 { color: #F2994A; }
+[data-tema='dashboard'] .icone-cor-4 { color: #9B51E0; }
+[data-tema='dashboard'] .icone-cor-5 { color: #00A3A3; }
 
 /* Tema Dashboard: sem sombras. */
 [data-tema='dashboard'] .shadow-suave {
@@ -125,22 +135,4 @@
 [data-tema='dashboard'] .bg-red-50,
 [data-tema='dashboard'] .bg-red-100 {
     background-color: #FFFFFF !important;
-}
-
-/*
- * Tema Dashboard: ícones viram emojis (componente x-icone). Fora do tema, o emoji fica escondido.
- */
-.icone-emoji {
-    display: none;
-}
-
-[data-tema='dashboard'] svg.icone {
-    display: none;
-}
-
-[data-tema='dashboard'] .icone-emoji {
-    display: inline-block;
-    font-size: 1em;
-    line-height: 1;
-    vertical-align: -0.1em;
 }
