@@ -38,6 +38,12 @@
     </section>
 
     {{-- Caixas: incluir, editar, excluir (com motivo) e restaurar. --}}
+    {{-- Formas de pagamento: lista cadastrável (Cartão de Crédito, Pix, Dinheiro etc.). --}}
+    <section class="max-w-2xl rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-formas-pagamento">
+        <h2 id="titulo-formas-pagamento" class="mb-2 font-semibold text-titulo">Formas de Pagamento</h2>
+        <p class="mb-4 text-base text-texto-secundario">Formas usadas nos lançamentos: cartão de crédito, cartão de débito, Pix, dinheiro, cheque e outras.</p>
+        <a href="{{ route('configuracoes.listas.index', 'formas-pagamento') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Gerenciar formas de pagamento</a>
+    </section>
     {{-- Datas de pagamento: salário, comissão e excedente de comissões. Editáveis pelo administrador. --}}
     @php($datas = \App\Support\DatasPagamento::atuais())
     <section data-personalizavel="configuracoes.financeiro.bloco_datas_pagamento" class="mt-8 max-w-4xl rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-datas-pagamento">

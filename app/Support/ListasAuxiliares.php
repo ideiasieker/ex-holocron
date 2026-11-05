@@ -7,6 +7,7 @@ use App\Models\Caixa;
 use App\Models\CategoriaLancamento;
 use App\Models\EstadoPrazo;
 use App\Models\Etiqueta;
+use App\Models\FormaPagamento;
 use App\Models\Qualificacao;
 use App\Models\TipoEmail;
 use App\Models\TipoEndereco;
