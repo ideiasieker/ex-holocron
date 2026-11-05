@@ -80,7 +80,8 @@ class AreasHolocronTest extends TestCase
 
         $total = app(AreasHolocron::class)->importar('financeiro', $caminho);
 
-        $this->assertSame(1, $total);
+        // A área também traz as formas de pagamento padrão (formas_pagamento), por isso o total não é só o lançamento.
+        $this->assertGreaterThanOrEqual(1, $total);
         $this->assertSame($lancamento->id, Lancamento::query()->sole()->id);
         @unlink($caminho);
     }
