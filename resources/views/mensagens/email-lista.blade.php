@@ -6,7 +6,7 @@
         @endforeach
         <a data-personalizavel="mensagens.email_lista.botao_mensagem_interna" href="{{ route('mensagens.create') }}" class="ml-auto rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave">+ Mensagem interna</a>
         @if ($aliases->isNotEmpty())
-            <a data-personalizavel="mensagens.email_lista.botao_novo_e_mail" href="{{ route('mensagens.email.novo') }}" class="rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">+ Escrever</a>
+            <a data-personalizavel="mensagens.email_lista.botao_novo_e_mail" data-escrever href="{{ route('mensagens.email.novo') }}" class="rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">+ Escrever</a>
         @endif
     </div>
 
@@ -14,7 +14,7 @@
         <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-acento-forte" role="status">{{ session('status') }}</p>
     @endif
 
-    <div class="grid gap-4 lg:grid-cols-[13rem_minmax(0,1fr)]">
+    <div class="grid gap-4 lg:grid-cols-[13rem_minmax(18rem,24rem)_minmax(0,1fr)]">
         {{-- Pastas do e-mail. A Lixeira guarda o que foi arquivado ou excluído, com o motivo. --}}
         <nav class="flex flex-row flex-wrap gap-1 rounded-card bg-superficie p-3 text-base shadow-suave lg:flex-col" aria-label="Pastas de e-mail">
             @foreach (['recebidos' => 'Recebidos', 'enviados' => 'Enviados', 'lixeira' => 'Lixeira / arquivados'] as $chave => $rotulo)
@@ -70,7 +70,7 @@
             <ul class="divide-y divide-borda text-base">
                 @forelse ($emails as $email)
                     <li>
-                        <a href="{{ route('mensagens.email.show', $email) }}" @class(['flex flex-wrap items-center gap-3 px-4 py-3 hover:bg-areia-clara', 'font-semibold text-titulo' => ! $email->lido_em && $pasta === 'recebidos'])>
+                        <a href="{{ route('mensagens.email.show', $email) }}" data-leitura="{{ route('mensagens.email.show', ['email' => $email, 'embed' => 1]) }}" @class(['flex flex-wrap items-center gap-3 px-4 py-3 hover:bg-areia-clara', 'font-semibold text-titulo' => ! $email->lido_em && $pasta === 'recebidos'])>
                             <span class="w-48 shrink-0 truncate">{{ $pasta === 'enviados' ? implode(', ', $email->destinatarios ?? []) : $email->remetente }}</span>
                             <span class="min-w-0 flex-1 truncate">{{ $email->assunto ?: '(sem assunto)' }}</span>
                             @if ($email->processo)
@@ -92,5 +92,74 @@
 
             <div class="px-4 py-3">{{ $emails->links() }}</div>
         </section>
+
+        {{-- Painel de leitura (a partir de 1024px): o e-mail escolhido abre aqui, sem sair da lista. Abaixo disso, o link abre a página do e-mail. --}}
+        <section class="hidden min-w-0 overflow-hidden rounded-card bg-superficie shadow-suave lg:block">
+            <p id="painel-vazio" class="p-6 text-base text-texto-secundario">Escolha um e-mail na lista para ler aqui.</p>
+            <iframe id="painel-leitura" title="Leitura do e-mail" class="hidden h-[calc(100vh-14rem)] min-h-96 w-full border-0"></iframe>
+        </section>
     </div>
+
+    {{-- Janela de escrever: sobre a lista, no computador. Ao enviar, fecha e atualiza a lista. --}}
+    <div id="janela-escrever" class="fixed inset-0 z-50 hidden items-center justify-center bg-texto/40 p-4">
+        <div class="flex h-[min(44rem,90vh)] w-full max-w-4xl flex-col overflow-hidden rounded-card bg-superficie shadow-suave">
+            <div class="flex items-center justify-between border-b border-borda px-4 py-3">
+                <p class="font-semibold text-titulo">Novo e-mail</p>
+                <button type="button" id="fechar-escrever" class="rounded-pill px-3 py-1 text-texto-secundario hover:bg-areia-clara hover:text-titulo" aria-label="Fechar">✕</button>
+            </div>
+            <iframe id="iframe-escrever" title="Novo e-mail" class="w-full flex-1 border-0"></iframe>
+        </div>
+    </div>
+
+    <script>
+        // Janela de escrever: abre a tela de novo e-mail no modo embutido.
+        const janelaEscrever = document.getElementById('janela-escrever');
+        const iframeEscrever = document.getElementById('iframe-escrever');
+        const fecharEscrever = () => {
+            janelaEscrever.classList.add('hidden');
+            janelaEscrever.classList.remove('flex');
+            iframeEscrever.src = 'about:blank';
+        };
+
+        document.querySelectorAll('a[data-escrever]').forEach((botao) => botao.addEventListener('click', (evento) => {
+            if (! window.matchMedia('(min-width: 1024px)').matches) {
+                return;
+            }
+
+            evento.preventDefault();
+            iframeEscrever.src = botao.href + (botao.href.includes('?') ? '&' : '?') + 'embed=1';
+            janelaEscrever.classList.remove('hidden');
+            janelaEscrever.classList.add('flex');
+        }));
+
+        document.getElementById('fechar-escrever').addEventListener('click', fecharEscrever);
+
+        // Depois do envio, a tela vai para o próprio e-mail: fecha a janela e atualiza a lista.
+        iframeEscrever.addEventListener('load', () => {
+            const caminho = iframeEscrever.contentWindow?.location.pathname ?? '';
+
+            if (caminho.startsWith('/mensagens/email/') && ! caminho.endsWith('/novo') && caminho !== 'about:blank') {
+                fecharEscrever();
+                window.location.reload();
+            }
+        });
+
+        // Clique num e-mail (painel de leitura visível): carrega a leitura ao lado, sem recarregar a lista.
+        document.addEventListener('click', (evento) => {
+            const link = evento.target.closest('a[data-leitura]');
+
+            if (! link || ! window.matchMedia('(min-width: 1024px)').matches) {
+                return;
+            }
+
+            evento.preventDefault();
+            const painel = document.getElementById('painel-leitura');
+            document.getElementById('painel-vazio')?.classList.add('hidden');
+            painel.src = link.dataset.leitura;
+            painel.classList.remove('hidden');
+
+            document.querySelectorAll('a[data-leitura]').forEach((item) => item.classList.remove('ring-2', 'ring-acento-texto'));
+            link.classList.add('ring-2', 'ring-acento-texto');
+        });
+    </script>
 </x-layouts.app>
