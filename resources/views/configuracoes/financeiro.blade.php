@@ -46,7 +46,7 @@
         <form method="POST" action="{{ route('configuracoes.financeiro.datas') }}" class="flex flex-wrap items-end gap-4 text-base">
             @csrf
             @method('PUT')
-            <label class="flex flex-col">Pagamento da equipe (dia do mês)
+            <label class="flex flex-col">Salário (dia do mês)
                 <input name="equipe" type="number" min="1" max="31" value="{{ $datas['equipe'] }}" class="w-24 rounded-pill bg-areia-clara px-3 py-2 outline-none">
             </label>
             <label class="flex flex-col">1ª data de comissões (dia do mês)
