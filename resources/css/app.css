@@ -121,6 +121,6 @@
 [data-tema='dashboard'] .icone-cor-5 { color: #00A3A3; }
 
 /* Tema Dashboard: sem sombras. */
-[data-tema='dashboard'] {
-    --shadow-suave: none;
+[data-tema='dashboard'] .shadow-suave {
+    box-shadow: none;
 }
