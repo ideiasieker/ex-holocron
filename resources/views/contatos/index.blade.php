@@ -141,7 +141,8 @@
             </thead>
             <tbody>
                 @forelse ($contatos as $contato)
-                    <tr class="hover:bg-areia-clara">
+                    {{-- A linha inteira leva à ficha do cliente (exceto links e botões dentro dela). --}}
+                    <tr class="cursor-pointer hover:bg-areia-clara" onclick="if (! event.target.closest('a,button,input,select,label,form')) window.location = @js(route('contatos.show', $contato))">
                         <td class="px-4 py-3">
                             <a href="{{ route('contatos.show', $contato) }}" @class(['font-semibold hover:underline', 'text-titulo' => $contato->ativo, 'text-texto-suave' => ! $contato->ativo])>
                                 {{ $contato->nome }}
