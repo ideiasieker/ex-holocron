@@ -99,7 +99,8 @@ class Agenda
         };
     }
 
-    private ?int $etiqueta = null;
+    /** @var list<int> */
+    private array $etiquetas = [];
 
     private ?int $criadoPor = null;
 
@@ -116,9 +117,10 @@ class Agenda
     /**
      * Só o que tem a etiqueta. Prazos e audiências usam a do processo.
      */
-    public function comEtiqueta(?int $etiqueta): self
+    /** @param list<int> $etiquetas */
+    public function comEtiqueta(array $etiquetas): self
     {
-        $this->etiqueta = $etiqueta;
+        $this->etiquetas = $etiquetas;
 
         return $this;
     }
@@ -175,7 +177,7 @@ class Agenda
             ->whereBetween('inicio', [$de, $ate])
             ->when($pessoas !== null, fn (Builder $consulta) => $consulta->whereHas('responsaveis', fn (Builder $r) => $r->whereIn('users.id', $pessoas)))
             ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->pesquisar($termo))
-            ->when($this->etiqueta, fn (Builder $consulta, int $etiqueta) => $consulta->comEtiqueta($etiqueta))
+            ->when($this->etiquetas !== [], fn (Builder $consulta) => $consulta->comQualquerEtiqueta($this->etiquetas))
             ->when($this->criadoPor, fn (Builder $consulta, int $autor) => $consulta->where('criado_por', $autor))
             ->get()
             ->map(fn (Evento $evento): array => [
@@ -207,7 +209,7 @@ class Agenda
             ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->where(fn (Builder $busca) => $busca
                 ->where('local', 'like', "%{$termo}%")
                 ->orWhereHas('processo.contatos', fn (Builder $contatos) => $contatos->pesquisar($termo))))
-            ->when($this->etiqueta, fn (Builder $consulta, int $etiqueta) => $consulta->whereHas('processo', fn (Builder $processo) => $processo->comEtiqueta($etiqueta)))
+            ->when($this->etiquetas !== [], fn (Builder $consulta) => $consulta->whereHas('processo', fn (Builder $processo) => $processo->comQualquerEtiqueta($this->etiquetas)))
             ->when($this->criadoPor, fn (Builder $consulta, int $autor) => $consulta->where('criado_por', $autor))
             ->get()
             ->map(fn (Audiencia $audiencia): array => [
@@ -241,7 +243,7 @@ class Agenda
             ->whereBetween('data_fim', [$de->toDateString(), $ate->toDateString()])
             ->when($pessoas !== null, fn (Builder $consulta) => $consulta->whereIn('responsavel_id', $pessoas))
             ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->where('descricao', 'like', "%{$termo}%"))
-            ->when($this->etiqueta, fn (Builder $consulta, int $etiqueta) => $consulta->whereHas('processo', fn (Builder $processo) => $processo->comEtiqueta($etiqueta)))
+            ->when($this->etiquetas !== [], fn (Builder $consulta) => $consulta->whereHas('processo', fn (Builder $processo) => $processo->comQualquerEtiqueta($this->etiquetas)))
             ->get()
             ->map(fn (Prazo $prazo): array => [
                 'tipo' => 'prazo',
@@ -273,7 +275,7 @@ class Agenda
             ->whereDate('data', '<=', $ate->toDateString())
             ->when($pessoas !== null, fn (Builder $consulta) => $consulta->whereHas('responsaveis', fn (Builder $r) => $r->whereIn('users.id', $pessoas)))
             ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->pesquisar($termo))
-            ->when($this->etiqueta, fn (Builder $consulta, int $etiqueta) => $consulta->comEtiqueta($etiqueta))
+            ->when($this->etiquetas !== [], fn (Builder $consulta) => $consulta->comQualquerEtiqueta($this->etiquetas))
             ->get()
             ->map(fn (Tarefa $tarefa): array => [
                 'tipo' => 'tarefa',

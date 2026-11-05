@@ -201,7 +201,7 @@
         <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="filtrar" pequeno class="inline align-[-0.15em]" /> Filtrar</button></noscript>
 
         {{-- Etiqueta: só o ícone, último item do bloco de filtros. --}}
-        <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" icone />
+        <x-filtro-etiqueta :etiquetas="$etiquetas" :atuais="$filtros['etiquetas'] ?? []" icone />
     </form>
 
     @if ($modo === 'ano')

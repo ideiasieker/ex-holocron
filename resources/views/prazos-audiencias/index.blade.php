@@ -58,7 +58,7 @@
                 <label for="ate" class="mb-1 block text-base font-medium">Até</label>
                 <input id="ate" name="ate" type="date" value="{{ $filtros['ate'] ?? '' }}" @change="$root.submit()" class="{{ $seletor }}">
             </div>
-            <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" />
+            <x-filtro-etiqueta :etiquetas="$etiquetas" :atuais="$filtros['etiquetas'] ?? []" icone />
             <div>
                 <label for="responsavel" class="mb-1 block text-base font-medium">Responsável</label>
                 <select id="responsavel" name="responsavel" @change="$root.submit()" class="{{ $seletor }}">

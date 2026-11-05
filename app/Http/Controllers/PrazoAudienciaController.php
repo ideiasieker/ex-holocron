@@ -39,6 +39,8 @@ class PrazoAudienciaController extends Controller
             'estado' => ['nullable', 'string', 'max:20'],
             'situacao' => ['nullable', 'in:'.collect(SituacaoAudiencia::cases())->pluck('value')->implode(',').',todas'],
             'etiqueta' => ['nullable', 'integer'],
+            'etiquetas' => ['nullable', 'array'],
+            'etiquetas.*' => ['integer'],
             'formato' => ['nullable', 'in:'.implode(',', Exportacao::FORMATOS)],
         ]);
 
@@ -77,6 +79,7 @@ class PrazoAudienciaController extends Controller
             ->visiveisPara($usuario)
             ->with(['processo', 'responsaveis', 'etiquetas'])
             ->when($filtros['etiqueta'] ?? null, fn (Builder $consulta, $etiqueta) => $consulta->comEtiqueta((int) $etiqueta))
+            ->when(! empty($filtros['etiquetas'] ?? null), fn (Builder $consulta) => $consulta->comQualquerEtiqueta(array_map('intval', $filtros['etiquetas'])))
             ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->where(fn (Builder $busca) => $busca
                 ->where('local', 'like', '%'.$termo.'%')
                 ->orWhere(fn (Builder $doProcesso) => $porProcesso($doProcesso))

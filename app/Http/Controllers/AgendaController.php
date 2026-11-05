@@ -43,6 +43,8 @@ class AgendaController extends Controller
             'pessoas_aplicado' => ['nullable', 'boolean'],
             'q' => ['nullable', 'string', 'max:100'],
             'etiqueta' => ['nullable', 'integer'],
+            'etiquetas' => ['nullable', 'array'],
+            'etiquetas.*' => ['integer'],
             'criado_por' => ['nullable', 'integer'],
         ]);
 
@@ -92,7 +94,7 @@ class AgendaController extends Controller
         };
 
         [$pessoasMarcadas, $pessoas, $pessoasTodas] = $this->pessoasDoFiltro($request, $filtros, $modo, $usuario);
-        $agenda->comEtiqueta(isset($filtros['etiqueta']) ? (int) $filtros['etiqueta'] : null);
+        $agenda->comEtiqueta(array_map('intval', $filtros['etiquetas'] ?? []));
         $agenda->criadoPor(isset($filtros['criado_por']) ? (int) $filtros['criado_por'] : null);
         $itens = $agenda->itens($usuario, $de, $ate, $tipos, $pessoas, (string) ($filtros['q'] ?? ''), $status);
 

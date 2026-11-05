@@ -52,6 +52,8 @@ class AtendimentoController extends Controller
             'ate' => ['nullable', 'date', 'after_or_equal:de'],
             'por_pagina' => ['nullable', 'in:10,25,50,100'],
             'etiqueta' => ['nullable', 'integer'],
+            'etiquetas' => ['nullable', 'array'],
+            'etiquetas.*' => ['integer'],
             'formato' => ['nullable', 'in:'.implode(',', Exportacao::FORMATOS)],
         ]);
 
@@ -60,6 +62,7 @@ class AtendimentoController extends Controller
         $consulta = Atendimento::query()
             ->with(['contatos', 'responsaveis', 'area', 'propostas', 'etiquetas'])
             ->when($filtros['etiqueta'] ?? null, fn (Builder $consulta, $etiqueta) => $consulta->comEtiqueta((int) $etiqueta))
+            ->when(! empty($filtros['etiquetas'] ?? null), fn (Builder $consulta) => $consulta->comQualquerEtiqueta(array_map('intval', $filtros['etiquetas'])))
             ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->where(fn (Builder $busca) => $busca
                 ->pesquisar($termo)
                 ->orWhereHas('contatos', fn (Builder $contatos) => $contatos->pesquisar($termo))))
