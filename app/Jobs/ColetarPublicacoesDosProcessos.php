@@ -33,7 +33,10 @@ class ColetarPublicacoesDosProcessos implements ShouldQueue
      * @param  ?string  $desde  data (AAAA-MM-DD) a partir da qual importar; sem ela, só os últimos 2 dias.
      * @param  ?string  $ate  data (AAAA-MM-DD) até a qual importar; sem ela, sem limite superior.
      */
-    public function __construct(private ?string $desde = null, private ?string $ate = null) {}
+    /**
+     * @param  ?list<int>  $lote  ids dos monitorados deste lote (leitura por período, em partes).
+     */
+    public function __construct(private ?string $desde = null, private ?string $ate = null, private ?array $lote = null) {}
 
     /** Intervalo entre processos, em microssegundos (500 ms), para não sobrecarregar a API. */
     private const ESPACAMENTO_US = 500_000;
@@ -46,9 +49,22 @@ class ColetarPublicacoesDosProcessos implements ShouldQueue
             ? Carbon::parse($this->desde, 'America/Sao_Paulo')->startOfDay()
             : now('America/Sao_Paulo')->subDays(2)->startOfDay();
 
+        // Leitura por período: separa os processos em lotes de 50, uma tarefa por lote, para cada tarefa terminar dentro do limite.
+        if ($this->desde !== null && $this->lote === null) {
+            ProcessoMonitorado::query()
+                ->whereHas('processo')
+                ->orderBy('id')
+                ->pluck('id')
+                ->chunk(50)
+                ->each(fn ($ids) => self::dispatch($this->desde, $this->ate, $ids->values()->all()));
+
+            return;
+        }
+
         // Todo processo com número CNJ entra, vinculado ao DataJud ou não: o vínculo só liga a consulta de movimentações.
         ProcessoMonitorado::query()
             ->whereHas('processo')
+            ->when($this->lote !== null, fn ($consulta) => $consulta->whereIn('id', $this->lote))
             ->with('processo')
             ->chunkById(100, function ($monitorados) use ($comunica, $importador, $limite, $limiteSuperior): void {
                 foreach ($monitorados as $monitorado) {
