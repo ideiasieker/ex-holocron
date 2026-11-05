@@ -55,7 +55,7 @@ class AcertoMensalHonorarios
         $linhas = collect();
 
         // Dia do salário: piso da pessoa garantida, com o caixa completando a diferença.
-        $dia10 = $dia($datas['salario']);
+        $dia10 = $dia($datas['equipe']);
         $pagoGarantido = round(min($pisoValor, $recebidoAte($dia10)), 2);
         $linhas->push($this->linha($dia10, $garantido, $pagoGarantido, 'regra', null, 'Piso mensal'));
 
@@ -66,7 +66,8 @@ class AcertoMensalHonorarios
         }
 
         // Dia da comissão: o que sobrou do que entrou até esse dia, divido pelos percentuais dos demais.
-        $dia15 = $dia($datas['comissao']);
+        $dia15 = $dia($datas['comissao_1']);
+        $ultimoPagamento = $dia($datas['comissao_2']);
         $sobra = max(0, round($recebidoAte($dia15) - $pagoGarantido, 2));
         $somaPercentuais = (float) $outros->sum(fn (RegraRateioItem $item): float => (float) $item->percentual);
         $pagoOutros = [];
@@ -78,13 +79,13 @@ class AcertoMensalHonorarios
         }
 
         // Último dia: acerto final pelo total recebido no mês.
-        $total = $recebidoAte($fim);
+        $total = $recebidoAte($ultimoPagamento);
         $metaGarantido = max(round($total * (float) $garantido->percentual / 100, 2), $pisoValor);
-        $linhas->push($this->linha($fim, $garantido, round($metaGarantido - $pagoGarantido, 2), 'regra', null, 'Acerto final'));
+        $linhas->push($this->linha($ultimoPagamento, $garantido, round($metaGarantido - $pagoGarantido, 2), 'regra', null, 'Acerto final'));
 
         foreach ($outros as $item) {
             $meta = round($total * (float) $item->percentual / 100, 2);
-            $linhas->push($this->linha($fim, $item, round($meta - ($pagoOutros[$item->id] ?? 0), 2), 'regra', null, 'Acerto final'));
+            $linhas->push($this->linha($ultimoPagamento, $item, round($meta - ($pagoOutros[$item->id] ?? 0), 2), 'regra', null, 'Acerto final'));
         }
 
         return $linhas->filter(fn (array $linha): bool => $linha['valor'] > 0)->values();

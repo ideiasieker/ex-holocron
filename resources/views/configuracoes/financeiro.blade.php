@@ -46,17 +46,17 @@
         <form method="POST" action="{{ route('configuracoes.financeiro.datas') }}" class="flex flex-wrap items-end gap-4 text-base">
             @csrf
             @method('PUT')
-            <label class="flex flex-col">Salário (dia do mês)
-                <input name="salario" type="number" min="1" max="31" value="{{ $datas['salario'] }}" class="w-24 rounded-pill bg-areia-clara px-3 py-2 outline-none">
+            <label class="flex flex-col">Pagamento da equipe (dia do mês)
+                <input name="equipe" type="number" min="1" max="31" value="{{ $datas['equipe'] }}" class="w-24 rounded-pill bg-areia-clara px-3 py-2 outline-none">
             </label>
-            <label class="flex flex-col">Comissão de quem não tem salário (dia do mês)
-                <input name="comissao" type="number" min="1" max="31" value="{{ $datas['comissao'] }}" class="w-24 rounded-pill bg-areia-clara px-3 py-2 outline-none">
+            <label class="flex flex-col">1ª data de comissões (dia do mês)
+                <input name="comissao_1" type="number" min="1" max="31" value="{{ $datas['comissao_1'] }}" class="w-24 rounded-pill bg-areia-clara px-3 py-2 outline-none">
             </label>
-            <label class="flex flex-col">Excedente de comissões
-                <select name="excedente_comissao" class="rounded-pill bg-areia-clara px-3 py-2 outline-none">
-                    <option value="ultimo" @selected($datas['excedente_comissao'] === 'ultimo')>Último dia do mês</option>
+            <label class="flex flex-col">2ª data de comissões (último dia = "Último dia do mês")
+                <select name="comissao_2" class="rounded-pill bg-areia-clara px-3 py-2 outline-none">
+                    <option value="ultimo" @selected($datas['comissao_2'] === 'ultimo')>Último dia do mês</option>
                     @foreach (range(1, 31) as $dia)
-                        <option value="{{ $dia }}" @selected((string) $datas['excedente_comissao'] === (string) $dia)>Dia {{ $dia }}</option>
+                        <option value="{{ $dia }}" @selected((string) $datas['comissao_2'] === (string) $dia)>Dia {{ $dia }}</option>
                     @endforeach
                 </select>
             </label>
