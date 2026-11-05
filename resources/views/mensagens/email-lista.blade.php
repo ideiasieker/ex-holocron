@@ -5,9 +5,7 @@
             <a href="{{ route('mensagens.index', ['aba' => $chave]) }}" @class(['rounded-pill px-4 py-2', 'bg-acento font-medium text-titulo' => $aba === $chave, 'bg-superficie hover:bg-acento-suave' => $aba !== $chave])>{{ $rotulo }}</a>
         @endforeach
         <a data-personalizavel="mensagens.email_lista.botao_mensagem_interna" href="{{ route('mensagens.create') }}" class="ml-auto rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave">+ Mensagem interna</a>
-        @if ($aliases->isNotEmpty())
-            <a data-personalizavel="mensagens.email_lista.botao_novo_e_mail" href="{{ route('mensagens.email.novo') }}" class="rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">+ Novo e-mail</a>
-        @endif
+        <a data-personalizavel="mensagens.email_lista.botao_novo_e_mail" href="{{ route('mensagens.email.novo') }}" class="rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">+ Novo e-mail</a>
     </div>
 
     @if (session('status'))

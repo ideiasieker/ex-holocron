@@ -10,7 +10,10 @@
             <a href="{{ route('mensagens.index', ['aba' => $aba]) }}" class="rounded-pill px-3 py-2 text-base text-acento-forte hover:bg-acento-suave">Limpar</a>
         @endif
     </form>
-        <div class="ml-auto"><x-exportar /></div>
+        {{-- No float (modo embed) não há exportação. --}}
+        @unless (request()->boolean('embed'))
+            <div class="ml-auto"><x-exportar /></div>
+        @endunless
     </div>
         {{-- No widget flutuante só aparecem as mensagens internas: as abas ficam de fora. --}}
         @unless (request()->boolean('embed'))

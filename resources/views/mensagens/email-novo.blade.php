@@ -9,6 +9,9 @@
         <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->first() }}</p>
     @endif
 
+    @if ($aliases->isEmpty())
+        <p class="max-w-3xl rounded-card bg-superficie p-6 text-base text-texto-secundario shadow-suave">Nenhum endereço de e-mail está ligado ao seu usuário. O administrador liga um alias em Configurações › Integrações › E-mail, e então você poderá escrever por aqui.</p>
+    @else
     <form method="POST" action="{{ route('mensagens.email.enviar') }}" enctype="multipart/form-data" class="max-w-3xl space-y-4 rounded-card bg-superficie p-6 shadow-suave">
         @csrf
 
@@ -105,6 +108,7 @@
             <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="enviar" pequeno class="inline align-[-0.15em]" /> Enviar</button>
         </div>
     </form>
+    @endif
 
     <form method="POST" action="{{ route('mensagens.email.documento') }}" enctype="multipart/form-data" class="mt-6 max-w-3xl space-y-3 rounded-card bg-superficie p-6 shadow-suave">
         @csrf
