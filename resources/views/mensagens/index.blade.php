@@ -36,9 +36,11 @@
                         <li>
                             <a href="{{ $linha['url'] }}" @class(['flex flex-wrap items-center gap-3 px-3 py-2 hover:bg-areia-clara', 'font-semibold text-titulo' => $linha['nao_lida']])>
                                 <span class="w-56 truncate">{{ $linha['nomes'] ?: '—' }}</span>
+                                @unless (request()->boolean('embed'))
                                 <span class="min-w-64 flex-1 truncate">{{ $linha['conversa']->assunto }} <span class="font-normal text-texto-secundario">— {{ \Illuminate\Support\Str::limit($linha['conversa']->corpo, 80) }}</span></span>
                                 @if ($linha['nao_lida'])<span class="rounded-pill bg-acento px-2 text-base font-semibold text-titulo">Nova</span>@endif
                                 <span class="w-28 text-right text-base font-normal text-texto-secundario">{{ \Illuminate\Support\Carbon::parse($linha['conversa']->respostas_max_created_at ?? $linha['conversa']->created_at)->format('d/m H:i') }}</span>
+                                @endunless
                             </a>
                         </li>
                     @empty
