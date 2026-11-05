@@ -219,7 +219,7 @@ class InicioController extends Controller
     }
 
     /**
-     * Processos com o andamento mais recente (publicação ou movimentação) dos últimos 5 dias, do mais recente ao mais antigo.
+     * Processos com o andamento mais recente (publicação ou movimentação) dos últimos 7 dias, do mais recente ao mais antigo.
      * Publicações: as das OABs do escritório (advogado principal e sociedades), as recebidas pelo usuário
      * e as de processos que ele vê. Movimentações: as de processos que ele vê.
      *
@@ -241,8 +241,8 @@ class InicioController extends Controller
             ? $processos->visiveisPara($usuario)
             : $processos->whereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereKey($usuario->id));
 
-        // Só os últimos 5 dias (hoje e os 4 anteriores).
-        $inicio = today()->subDays(4)->startOfDay();
+        // Só os últimos 7 dias (hoje e os 6 anteriores).
+        $inicio = today()->subDays(6)->startOfDay();
 
         $publicacoes = Publicacao::query()
             ->whereNotNull('processo_id')
@@ -288,7 +288,7 @@ class InicioController extends Controller
                 return [...$grupo->sortByDesc(fn (array $item): int => $item['data']->getTimestamp())->first(), 'publicacao' => $publicacao];
             })
             ->sortByDesc(fn (array $item): int => $item['data']->getTimestamp())
-            ->take(30)
+            ->take(15)
             ->map(fn (array $item): array => [...$item, 'pode_ver' => $item['processo']->visivelPara($usuario)])
             ->values();
     }
