@@ -1,7 +1,7 @@
 @php
     $rotaLista = $apenasClientes ? 'clientes.index' : 'contatos.index';
     $definicoes = \App\Http\Controllers\ContatoController::colunasDaLista();
-    $colunasEscolhidas = $colunas;
+    $colunasEscolhidas = $apenasClientes ? array_values(array_diff($colunas, ['perfil'])) : $colunas;
 @endphp
 
 <x-layouts.app :titulo="$apenasClientes ? 'Clientes' : 'Contatos'">
@@ -112,13 +112,13 @@
     </div>
 
     <p class="mb-3 text-base text-texto-secundario">
-        {{ $contatos->total() }} {{ $contatos->total() === 1 ? 'registro' : 'registros' }}
+        {{ $contatos->total() }} {{ $apenasClientes ? ($contatos->total() === 1 ? 'cliente' : 'clientes') : ($contatos->total() === 1 ? 'contato' : 'contatos') }}
     </p>
 
     <div class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
         <table class="lista-cartoes w-full min-w-[48rem] text-left text-base">
             <thead class="sticky top-0 bg-superficie text-base uppercase tracking-wide text-texto-secundario">
-                <tr>
+                <tr class="border-b border-borda">
                     <x-coluna-ordenavel campo="nome" rotulo="Nome" />
                     @foreach ($colunasEscolhidas as $chave)
                         @if (in_array($chave, ['tipo', 'documento'], true))
@@ -132,7 +132,7 @@
             <tbody>
                 @forelse ($contatos as $contato)
                     {{-- A linha inteira leva à ficha do cliente (exceto links e botões dentro dela). --}}
-                    <tr class="cursor-pointer hover:bg-areia-clara" onclick="if (! event.target.closest('a,button,input,select,label,form')) window.location = @js(route('contatos.show', $contato))">
+                    <tr class="cursor-pointer border-b border-borda last:border-0 hover:bg-areia-clara" onclick="if (! event.target.closest('a,button,input,select,label,form')) window.location = @js(route('contatos.show', $contato))">
                         <td class="px-4 py-3">
                             <a href="{{ route('contatos.show', $contato) }}" @class(['font-semibold hover:underline', 'text-titulo' => $contato->ativo, 'text-texto-suave' => ! $contato->ativo])>
                                 {{ $contato->nome }}
@@ -157,7 +157,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="{{ count($colunasEscolhidas) + 1 }}" class="px-4 py-6 text-center text-texto-secundario">Nenhum registro encontrado.</td>
+                        <td colspan="{{ count($colunasEscolhidas) + 1 }}" class="px-4 py-6 text-center text-texto-secundario">{{ $apenasClientes ? 'Nenhum cliente encontrado.' : 'Nenhum contato encontrado.' }}</td>
                     </tr>
                 @endforelse
             </tbody>

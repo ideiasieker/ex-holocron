@@ -32,6 +32,6 @@ class ContatoPaginacaoTest extends TestCase
 
         $this->actingAs($advogado)->get(route('contatos.index', ['por_pagina' => 'todos']))
             ->assertOk()
-            ->assertSee('30 registros');
+            ->assertSee('30 contatos');
     }
 }

@@ -117,6 +117,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/busca', BuscaGlobalController::class)->middleware('throttle:120,1')->name('busca');
     Route::get('/busca/resultados', [BuscaGlobalController::class, 'resultados'])->middleware('throttle:120,1')->name('busca.resultados');
     Route::get('/notificacoes', [NotificacaoController::class, 'index'])->name('notificacoes.index');
+    Route::get('/notificacoes/{notificacao}', [NotificacaoController::class, 'mostrar'])->name('notificacoes.show');
     Route::post('/notificacoes/lidas', [NotificacaoController::class, 'marcarTodasComoLidas'])->name('notificacoes.lidas');
     Route::post('/notificacoes/{notificacao}/lida', [NotificacaoController::class, 'lida'])->name('notificacoes.lida');
     Route::post('/notificacoes/{notificacao}/nao-lida', [NotificacaoController::class, 'naoLida'])->name('notificacoes.nao_lida');

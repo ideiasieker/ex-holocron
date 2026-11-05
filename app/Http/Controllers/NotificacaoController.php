@@ -9,6 +9,7 @@ use App\Support\OrdenarLista;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -106,11 +107,66 @@ class NotificacaoController extends Controller
         return back();
     }
 
+    /**
+     * Tela de leitura de uma notificação, com anterior e próxima na ordem da caixa.
+     */
+    public function mostrar(Request $request, string $notificacao): View
+    {
+        $atual = $request->user()->notifications()->whereKey($notificacao)->firstOrFail();
+
+        return view('notificacoes.mostrar', [
+            'notificacao' => $atual,
+            'anterior' => $this->vizinha($request, $atual, true),
+            'proxima' => $this->vizinha($request, $atual, false),
+        ]);
+    }
+
     public function lida(Request $request, string $notificacao): RedirectResponse
     {
         $request->user()->notifications()->whereKey($notificacao)->update(['read_at' => now()]);
 
+        // Na leitura, marcar como lida abre a próxima não lida (ou a anterior, se não houver).
+        if ($request->boolean('seguir')) {
+            $seguinte = $this->proximaNaoLida($request, $notificacao);
+
+            return $seguinte !== null
+                ? redirect()->route('notificacoes.show', $seguinte->id)
+                : redirect()->route('notificacoes.index');
+        }
+
         return back();
+    }
+
+    /**
+     * Notificação da caixa (não arquivada) logo depois da atual, na ordem da lista: a mais antiga primeiro.
+     * Com "anterior", a mais nova.
+     */
+    private function vizinha(Request $request, DatabaseNotification $atual, bool $anterior): ?DatabaseNotification
+    {
+        $consulta = $request->user()->notifications()->whereNull('arquivada_em');
+
+        return $consulta
+            ->where(function ($mesmaData) use ($atual, $anterior): void {
+                $mesmaData->where('created_at', $anterior ? '>' : '<', $atual->created_at)
+                    ->orWhere(fn ($empate) => $empate->where('created_at', $atual->created_at)->where('id', $anterior ? '>' : '<', $atual->id));
+            })
+            ->orderBy('created_at', $anterior ? 'asc' : 'desc')
+            ->orderBy('id', $anterior ? 'asc' : 'desc')
+            ->first();
+    }
+
+    /**
+     * Próxima não lida na ordem da caixa (mais antiga); sem ela, a não lida mais nova.
+     */
+    private function proximaNaoLida(Request $request, string $atual): ?DatabaseNotification
+    {
+        $base = $request->user()->notifications()->whereNull('arquivada_em')->whereNull('read_at')->whereKeyNot($atual);
+        $registro = $request->user()->notifications()->whereKey($atual)->firstOrFail();
+
+        return (clone $base)
+            ->where(fn ($consulta) => $consulta->where('created_at', '<', $registro->created_at)->orWhere(fn ($empate) => $empate->where('created_at', $registro->created_at)->where('id', '<', $registro->id)))
+            ->orderByDesc('created_at')->orderByDesc('id')->first()
+            ?? (clone $base)->orderBy('created_at')->orderBy('id')->first();
     }
 
     public function naoLida(Request $request, string $notificacao): RedirectResponse
