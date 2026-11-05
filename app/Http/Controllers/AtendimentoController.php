@@ -270,7 +270,7 @@ class AtendimentoController extends Controller
         Gate::authorize('processos.criar');
 
         if ($atendimento->processo_id !== null) {
-            return redirect()->route('processos.show', $atendimento->processo_id);
+            return redirect()->route('processos.show', $atendimento->processo);
         }
 
         return redirect()->route('processos.create', array_filter([
@@ -284,7 +284,7 @@ class AtendimentoController extends Controller
         Gate::authorize('atendimento.editar');
 
         if ($atendimento->processo_id !== null) {
-            return redirect()->route('processos.show', $atendimento->processo_id)->with('status', 'Atendimento convertido em processo: a edição fica no processo.');
+            return redirect()->route('processos.show', $atendimento->processo)->with('status', 'Atendimento convertido em processo: a edição fica no processo.');
         }
 
         $atendimento->load(['contatos', 'responsaveis', 'etiquetas']);
