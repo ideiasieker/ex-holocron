@@ -97,7 +97,8 @@
         <div x-cloak x-show="aviso" x-transition.opacity class="fixed inset-0 z-50 flex items-center justify-center bg-areia/70 p-4 backdrop-blur-sm print:hidden"
             @click.self="aviso = null" @keydown.escape.window="aviso = null" role="dialog" aria-modal="true" :aria-label="aviso?.titulo">
             <div class="w-full max-w-lg rounded-card bg-superficie shadow-suave ring-1 ring-borda">
-                <div class="flex items-center justify-end border-b border-borda px-3 py-2">
+                <div class="flex items-center justify-between border-b border-borda px-3 py-2">
+                    <p class="text-base font-semibold text-titulo">Nova notificação</p>
                     <button type="button" @click="aviso = null" class="rounded-pill p-1.5 text-texto-secundario hover:bg-areia-clara hover:text-titulo" aria-label="Fechar">
                         <x-icone nome="cancelar" pequeno />
                     </button>
@@ -106,6 +107,18 @@
                     <p class="text-base text-texto-suave" x-text="aviso?.data"></p>
                     <h3 class="mt-1 text-base font-semibold text-titulo" x-text="aviso?.titulo"></h3>
                     <p class="mt-3 whitespace-pre-line text-base text-texto" x-text="aviso?.mensagem"></p>
+
+                    {{-- Ações ao final do texto, lado a lado. --}}
+                    <div class="mt-6 flex flex-wrap items-center gap-3 text-base">
+                        <form method="POST" :action="`{{ url('/notificacoes') }}/${aviso?.id}/lida`">
+                            @csrf
+                            <button type="submit" class="rounded-pill px-4 py-2 font-semibold text-green-700 ring-1 ring-green-700 hover:bg-green-50">Marcar como lida</button>
+                        </form>
+                        <form method="POST" :action="`{{ url('/notificacoes') }}/${aviso?.id}/arquivar`">
+                            @csrf
+                            <button type="submit" class="rounded-pill px-4 py-2 font-semibold text-red-700 ring-1 ring-red-700 hover:bg-red-50">Descartar</button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
@@ -132,7 +145,7 @@
                         {{-- Título: abre o conteúdo do aviso numa janela (sem navegação para a lista). --}}
                         <button
                             type="button"
-                            @click="aviso = @js(['titulo' => $notificacao->data['titulo'] ?? 'Aviso', 'mensagem' => $notificacao->data['mensagem'] ?? '', 'data' => $notificacao->created_at->format('d/m/Y H:i')])"
+                            @click="aviso = @js(['id' => $notificacao->id, 'titulo' => $notificacao->data['titulo'] ?? 'Aviso', 'mensagem' => $notificacao->data['mensagem'] ?? '', 'data' => $notificacao->created_at->format('d/m/Y H:i')])"
                             @class(['min-w-0 flex-1 truncate text-left text-base hover:underline', 'font-semibold text-titulo' => ! $lida, 'text-texto-secundario' => $lida])
                             title="{{ $notificacao->data['titulo'] ?? 'Aviso' }}"
                         >{{ $notificacao->data['titulo'] ?? 'Aviso' }}</button>

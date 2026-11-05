@@ -71,6 +71,11 @@ class SinoNotificacoesTest extends TestCase
         $this->actingAs($usuario)->get(route('inicio'))
             ->assertOk()
             ->assertSee('x-text="aviso?.mensagem"', false)
+            ->assertSee('Nova notificação')
+            ->assertSee('Marcar como lida')
+            ->assertSee('text-green-700', false)
+            ->assertSee('Descartar')
+            ->assertSee('text-red-700', false)
             ->assertSee('Texto que não aparece no sino');
     }
 
