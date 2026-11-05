@@ -121,8 +121,8 @@
                 @endif
             </div>
 
-            {{-- Só o título. Não lida: fundo de acento e título em destaque. Lida: fundo neutro e título cinza. --}}
-            <div class="space-y-2">
+            {{-- Só o título. Não lida: fundo de acento e título em destaque. Lida: fundo neutro e título cinza. Com muitos avisos, a lista rola dentro do painel. --}}
+            <div class="max-h-[65vh] space-y-2 overflow-y-auto pr-1">
                 @forelse ($ultimasNotificacoes as $notificacao)
                     @php
                         $lida = $notificacao->read_at !== null;
