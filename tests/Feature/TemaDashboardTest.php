@@ -25,11 +25,12 @@ class TemaDashboardTest extends TestCase
         $this->actingAs($usuario)->get(route('inicio'))->assertOk()->assertSee('data-tema="dashboard"', false);
     }
 
-    public function test_ícones_recebem_cor_fixa_pelo_nome(): void
+    public function test_icone_tem_emoji_e_svg_para_o_tema_dashboard(): void
     {
         $html = view('components.icone', ['nome' => 'agenda'])->render();
 
-        $this->assertMatchesRegularExpression('/icone icone-cor-[0-5]/', $html);
+        $this->assertStringContainsString('icone-emoji', $html);
+        $this->assertStringContainsString('<svg', $html);
     }
 }
 
