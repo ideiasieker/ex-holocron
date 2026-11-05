@@ -97,13 +97,31 @@ class FluxoJuridico
      * @param  array<string, mixed>  $dadosProcesso
      * @param  list<int>  $responsaveis
      */
-    public function abrirProcesso(Contato $cliente, array $dadosProcesso, array $responsaveis = [], ?Polo $poloCliente = null): Processo
+    /**
+     * Abre o processo com um ou mais clientes e com zero ou mais outros envolvidos.
+     *
+     * @param  list<Contato>  $demaisClientes  clientes além do principal
+     * @param  list<Contato>  $outrosEnvolvidos
+     */
+    public function abrirProcesso(Contato $cliente, array $dadosProcesso, array $responsaveis = [], ?Polo $poloCliente = null, array $demaisClientes = [], array $outrosEnvolvidos = []): Processo
     {
-        return DB::transaction(function () use ($cliente, $dadosProcesso, $responsaveis, $poloCliente): Processo {
+        return DB::transaction(function () use ($cliente, $dadosProcesso, $responsaveis, $poloCliente, $demaisClientes, $outrosEnvolvidos): Processo {
             $processo = Processo::create($dadosProcesso);
 
             $processo->responsaveis()->sync($responsaveis);
             $processo->vincularContato($cliente, $this->qualificacaoCliente(), $poloCliente, principal: true);
+
+            foreach ($demaisClientes as $demais) {
+                if ($demais->id !== $cliente->id) {
+                    $processo->vincularContato($demais, $this->qualificacaoCliente(), null);
+                }
+            }
+
+            $qualificacaoOutros = Qualificacao::query()->where('nome', 'Outros envolvidos')->where('ativo', true)->firstOrFail();
+
+            foreach ($outrosEnvolvidos as $outro) {
+                $processo->vincularContato($outro, $qualificacaoOutros, null);
+            }
 
             return $processo;
         });

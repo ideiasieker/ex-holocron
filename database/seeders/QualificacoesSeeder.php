@@ -23,6 +23,7 @@ class QualificacoesSeeder extends Seeder
      */
     private const INICIAIS = [
         ['nome' => 'Cliente', 'representa_cliente' => true, 'parte_contraria' => false],
+        ['nome' => 'Outros envolvidos', 'representa_cliente' => false, 'parte_contraria' => false],
 
         // Polo ativo.
         ['nome' => 'Autor', 'representa_cliente' => false],

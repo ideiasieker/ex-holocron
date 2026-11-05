@@ -210,11 +210,17 @@ class ProcessoController extends Controller
         }
 
         $processo = DB::transaction(function () use ($request, $origem): Processo {
+            $principal = Contato::query()->findOrFail($request->validated('cliente_id'));
+            $demaisClientes = Contato::query()->whereIn('id', $request->validated('clientes') ?? [])->get()->all();
+            $outrosEnvolvidos = Contato::query()->whereIn('id', $request->validated('outros_envolvidos') ?? [])->get()->all();
+
             $processo = $this->processos->abrir(
-                Contato::query()->findOrFail($request->validated('cliente_id')),
+                $principal,
                 $request->dadosDoProcesso(),
                 $request->responsaveis(),
                 Polo::tryFrom((string) $request->validated('polo_cliente')),
+                $demaisClientes,
+                $outrosEnvolvidos,
             );
 
             Etiqueta::sincronizar($processo, $request);
