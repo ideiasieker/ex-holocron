@@ -167,7 +167,7 @@
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'consulta', 'rotulo' => '', 'acessivel' => 'Vínculo com o DataJud'])
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'etiquetas', 'rotulo' => '', 'acessivel' => 'Etiquetas'])
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'titulo', 'rotulo' => 'Processo'])
-                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'cliente', 'rotulo' => 'Cliente · pasta'])
+                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'cliente', 'rotulo' => 'Cliente/Pasta'])
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'foro', 'rotulo' => 'Ação/Foro'])
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'movimentacao', 'rotulo' => 'Últ. mov.'])
                     <th scope="col" class="w-12 px-3 py-3"><span class="sr-only">Editar</span></th>
@@ -244,7 +244,7 @@
                         </td>
                         <td class="px-3 py-3">
                             @if ($cliente)
-                                <a data-lightbox href="{{ route('contatos.show', $cliente) }}" class="font-semibold text-titulo hover:underline">{{ $cliente->nome }}</a>
+                                <a data-lightbox href="{{ route('contatos.show', $cliente) }}" class="text-titulo hover:underline">{{ $cliente->nome }}</a>
                             @else
                                 <span class="text-texto-suave">Sem cliente</span>
                             @endif
