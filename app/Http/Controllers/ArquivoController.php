@@ -85,7 +85,7 @@ class ArquivoController extends Controller
             }
 
             $pasta = (string) $request->query('pasta', $inicio);
-            $caminho = $this->acesso->caminho($usuario, $pasta) ?? throw new AuthorizationException('Você não tem acesso a esta pasta. O administrador libera no seu cadastro.');
+            $caminho = $this->acesso->caminho($usuario, $pasta) ?? throw new AuthorizationException($this->acesso->motivoSemAcesso($usuario, $pasta));
 
             $dados['base'] = $raiz;
             $dados['caminho'] = $caminho;
@@ -531,7 +531,7 @@ class ArquivoController extends Controller
         }
 
         if ($this->acesso->caminho($usuario, $pasta) === null) {
-            throw new AuthorizationException('Você não tem acesso a esta pasta. O administrador libera no seu cadastro.');
+            throw new AuthorizationException($this->acesso->motivoSemAcesso($usuario, $pasta));
         }
     }
 

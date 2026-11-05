@@ -123,11 +123,9 @@
                     <span>Só meus importantes</span>
                 </label>
 
-                <label class="flex cursor-pointer items-center gap-2 text-base" title="Só meus favoritos">
-                    <input type="checkbox" name="favoritos" value="1" @checked($filtros['favoritos'] ?? false) class="accent-acento-forte">
-                    <span class="text-lg leading-none text-red-600" aria-hidden="true">♥</span>
-                    <span>Só meus favoritos</span>
-                </label>
+            </div>
+            <div class="lg:col-span-2 flex justify-end">
+                <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Aplicar</button>
             </div>
         </div>
 
@@ -141,6 +139,11 @@
 
     {{-- Linha abaixo dos filtros: exportação e novo processo. --}}
     <div class="mb-3 flex flex-wrap items-center justify-end gap-3">
+        {{-- Estrela: liga e desliga o filtro de processos importantes. --}}
+        <a href="{{ request()->fullUrlWithQuery(['importantes' => ($filtros['importantes'] ?? false) ? null : 1, 'page' => null]) }}"
+            title="Só processos importantes" aria-label="Só processos importantes"
+            aria-pressed="{{ ($filtros['importantes'] ?? false) ? 'true' : 'false' }}"
+            @class(['rounded-pill px-2 py-1 text-lg leading-none hover:bg-areia-clara', 'text-yellow-400' => ($filtros['importantes'] ?? false), 'text-texto-suave' => ! ($filtros['importantes'] ?? false)])>★</a>
         <x-exportar :imprimir="true" />
         @can('processos.criar')
             <a href="{{ route('processos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo processo</a>
@@ -239,10 +242,8 @@
                                 <span x-show="copiado" x-cloak class="text-base text-acento-forte">copiado</span>
                             </div>
                             @if ($processo->etiquetas->isNotEmpty())
-                                <div class="mt-0.5 flex flex-wrap gap-1">
-                                    @foreach ($processo->etiquetas as $etiqueta)
-                                        <span class="rounded-pill px-2 py-0.5 text-[calc(1rem_-_4px)] font-bold" style="background-color: {{ $etiqueta->cor ?: \App\Models\Etiqueta::COR_PADRAO }}; color: {{ $etiqueta->corDoTexto() }}">{{ $etiqueta->nome }}</span>
-                                    @endforeach
+                                <div class="mt-0.5">
+                                    <x-etiquetas-chips :etiquetas="$processo->etiquetas" />
                                 </div>
                             @endif
                         </td>

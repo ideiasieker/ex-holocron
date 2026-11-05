@@ -86,6 +86,24 @@ class AcessoArquivos
      *
      * @return list<array{id: string, name: string}>|null
      */
+    /**
+     * Mensagem específica para o motivo de a pasta não abrir.
+     */
+    public function motivoSemAcesso(User $usuario, string $itemId): string
+    {
+        $raiz = $this->raiz();
+
+        if ($raiz === null) {
+            return 'O OneDrive do escritório não tem pasta raiz configurada. Escolha a raiz em Configurações › Integrações › OneDrive.';
+        }
+
+        if ($this->onedrive->caminho($itemId, $raiz) === null) {
+            return 'Esta pasta não está dentro da raiz do OneDrive configurada, ou não foi encontrada no OneDrive.';
+        }
+
+        return 'Você não tem acesso a esta pasta. O administrador libera no seu cadastro.';
+    }
+
     public function caminho(User $usuario, string $itemId): ?array
     {
         $raiz = $this->raiz();
