@@ -128,6 +128,33 @@
     </div>
 
     {{-- Comentários em thread (especificação 8.1) --}}
+    <section class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
+        <h2 class="mb-3 text-lg font-medium text-titulo">Anexos</h2>
+        @if (session('status') && ! session('errors'))
+            <p class="mb-3 text-base text-acento-forte">{{ session('status') }}</p>
+        @endif
+        @if ($erroAnexos)
+            <p class="mb-3 text-base text-red-700">{{ $erroAnexos }}</p>
+        @endif
+        @if ($tarefa->processo_id === null)
+            <p class="text-base text-texto-secundario">Esta tarefa não está ligada a um processo. Anexos ficam na pasta do processo.</p>
+        @else
+            <form method="POST" action="{{ route('tarefas.anexos.store', $tarefa) }}" enctype="multipart/form-data" class="mb-4 flex flex-wrap items-center gap-3">
+                @csrf
+                <input type="file" name="arquivo" required class="text-base">
+                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-medium text-titulo hover:opacity-90">Anexar no OneDrive</button>
+                @error('arquivo', 'anexo')<span class="text-base text-red-700">{{ $message }}</span>@enderror
+            </form>
+            <ul class="space-y-1 text-base">
+                @forelse ($anexos as $anexo)
+                    <li><a href="{{ $anexo['url'] }}" target="_blank" rel="noopener" class="text-acento-forte hover:underline">{{ $anexo['nome'] }}</a></li>
+                @empty
+                    <li class="text-texto-secundario">Nenhum anexo.</li>
+                @endforelse
+            </ul>
+        @endif
+    </section>
+
     <section data-personalizavel="tarefas.ficha.bloco_comentarios" class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
         <h2 class="mb-4 font-semibold text-titulo">Comentários</h2>
 

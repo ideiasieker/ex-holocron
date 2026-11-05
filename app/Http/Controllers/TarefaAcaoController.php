@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Etiqueta;
 use App\Models\Tarefa;
 use App\Models\User;
+use App\Services\AnexosDaTarefa;
 use App\Services\ExclusoesDefinitivas;
 use App\Services\Tarefas;
 use Carbon\CarbonInterface;
@@ -63,6 +64,24 @@ class TarefaAcaoController extends Controller
         $motivo = $this->motivo($request, 'reabrir');
 
         return $this->executar($request->user(), $tarefa, fn () => $this->tarefas->reabrir($tarefa, $request->user(), $motivo), 'Tarefa reaberta.');
+    }
+
+    /**
+     * Anexa um arquivo à tarefa: vai para a pasta "Tarefa {id}/Anexos" no OneDrive.
+     */
+    public function anexar(Request $request, Tarefa $tarefa, AnexosDaTarefa $anexos): RedirectResponse
+    {
+        $dados = $request->validateWithBag('anexo', [
+            'arquivo' => ['required', 'file', 'max:4096'],
+        ], ['arquivo.required' => 'Escolha o arquivo.', 'arquivo.max' => 'O arquivo passa do limite de 4 MB.']);
+
+        try {
+            $nome = $anexos->enviar($tarefa, $dados['arquivo'], $request->user());
+        } catch (\Throwable $erro) {
+            return back()->withErrors(['arquivo' => $erro->getMessage()], 'anexo');
+        }
+
+        return back()->with('status', 'Anexo "'.$nome.'" enviado para o OneDrive.');
     }
 
     public function comentar(Request $request, Tarefa $tarefa): RedirectResponse

@@ -263,6 +263,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/concluir', 'concluir')->name('concluir');
             Route::post('/reabrir', 'reabrir')->name('reabrir');
             Route::post('/comentarios', 'comentar')->name('comentarios.store');
+            Route::post('/anexos', 'anexar')->name('anexos.store');
         });
     });
 

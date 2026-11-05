@@ -222,8 +222,18 @@ class TarefaController extends Controller
         $conferente = $usuario->can('conferir-tarefas');
         $responsavel = $tarefa->responsaveis->contains('id', $usuario->id);
 
+        try {
+            $anexos = app(AnexosDaTarefa::class)->listar($tarefa);
+            $erroAnexos = null;
+        } catch (\Throwable $erro) {
+            $anexos = [];
+            $erroAnexos = 'Não consegui listar os anexos no OneDrive.';
+        }
+
         return view('tarefas.show', [
             'tarefa' => $tarefa,
+            'anexos' => $anexos,
+            'erroAnexos' => $erroAnexos,
             'proximas' => Tarefa::query()->where('tarefa_anterior_id', $tarefa->id)->get(),
             'pode' => [
                 'feita' => $responsavel && $tarefa->situacao === SituacaoTarefa::Pendente,
