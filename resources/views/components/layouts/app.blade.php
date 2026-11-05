@@ -58,7 +58,7 @@
                     @class([
                         'mb-1 flex h-9 items-center gap-3 rounded-pill px-3',
                         'bg-acento font-medium text-black' => request()->routeIs('inicio'),
-                        'text-texto hover:bg-areia-clara hover:text-titulo' => ! request()->routeIs('inicio'),
+                        'font-medium text-texto hover:bg-areia-clara hover:text-titulo' => ! request()->routeIs('inicio'),
                     ])
                 >
                     <x-icone nome="inicio" />
@@ -77,7 +77,7 @@
                             @class([
                                 'mb-1 flex h-9 items-center gap-3 rounded-pill px-3',
                                 'bg-acento font-medium text-black' => $grupoAtivo,
-                                'text-texto hover:bg-areia-clara hover:text-titulo' => ! $grupoAtivo,
+                                'font-medium text-texto hover:bg-areia-clara hover:text-titulo' => ! $grupoAtivo,
                             ])
                         >
                             <x-icone :nome="$grupo['icone']" />
@@ -91,7 +91,7 @@
                             @class([
                                 'mb-1 flex h-9 w-full items-center gap-3 rounded-pill px-3 text-left',
                                 'font-medium text-titulo' => $grupoAtivo,
-                                'text-texto hover:bg-areia-clara hover:text-titulo' => ! $grupoAtivo,
+                                'font-medium text-texto hover:bg-areia-clara hover:text-titulo' => ! $grupoAtivo,
                             ])
                             :class="coluna === '{{ $grupo['chave'] }}' && 'bg-areia-clara text-titulo'"
                         >
@@ -107,7 +107,7 @@
                             @class([
                                 'mb-1 flex h-9 w-full items-center gap-3 rounded-pill px-3 text-left',
                                 'font-medium text-titulo' => $grupoAtivo,
-                                'text-texto hover:bg-areia-clara hover:text-titulo' => ! $grupoAtivo,
+                                'font-medium text-texto hover:bg-areia-clara hover:text-titulo' => ! $grupoAtivo,
                             ])
                         >
                             <x-icone :nome="$grupo['icone']" />
@@ -123,7 +123,7 @@
                                         @class([
                                             'flex h-8 items-center rounded-pill px-3',
                                             'bg-acento font-medium text-black' => $itemAtivo($item),
-                                            'text-texto-secundario hover:bg-areia-clara hover:text-titulo' => ! $itemAtivo($item),
+                                            'font-medium text-texto-secundario hover:bg-areia-clara hover:text-titulo' => ! $itemAtivo($item),
                                         ])
                                     >
                                         <x-icone :nome="$item['icone']" class="mr-2 size-4 shrink-0" />
