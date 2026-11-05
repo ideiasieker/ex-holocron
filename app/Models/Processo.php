@@ -212,6 +212,16 @@ class Processo extends Model
     }
 
     /**
+     * Atendimento que originou o processo (conversão direta).
+     *
+     * @return HasOne<Atendimento, $this>
+     */
+    public function atendimentoOrigem(): HasOne
+    {
+        return $this->hasOne(Atendimento::class);
+    }
+
+    /**
      * @return BelongsToMany<Contato, $this>
      */
     public function contatos(): BelongsToMany

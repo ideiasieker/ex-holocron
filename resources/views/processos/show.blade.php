@@ -30,6 +30,16 @@
 @endphp
     @include('processos.partes.cabecalho')
 
+    @if ($processo->atendimentoOrigem)
+        <p class="mb-4 rounded-card bg-superficie p-4 text-base shadow-suave">
+            Originado do atendimento:
+            <a href="{{ route('atendimentos.show', $processo->atendimentoOrigem) }}" class="font-medium text-acento-forte hover:underline">{{ $processo->atendimentoOrigem->descricao ?: 'Atendimento' }}</a>
+            @if ($processo->atendimentoOrigem->realizado_em)
+                <span class="text-texto-secundario">· {{ $processo->atendimentoOrigem->realizado_em->format('d/m/Y') }}</span>
+            @endif
+        </p>
+    @endif
+
     @error('motivo')
         <p class="mb-6 rounded-pill bg-red-50 px-4 py-3 text-base text-red-700">{{ $message }}</p>
     @enderror
