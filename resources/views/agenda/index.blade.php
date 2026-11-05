@@ -15,13 +15,13 @@
     <div class="mb-4 flex flex-wrap items-center gap-3">
         <nav class="flex flex-wrap gap-2" aria-label="Exibição">
             @foreach ($modos as $chave => $rotulo)
-                <a href="{{ route('agenda.index', [...$base, 'modo' => $chave, 'data' => $data->format('Y-m-d')]) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-acento font-medium text-titulo' => $modo === $chave, 'bg-superficie ring-1 ring-inset ring-acento hover:bg-acento-suave' => $modo !== $chave])>{{ $rotulo }}</a>
+                <a href="{{ route('agenda.index', [...$base, 'modo' => $chave, 'data' => $data->format('Y-m-d')]) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-acento font-medium text-titulo' => $modo === $chave, 'bg-superficie ring-1 ring-inset ring-acento-forte hover:bg-acento-suave' => $modo !== $chave])>{{ $rotulo }}</a>
             @endforeach
         </nav>
 
         <div class="flex items-center gap-2">
             <a href="{{ $navegar($anterior) }}" class="rounded-pill bg-superficie px-3 py-2 text-base hover:bg-acento-suave" aria-label="Anterior">‹</a>
-            <a href="{{ $navegar(today()) }}" class="rounded-pill bg-superficie px-3 py-2 text-base ring-1 ring-inset ring-acento hover:bg-acento-suave">Hoje</a>
+            <a href="{{ $navegar(today()) }}" class="rounded-pill bg-superficie px-3 py-2 text-base ring-1 ring-inset ring-acento-forte hover:bg-acento-suave">Hoje</a>
             <a href="{{ $navegar($proxima) }}" class="rounded-pill bg-superficie px-3 py-2 text-base hover:bg-acento-suave" aria-label="Próximo">›</a>
             <h2 class="ml-2 font-semibold text-titulo first-letter:uppercase">{{ $titulo }}</h2>
         </div>
