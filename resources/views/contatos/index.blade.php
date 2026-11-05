@@ -4,7 +4,7 @@
     $colunasEscolhidas = $apenasClientes ? array_values(array_diff($colunas, ['perfil'])) : $colunas;
 @endphp
 
-<x-layouts.app :titulo="$apenasClientes ? 'Clientes' : 'Contatos'">
+<x-layouts.app :titulo="$apenasClientes ? 'Clientes' : 'Contatos'" sem-titulo>
     {{-- Busca contínua (especificação 8.8): recarrega a página 300 ms depois da última tecla, a partir do 2º caractere. --}}
     <form
         method="GET"
