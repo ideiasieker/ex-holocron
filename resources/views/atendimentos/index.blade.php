@@ -145,7 +145,11 @@
                             <a href="{{ route('atendimentos.show', $atendimento) }}" class="hover:underline">{{ $atendimento->realizado_em?->format('d/m/Y H:i') ?? 'Sem data' }}</a>
                         </td>
                         <td class="px-4 py-3 font-semibold text-titulo">
-                            {{ $principal?->nome ?? 'Sem contato' }}
+                            @can('atendimento.editar')
+                                <a href="{{ route('atendimentos.edit', $atendimento) }}" class="hover:underline" title="Editar atendimento">{{ $principal?->nome ?? 'Sem contato' }}</a>
+                            @else
+                                {{ $principal?->nome ?? 'Sem contato' }}
+                            @endcan
                             @if ($outros > 0)
                                 <span class="text-base font-normal text-texto-secundario">e mais {{ $outros }}</span>
                             @endif
