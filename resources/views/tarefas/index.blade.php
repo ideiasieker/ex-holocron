@@ -9,17 +9,20 @@
 
 <x-layouts.app titulo="Tarefas">
     <div class="mb-6 flex flex-wrap items-center gap-3">
-        <div class="ml-auto flex flex-wrap gap-2">
+        {{-- Período, modo de exibição, exportação e nova tarefa na mesma linha. --}}
+        <x-periodo-barra rota="tarefas.index" :modo="$modo" :periodo="$periodo" com-todas />
+        <div class="ml-auto flex flex-wrap items-center gap-2">
             <a href="{{ route('tarefas.index', [...request()->except(['exibir', 'page']), 'exibir' => 'lista']) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-acento-suave font-medium text-acento-forte' => $exibir === 'lista', 'bg-superficie hover:bg-acento-suave' => $exibir !== 'lista'])>Lista</a>
             <a href="{{ route('tarefas.index', [...request()->except(['exibir', 'page']), 'exibir' => 'kanban']) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-acento-suave font-medium text-acento-forte' => $exibir === 'kanban', 'bg-superficie hover:bg-acento-suave' => $exibir !== 'kanban'])>Quadro</a>
+            @if ($exibir !== 'kanban')
+                <x-exportar :imprimir="false" />
+                    <button type="button" @click="window.print()" title="Imprimir lista" aria-label="Imprimir lista" class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" /></button>
+            @endif
             @can('tarefas.criar')
                 <a data-lightbox href="{{ route('tarefas.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Nova tarefa</a>
             @endcan
         </div>
     </div>
-
-    {{-- Período pela data da tarefa (pedido do administrador, 31/10/2026). --}}
-    <x-periodo-barra rota="tarefas.index" :modo="$modo" :periodo="$periodo" com-todas />
 
     {{-- Busca contínua (especificação 8.8): por texto, processo ou parte. --}}
     <form
@@ -142,8 +145,6 @@
                         @endforeach
                     </select>
                 </form>
-            <x-exportar :imprimir="false" />
-                <button type="button" @click="window.print()" title="Imprimir lista" aria-label="Imprimir lista" class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" /></button>
             </div>
         </div>
 
