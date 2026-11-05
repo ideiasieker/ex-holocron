@@ -143,6 +143,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/email/novo', 'novoEmail')->name('email.novo');
         Route::get('/email/anexos-onedrive', 'anexosOneDrive')->name('email.anexos');
         Route::get('/email/anexos-onedrive/pastas', 'pastasOneDrive')->name('email.anexos.pastas');
+        Route::post('/email/anexos-onedrive/enviar', 'enviarParaOneDrive')->name('email.anexos.enviar');
         Route::get('/usuarios', 'buscarUsuarios')->name('usuarios.buscar');
         Route::post('/email/documento', 'uploadDocumento')->name('email.documento');
         Route::post('/email', 'enviarEmail')->name('email.enviar');

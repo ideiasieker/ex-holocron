@@ -29,6 +29,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use RuntimeException;
@@ -288,6 +289,29 @@ class MensagemController extends Controller
         $email->restore();
 
         return redirect()->route('mensagens.email.show', $email)->with('status', 'E-mail restaurado.');
+    }
+
+    /**
+     * Envia um arquivo do computador para a pasta do OneDrive escolhida (só pastas que o usuário pode abrir).
+     * O arquivo enviado é depois anexado à mensagem pelo id devolvido.
+     */
+    public function enviarParaOneDrive(Request $request, OneDrive $onedrive, AcessoArquivos $acesso): JsonResponse
+    {
+        $dados = $request->validate([
+            'pasta' => ['required', 'string', 'max:200'],
+            'arquivo' => ['required', 'file', 'max:4096'],
+        ]);
+
+        $usuario = $request->user();
+
+        if ($acesso->caminho($usuario, $dados['pasta']) === null) {
+            return response()->json(['erro' => 'Você não pode enviar arquivos para esta pasta.'], 403);
+        }
+
+        $nome = str_replace(['\\', '/', ':', '*', '?', '"', '<', '>', '|', '#', '%', '&', '{', '}', '~'], '_', trim($dados['arquivo']->getClientOriginalName())) ?: 'arquivo';
+        $item = $onedrive->enviarArquivo($dados['pasta'], mb_substr($nome, 0, 180), File::get($dados['arquivo']->getRealPath()));
+
+        return response()->json(['id' => $item['id'], 'nome' => $item['name'] ?? $nome]);
     }
 
     /**

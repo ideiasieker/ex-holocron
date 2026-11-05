@@ -1,16 +1,19 @@
-{{-- Anexos do OneDrive: navega pelas pastas que o usuário pode ver e também busca pelo nome; marca os arquivos. Envia "anexos_onedrive[]". --}}
+{{-- Anexos do OneDrive: navega pelas pastas que o usuário pode ver, busca pelo nome, envia um arquivo do computador para a pasta aberta e marca os arquivos. Envia "anexos_onedrive[]". --}}
 <div class="space-y-2 text-base" x-data="{
     termo: '',
     resultados: [],
     itens: [],
     caminho: [],
+    pastaAtual: '',
     selecionados: [],
     erro: '',
+    enviando: false,
     navegando: false,
     async abrir(id = '') {
         this.navegando = true;
         this.termo = '';
         this.resultados = [];
+        this.pastaAtual = id;
         const url = @js(route('mensagens.email.anexos.pastas')) + (id ? '?pasta=' + encodeURIComponent(id) : '');
         const resposta = await fetch(url, { headers: { Accept: 'application/json' } });
         const dados = await resposta.json();
@@ -25,6 +28,26 @@
         const dados = await resposta.json();
         this.erro = dados.erro ?? '';
         this.resultados = dados.arquivos ?? [];
+    },
+    async enviarArquivo(evento) {
+        const arquivo = evento.target.files[0];
+        if (! arquivo || ! this.pastaAtual) { return; }
+        this.enviando = true;
+        this.erro = '';
+        const corpo = new FormData();
+        corpo.append('pasta', this.pastaAtual);
+        corpo.append('arquivo', arquivo);
+        const resposta = await fetch(@js(route('mensagens.email.anexos.enviar')), {
+            method: 'POST',
+            headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content },
+            body: corpo,
+        });
+        const dados = await resposta.json();
+        this.enviando = false;
+        evento.target.value = '';
+        if (! resposta.ok) { this.erro = dados.erro ?? dados.message ?? 'Não consegui enviar o arquivo.'; return; }
+        this.selecionados = [...this.selecionados, { id: dados.id, nome: dados.nome }];
+        this.abrir(this.pastaAtual);
     },
     alternar(arquivo) {
         const existe = this.selecionados.find((a) => a.id === arquivo.id);
@@ -55,6 +78,13 @@
                 </li>
             </template>
         </ul>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+            <label class="cursor-pointer rounded-pill bg-acento-suave px-3 py-1 text-acento-forte hover:bg-acento hover:text-titulo" :class="(! pastaAtual || enviando) && 'pointer-events-none opacity-50'">
+                <span x-text="enviando ? 'Enviando…' : 'Enviar arquivo do computador para esta pasta'"></span>
+                <input type="file" class="sr-only" :disabled="! pastaAtual || enviando" @change="enviarArquivo($event)">
+            </label>
+            <span x-show="! pastaAtual" class="text-texto-suave">Entre numa pasta para enviar.</span>
+        </div>
     </div>
 
     <ul class="max-h-48 space-y-1 overflow-y-auto" x-show="termo.trim() && resultados.length">
