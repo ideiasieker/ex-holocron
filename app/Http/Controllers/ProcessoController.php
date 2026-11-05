@@ -91,7 +91,7 @@ class ProcessoController extends Controller
             'apensos' => ['nullable', 'in:1'],
             'vinculo' => ['nullable', 'in:recurso,desdobramento,apenso'],
             'etiqueta' => ['nullable', 'integer'],
-            'ordem' => ['nullable', 'in:numero,acao,area,tribunal,tipo,situacao,etapa,titulo,cliente,pasta,foro,movimentacao,estrela,consulta'],
+            'ordem' => ['nullable', 'in:numero,acao,area,tribunal,tipo,situacao,etapa,titulo,cliente,pasta,foro,movimentacao,estrela,consulta,etiquetas'],
             'direcao' => ['nullable', 'in:asc,desc'],
             'formato' => ['nullable', 'in:'.implode(',', Exportacao::FORMATOS)],
         ]);
@@ -500,6 +500,18 @@ class ProcessoController extends Controller
                 ->where('processo_importante.usuario_id', auth()->id())]);
 
             return $consulta->orderBy('marcado', $direcao)->orderByDesc('id');
+        }
+
+        if ($ordem === 'etiquetas') {
+            $consulta->addSelect(['primeira_etiqueta' => DB::table('etiquetaveis')
+                ->join('etiquetas', 'etiquetas.id', '=', 'etiquetaveis.etiqueta_id')
+                ->select('etiquetas.nome')
+                ->where('etiquetaveis.etiquetavel_type', Processo::class)
+                ->whereColumn('etiquetaveis.etiquetavel_id', 'processos.id')
+                ->orderBy('etiquetas.nome')
+                ->limit(1)]);
+
+            return $consulta->orderBy('primeira_etiqueta', $direcao)->orderByDesc('id');
         }
 
         if ($ordem === 'consulta') {

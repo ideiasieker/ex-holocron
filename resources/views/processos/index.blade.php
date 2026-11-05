@@ -160,16 +160,16 @@
 
     <div class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
         <table class="lista-cartoes w-full min-w-[60rem] text-left text-base">
-            <thead class="text-base uppercase tracking-wide text-texto-secundario">
-                <tr>
+            <thead class="text-base font-bold uppercase tracking-wide text-texto-secundario">
+                <tr class="border-b border-borda">
                     <th scope="col" class="w-10 px-3 py-3"><span class="sr-only">Selecionar</span></th>
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'estrela', 'rotulo' => '', 'acessivel' => 'Favorito'])
-                    <th scope="col" class="w-10 px-3 py-3"><span class="sr-only">Vínculo com o DataJud</span></th>
+                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'consulta', 'rotulo' => '', 'acessivel' => 'Vínculo com o DataJud'])
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'titulo', 'rotulo' => 'Processo'])
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'cliente', 'rotulo' => 'Cliente · pasta'])
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'foro', 'rotulo' => 'Ação/Foro'])
                     @include('processos.partes.cabecalho-ordenavel', ['chave' => 'movimentacao', 'rotulo' => 'Últ. mov.'])
-                    <th scope="col" class="w-24 px-3 py-3"><span class="sr-only">Etiquetas e edição</span></th>
+                    @include('processos.partes.cabecalho-ordenavel', ['chave' => 'etiquetas', 'rotulo' => '', 'acessivel' => 'Etiquetas e edição'])
                 </tr>
             </thead>
             <tbody class="divide-y divide-borda">
