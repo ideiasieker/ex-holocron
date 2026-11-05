@@ -1,7 +1,6 @@
 @props(['nome', 'pequeno' => false])
 
-{{-- Cor fixa por ícone (só aparece no tema Dashboard, ver app.css). --}}
-<svg {{ $attributes->merge(['class' => ($pequeno ? 'size-4 shrink-0' : 'size-5 shrink-0').' icone icone-cor-'.(crc32((string) $nome) % 6)]) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<svg {{ $attributes->merge(['class' => ($pequeno ? 'size-4 shrink-0' : 'size-5 shrink-0').' icone'.(str_contains((string) $attributes->get('class'), 'text-') ? '' : ' text-texto')]) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     @switch($nome)
         @case('trabalho')
             <rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18" />
