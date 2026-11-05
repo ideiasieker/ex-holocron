@@ -12,67 +12,6 @@
 @endphp
 
 <x-layouts.app titulo="Agenda" sem-titulo>
-    <div class="mb-4 flex flex-wrap items-center gap-3">
-        <div class="flex items-center gap-2">
-            {{-- Anterior, Hoje e Próximo num só grupo com uma borda. --}}
-            <div class="inline-flex items-center overflow-hidden rounded-pill bg-superficie text-base ring-1 ring-inset ring-acento-forte">
-                <a href="{{ $navegar($anterior) }}" class="px-3 py-2 hover:bg-acento-suave" aria-label="Anterior">‹</a>
-                <a href="{{ $navegar(today()) }}" class="px-3 py-2 hover:bg-acento-suave">Hoje</a>
-                <a href="{{ $navegar($proxima) }}" class="px-3 py-2 hover:bg-acento-suave" aria-label="Próximo">›</a>
-            </div>
-            <h2 class="ml-2 font-semibold text-titulo first-letter:uppercase">{{ $titulo }}</h2>
-        </div>
-
-        <div class="basis-full"></div>
-        <nav class="flex flex-wrap gap-2" aria-label="Exibição">
-            @foreach ($modos as $chave => $rotulo)
-                <a href="{{ route('agenda.index', [...$base, 'modo' => $chave, 'data' => $data->format('Y-m-d')]) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-acento font-medium text-titulo' => $modo === $chave, 'bg-superficie ring-1 ring-inset ring-acento-forte hover:bg-acento-suave' => $modo !== $chave])>{{ $rotulo }}</a>
-            @endforeach
-        </nav>
-
-        <div class="ml-auto flex items-center gap-2">
-            {{-- Exportação da lista atual, ao lado do endereço do Google Agenda. São links. --}}
-            <x-exportar />
-
-            {{-- Google Agenda (.ics), com endereço secreto por usuário (D57). Só em produção. --}}
-            @if (config('app.agenda_assinatura'))
-                @if (session('endereco_assinatura'))
-                    <button type="button" x-data="{ copiado: false }"
-                        @click="navigator.clipboard.writeText(@js(session('endereco_assinatura'))); copiado = true; setTimeout(() => copiado = false, 2000)"
-                        title="Copiar endereço .ics do Google Agenda" aria-label="Copiar endereço .ics"
-                        class="relative flex size-9 items-center justify-center rounded-pill bg-areia-clara text-acento-forte hover:bg-acento-suave">
-                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
-                        <span x-cloak x-show="copiado" class="absolute -bottom-6 whitespace-nowrap text-base text-texto-secundario">Copiado</span>
-                    </button>
-                @else
-                    <form method="POST" action="{{ route('agenda.assinatura.gerar') }}">
-                        @csrf
-                        <button type="submit" title="Gerar endereço .ics do Google Agenda" aria-label="Gerar endereço .ics"
-                            class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-acento-forte hover:bg-acento-suave">
-                            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
-                        </button>
-                    </form>
-                @endif
-
-                @if (auth()->user()->agenda_chave_hash)
-                    <form method="POST" action="{{ route('agenda.assinatura.revogar') }}">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" title="Desligar endereço .ics (o Google Agenda para de receber)" aria-label="Desligar endereço .ics"
-                            class="flex size-9 items-center justify-center rounded-pill text-red-700 hover:bg-red-50">
-                            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-                        </button>
-                    </form>
-                @endif
-            @endif
-
-            @can('agenda.criar')
-                <a data-lightbox data-personalizavel="agenda.botao_novo" href="{{ route('eventos.create', ['data' => $data->format('Y-m-d')]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Novo evento</a>
-            @endcan
-        </div>
-    </div>
-
-
     {{-- Filtros: tipo, atribuição (pessoa ou equipe) e busca (especificação 8.1). --}}
     <form method="GET" action="{{ route('agenda.index') }}" class="mb-6 flex flex-wrap items-end gap-3 rounded-card bg-superficie p-4 shadow-suave"
         x-data="{ enviar() { const termo = this.$refs.termo.value.trim(); if (termo.length === 0 || termo.length >= 2) { this.$root.submit(); } } }">
@@ -204,6 +143,68 @@
         {{-- Etiqueta: só o ícone, último item do bloco de filtros. --}}
         <x-filtro-etiqueta :etiquetas="$etiquetas" :atuais="$filtros['etiquetas'] ?? []" icone />
     </form>
+
+    <div class="mb-4 flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-2">
+            {{-- Anterior, Hoje e Próximo num só grupo com uma borda. --}}
+            <div class="inline-flex items-center overflow-hidden rounded-pill bg-superficie text-base ring-1 ring-inset ring-acento-forte">
+                <a href="{{ $navegar($anterior) }}" class="px-3 py-2 hover:bg-acento-suave" aria-label="Anterior">‹</a>
+                <a href="{{ $navegar(today()) }}" class="px-3 py-2 hover:bg-acento-suave">Hoje</a>
+                <a href="{{ $navegar($proxima) }}" class="px-3 py-2 hover:bg-acento-suave" aria-label="Próximo">›</a>
+            </div>
+            <h2 class="ml-2 font-semibold text-titulo first-letter:uppercase">{{ $titulo }}</h2>
+        </div>
+
+        <div class="basis-full"></div>
+        <nav class="flex flex-wrap gap-2" aria-label="Exibição">
+            @foreach ($modos as $chave => $rotulo)
+                <a href="{{ route('agenda.index', [...$base, 'modo' => $chave, 'data' => $data->format('Y-m-d')]) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-acento font-medium text-titulo' => $modo === $chave, 'bg-superficie ring-1 ring-inset ring-acento-forte hover:bg-acento-suave' => $modo !== $chave])>{{ $rotulo }}</a>
+            @endforeach
+        </nav>
+
+        <div class="ml-auto flex items-center gap-2">
+            {{-- Exportação da lista atual, ao lado do endereço do Google Agenda. São links. --}}
+            <x-exportar />
+
+            {{-- Google Agenda (.ics), com endereço secreto por usuário (D57). Só em produção. --}}
+            @if (config('app.agenda_assinatura'))
+                @if (session('endereco_assinatura'))
+                    <button type="button" x-data="{ copiado: false }"
+                        @click="navigator.clipboard.writeText(@js(session('endereco_assinatura'))); copiado = true; setTimeout(() => copiado = false, 2000)"
+                        title="Copiar endereço .ics do Google Agenda" aria-label="Copiar endereço .ics"
+                        class="relative flex size-9 items-center justify-center rounded-pill bg-areia-clara text-acento-forte hover:bg-acento-suave">
+                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+                        <span x-cloak x-show="copiado" class="absolute -bottom-6 whitespace-nowrap text-base text-texto-secundario">Copiado</span>
+                    </button>
+                @else
+                    <form method="POST" action="{{ route('agenda.assinatura.gerar') }}">
+                        @csrf
+                        <button type="submit" title="Gerar endereço .ics do Google Agenda" aria-label="Gerar endereço .ics"
+                            class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-acento-forte hover:bg-acento-suave">
+                            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+                        </button>
+                    </form>
+                @endif
+
+                @if (auth()->user()->agenda_chave_hash)
+                    <form method="POST" action="{{ route('agenda.assinatura.revogar') }}">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" title="Desligar endereço .ics (o Google Agenda para de receber)" aria-label="Desligar endereço .ics"
+                            class="flex size-9 items-center justify-center rounded-pill text-red-700 hover:bg-red-50">
+                            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                        </button>
+                    </form>
+                @endif
+            @endif
+
+            @can('agenda.criar')
+                <a data-lightbox data-personalizavel="agenda.botao_novo" href="{{ route('eventos.create', ['data' => $data->format('Y-m-d')]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Novo evento</a>
+            @endcan
+        </div>
+    </div>
+
+
 
     @if ($modo === 'ano')
         {{-- Ano: doze meses, com a quantidade de compromissos em cada dia. --}}

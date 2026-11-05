@@ -18,7 +18,10 @@ class ItensPersonalizaveis
      * @var array<string, array{pagina: string, rotulo: string, padrao: string}>
      */
     public const ITENS = [
-        'inicio.blocos' => ['pagina' => 'Início', 'rotulo' => 'Blocos (fundo)', 'padrao' => '#FFFFFF'],
+        'inicio.tarefas' => ['pagina' => 'Início', 'rotulo' => 'Bloco Tarefas (fundo)', 'padrao' => '#FFFFFF'],
+        'inicio.movimentacao' => ['pagina' => 'Início', 'rotulo' => 'Bloco Movimentação processual (fundo)', 'padrao' => '#FFFFFF'],
+        'inicio.indicadores' => ['pagina' => 'Início', 'rotulo' => 'Bloco Indicadores (fundo)', 'padrao' => '#FFFFFF'],
+        'inicio.agenda' => ['pagina' => 'Início', 'rotulo' => 'Bloco Agenda (fundo)', 'padrao' => '#FFFFFF'],
         'processos.tabela' => ['pagina' => 'Processos', 'rotulo' => 'Tabela de processos (fundo)', 'padrao' => '#FFFFFF'],
         'processos.botao_novo' => ['pagina' => 'Processos', 'rotulo' => 'Botão Novo processo (fundo)', 'padrao' => '#A8A254'],
         'tarefas.tabela' => ['pagina' => 'Tarefas', 'rotulo' => 'Tabela de tarefas (fundo)', 'padrao' => '#FFFFFF'],
@@ -279,7 +282,18 @@ class ItensPersonalizaveis
      */
     public static function doEscritorio(): array
     {
-        return collect(EscritorioDados::atual()->personalizacoes ?? [])
+        $salvas = collect(EscritorioDados::atual()->personalizacoes ?? []);
+
+        // Cor do antigo item "Blocos do Início" passa para cada bloco que ainda não tem cor própria.
+        $antiga = $salvas->get('inicio.blocos');
+
+        if (is_string($antiga)) {
+            foreach (['inicio.tarefas', 'inicio.movimentacao', 'inicio.indicadores', 'inicio.agenda'] as $novo) {
+                $salvas->put($novo, $salvas->get($novo, $antiga));
+            }
+        }
+
+        return $salvas
             ->filter(fn ($valor, $chave): bool => array_key_exists($chave, self::ITENS) && is_string($valor) && preg_match('/^#[0-9A-Fa-f]{6}$/', $valor) === 1)
             ->map(fn (string $valor): string => strtoupper($valor))
             ->all();

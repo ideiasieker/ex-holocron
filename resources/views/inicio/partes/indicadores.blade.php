@@ -8,7 +8,7 @@
 @endphp
 
 {{-- Título: Indicadores. Só administrador e advogado principal têm o seletor de usuário, equipe ou escritório. --}}
-<section class="rounded-card bg-acento-suave p-6 shadow-suave" aria-labelledby="titulo-indicadores">
+<section data-personalizavel="inicio.indicadores" class="rounded-card bg-acento-suave p-6 shadow-suave" aria-labelledby="titulo-indicadores">
     <h2 id="titulo-indicadores" class="mb-3 text-base font-medium text-titulo">Indicadores</h2>
     <div class="mb-4 flex flex-wrap items-center gap-2 text-base">
         @if ($indicadores['opcoes'] !== [])
