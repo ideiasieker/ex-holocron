@@ -123,7 +123,7 @@
             </div>
         </div>
 
-        <div x-cloak x-show="aberto" x-transition.opacity class="absolute right-0 mt-2 w-80 rounded-card bg-superficie p-2 shadow-suave">
+        <div x-cloak x-show="aberto" x-transition.opacity class="absolute right-0 mt-2 w-[28rem] max-w-[calc(100vw-2rem)] rounded-card bg-superficie p-2 shadow-suave">
             <div class="flex items-center justify-between px-3 py-2">
                 <p class="text-base font-semibold text-titulo">Notificações</p>
                 @if ($naoLidas > 0)
