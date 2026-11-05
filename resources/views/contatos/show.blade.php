@@ -55,13 +55,6 @@
         <p class="mb-6 rounded-pill bg-red-50 px-4 py-3 text-base text-red-700">{{ $message }}</p>
     @enderror
 
-    {{-- Conflito de interesse: alerta para análise, não bloqueia (D-17, D-17a). --}}
-    @if ($conflito)
-        <div class="mb-6 rounded-card bg-amber-100 p-4 text-base text-amber-900" role="alert">
-            <p class="font-semibold">Possível conflito de interesse</p>
-            <p>Este contato aparece como cliente e como parte contrária em registros do escritório visíveis para você.</p>
-        </div>
-    @endif
 
     <div x-data="{ aba: 'informacoes' }">
         <nav class="mb-4 flex flex-wrap gap-2" aria-label="Abas da ficha">

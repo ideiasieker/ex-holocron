@@ -19,7 +19,6 @@ use App\Models\Tratamento;
 use App\Models\User;
 use App\Services\Auditoria;
 use App\Services\CadastroContatos;
-use App\Services\ConflitosDeInteresse;
 use App\Support\Exportacao;
 use App\Support\NormalizadorBusca;
 use App\Support\OrdenarLista;
@@ -86,8 +85,6 @@ class ContatoController extends Controller
             ->filter(fn ($processo): bool => $processo->visivelPara($usuario))->values();
 
         return view('contatos.show', [
-            // Conflito de interesse: só alerta, e só com o que o usuário pode ver (núcleo D-17a, D-66).
-            'conflito' => app(ConflitosDeInteresse::class)->alertaPara($contato, $usuario),
             'contato' => $contato,
             'atendimentos' => $contato->atendimentos()->orderByDesc('atendimentos.id')->get(),
             'processos' => $processos,

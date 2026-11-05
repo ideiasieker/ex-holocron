@@ -34,7 +34,6 @@ class Processos
         private FluxoJuridico $fluxo,
         private Financeiro $financeiro,
         private Auditoria $auditoria,
-        private ConflitosDeInteresse $conflitos,
     ) {}
 
     /**
@@ -65,12 +64,6 @@ class Processos
             dadosDepois: ['contato_vinculado' => $vinculo->contato_id, 'polo' => $polo?->value],
         );
 
-        $this->conflitos->verificarVinculo(
-            $processo,
-            Contato::withTrashed()->findOrFail($vinculo->contato_id),
-            Qualificacao::withTrashed()->findOrFail($vinculo->qualificacao_id),
-            $polo,
-        );
     }
 
     /**

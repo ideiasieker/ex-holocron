@@ -33,7 +33,6 @@ use App\Models\Qualificacao;
 use App\Models\RegraRateio;
 use App\Models\User;
 use App\Services\Auditoria;
-use App\Services\ConflitosDeInteresse;
 use App\Services\Processos;
 use App\Services\RegistrosAcesso;
 use App\Support\Exportacao;
@@ -269,7 +268,7 @@ class ProcessoController extends Controller
         ]);
     }
 
-    public function show(Request $request, Processo $processo, RegistrosAcesso $acessos, ConflitosDeInteresse $conflitos): View
+    public function show(Request $request, Processo $processo, RegistrosAcesso $acessos): View
     {
         $usuario = $request->user();
 
@@ -292,16 +291,6 @@ class ProcessoController extends Controller
             'vinculados.processo.contatos',
             'vinculoDeOrigem.principal',
         ]);
-
-        // Conflito de interesse: só alerta, e só com o que o usuário pode ver (núcleo D-17a, D-66).
-        $alertas = $processo->contatos->unique('id')
-            ->map(function (Contato $contato) use ($conflitos, $usuario): ?array {
-                $alerta = $conflitos->alertaPara($contato, $usuario);
-
-                return $alerta === null ? null : ['contato' => $contato, ...$alerta];
-            })
-            ->filter()
-            ->values();
 
         // Histórico: andamentos, publicações, tarefas, eventos, prazos e audiências, do mais recente ao mais antigo.
         // Cada item vira um array: data, descrição, conteúdo, fonte, usuário e, quando houver, o link de abertura.
@@ -362,7 +351,6 @@ class ProcessoController extends Controller
             'processo' => $processo,
             'linhaDoTempo' => $linhaDoTempo,
             'resumoFinanceiro' => $this->resumoFinanceiro($processo, auth()->user()),
-            'alertas' => $alertas,
             'importante' => $processo->marcadoComoImportantePor()->whereKey($usuario->id)->exists(),
             'favorito' => $processo->favoritadoPor()->whereKey($usuario->id)->exists(),
             'qualificacoes' => Qualificacao::withTrashed()->orderBy('nome')->get(),

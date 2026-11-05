@@ -7,7 +7,6 @@ use App\Enums\FontePublicacao;
 use App\Enums\MotivoAcesso;
 use App\Enums\NivelAcesso;
 use App\Enums\Perfil;
-use App\Enums\Polo;
 use App\Enums\TipoBeneficiario;
 use App\Enums\TipoProcesso;
 use App\Enums\TipoVinculoProcesso;
@@ -17,7 +16,6 @@ use App\Models\Processo;
 use App\Models\Qualificacao;
 use App\Models\RegistroAcesso;
 use App\Models\User;
-use App\Services\ConflitosDeInteresse;
 use App\Services\FluxoJuridico;
 use App\Services\Processos;
 use App\Services\RegrasRateio;
@@ -119,129 +117,6 @@ class ProcessoTelasTest extends TestCase
             ->assertSessionHasErrors('numero_cnj');
 
         $this->assertSame(1, Processo::query()->count());
-    }
-
-    public function test_conflito_de_interesse_alerta_sem_bloquear(): void
-    {
-        $outroProcesso = $this->processo();
-        $contrario = Contato::factory()->create(['nome' => 'Distribuidora Rival']);
-        $contrario->update(['perfil' => 'cliente']);
-        app(FluxoJuridico::class)->abrirProcesso($contrario, ['tipo' => TipoProcesso::Extrajudicial, 'area_id' => $this->area->id]);
-
-        // O cliente de um processo entra como parte contrária no outro.
-        $this->actingAs($this->advogado)->post(route('processos.partes.store', $outroProcesso), [
-            'contato_id' => $contrario->id,
-            'qualificacao_id' => $this->qualificacao('Parte contrária')->id,
-        ])->assertRedirect();
-
-        $this->assertCount(2, $outroProcesso->contatos()->get());
-        $this->assertTrue(app(ConflitosDeInteresse::class)->temConflito($contrario));
-
-        $aviso = $this->advogado->notifications()->where('data->tipo', ConflitosDeInteresse::AVISO)->sole();
-        $this->assertSame($contrario->id, $aviso->data['contato_id']);
-
-        $this->actingAs($this->advogado)->get(route('processos.show', $outroProcesso))
-            ->assertOk()->assertSee('Possível conflito de interesse: Distribuidora Rival');
-        $this->actingAs($this->advogado)->get(route('contatos.show', $contrario))
-            ->assertOk()->assertSee('Possível conflito de interesse');
-    }
-
-    /**
-     * Maria é nossa cliente no processo A. No processo B, o cliente é João.
-     */
-    private function mariaEJoao(?Polo $poloJoao): array
-    {
-        $maria = Contato::factory()->create(['nome' => 'Maria Teixeira']);
-        $joao = Contato::factory()->create(['nome' => 'João Batista']);
-        $fluxo = app(FluxoJuridico::class);
-        $responsavel = [$this->advogado->id => ['papel' => null]];
-
-        $processoA = $fluxo->abrirProcesso($maria, ['tipo' => TipoProcesso::Extrajudicial, 'area_id' => $this->area->id, 'objeto' => 'Processo A'], $responsavel, Polo::Ativo);
-        $processoB = $fluxo->abrirProcesso($joao, ['tipo' => TipoProcesso::Extrajudicial, 'area_id' => $this->area->id, 'objeto' => 'Processo B'], $responsavel, $poloJoao);
-
-        return [$maria, $processoA, $processoB];
-    }
-
-    public function test_conflito_pelo_polo_oposto_ao_do_cliente(): void
-    {
-        [$maria, , $processoB] = $this->mariaEJoao(Polo::Ativo);
-
-        // Maria entra como Ré (polo passivo) contra João (polo ativo).
-        $this->actingAs($this->advogado)->post(route('processos.partes.store', $processoB), [
-            'contato_id' => $maria->id,
-            'qualificacao_id' => $this->qualificacao('Réu')->id,
-            'polo' => 'passivo',
-        ])->assertRedirect();
-
-        $this->assertTrue(app(ConflitosDeInteresse::class)->temConflito($maria));
-        $this->assertSame(1, $this->advogado->notifications()->where('data->tipo', ConflitosDeInteresse::AVISO)->count());
-    }
-
-    public function test_mesmo_polo_do_cliente_nao_e_conflito(): void
-    {
-        [$maria, , $processoB] = $this->mariaEJoao(Polo::Ativo);
-
-        // Maria é coautora, ao lado de João.
-        $this->actingAs($this->advogado)->post(route('processos.partes.store', $processoB), [
-            'contato_id' => $maria->id,
-            'qualificacao_id' => $this->qualificacao('Autor')->id,
-        ])->assertRedirect();
-
-        $this->assertFalse(app(ConflitosDeInteresse::class)->temConflito($maria));
-        $this->assertSame(0, $this->advogado->notifications()->where('data->tipo', ConflitosDeInteresse::AVISO)->count());
-    }
-
-    public function test_cliente_com_termo_proprio_e_polo_desconhecido(): void
-    {
-        // João sem polo no vínculo de cliente, mas também cadastrado como Requerido: o polo dele é passivo.
-        [$maria, , $processoB] = $this->mariaEJoao(null);
-        $joao = $processoB->contatos()->first();
-        app(Processos::class)->vincular($processoB, $joao, $this->qualificacao('Requerido'), Polo::Passivo);
-
-        // Maria como Ré fica do mesmo lado de João: sem conflito.
-        app(Processos::class)->vincular($processoB, $maria, $this->qualificacao('Réu'), Polo::Passivo);
-        $this->assertFalse(app(ConflitosDeInteresse::class)->temConflito($maria));
-
-        // Mudando o polo de Maria para ativo, ela fica contra João: conflito e aviso.
-        $vinculo = $processoB->contatos()->get()->first(fn ($contato) => $contato->id === $maria->id)->pivot->id;
-        $this->actingAs($this->advogado)->patch(route('processos.partes.update', [$processoB, $vinculo]), ['polo' => 'ativo'])->assertRedirect();
-
-        $this->assertTrue(app(ConflitosDeInteresse::class)->temConflito($maria));
-        $this->assertSame(1, $this->advogado->notifications()->where('data->tipo', ConflitosDeInteresse::AVISO)->count());
-    }
-
-    public function test_sem_polo_do_cliente_quem_esta_num_polo_conta_como_contrario(): void
-    {
-        [$maria, , $processoB] = $this->mariaEJoao(null);
-
-        app(Processos::class)->vincular($processoB, $maria, $this->qualificacao('Executado'), Polo::Passivo);
-
-        $this->assertTrue(app(ConflitosDeInteresse::class)->temConflito($maria));
-    }
-
-    public function test_conflito_nao_revela_processo_privado(): void
-    {
-        $privado = $this->processo(['nivel_acesso' => NivelAcesso::Privado, 'objeto' => 'Assunto sigiloso']);
-        $privado->responsaveis()->sync([$this->administrador->id]);
-        $publico = app(FluxoJuridico::class)->abrirProcesso(
-            Contato::factory()->create(),
-            ['tipo' => TipoProcesso::Extrajudicial, 'area_id' => $this->area->id],
-            [$this->advogado->id => ['papel' => null]],
-        );
-
-        $this->actingAs($this->advogado)->post(route('processos.partes.store', $publico), [
-            'contato_id' => $this->cliente->id,
-            'qualificacao_id' => $this->qualificacao('Parte contrária')->id,
-        ]);
-
-        // O cliente só é cliente no processo privado: para quem não o vê, não há alerta nem aviso.
-        $this->assertSame(0, $this->advogado->notifications()->where('data->tipo', ConflitosDeInteresse::AVISO)->count());
-        $this->actingAs($this->advogado)->get(route('processos.show', $publico))
-            ->assertOk()->assertDontSee('Possível conflito de interesse')->assertDontSee('sigiloso');
-
-        // Quem vê os dois lados recebe o alerta completo.
-        $this->actingAs($this->administrador)->get(route('processos.show', $publico))
-            ->assertOk()->assertSee('Possível conflito de interesse')->assertDontSee('Assunto sigiloso');
     }
 
     public function test_partes_entram_e_saem_mas_o_cliente_fica(): void

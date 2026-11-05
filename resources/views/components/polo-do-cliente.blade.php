@@ -6,5 +6,4 @@
         <option value="ativo" @selected(old('polo_cliente') === 'ativo')>Ativo (autor, requerente, exequente…)</option>
         <option value="passivo" @selected(old('polo_cliente') === 'passivo')>Passivo (réu, requerido, executado…)</option>
     </select>
-    <p class="mt-1 text-base text-texto-secundario">Quem estiver no polo oposto conta como parte contrária no alerta de conflito.</p>
 </div>
