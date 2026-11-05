@@ -78,7 +78,6 @@ class ProcessoController extends Controller
             'area.*' => ['integer'],
             'criado_por' => ['nullable', 'integer'],
             'mov_tipo' => ['nullable', 'in:ultima_movimentacao,sem_movimentacao,cadastrados,distribuidos'],
-            'data_campo' => ['nullable', 'in:criacao,movimentacao,edicao'],
             'mov_de' => ['nullable', 'date'],
             'mov_ate' => ['nullable', 'date', 'after_or_equal:mov_de'],
             'buscar_por' => ['nullable', 'in:responsavel,cliente,equipe'],
@@ -442,13 +441,17 @@ class ProcessoController extends Controller
         $de = filled($filtros['mov_de'] ?? null) ? Carbon::parse($filtros['mov_de'])->startOfDay() : null;
         $ate = filled($filtros['mov_ate'] ?? null) ? Carbon::parse($filtros['mov_ate'])->endOfDay() : null;
 
-        if (($filtros['data_campo'] ?? 'criacao') === 'movimentacao') {
-            return $consulta->whereHas('andamentos', fn (Builder $andamentos) => $this->entreDatas($andamentos, 'data', $de, $ate));
-        }
-
-        return $this->entreDatas($consulta, ($filtros['data_campo'] ?? 'criacao') === 'edicao' ? 'updated_at' : 'created_at', $de, $ate);
+        // Quem casa com o intervalo em pelo menos uma das três datas: criação, edição ou última movimentação.
+        return $consulta->where(function (Builder $datas) use ($de, $ate): void {
+            $datas->where(fn (Builder $criacao) => $this->entreDatas($criacao, 'created_at', $de, $ate))
+                ->orWhere(fn (Builder $edicao) => $this->entreDatas($edicao, 'updated_at', $de, $ate))
+                ->orWhereHas('andamentos', fn (Builder $andamentos) => $this->entreDatas($andamentos, 'data', $de, $ate));
+        });
     }
 
+    /**
+     * @param  array<string, mixed>  $filtros
+     */
     private function entreDatas(Builder $consulta, string $coluna, ?Carbon $de, ?Carbon $ate): Builder
     {
         return $consulta

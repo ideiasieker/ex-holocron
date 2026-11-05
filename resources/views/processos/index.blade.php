@@ -76,15 +76,7 @@
                         <option value="distribuidos" @selected(($filtros['mov_tipo'] ?? '') === 'distribuidos')>Distribuídos</option>
                     </select>
                 </div>
-                <div>
-                    <label for="data_campo" class="mb-1 block text-base font-medium">Data de</label>
-                    <select id="data_campo" name="data_campo" class="rounded-pill bg-superficie ring-1 ring-borda px-3 py-2 text-base outline-none w-full">
-                        <option value="criacao" @selected(($filtros['data_campo'] ?? 'criacao') === 'criacao')>Criação</option>
-                        <option value="movimentacao" @selected(($filtros['data_campo'] ?? '') === 'movimentacao')>Movimentação</option>
-                        <option value="edicao" @selected(($filtros['data_campo'] ?? '') === 'edicao')>Edição</option>
-                    </select>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-2 gap-3 sm:col-span-2">
                     <div>
                         <label for="mov_de" class="mb-1 block text-base font-medium">De</label>
                         <input id="mov_de" type="date" name="mov_de" value="{{ $filtros['mov_de'] ?? '' }}" class="rounded-pill bg-superficie ring-1 ring-borda px-3 py-2 text-base outline-none w-full">
