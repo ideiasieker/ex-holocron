@@ -11,15 +11,19 @@
         </form>
     @endif
 
-    <div class="space-y-3">
+    {{-- Conversa em balões: as suas à direita, as recebidas à esquerda. --}}
+    <div class="flex flex-col gap-3">
         @foreach ($mensagens as $mensagem)
-            <article class="rounded-card bg-superficie p-5 shadow-suave">
+            @php($minha = $mensagem->remetente_id === auth()->id())
+            <div @class(['flex', 'justify-end' => $minha, 'justify-start' => ! $minha])>
+            <article @class(['max-w-[75%] rounded-card p-4 shadow-suave', 'bg-acento-suave' => $minha, 'bg-superficie' => ! $minha])>
                 <p class="mb-2 text-base text-texto-secundario"><span class="font-medium text-texto">{{ $mensagem->remetente->name }}</span> para {{ $mensagem->destinatarios->pluck('name')->implode(', ') }} · {{ $mensagem->created_at->format('d/m/Y H:i') }}</p>
                 <div class="whitespace-pre-line text-base">{{ $mensagem->corpo }}</div>
                 @foreach ($mensagem->anexos as $anexo)
                     <p class="mt-1 text-base">📎 <a href="{{ route('mensagens.anexo', $anexo) }}" class="text-acento-forte hover:underline">{{ $anexo->nome }}</a></p>
                 @endforeach
             </article>
+            </div>
         @endforeach
     </div>
 

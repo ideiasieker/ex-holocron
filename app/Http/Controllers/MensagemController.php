@@ -203,6 +203,19 @@ class MensagemController extends Controller
     /**
      * Envia pelo alias escolhido e grava a cópia em Enviados. Erros de envio voltam para a tela com a mensagem.
      */
+    /**
+     * Arquivos enviados do computador, como anexos do e-mail.
+     *
+     * @return list<array{nome: string, conteudo: string}>
+     */
+    private function anexosDoComputador(Request $request): array
+    {
+        return collect($request->file('anexos_arquivos', []))
+            ->map(fn ($arquivo): array => ['nome' => $arquivo->getClientOriginalName(), 'conteudo' => (string) file_get_contents($arquivo->getRealPath())])
+            ->values()
+            ->all();
+    }
+
     public function enviarEmail(Request $request, EnvioEmail $envio, OneDrive $onedrive, AcessoArquivos $acesso): RedirectResponse
     {
         $dados = $request->validate([
@@ -215,6 +228,8 @@ class MensagemController extends Controller
             'responde_a' => ['nullable', 'string', 'max:64'],
             'anexos_onedrive' => ['nullable', 'array', 'max:10'],
             'anexos_onedrive.*' => ['string', 'max:200'],
+            'anexos_arquivos' => ['nullable', 'array', 'max:5'],
+            'anexos_arquivos.*' => ['file', 'max:10240'],
         ]);
 
         $alias = EnderecoEmail::query()->where('usuario_id', $request->user()->id)->findOrFail($dados['alias_id']);
@@ -239,7 +254,7 @@ class MensagemController extends Controller
         $processo = filled($dados['processo_id'] ?? null) ? Processo::query()->findOrFail($dados['processo_id']) : null;
 
         try {
-            $email = $envio->enviar($request->user(), $alias, $destinatarios, $copias, $dados['assunto'], $dados['corpo'], $processo, $respostaA, $this->anexosDoOneDrive($request->user(), $dados['anexos_onedrive'] ?? [], $onedrive, $acesso));
+            $email = $envio->enviar($request->user(), $alias, $destinatarios, $copias, $dados['assunto'], $dados['corpo'], $processo, $respostaA, array_merge($this->anexosDoOneDrive($request->user(), $dados['anexos_onedrive'] ?? [], $onedrive, $acesso), $this->anexosDoComputador($request)));
         } catch (RuntimeException $erro) {
             return back()->withErrors(['envio' => $erro->getMessage()])->withInput();
         }
@@ -510,6 +525,8 @@ class MensagemController extends Controller
             'processo_id' => ['nullable', 'integer', 'exists:processos,id'],
             'anexos_onedrive' => ['nullable', 'array', 'max:10'],
             'anexos_onedrive.*' => ['string', 'max:200'],
+            'anexos_arquivos' => ['nullable', 'array', 'max:5'],
+            'anexos_arquivos.*' => ['file', 'max:10240'],
         ]);
 
         try {

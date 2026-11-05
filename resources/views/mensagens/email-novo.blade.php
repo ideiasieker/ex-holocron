@@ -9,7 +9,7 @@
         <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->first() }}</p>
     @endif
 
-    <form method="POST" action="{{ route('mensagens.email.enviar') }}" class="max-w-3xl space-y-4 rounded-card bg-superficie p-6 shadow-suave">
+    <form method="POST" action="{{ route('mensagens.email.enviar') }}" enctype="multipart/form-data" class="max-w-3xl space-y-4 rounded-card bg-superficie p-6 shadow-suave">
         @csrf
 
         <label class="block text-base">
@@ -122,6 +122,10 @@
         <label class="block text-base">
             <span class="mb-1 block font-medium">Arquivo (até 4 MB)</span>
             <input name="arquivo" type="file" required class="block w-full text-base">
+        </label>
+        <label class="block text-base">
+            <span class="mb-1 block font-medium">Anexos do computador (até 5 arquivos, 10 MB cada)</span>
+            <input name="anexos_arquivos[]" type="file" multiple class="block w-full text-base">
         </label>
         <div class="flex justify-end">
             <button type="submit" class="rounded-pill bg-superficie px-5 py-2 text-base font-semibold ring-1 ring-acento hover:bg-acento-suave">Enviar para Documentos</button>
