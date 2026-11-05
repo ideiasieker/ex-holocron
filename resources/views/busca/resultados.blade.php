@@ -57,7 +57,15 @@
                 </tr>
             </thead>
             <tbody>
+                @php($ultimoCliente = null)
                 @forelse ($linhas as $linha)
+                    @php($clienteDaLinha = $linha['cliente'] ?: 'Sem cliente')
+                    @if ($clienteDaLinha !== $ultimoCliente)
+                        <tr class="bg-areia-clara">
+                            <td colspan="3" class="px-3 py-2 text-base font-semibold text-titulo">{{ $clienteDaLinha }}</td>
+                        </tr>
+                        @php($ultimoCliente = $clienteDaLinha)
+                    @endif
                     <tr class="hover:bg-areia-clara">
                         <td class="whitespace-nowrap px-3 py-3 text-texto-secundario">{{ $linha['tipo'] }}</td>
                         <td class="px-3 py-3">

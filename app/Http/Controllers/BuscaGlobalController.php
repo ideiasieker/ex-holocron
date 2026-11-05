@@ -56,6 +56,9 @@ class BuscaGlobalController extends Controller
         $linhas = (new BuscaGlobal($request->user()))->buscar($termo);
         $daAba = BuscaGlobal::daAba($linhas, $abaAtual);
 
+        // Agrupa por cliente: resultados do mesmo cliente ficam juntos, antes da paginação.
+        $daAba = $daAba->sortBy(fn (array $linha): string => mb_strtolower((string) ($linha['cliente'] ?: 'zzz sem cliente')))->values();
+
         // "Todos" (0) mostra tudo em uma página; os demais valores paginam.
         $tamanho = $porPagina > 0 ? $porPagina : max($daAba->count(), 1);
         $pagina = LengthAwarePaginator::resolveCurrentPage();
