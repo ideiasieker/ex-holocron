@@ -58,6 +58,8 @@ class TarefaController extends Controller
             'prioridade' => ['nullable', 'in:'.collect(PrioridadeTarefa::cases())->pluck('value')->implode(',')],
             'atrasadas' => ['nullable', 'in:1'],
             'etiqueta' => ['nullable', 'integer'],
+            'etiquetas' => ['nullable', 'array'],
+            'etiquetas.*' => ['integer'],
             'exibir' => ['nullable', 'in:lista,kanban'],
             ...Periodo::regras($request->input('de')),
         ]);
@@ -77,6 +79,7 @@ class TarefaController extends Controller
             ->visiveisPara($usuario)
             ->with(['responsaveis', 'lista', 'processo', 'atendimento', 'etiquetas'])
             ->when($filtros['etiqueta'] ?? null, fn (Builder $busca, $etiqueta) => $busca->comEtiqueta((int) $etiqueta))
+            ->when(! empty($filtros['etiquetas'] ?? null), fn (Builder $busca) => $busca->comQualquerEtiqueta(array_map('intval', $filtros['etiquetas'])))
             ->withCount('comentarios')
             // Busca por texto e por processo (número ou parte) (especificação 8.1).
             ->when(mb_strlen($termo) >= 2, fn (Builder $busca) => $busca->where(function (Builder $texto) use ($termo, $digitos): void {

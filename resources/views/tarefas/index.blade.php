@@ -67,7 +67,7 @@
             </select>
         </div>
 
-        <x-filtro-etiqueta :etiquetas="$etiquetas" :atual="$filtros['etiqueta'] ?? null" />
+        <x-filtro-etiqueta :etiquetas="$etiquetas" :atuais="$filtros['etiquetas'] ?? []" icone />
 
         <label class="flex items-center gap-2 pb-2 text-base">
             <input type="checkbox" name="atrasadas" value="1" @checked($filtros['atrasadas'] ?? false) @change="$root.submit()" class="accent-acento-forte">
@@ -152,7 +152,7 @@
             </div>
         </div>
 
-        <div class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
+        <div data-atualizavel class="overflow-x-auto rounded-card bg-superficie shadow-suave print:shadow-none">
             <table class="lista-cartoes w-full min-w-[56rem] text-left text-base">
                 <thead class="text-base uppercase tracking-wide text-texto-secundario">
                     <tr>
