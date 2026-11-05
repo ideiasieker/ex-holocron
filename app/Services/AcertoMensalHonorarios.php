@@ -98,6 +98,7 @@ class AcertoMensalHonorarios
         return [
             'data' => $data->toDateString(),
             'beneficiario' => $this->nome($item),
+            'beneficiario_id' => $item->beneficiario_id,
             'valor' => $valor,
             'origem' => $origem,
             'caixa_id' => $caixaId,

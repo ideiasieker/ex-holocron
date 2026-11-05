@@ -18,9 +18,9 @@ use App\Models\Lancamento;
 use App\Models\LancamentoRateio;
 use App\Models\RegraRateio;
 use App\Models\User;
+use App\Services\AcertoMensalHonorarios;
 use App\Services\BloqueiosHonorario;
 use App\Services\Financeiro;
-use App\Services\PrevisaoDePagamentos;
 use App\Services\RegrasRateio;
 use App\Support\Dinheiro;
 use App\Support\Exportacao;
@@ -576,6 +576,22 @@ class FinanceiroController extends Controller
     }
 
     /**
+     * Acerto do mês do usuário em cada regra em que ele está: dia 10, dia 15 e último dia.
+     *
+     * @return Collection<int, array{data: string, descricao: string, valor: float}>
+     */
+    private function acertoDoUsuario(User $usuario, Carbon $mes): Collection
+    {
+        return RegraRateio::query()
+            ->whereHas('itens', fn (Builder $item) => $item->where('beneficiario_tipo', TipoBeneficiario::Usuario)->where('beneficiario_id', $usuario->id))
+            ->get()
+            ->flatMap(fn (RegraRateio $regra) => app(AcertoMensalHonorarios::class)->calcular($regra, $mes))
+            ->where('beneficiario_id', $usuario->id)
+            ->map(fn (array $linha): array => ['data' => $linha['data'], 'descricao' => $linha['descricao'], 'valor' => $linha['valor']])
+            ->values();
+    }
+
+    /**
      * Valor a pagar de honorários por usuário, só dos que têm algo a receber.
      *
      * @return Collection<int, array{nome: string, valor: float}>
@@ -635,7 +651,7 @@ class FinanceiroController extends Controller
         $referencia = Carbon::create((int) ($filtros['ano'] ?? now()->year), (int) ($filtros['mes'] ?? now()->month), 1);
 
         return view('financeiro.meus-pagamentos', [
-            'previsao' => app(PrevisaoDePagamentos::class)->do($usuario, $referencia),
+            'previsao' => $this->acertoDoUsuario($usuario, $referencia),
             'referencia' => $referencia,
             'filtros' => $filtros,
             'linhas' => $consulta->latest('id')->paginate(50)->withQueryString(),
