@@ -96,10 +96,10 @@
                 </div>
             </div>
 
-            <div class="grid gap-3 sm:grid-cols-2">
+            <div class="grid gap-3 sm:grid-cols-2" x-data="{ por: @js($filtros['buscar_por'] ?? '') }">
                 <div>
                     <label for="buscar_por" class="mb-1 block text-base font-medium">Buscar por</label>
-                    <select id="buscar_por" name="buscar_por" class="rounded-pill bg-superficie ring-1 ring-borda px-3 py-2 text-base outline-none w-full">
+                    <select id="buscar_por" name="buscar_por" x-model="por" class="rounded-pill bg-superficie ring-1 ring-borda px-3 py-2 text-base outline-none w-full">
                         <option value="">Selecione</option>
                         <option value="responsavel" @selected(($filtros['buscar_por'] ?? '') === 'responsavel')>Responsável</option>
                         <option value="cliente" @selected(($filtros['buscar_por'] ?? '') === 'cliente')>Cliente</option>
@@ -107,7 +107,7 @@
                     </select>
                 </div>
                 <div>
-                    <label for="buscar_termo" class="mb-1 block text-base font-medium">Busca</label>
+                    <label for="buscar_termo" class="mb-1 block text-base font-medium" x-text="({ responsavel: 'Digite o nome do Responsável', cliente: 'Escolha o cliente', equipe: 'Escolha a equipe' })[por] ?? 'Busca'">Busca</label>
                     <input id="buscar_termo" name="buscar_termo" maxlength="100" value="{{ $filtros['buscar_termo'] ?? '' }}" class="block w-full rounded-pill bg-superficie px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
                 </div>
             </div>
