@@ -23,12 +23,19 @@ class ColetarPublicacoesDosProcessos implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable;
 
+    /**
+     * @param  ?string  $desde  data (AAAA-MM-DD) a partir da qual importar; sem ela, só os últimos 2 dias.
+     */
+    public function __construct(private ?string $desde = null) {}
+
     /** Intervalo entre processos, em microssegundos (500 ms), para não sobrecarregar a API. */
     private const ESPACAMENTO_US = 500_000;
 
     public function handle(ComunicaPje $comunica, ImportadorComunica $importador): void
     {
-        $limite = now('America/Sao_Paulo')->subDays(2)->startOfDay();
+        $limite = $this->desde !== null
+            ? Carbon::parse($this->desde, 'America/Sao_Paulo')->startOfDay()
+            : now('America/Sao_Paulo')->subDays(2)->startOfDay();
 
         // Todo processo com número CNJ entra, vinculado ao DataJud ou não: o vínculo só liga a consulta de movimentações.
         ProcessoMonitorado::query()
