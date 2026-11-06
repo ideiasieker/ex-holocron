@@ -223,6 +223,7 @@ class Menu
                 'itens' => [
                     ['rotulo' => 'Usuários', 'icone' => 'usuario', 'modulo' => Modulo::Configuracoes, 'rota' => 'usuarios.index'],
                     ['rotulo' => 'Permissões', 'icone' => 'chave', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.permissoes'],
+                    ['rotulo' => 'Authenticator', 'icone' => 'cofre', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.authenticator.index'],
                     [
                         'rotulo' => 'Sistema',
                         'icone' => 'engrenagem',

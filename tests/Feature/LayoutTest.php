@@ -12,11 +12,11 @@ class LayoutTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_menu_tem_39_itens_em_7_grupos(): void
+    public function test_menu_tem_40_itens_em_7_grupos(): void
     {
         $grupos = Menu::paraUsuario(User::factory()->administrador()->make());
 
-        $this->assertSame(39, Menu::totalDeItens());
+        $this->assertSame(40, Menu::totalDeItens());
         $this->assertSame(
             ['Área de Trabalho', 'Documentos', 'Jurídico', 'Prazos e Audiências', 'Financeiro', 'Relatórios', 'Configurações'],
             array_column($grupos, 'rotulo'),

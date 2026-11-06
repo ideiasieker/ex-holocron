@@ -4,6 +4,8 @@
     // Todas as não lidas (não descartadas) aparecem; das lidas, só as 8 mais recentes.
     $ultimasNotificacoes = $usuario->unreadNotifications()->whereNull('arquivada_em')->latest()->get()
         ->concat($usuario->readNotifications()->whereNull('arquivada_em')->latest()->limit(8)->get());
+    // Authenticator (D63): contas que o usuário pode ver. O ícone aparece para quem vê alguma conta.
+    $contasTotp = app(\App\Services\CofreTotp::class)->visiveisPara($usuario);
 @endphp
 
 {{-- Topbar (tarefa D2): busca global, atalho "+", tamanho da fonte, notificações e usuário. --}}
@@ -83,6 +85,36 @@
         <button type="button" @click="padrao()" class="px-2 py-1.5 text-base text-texto-secundario tabular-nums hover:bg-areia-clara" title="Voltar ao tamanho normal" x-text="tamanho + 'px'">14px</button>
         <button type="button" @click="mudar(1)" class="rounded-r-pill px-2.5 py-1.5 text-base text-titulo hover:bg-areia-clara" aria-label="Aumentar a fonte" title="Aumentar a fonte">A+</button>
     </div>
+
+    {{-- Authenticator: o código é gerado quando a conta é escolhida (D63). --}}
+    @if ($contasTotp->isNotEmpty())
+        <div class="relative" x-data="cofreTotp(@js(url('/cofre-totp')), @js(csrf_token()))" @click.outside="fechar()" @keydown.escape="fechar()">
+            <button type="button" @click="abrir()" class="rounded-pill p-2 text-titulo hover:bg-areia" :aria-expanded="aberto" aria-label="Authenticator: códigos de acesso" title="Authenticator">
+                <x-icone nome="cofre" />
+            </button>
+
+            <div x-cloak x-show="aberto" x-transition.opacity class="absolute right-0 mt-2 w-[22rem] max-w-[calc(100vw-2rem)] rounded-card bg-superficie p-2 shadow-suave">
+                <p class="px-3 py-2 text-base font-semibold text-titulo">Authenticator</p>
+                <ul class="max-h-[60vh] space-y-1 overflow-y-auto">
+                    @foreach ($contasTotp as $conta)
+                        <li class="rounded-pill px-3 py-2 hover:bg-areia-clara">
+                            <div class="flex items-center justify-between gap-3">
+                                <button type="button" @click="gerar(@js($conta->codigo_publico))" :disabled="carregando === @js($conta->codigo_publico)"
+                                    class="min-w-0 truncate text-left text-base text-titulo hover:underline" title="{{ $conta->conta }}">{{ $conta->titulo }}</button>
+                                <span class="shrink-0 font-mono text-base tabular-nums text-texto-secundario" x-show="codigos[@js($conta->codigo_publico)]"
+                                    x-text="codigos[@js($conta->codigo_publico)]?.codigo + ' · ' + restante(@js($conta->codigo_publico)) + 's'"></span>
+                            </div>
+                            <p x-show="codigos[@js($conta->codigo_publico)] && restante(@js($conta->codigo_publico)) === 0" class="text-base text-texto-suave">Código expirou. Escolha a conta de novo.</p>
+                        </li>
+                    @endforeach
+                </ul>
+                <p x-show="erro" x-text="erro" class="px-3 pt-2 text-base text-red-700" role="alert"></p>
+                @if ($usuario->ativo && $usuario->perfil === \App\Enums\Perfil::Administrador)
+                    <a href="{{ route('configuracoes.authenticator.index') }}" class="mt-2 block rounded-pill px-3 py-2 text-base text-acento-forte hover:bg-areia-clara">Gerenciar em Configurações</a>
+                @endif
+            </div>
+        </div>
+    @endif
 
     {{-- Notificações --}}
     <div class="relative" x-data="{ aberto: false, aviso: null }" @click.outside="aberto = false">

@@ -21,4 +21,7 @@ enum AcaoAuditoria: string
     case Aprovar = 'aprovar';
     case LiberarBloqueio = 'liberar_bloqueio';
     case EnviarEmail = 'enviar_email';
+    case GerarCodigoTotp = 'gerar_codigo_totp';
+    case CompartilharTotp = 'compartilhar_totp';
+    case RemoverCompartilhamentoTotp = 'remover_compartilhamento_totp';
 }

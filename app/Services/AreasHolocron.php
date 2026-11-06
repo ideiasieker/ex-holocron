@@ -41,6 +41,7 @@ class AreasHolocron
         'sistema' => ['Sistema e importações', [
             'importacoes_externas', 'revisoes_importacao', 'registros_acesso', 'notifications', 'workflow_acoes',
             'workflow_execucoes', 'workflow_regras', 'sugestoes_ia', 'solicitacoes_exclusao', 'etiquetas', 'etiquetaveis',
+            'cofre_totp_contas', 'cofre_totp_conta_usuario',
         ]],
     ];
 

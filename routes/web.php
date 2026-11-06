@@ -13,6 +13,8 @@ use App\Http\Controllers\Auth\RecuperarSenhaController;
 use App\Http\Controllers\Auth\RedefinirSenhaController;
 use App\Http\Controllers\Auth\SegurancaController;
 use App\Http\Controllers\BuscaGlobalController;
+use App\Http\Controllers\CofreTotpController;
+use App\Http\Controllers\Configuracoes\AuthenticatorController;
 use App\Http\Controllers\Configuracoes\CaixaEmailController;
 use App\Http\Controllers\Configuracoes\ConfiguracaoEmailController;
 use App\Http\Controllers\Configuracoes\CorrecoesAstreaController;
@@ -83,6 +85,9 @@ Route::get('/agenda/assinatura/{chave}.ics', [AgendaAssinaturaController::class,
     ->name('agenda.assinatura');
 
 Route::middleware('auth')->group(function () {
+    // Authenticator: gera o código de uma conta visível (ícone da topbar, D63).
+    Route::post('/cofre-totp/{conta}/codigo', [CofreTotpController::class, 'codigo'])->name('cofre-totp.codigo');
+
     // Meus e-mails: pessoais, com ou sem cópia das notificações (qualquer usuário, para si mesmo).
     Route::prefix('/perfil/emails')->name('perfil.emails.')->controller(PerfilEmailsController::class)->group(function () {
         Route::get('/', 'index')->name('index');
@@ -475,6 +480,16 @@ Route::middleware('auth')->group(function () {
             Route::post('/modelos/{modelo}/salvar', 'salvarModelo')->name('modelos.salvar');
             Route::post('/modelos/{modelo}/excluir', 'excluirModelo')->name('modelos.excluir');
             Route::post('/{tipo}', 'salvar')->name('salvar');
+        });
+
+    // Configurações › Authenticator: contas TOTP, chaves e compartilhamento (D63). Só o administrador.
+    Route::middleware('can:administrar-cofre-totp')->prefix('configuracoes/authenticator')->name('configuracoes.authenticator.')
+        ->controller(AuthenticatorController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/contas', 'store')->name('contas.store');
+            Route::post('/contas/{conta}/excluir', 'excluir')->name('contas.excluir');
+            Route::post('/contas/{conta}/compartilhar', 'compartilhar')->name('contas.compartilhar');
+            Route::post('/contas/{conta}/compartilhar/{usuario}/remover', 'removerCompartilhamento')->name('contas.descompartilhar');
         });
 
     // Configurações › Integrações › E-mail: caixas reais e aliases (D28).

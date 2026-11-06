@@ -91,6 +91,12 @@ class AppServiceProvider extends ServiceProvider
             fn (User $usuario): bool => $this->app->make(Permissoes::class)->pode($usuario, Modulo::Configuracoes, AcaoPermissao::Editar),
         );
 
+        // Cadastrar contas TOTP e compartilhar acesso: só o administrador (D63).
+        Gate::define(
+            'administrar-cofre-totp',
+            fn (User $usuario): bool => $usuario->ativo && $usuario->perfil === Perfil::Administrador,
+        );
+
         // Aprovar remarcação de prazo ou audiência (núcleo D-85a; especificação 7.4).
         Gate::define(
             'aprovar-remarcacao',
