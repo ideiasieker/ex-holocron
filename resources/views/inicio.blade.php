@@ -118,7 +118,7 @@
             <div class="max-h-[38rem] overflow-y-auto"><table class="lista-cartoes w-full text-base">
                 <thead>
                     <tr class="text-left text-texto-secundario">
-                        <th scope="col" class="w-32 pb-2 font-medium">Data</th>
+                        <th scope="col" class="whitespace-nowrap pb-2 pr-2 font-medium">Data</th>
                         <th scope="col" class="pb-2 font-medium">Processo</th>
                     </tr>
                 </thead>
@@ -136,12 +136,12 @@
                             'bg-acento-suave hover:bg-acento-suave/70' => $naoLida,
                             'bg-superficie text-texto-secundario hover:bg-areia-clara' => $tratada,
                         ])>
-                            <td class="py-2 pr-4 tabular-nums text-titulo">{{ $movimentacao['data']->format('d/m/Y') }}</td>
+                            <td class="whitespace-nowrap py-2 pr-2 tabular-nums text-titulo">{{ $movimentacao['data']->format('d/m/Y') }}</td>
                             <td class="py-2">
                                 @if ($movimentacao['pode_ver'])
-                                    <a href="{{ route('processos.show', $movimentacao['processo']) }}" class="font-medium text-acento-forte hover:underline">{{ $numero }}</a>
+                                    <a href="{{ route('processos.show', $movimentacao['processo']) }}" class="whitespace-nowrap font-medium text-acento-forte hover:underline">{{ $numero }}</a>
                                 @else
-                                    <span class="text-titulo">{{ $numero }}</span>
+                                    <span class="whitespace-nowrap text-titulo">{{ $numero }}</span>
                                 @endif
 
                                 {{-- Ícone abre a publicação do DJEN em lightbox. Não lida: olho. Tratada: tarefa. Só para linhas que vêm de publicação, e só para quem pode abri-la. --}}
