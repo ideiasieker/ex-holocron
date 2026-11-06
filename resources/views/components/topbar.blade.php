@@ -101,10 +101,14 @@
                             <div class="flex items-center justify-between gap-3">
                                 <button type="button" @click="gerar(@js($conta->codigo_publico))" :disabled="carregando === @js($conta->codigo_publico)"
                                     class="min-w-0 truncate text-left text-base text-titulo hover:underline" title="{{ $conta->conta }}">{{ $conta->titulo }}</button>
-                                <span class="shrink-0 font-mono text-base tabular-nums text-texto-secundario" x-show="codigos[@js($conta->codigo_publico)]"
-                                    x-text="codigos[@js($conta->codigo_publico)]?.codigo + ' · ' + restante(@js($conta->codigo_publico)) + 's'"></span>
+                                <button type="button" @click="copiar(@js($conta->codigo_publico))" x-show="codigos[@js($conta->codigo_publico)]"
+                                    class="flex shrink-0 items-center gap-2 rounded-pill px-2 py-1 font-mono text-base tabular-nums text-texto-secundario hover:bg-areia"
+                                    title="Copiar código" aria-label="Copiar código">
+                                    <span x-text="codigos[@js($conta->codigo_publico)]?.codigo + ' · ' + restante(@js($conta->codigo_publico)) + 's'"></span>
+                                    <span x-show="copiado !== @js($conta->codigo_publico)"><x-icone nome="copiar" pequeno /></span>
+                                    <span x-cloak x-show="copiado === @js($conta->codigo_publico)" class="font-sans text-acento-forte">Copiado</span>
+                                </button>
                             </div>
-                            <p x-show="codigos[@js($conta->codigo_publico)] && restante(@js($conta->codigo_publico)) === 0" class="text-base text-texto-suave">Código expirou. Escolha a conta de novo.</p>
                         </li>
                     @endforeach
                 </ul>

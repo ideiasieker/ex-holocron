@@ -26,6 +26,9 @@
         @case('cofre')
             <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2" />
             @break
+        @case('copiar')
+            <rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" />
+            @break
         @case('seta')
             <path d="m9 6 6 6-6 6" />
             @break

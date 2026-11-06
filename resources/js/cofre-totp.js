@@ -1,12 +1,13 @@
 /**
  * Authenticator na topbar (D63): gera o código da conta escolhida e mostra a contagem até expirar.
- * Não atualiza sozinho: o usuário escolhe a conta de novo quando o código expira.
+ * Enquanto o painel estiver aberto, gera o próximo código quando o atual expira.
  */
 export default function cofreTotp(urlBase, tokenCsrf) {
     return {
         aberto: false,
         carregando: null,
         codigos: {},
+        copiado: null,
         erro: null,
         agora: Date.now(),
         relogio: null,
@@ -14,7 +15,33 @@ export default function cofreTotp(urlBase, tokenCsrf) {
         init() {
             this.relogio = setInterval(() => {
                 this.agora = Date.now();
+
+                if (!this.aberto || this.carregando || this.erro) {
+                    return;
+                }
+
+                const vencido = Object.keys(this.codigos).find((identificador) => this.restante(identificador) === 0);
+
+                if (vencido) {
+                    this.gerar(vencido);
+                }
             }, 1000);
+        },
+
+        async copiar(identificador) {
+            const registro = this.codigos[identificador];
+
+            if (!registro) {
+                return;
+            }
+
+            await navigator.clipboard.writeText(registro.codigo.replace(/\s/g, ''));
+            this.copiado = identificador;
+            setTimeout(() => {
+                if (this.copiado === identificador) {
+                    this.copiado = null;
+                }
+            }, 1500);
         },
 
         destroy() {
