@@ -69,7 +69,7 @@
                     <div class="min-w-0 flex-1">
                         <x-citar-pessoas nome="corpo" :rows="2" placeholder="Escreva uma mensagem" classe="block w-full resize-none rounded-card bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto" />
                     </div>
-                    <button data-personalizavel="mensagens.show.botao_responder" type="submit" class="shrink-0 rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="resposta" pequeno class="inline align-[-0.15em]" /> Enviar</button>
+                    <button type="submit" class="shrink-0 rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="resposta" pequeno class="inline align-[-0.15em]" /> Enviar</button>
                 </div>
             </form>
         @endif

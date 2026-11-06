@@ -35,7 +35,7 @@
 
     @if ($veTudo)
         {{-- Painel do administrador (D25) --}}
-        <section data-personalizavel="financeiro.honorarios.bloco_total_devido_por_usuario" class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
+        <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
             <h2 class="mb-3 font-semibold text-titulo">Total devido por usuário</h2>
             <ul class="space-y-1 text-base">
                 <li class="flex gap-3 px-3 text-base text-texto-secundario"><span class="flex-1">Usuário</span><span class="w-28 text-right">Previsto</span><span class="w-28 text-right">Retido</span><span class="w-28 text-right">Liberado</span><span class="w-28 text-right">Total devido</span><span class="w-24"></span></li>
@@ -54,7 +54,7 @@
             </ul>
         </section>
 
-        <section data-personalizavel="financeiro.honorarios.bloco_prontos_para_pagar_recebidos" class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
+        <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
             <h2 class="mb-3 font-semibold text-titulo">Prontos para pagar (recebidos)</h2>
             <ul class="space-y-1 text-base">
                 @forelse ($aPagar as $linha)
@@ -71,7 +71,7 @@
         </section>
     @endif
 
-    <section data-personalizavel="financeiro.honorarios.bloco_meus_honorarios" class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
+    <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
         <h2 class="mb-3 font-semibold text-titulo">Meus honorários</h2>
         <ul class="space-y-1 text-base">
             @forelse ($minhas as $linha)

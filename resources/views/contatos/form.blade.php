@@ -126,7 +126,7 @@
             </section>
 
             {{-- 3: telefone, com tipo da lista configurável e número --}}
-            <section data-personalizavel="contatos.form.bloco_telefone" class="rounded-card bg-superficie p-6 shadow-suave">
+            <section class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Telefone</h2>
 
                 <template x-for="(telefone, indice) in telefones" :key="indice">
@@ -158,11 +158,11 @@
                 </template>
                 @error('telefones.*') <p class="mb-2 text-base text-red-700">{{ $message }}</p> @enderror
 
-                <button data-personalizavel="contatos.form.botao_adicionar_telefone" type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-base text-acento-forte hover:bg-acento-suave" @click="incluir('telefones')"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Adicionar telefone</button>
+                <button type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-base text-acento-forte hover:bg-acento-suave" @click="incluir('telefones')"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Adicionar telefone</button>
             </section>
 
             {{-- 4: e-mail, com tipo da lista configurável e endereço --}}
-            <section data-personalizavel="contatos.form.bloco_e_mail" class="rounded-card bg-superficie p-6 shadow-suave">
+            <section class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">E-mail</h2>
 
                 <template x-for="(email, indice) in emails" :key="indice">
@@ -190,11 +190,11 @@
                 </template>
                 @error('emails.*') <p class="mb-2 text-base text-red-700">{{ $message }}</p> @enderror
 
-                <button data-personalizavel="contatos.form.botao_adicionar_e_mail" type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-base text-acento-forte hover:bg-acento-suave" @click="incluir('emails')"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Adicionar e-mail</button>
+                <button type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-base text-acento-forte hover:bg-acento-suave" @click="incluir('emails')"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Adicionar e-mail</button>
             </section>
 
             {{-- 5: sites e redes sociais (quantos forem necessários) --}}
-            <section data-personalizavel="contatos.form.bloco_site_e_redes_sociais" class="rounded-card bg-superficie p-6 shadow-suave" x-data="{ sites: @js(old('sites_redes', $contato->sites_redes ?? [])) }">
+            <section class="rounded-card bg-superficie p-6 shadow-suave" x-data="{ sites: @js(old('sites_redes', $contato->sites_redes ?? [])) }">
                 <h2 class="mb-4 font-semibold text-titulo">Site e redes sociais</h2>
 
                 {{-- Campo oculto: quando a lista fica vazia, o envio ainda limpa os sites já gravados. --}}
@@ -211,11 +211,11 @@
                 </template>
                 @error('sites_redes.*') <p class="mb-2 text-base text-red-700">{{ $message }}</p> @enderror
 
-                <button data-personalizavel="contatos.form.botao_adicionar_site_ou_rede" type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-base text-acento-forte hover:bg-acento-suave" @click="sites.push('')"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Adicionar site ou rede</button>
+                <button type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-base text-acento-forte hover:bg-acento-suave" @click="sites.push('')"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Adicionar site ou rede</button>
             </section>
 
             {{-- 6 a 9: endereço (tipo, CEP com preenchimento automático, logradouro, número, bairro, complemento, cidade e estado) --}}
-            <section data-personalizavel="contatos.form.bloco_endereco" class="rounded-card bg-superficie p-6 shadow-suave">
+            <section class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Endereço</h2>
 
                 <template x-for="(endereco, indice) in enderecos" :key="indice">
@@ -278,11 +278,11 @@
                 </template>
                 @error('enderecos.*') <p class="mb-2 text-base text-red-700">{{ $message }}</p> @enderror
 
-                <button data-personalizavel="contatos.form.botao_adicionar_endereco" type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-base text-acento-forte hover:bg-acento-suave" @click="incluir('enderecos')"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Adicionar endereço</button>
+                <button type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-base text-acento-forte hover:bg-acento-suave" @click="incluir('enderecos')"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Adicionar endereço</button>
             </section>
 
             {{-- Outros dados do cadastro (documento, origem, responsável e demais campos) --}}
-            <section data-personalizavel="contatos.form.bloco_outros_dados" class="rounded-card bg-superficie p-6 shadow-suave">
+            <section class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Outros dados</h2>
                 <div class="grid gap-x-6 md:grid-cols-2">
                     <div class="mb-4" x-show="! pessoaFisica">
@@ -427,7 +427,7 @@
             </section>
 
             {{-- Bloco 2: contas bancárias (conta corrente ou poupança, com a chave Pix) --}}
-            <section data-personalizavel="contatos.form.bloco_contas_bancarias" class="rounded-card bg-superficie p-6 shadow-suave">
+            <section class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Contas bancárias</h2>
 
                 <div class="mb-4">
@@ -572,7 +572,7 @@
                                     <button type="button" class="rounded-pill px-3 py-2 text-base text-red-700 hover:bg-red-50" @click="herdeiros.splice(indice, 1)"><x-icone nome="excluir" pequeno class="inline align-[-0.15em]" /> Remover</button>
                                 </div>
                             </template>
-                            <button data-personalizavel="contatos.form.botao_adicionar_herdeiro" type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-base text-acento-forte hover:bg-acento-suave" @click="herdeiros.push({ nome: '', parentesco: '' })"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Adicionar herdeiro</button>
+                            <button type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-base text-acento-forte hover:bg-acento-suave" @click="herdeiros.push({ nome: '', parentesco: '' })"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Adicionar herdeiro</button>
                         </div>
 
                         <div class="md:col-span-2">
@@ -667,7 +667,7 @@
             <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">
                 {{ $editando ? 'Salvar alterações' : 'Cadastrar contato' }}
             </button>
-            <a data-personalizavel="contatos.form.botao_cancelar" href="{{ $editando ? route('contatos.show', $contato) : route('contatos.index') }}" class="rounded-pill px-4 py-2 text-base text-acento-forte hover:bg-acento-suave"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
+            <a href="{{ $editando ? route('contatos.show', $contato) : route('contatos.index') }}" class="rounded-pill px-4 py-2 text-base text-acento-forte hover:bg-acento-suave"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
         </div>
     </form>
 </x-layouts.app>

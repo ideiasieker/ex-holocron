@@ -21,9 +21,7 @@ use App\Models\WorkflowRegra;
 use App\Services\FluxosDeTarefas;
 use App\Services\Permissoes;
 use App\Support\CoresAgenda;
-use App\Support\ItensPersonalizaveis;
 use App\Support\PainelInicial;
-use App\Support\TemaVisual;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -200,60 +198,14 @@ class SistemaController extends Controller
     public function aparencia(Request $request): View
     {
         $usuario = $request->user();
-        $personalizadas = TemaVisual::doUsuario($usuario);
-        $temaDosItens = (string) $request->query('tema', 'dashboard');
-        $temaDosItens = array_key_exists($temaDosItens, TemaVisual::TEMAS) ? $temaDosItens : 'dashboard';
 
         return view('configuracoes.aparencia', [
-            'cores' => TemaVisual::CORES,
-            'valores' => collect(TemaVisual::CORES)->mapWithKeys(fn (array $cor, string $chave): array => [$chave => $personalizadas[$chave] ?? $cor['padrao']])->all(),
-            'personalizado' => TemaVisual::pessoais($usuario) !== [],
-            'temaPadrao' => TemaVisual::temaPadraoDoEscritorio(),
-            'temas' => array_intersect_key(TemaVisual::TEMAS, array_flip(TemaVisual::temasOferecidos())),
-            'todosTemas' => TemaVisual::TEMAS,
-            'temasOferecidos' => TemaVisual::temasOferecidos(),
-            'temaAtivo' => TemaVisual::temaDoUsuario($usuario),
             'painel' => PainelInicial::ordem($usuario),
             'coresAgenda' => CoresAgenda::atuais(),
             'podeGerirAgenda' => CoresAgenda::podeGerir($usuario),
             'tiposAgenda' => CoresAgenda::TIPOS,
             'estadosAgenda' => CoresAgenda::ESTADOS,
-            'itensPersonalizaveis' => ItensPersonalizaveis::ITENS,
-            'itensSalvos' => ItensPersonalizaveis::doTema($temaDosItens),
-            'temaDosItens' => $temaDosItens,
-            'podeGerirItens' => $usuario->eAdministrador(),
         ]);
-    }
-
-    /**
-     * Salva as cores do usuário. Cor igual ao padrão não precisa ser guardada.
-     */
-    public function salvarAparencia(Request $request): RedirectResponse
-    {
-        $dados = $request->validate([
-            'cores' => ['required', 'array'],
-            'cores.*' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-        ], ['cores.*.regex' => 'Escolha uma cor válida.']);
-
-        $cores = collect($dados['cores'])
-            ->filter(fn ($valor, $chave): bool => array_key_exists($chave, TemaVisual::CORES) && filled($valor))
-            ->map(fn (string $valor): string => strtoupper($valor))
-            ->filter(fn (string $valor, string $chave): bool => $valor !== strtoupper(TemaVisual::CORES[$chave]['padrao']))
-            ->all();
-
-        PreferenciaVisual::query()->updateOrCreate(['user_id' => $request->user()->id], ['cores' => $cores ?: null]);
-
-        return redirect()->route('configuracoes.aparencia')->with('status', 'Aparência salva para o seu usuário.');
-    }
-
-    /**
-     * Volta ao tema atual, apagando as cores personalizadas do usuário.
-     */
-    public function restaurarAparencia(Request $request): RedirectResponse
-    {
-        PreferenciaVisual::query()->where('user_id', $request->user()->id)->update(['cores' => null]);
-
-        return redirect()->route('configuracoes.aparencia')->with('status', 'Tema atual restaurado.');
     }
 
     /**
@@ -286,57 +238,6 @@ class SistemaController extends Controller
     /**
      * Cores da agenda do usuário: tipo (evento, audiência, prazo, tarefa) por estado (atrasado, dia da execução, futuro).
      */
-    /**
-     * Cores de cada item de tela, salvas no tema Dashboard para todos. Só o administrador.
-     */
-    public function salvarItensPersonalizados(Request $request): RedirectResponse
-    {
-        abort_unless($request->user()?->eAdministrador(), 403, 'Só o administrador define as cores dos itens.');
-
-        $dados = $request->validate([
-            'tema' => ['required', Rule::in(array_keys(TemaVisual::TEMAS))],
-            'itens' => ['nullable', 'array'],
-            'itens.*' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-        ], ['itens.*.regex' => 'Escolha uma cor válida.']);
-
-        // Hover e ativo só valem quando a caixa "usar" está marcada; sem ela, a parte volta ao padrão do tema.
-        $usar = (array) $request->input('usar', []);
-        $valores = collect($dados['itens'] ?? [])
-            ->filter(fn ($valor, string $chave): bool => ! str_contains($chave, '#') || array_key_exists($chave, $usar))
-            ->all();
-
-        ItensPersonalizaveis::salvar($dados['tema'], $valores);
-
-        return redirect()->route('configuracoes.aparencia', ['tema' => $dados['tema']])->with('status', 'Cores dos itens salvas no tema '.TemaVisual::TEMAS[$dados['tema']]['rotulo'].'.');
-    }
-
-    /**
-     * Volta um item ao padrão do sistema. Só o administrador.
-     */
-    public function restaurarItemPersonalizado(Request $request, string $chave): RedirectResponse
-    {
-        abort_unless($request->user()?->eAdministrador(), 403, 'Só o administrador define as cores dos itens.');
-        abort_unless(array_key_exists($chave, ItensPersonalizaveis::ITENS), 404);
-        $temaDosItens = (string) $request->input('tema', 'dashboard');
-        ItensPersonalizaveis::restaurar($temaDosItens, $chave);
-
-        return redirect()->route('configuracoes.aparencia', ['tema' => $temaDosItens])->with('status', 'Item restaurado para o padrão do sistema.');
-    }
-
-    /**
-     * Escolhe quais temas o escritório oferece aos usuários. Só o administrador.
-     */
-    public function salvarTemasOferecidos(Request $request): RedirectResponse
-    {
-        abort_unless($request->user()?->eAdministrador(), 403, 'Só o administrador escolhe os temas oferecidos.');
-
-        $dados = $request->validate(['temas' => ['nullable', 'array'], 'temas.*' => ['string']]);
-
-        TemaVisual::salvarTemasOferecidos($dados['temas'] ?? []);
-
-        return redirect()->route('configuracoes.aparencia')->with('status', 'Temas oferecidos salvos.');
-    }
-
     public function salvarCoresAgenda(Request $request): RedirectResponse
     {
         abort_unless(CoresAgenda::podeGerir($request->user()), 403);
@@ -376,36 +277,5 @@ class SistemaController extends Controller
         CoresAgenda::esquecer();
 
         return redirect()->route('configuracoes.aparencia')->with('status', 'Cores da agenda voltaram ao padrão.');
-    }
-
-    /**
-     * Aplica um dos temas prontos ao usuário. O tema "atual" limpa as cores personalizadas.
-     */
-    /**
-     * Define o tema padrão do escritório (só administrador). "atual" tira o padrão e volta ao tema do sistema.
-     */
-    public function definirTemaPadrao(Request $request, string $tema): RedirectResponse
-    {
-        abort_unless($request->user()?->eAdministrador(), 403, 'Só o administrador define o tema padrão do escritório.');
-        abort_unless(array_key_exists($tema, TemaVisual::TEMAS), 404);
-
-        $escritorio = EscritorioDados::atual();
-        $escritorio->tema_padrao = $tema === 'atual' ? null : $tema;
-        $escritorio->save();
-
-        $rotulo = TemaVisual::TEMAS[$tema]['rotulo'];
-
-        return redirect()->route('configuracoes.aparencia')->with('status', $tema === 'atual'
-            ? 'Tema padrão do escritório removido: todos voltam ao tema do sistema, salvo cores pessoais.'
-            : "Tema \"{$rotulo}\" definido como padrão do escritório para quem não tem cores próprias.");
-    }
-
-    public function aplicarTema(Request $request, string $tema): RedirectResponse
-    {
-        abort_unless(array_key_exists($tema, TemaVisual::TEMAS), 404);
-
-        PreferenciaVisual::query()->updateOrCreate(['user_id' => $request->user()->id], ['cores' => TemaVisual::coresDoTema($tema)]);
-
-        return redirect()->route('configuracoes.aparencia')->with('status', 'Tema "'.TemaVisual::TEMAS[$tema]['rotulo'].'" aplicado para o seu usuário.');
     }
 }

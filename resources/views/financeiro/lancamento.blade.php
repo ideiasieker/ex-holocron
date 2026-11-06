@@ -32,21 +32,21 @@
         <div class="mt-6 flex flex-wrap gap-3">
             @if (in_array($lancamento->situacao, [\App\Enums\SituacaoLancamento::Previsto, \App\Enums\SituacaoLancamento::Atrasado], true) && ! $veTudo)
                 @can('financeiro.editar')
-                    <form method="POST" action="{{ route('financeiro.lancamentos.informar', $lancamento) }}">@csrf<button data-personalizavel="financeiro.lancamento.botao_informar_pagamento" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo">Informar pagamento</button></form>
+                    <form method="POST" action="{{ route('financeiro.lancamentos.informar', $lancamento) }}">@csrf<button class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo">Informar pagamento</button></form>
                 @endcan
             @endif
             @if ($veTudo && $lancamento->situacao !== \App\Enums\SituacaoLancamento::Pago && $lancamento->situacao !== \App\Enums\SituacaoLancamento::Cancelado)
                 <form method="POST" action="{{ route('financeiro.lancamentos.pagar', $lancamento) }}" class="flex items-center gap-2">
                     @csrf
                     <input type="date" name="data_pagamento" value="{{ today()->format('Y-m-d') }}" max="{{ today()->format('Y-m-d') }}" aria-label="Data do pagamento" class="rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
-                    <button data-personalizavel="financeiro.lancamento.botao_situacao_app_enums_situacaolancamento_pagamentoinformado_aprovar_e_dar_baixa_dar_baixa" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo">{{ $lancamento->situacao === \App\Enums\SituacaoLancamento::PagamentoInformado ? 'Aprovar e dar baixa' : 'Dar baixa' }}</button>
+                    <button class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo">{{ $lancamento->situacao === \App\Enums\SituacaoLancamento::PagamentoInformado ? 'Aprovar e dar baixa' : 'Dar baixa' }}</button>
                 </form>
             @endif
         </div>
     </section>
 
     @if ($lancamento->exigeRateio())
-        <section data-personalizavel="financeiro.lancamento.bloco_rateio" class="rounded-card bg-superficie p-6 shadow-suave">
+        <section class="rounded-card bg-superficie p-6 shadow-suave">
             <h2 class="mb-1 font-semibold text-titulo">Rateio</h2>
             <p class="mb-4 text-base text-texto-secundario">{{ $lancamento->regraRateio ? 'Regra: '.$lancamento->regraRateio->nome.'. O resultado fica congelado; mudar a regra só afeta lançamentos futuros.' : 'Sem regra de rateio: pagamento e rateio bloqueados (D19).' }}</p>
 
@@ -56,7 +56,7 @@
                     <select name="regra_rateio_id" required aria-label="Regra de rateio" class="rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
                         @foreach ($regras as $regra)<option value="{{ $regra->id }}">{{ $regra->nome }}</option>@endforeach
                     </select>
-                    <button data-personalizavel="financeiro.lancamento.botao_aplicar_regra" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo">Aplicar regra</button>
+                    <button class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo">Aplicar regra</button>
                 </form>
             @endif
 

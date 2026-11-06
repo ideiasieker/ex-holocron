@@ -6,7 +6,7 @@
     {{-- Descrição: a retenção vale para as receitas de todos os caixas e é transferida, já aprovada, para o caixa de destino. --}}
     <p class="mb-6 text-base text-texto-secundario">Cada receita lançada, em qualquer caixa, retém o percentual e transfere o valor para o caixa de destino. Lançamentos já feitos não mudam.</p>
 
-    <section data-personalizavel="configuracoes.retencoes.bloco_nova_regra_de_retencao" class="mb-8 rounded-card bg-superficie p-6 shadow-suave">
+    <section class="mb-8 rounded-card bg-superficie p-6 shadow-suave">
         <h2 class="mb-4 font-semibold text-titulo">Nova regra de retenção</h2>
         <form method="POST" action="{{ route('financeiro.retencoes.store') }}" class="grid gap-4 md:grid-cols-2">
             @csrf

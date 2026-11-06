@@ -17,7 +17,7 @@
     @endif
 
     <div class="grid gap-6 xl:grid-cols-3">
-        <section data-personalizavel="configuracoes.modelos_documento.bloco_modelos_cadastrados" class="rounded-card bg-superficie p-6 shadow-suave xl:col-span-2">
+        <section class="rounded-card bg-superficie p-6 shadow-suave xl:col-span-2">
             <h2 class="mb-4 font-semibold text-titulo">Modelos cadastrados</h2>
             <ul class="space-y-2 text-base">
                 @forelse ($modelos as $modelo)
@@ -63,7 +63,7 @@
             </form>
         </section>
 
-        <section data-personalizavel="configuracoes.modelos_documento.bloco_campos_disponiveis" class="rounded-card bg-superficie p-6 shadow-suave">
+        <section class="rounded-card bg-superficie p-6 shadow-suave">
             <h2 class="mb-4 font-semibold text-titulo">Campos disponíveis</h2>
             @php
                 $rotulosGrupos = ['escritorio' => 'Escritório', 'cliente' => 'Cliente', 'processo' => 'Processo', 'caso' => 'Caso', 'contrato' => 'Contrato', 'data' => 'Data'];

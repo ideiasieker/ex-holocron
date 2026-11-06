@@ -41,16 +41,16 @@
                     <option value="dispensado" @selected(($filtros['dois_fatores'] ?? '') === 'dispensado')>Dispensado</option>
                 </select>
             </div>
-            <noscript><button data-personalizavel="usuarios.lista.botao_buscar" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
+            <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
         </form>
     </section>
 
     <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
         <p class="text-base text-texto-secundario">{{ $usuarios->total() }} {{ $usuarios->total() === 1 ? 'usuário' : 'usuários' }}</p>
-        <a data-personalizavel="usuarios.botao_novo" href="{{ route('usuarios.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">+ Novo usuário</a>
+        <a href="{{ route('usuarios.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">+ Novo usuário</a>
     </div>
 
-    <div data-personalizavel="usuarios.tabela" class="overflow-x-auto rounded-card bg-superficie shadow-suave">
+    <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
         <table class="lista-cartoes w-full min-w-[56rem] text-left text-base">
             <thead class="text-base uppercase tracking-wide text-texto-secundario">
                 <tr>

@@ -48,7 +48,7 @@
                 <p class="text-base text-texto-secundario">Dias depois do gatilho para a data da tarefa.</p>
             </div>
             <input name="mensagem" x-show="tipo === 'notificar'" value="{{ old('mensagem') }}" maxlength="500" placeholder="Mensagem do aviso" aria-label="Mensagem" class="{{ $campo }}">
-            <button data-personalizavel="configuracoes.fluxos.botao_criar_fluxo" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Criar fluxo</button>
+            <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Criar fluxo</button>
         </form>
     </div>
 </x-layouts.app>

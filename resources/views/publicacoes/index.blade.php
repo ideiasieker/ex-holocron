@@ -126,8 +126,8 @@
             :selecionadas="array_map('strval', (array) ($filtros['oab'] ?? []))"
         />
 
-        <noscript><button data-personalizavel="publicacoes.lista.botao_buscar" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
-        <a data-personalizavel="publicacoes.lista.botao_limpar_filtros" href="{{ route('publicacoes.index') }}" class="rounded-pill px-4 py-2 text-base text-acento-forte hover:bg-acento-suave">Limpar filtros</a>
+        <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
+        <a href="{{ route('publicacoes.index') }}" class="rounded-pill px-4 py-2 text-base text-acento-forte hover:bg-acento-suave">Limpar filtros</a>
     </form>
 
     <div class="nao-imprimir mb-4 flex flex-wrap items-center gap-2">
@@ -147,7 +147,7 @@
         </div>
     </div>
 
-    <div data-personalizavel="publicacoes.tabela" class="overflow-x-auto rounded-card bg-superficie shadow-suave">
+    <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
         <table class="lista-cartoes w-full min-w-[60rem] text-left text-base">
             <thead class="text-base uppercase tracking-wide text-texto-secundario">
                 <tr>

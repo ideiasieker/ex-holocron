@@ -1,7 +1,7 @@
 <x-layouts.app titulo="Notificações">
     <div class="mb-4 flex justify-end"><x-exportar /></div>
     @if ($lembretesComFalha->isNotEmpty())
-        <section data-personalizavel="notificacoes.lista.bloco_lembretes_a_clientes_nao_enviados" class="mb-6 rounded-card bg-superficie p-4 shadow-suave">
+        <section class="mb-6 rounded-card bg-superficie p-4 shadow-suave">
             <h2 class="mb-1 font-semibold text-titulo">Lembretes a clientes não enviados</h2>
             <p class="mb-3 text-base text-texto-secundario">Corrija o e-mail do cliente, se for o caso, e reenvie. O motivo aparece em cada linha.</p>
             <div class="overflow-x-auto">
@@ -48,7 +48,7 @@
 
         <form method="POST" action="{{ route('notificacoes.lidas') }}" class="ml-auto">
             @csrf
-            <button data-personalizavel="notificacoes.lista.botao_marcar_todas_como_lidas" type="submit" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave">Marcar todas como lidas</button>
+            <button type="submit" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave">Marcar todas como lidas</button>
         </form>
     </div>
 
@@ -72,7 +72,7 @@
     </form>
 
     <div class="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <div data-personalizavel="notificacoes.tabela" class="min-w-0 overflow-x-auto rounded-card bg-superficie shadow-suave">
+        <div class="min-w-0 overflow-x-auto rounded-card bg-superficie shadow-suave">
             <table class="lista-cartoes w-full text-left text-base">
                 <thead class="text-base uppercase tracking-wide text-texto-secundario">
                     <tr class="border-b border-borda">

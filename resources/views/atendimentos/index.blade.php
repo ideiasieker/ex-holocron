@@ -56,13 +56,13 @@
             <input id="ate" type="date" name="ate" value="{{ $filtros['ate'] ?? '' }}" @change="$root.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
         </div>
 
-        <noscript><button data-personalizavel="atendimentos.lista.botao_buscar" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
+        <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
         <x-filtro-etiqueta :etiquetas="$etiquetas" :atuais="$filtros['etiquetas'] ?? []" icone />
     </form>
 
 
     @if ($pendencias->isNotEmpty())
-        <section data-personalizavel="atendimentos.lista.bloco_em_aberto_compromissos_sem_atendimento_registrado" class="mb-6 rounded-card bg-superficie p-4 shadow-suave" aria-labelledby="pendencias">
+        <section class="mb-6 rounded-card bg-superficie p-4 shadow-suave" aria-labelledby="pendencias">
             <h2 id="pendencias" class="mb-3 text-lg font-semibold text-titulo">Em aberto: compromissos sem atendimento registrado</h2>
             <div class="overflow-x-auto">
                 <table class="lista-cartoes w-full text-left text-base">
@@ -115,12 +115,12 @@
         <div class="flex flex-wrap items-center gap-2">
             <x-exportar />
             @can('atendimento.criar')
-                <a data-personalizavel="atendimentos.botao_novo" href="{{ route('atendimentos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo atendimento</a>
+                <a href="{{ route('atendimentos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo atendimento</a>
             @endcan
         </div>
     </div>
 
-    <div data-personalizavel="atendimentos.tabela" class="overflow-x-auto rounded-card bg-superficie shadow-suave">
+    <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
         <table class="lista-cartoes w-full min-w-[56rem] text-left text-base">
             <thead class="text-base uppercase tracking-wide text-texto-secundario">
                 <tr class="border-b border-borda">

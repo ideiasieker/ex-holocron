@@ -22,7 +22,7 @@
     <form id="form-audiencia" method="POST" action="{{ route('audiencias.store') }}" x-data="{ vinculo: @js($tipoVinculo), repetir: @js((int) old('ocorrencias', 1) > 1) }" class="space-y-6">
         @csrf
         <div class="grid gap-6 lg:grid-cols-2">
-            <section data-personalizavel="prazos.audiencia_form.bloco_processo" class="rounded-card bg-superficie p-6 shadow-suave">
+            <section class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Processo</h2>
                 <div class="mb-4 flex gap-4 text-base">
                     <label class="flex items-center gap-2"><input type="radio" name="vinculo_tipo" value="processo" x-model="vinculo" class="accent-acento-forte"> Processo</label>
@@ -32,7 +32,7 @@
                 </div>
             </section>
 
-            <section data-personalizavel="prazos.audiencia_form.bloco_responsaveis" class="rounded-card bg-superficie p-6 shadow-suave">
+            <section class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Responsáveis</h2>
                 <div class="grid gap-1 sm:grid-cols-2">
                     @foreach ($usuarios as $usuario)
@@ -106,7 +106,7 @@
 
         <div class="flex flex-wrap items-center gap-3">
             <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Cadastrar audiência</button>
-            <a data-personalizavel="prazos.audiencia_form.botao_cancelar" href="{{ route('prazos-audiencias.index', ['aba' => 'audiencias']) }}" class="rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
+            <a href="{{ route('prazos-audiencias.index', ['aba' => 'audiencias']) }}" class="rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
         </div>
     </form>
 </x-layouts.app>

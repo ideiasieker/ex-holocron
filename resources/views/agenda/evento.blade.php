@@ -18,18 +18,18 @@
     <div class="mb-6 flex flex-wrap items-center gap-3">
         <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-acento-forte">{{ $evento->situacao->rotulo() }}</span>
         <div class="ml-auto flex flex-wrap gap-2">
-            <a data-personalizavel="agenda.evento.botao_adicionar_ao_google_agenda" href="{{ \App\Support\GoogleAgenda::link($evento->titulo, $evento->inicio, $evento->fim, $evento->dia_inteiro, collect([$evento->descricao, $evento->link_meet ? 'Meet: '.$evento->link_meet : null])->filter()->implode("\n\n"), $evento->local) }}" target="_blank" rel="noopener" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="calendario" pequeno class="inline align-[-0.15em]" /> Adicionar ao Google Agenda</a>
+            <a href="{{ \App\Support\GoogleAgenda::link($evento->titulo, $evento->inicio, $evento->fim, $evento->dia_inteiro, collect([$evento->descricao, $evento->link_meet ? 'Meet: '.$evento->link_meet : null])->filter()->implode("\n\n"), $evento->local) }}" target="_blank" rel="noopener" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="calendario" pequeno class="inline align-[-0.15em]" /> Adicionar ao Google Agenda</a>
             @if ($evento->link_meet)
-                <a data-personalizavel="agenda.evento.botao_entrar_no_meet" href="{{ $evento->link_meet }}" target="_blank" rel="noopener" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="video" pequeno class="inline align-[-0.15em]" /> Entrar no Meet</a>
+                <a href="{{ $evento->link_meet }}" target="_blank" rel="noopener" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="video" pequeno class="inline align-[-0.15em]" /> Entrar no Meet</a>
             @endif
             @can('agenda.editar')
                 @if ($evento->situacao === \App\Enums\SituacaoEvento::Agendado)
-                    <form method="POST" action="{{ route('eventos.situacao', $evento) }}">@csrf @method('PATCH')<input type="hidden" name="situacao" value="realizado"><button data-personalizavel="agenda.evento.botao_marcar_como_realizado" type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave">Marcar como realizado</button></form>
+                    <form method="POST" action="{{ route('eventos.situacao', $evento) }}">@csrf @method('PATCH')<input type="hidden" name="situacao" value="realizado"><button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave">Marcar como realizado</button></form>
                     <form method="POST" action="{{ route('eventos.situacao', $evento) }}" class="flex items-center gap-2">@csrf @method('PATCH')<input type="hidden" name="situacao" value="cancelado"><input name="motivo_cancelamento" required maxlength="500" placeholder="Motivo do cancelamento" class="rounded-pill bg-areia-clara px-3 py-2 text-base outline-none"><button type="submit" class="rounded-pill px-4 py-2 text-base text-red-700 hover:bg-red-50">Cancelar evento</button></form>
                 @else
-                    <form method="POST" action="{{ route('eventos.situacao', $evento) }}">@csrf @method('PATCH')<input type="hidden" name="situacao" value="agendado"><button data-personalizavel="agenda.evento.botao_voltar_a_agendado" type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave">Voltar a agendado</button></form>
+                    <form method="POST" action="{{ route('eventos.situacao', $evento) }}">@csrf @method('PATCH')<input type="hidden" name="situacao" value="agendado"><button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave">Voltar a agendado</button></form>
                 @endif
-                <a data-personalizavel="agenda.evento.botao_editar" href="{{ route('eventos.edit', $evento) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="editar" pequeno class="inline align-[-0.15em]" /> Editar</a>
+                <a href="{{ route('eventos.edit', $evento) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="editar" pequeno class="inline align-[-0.15em]" /> Editar</a>
             @endcan
             @can('agenda.excluir')
                 <details class="relative">

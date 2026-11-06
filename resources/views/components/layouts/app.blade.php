@@ -16,7 +16,7 @@
 @endphp
 
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-tema="{{ \App\Support\TemaVisual::temaDoUsuario(auth()->user()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -28,14 +28,6 @@
         @fonts
         @include('partials.reverb')
         @vite(['resources/css/app.css', 'resources/js/app.js'])
-        {{-- Cores personalizadas do usuário (Configurações › Aparência). Vazio no tema atual. --}}
-        @if ($corPersonalizada = \App\Support\TemaVisual::css(auth()->user()))
-            <style>{!! $corPersonalizada !!}</style>
-        @endif
-        {{-- Cores por item, definidas pelo administrador para o tema Dashboard (Configurações › Aparência). --}}
-        @if ($corDosItens = \App\Support\ItensPersonalizaveis::css(\App\Support\TemaVisual::temaDoUsuario(auth()->user())))
-            <style>{!! $corDosItens !!}</style>
-        @endif
     </head>
     <body
         class="min-h-screen bg-pagina font-sans text-base text-texto antialiased"

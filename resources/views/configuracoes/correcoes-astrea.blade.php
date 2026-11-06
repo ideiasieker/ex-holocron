@@ -28,7 +28,7 @@
                 <span class="mb-1 block font-medium">Plano de correções (JSON)</span>
                 <input name="arquivo" type="file" accept=".json,application/json" required class="block text-base">
             </label>
-            <button data-personalizavel="configuracoes.correcoes_astrea.botao_ver_previa" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="ver" pequeno class="inline align-[-0.15em]" /> Ver prévia</button>
+            <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="ver" pequeno class="inline align-[-0.15em]" /> Ver prévia</button>
         </form>
     </section>
 

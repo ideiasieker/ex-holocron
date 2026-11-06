@@ -8,7 +8,7 @@
         <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->first() }}</p>
     @endif
 
-    <section data-personalizavel="financeiro.transferencias.bloco_solicitar_transferencia" class="mb-6 max-w-3xl rounded-card bg-superficie p-6 shadow-suave">
+    <section class="mb-6 max-w-3xl rounded-card bg-superficie p-6 shadow-suave">
         <h2 class="mb-4 font-semibold text-titulo">Solicitar transferência</h2>
         <form method="POST" action="{{ route('financeiro.transferencias.store') }}" class="grid gap-4 md:grid-cols-2">
             @csrf
@@ -32,7 +32,7 @@
         </form>
     </section>
 
-    <section data-personalizavel="financeiro.transferencias.bloco_aguardando_aprovacao" class="mb-6 max-w-3xl rounded-card bg-superficie p-6 shadow-suave">
+    <section class="mb-6 max-w-3xl rounded-card bg-superficie p-6 shadow-suave">
         <h2 class="mb-4 font-semibold text-titulo">Aguardando aprovação</h2>
         <ul class="space-y-2 text-base">
             @forelse ($pendentes as $transferencia)
@@ -52,7 +52,7 @@
         </ul>
     </section>
 
-    <section data-personalizavel="financeiro.transferencias.bloco_decididas" class="max-w-3xl rounded-card bg-superficie p-6 shadow-suave">
+    <section class="max-w-3xl rounded-card bg-superficie p-6 shadow-suave">
         <h2 class="mb-4 font-semibold text-titulo">Decididas</h2>
         <ul class="space-y-2 text-base">
             @forelse ($historico as $transferencia)

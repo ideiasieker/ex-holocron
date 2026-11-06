@@ -125,7 +125,7 @@
 
     {{-- Excluídos: continuam guardados e podem ser restaurados (com o mesmo id e os mesmos dados). --}}
     @if ($excluidos->isNotEmpty())
-        <section data-personalizavel="configuracoes.listas.bloco_excluidos" class="mt-8 space-y-2">
+        <section class="mt-8 space-y-2">
             <h2 class="text-base font-semibold text-titulo">Excluídos</h2>
             @foreach ($excluidos as $excluido)
                 <article class="flex flex-wrap items-center justify-between gap-3 rounded-card bg-areia-clara p-4">
@@ -136,7 +136,7 @@
                     @can('restaurar-registros')
                         <form method="POST" action="{{ route('configuracoes.listas.restaurar', [$lista, $excluido->id]) }}">
                             @csrf
-                            <button data-personalizavel="configuracoes.listas.botao_restaurar" type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento-forte hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Restaurar</button>
+                            <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento-forte hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Restaurar</button>
                         </form>
                     @endcan
                 </article>

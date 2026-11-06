@@ -138,7 +138,7 @@
             <label for="q" class="mb-1 block text-base font-medium">Buscar</label>
             <x-busca-sugestoes modulo="agenda" :valor="$filtros['q'] ?? ''" id="q" name="q" placeholder="Título, descrição ou local" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto" />
         </div>
-        <noscript><button data-personalizavel="agenda.lista.botao_filtrar" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="filtrar" pequeno class="inline align-[-0.15em]" /> Filtrar</button></noscript>
+        <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="filtrar" pequeno class="inline align-[-0.15em]" /> Filtrar</button></noscript>
 
         {{-- Etiqueta: só o ícone, último item do bloco de filtros. --}}
         <x-filtro-etiqueta :etiquetas="$etiquetas" :atuais="$filtros['etiquetas'] ?? []" icone />
@@ -199,7 +199,7 @@
             @endif
 
             @can('agenda.criar')
-                <a data-lightbox data-personalizavel="agenda.botao_novo" href="{{ route('eventos.create', ['data' => $data->format('Y-m-d')]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Novo evento</a>
+                <a data-lightbox href="{{ route('eventos.create', ['data' => $data->format('Y-m-d')]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Novo evento</a>
             @endcan
         </div>
     </div>
@@ -333,7 +333,7 @@
             @include('agenda.partes.grade-dia', ['dia' => $de, 'itens' => collect($porDia)->flatten(1)])
         @else
         {{-- Lista tabelada, ordenada pela data de cada item (do mais antigo para o mais recente). --}}
-        <div data-personalizavel="agenda.tabela" class="overflow-x-auto rounded-card bg-superficie shadow-suave">
+        <div class="overflow-x-auto rounded-card bg-superficie shadow-suave">
             <table class="lista-cartoes w-full min-w-[48rem] text-left text-base">
                 <thead class="bg-areia-clara text-texto-secundario">
                     <tr class="border-b border-borda">

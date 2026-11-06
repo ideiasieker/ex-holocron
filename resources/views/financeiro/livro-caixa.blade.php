@@ -72,7 +72,7 @@
                 @endforeach
             </select>
         </div>
-        <noscript><button data-personalizavel="financeiro.livro_caixa.botao_buscar" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
+        <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
     </form>
 
     <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -84,7 +84,7 @@
         </p>
         <div class="flex items-center gap-2 text-base print:hidden">
             <x-exportar :imprimir="false" />
-            <button data-personalizavel="financeiro.livro_caixa.botao_imprimir" type="button" onclick="window.print()" title="Imprimir lista" aria-label="Imprimir lista" class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" /></button>
+            <button type="button" onclick="window.print()" title="Imprimir lista" aria-label="Imprimir lista" class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" /></button>
         </div>
     </div>
 
@@ -145,7 +145,7 @@
 
     @can('administrar-financeiro')
         {{-- Bloqueios de honorários (D20 a D25, D46) --}}
-        <section data-personalizavel="financeiro.livro_caixa.bloco_honorarios_bloqueados_por_atraso" class="mt-8 rounded-card bg-superficie p-6 shadow-suave print:hidden">
+        <section class="mt-8 rounded-card bg-superficie p-6 shadow-suave print:hidden">
             <h2 class="mb-1 font-semibold text-titulo">Honorários bloqueados por atraso</h2>
             <p class="mb-4 text-base text-texto-secundario">Tarefa ou prazo atrasado retém só os honorários daquele processo. Salário não é afetado. Ao liberar, os valores retidos voltam a ser pagos.</p>
             <ul class="space-y-2 text-base">

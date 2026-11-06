@@ -2,7 +2,7 @@
     {{-- Três colunas: tarefas (metade da largura), andamento processual e agenda e dados. --}}
     <div class="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
         {{-- Tarefas: filtros por responsável e situação (vazio = todos). Cada tarefa tem 3 colunas: ações, dados e ícones. --}}
-        <section data-personalizavel="inicio.tarefas" class="rounded-card bg-superficie p-6 shadow-suave">
+        <section class="rounded-card bg-superficie p-6 shadow-suave">
             <div class="mb-4 flex items-center">
                 <h2 class="flex-1 text-base font-bold uppercase text-texto-secundario">Tarefas</h2>
                 <a href="{{ route('tarefas.index') }}" class="text-base text-acento-forte hover:underline"><x-icone nome="ver" pequeno class="inline align-[-0.15em]" /> Ver todas</a>
@@ -48,7 +48,7 @@
                             </label>
                         </div>
                         <hr class="my-1 border-borda">
-                        <button type="submit" data-personalizavel="inicio.botao_aplicar" class="block w-full rounded-pill bg-gray-200 px-4 py-2 text-left font-medium text-titulo hover:bg-gray-300">Aplicar</button>
+                        <button type="submit" class="block w-full rounded-pill bg-gray-200 px-4 py-2 text-left font-medium text-titulo hover:bg-gray-300">Aplicar</button>
                     </div>
                 </details>
             </form>
@@ -110,7 +110,7 @@
         </section>
 
         {{-- Movimentação processual: só o título por enquanto. --}}
-        <section data-personalizavel="inicio.movimentacao" class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-movimentacao">
+        <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-movimentacao">
             <div class="mb-4 flex items-center">
                 <h2 id="titulo-movimentacao" class="flex-1 text-base font-bold uppercase text-titulo">Movimentação processual</h2>
             </div>

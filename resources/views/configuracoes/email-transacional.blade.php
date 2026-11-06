@@ -43,6 +43,6 @@
 
     <form method="POST" action="{{ route('configuracoes.email-transacional.testar') }}" class="mt-4">
         @csrf
-        <button data-personalizavel="configuracoes.email_transacional.botao_enviar_e_mail_de_teste_para_mim" type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base font-medium ring-1 ring-acento hover:bg-acento-suave">Enviar e-mail de teste para mim</button>
+        <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base font-medium ring-1 ring-acento hover:bg-acento-suave">Enviar e-mail de teste para mim</button>
     </form>
 </x-layouts.app>

@@ -4,9 +4,9 @@
         @foreach (['internas' => 'Mensagens internas', 'email' => 'E-mail'] as $chave => $rotulo)
             <a href="{{ route('mensagens.index', ['aba' => $chave]) }}" @class(['rounded-pill px-4 py-2', 'bg-ativo font-medium text-white' => $aba === $chave, 'bg-superficie hover:bg-acento-suave' => $aba !== $chave])>{{ $rotulo }}</a>
         @endforeach
-        <a data-personalizavel="mensagens.email_lista.botao_mensagem_interna" href="{{ route('mensagens.create') }}" class="ml-auto rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave">+ Mensagem interna</a>
+        <a href="{{ route('mensagens.create') }}" class="ml-auto rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave">+ Mensagem interna</a>
         @if ($aliases->isNotEmpty())
-            <a data-personalizavel="mensagens.email_lista.botao_novo_e_mail" data-escrever href="{{ route('mensagens.email.novo') }}" class="rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">+ Escrever</a>
+            <a data-escrever href="{{ route('mensagens.email.novo') }}" class="rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">+ Escrever</a>
         @endif
     </div>
 
@@ -29,7 +29,7 @@
                     <input type="hidden" name="aba" value="email">
                     <input type="hidden" name="pasta" value="{{ $pasta }}">
                     <input name="q" type="search" value="{{ $filtros['q'] ?? '' }}" placeholder="Buscar e-mail" aria-label="Buscar e-mail" class="min-w-0 flex-1 rounded-pill bg-areia-clara px-3 py-2 outline-none focus:ring-2 focus:ring-acento-texto">
-                    <button data-personalizavel="mensagens.email_lista.botao_filtrar" type="submit" class="rounded-pill bg-superficie px-4 py-2 ring-1 ring-acento hover:bg-acento-suave">Buscar</button>
+                    <button type="submit" class="rounded-pill bg-superficie px-4 py-2 ring-1 ring-acento hover:bg-acento-suave">Buscar</button>
                 </form>
                 <span class="text-texto-secundario">{{ $emails->total() }} {{ $emails->total() === 1 ? 'e-mail' : 'e-mails' }}{{ $admin ? ' (todas as caixas)' : '' }}</span>
                 <x-exportar />

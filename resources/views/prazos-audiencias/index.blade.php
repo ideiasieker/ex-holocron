@@ -27,8 +27,8 @@
         </nav>
         @can('prazos_audiencias.criar')
             <div class="ml-auto flex gap-2">
-                <a data-lightbox data-personalizavel="prazos.botao_novo" href="{{ route('prazos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Novo prazo</a>
-                <a data-lightbox data-personalizavel="audiencias.botao_novo" href="{{ route('audiencias.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Nova audiência</a>
+                <a data-lightbox href="{{ route('prazos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Novo prazo</a>
+                <a data-lightbox href="{{ route('audiencias.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Nova audiência</a>
             </div>
         @endcan
     </div>
@@ -90,7 +90,7 @@
                     </select>
                 </div>
             @endif
-            <noscript><button data-personalizavel="prazos.lista.botao_buscar" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
+            <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
         </form>
     @endif
 

@@ -5,7 +5,7 @@
         <input type="hidden" name="aba" value="{{ $aba }}">
         <input name="q" type="search" value="{{ request('q') }}" placeholder="Buscar por assunto, texto ou remetente" aria-label="Buscar mensagens"
             class="min-w-64 flex-1 rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
-        <button data-personalizavel="mensagens.lista.botao_buscar" type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button>
+        <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button>
         @if (request('q'))
             <a href="{{ route('mensagens.index', ['aba' => $aba]) }}" class="rounded-pill px-3 py-2 text-base text-acento-forte hover:bg-acento-suave">Limpar</a>
         @endif
@@ -22,7 +22,7 @@
                 <a href="{{ route('mensagens.index', ['aba' => $chave]) }}" @class(['rounded-pill px-4 py-2', 'bg-ativo font-medium text-white' => $aba === $chave, 'bg-superficie hover:bg-acento-suave' => $aba !== $chave])>{{ $rotulo }}</a>
             @endforeach
         @endunless
-        <a data-personalizavel="mensagens.botao_novo" href="{{ route('mensagens.create') }}" class="ml-auto rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">+ Nova mensagem</a>
+        <a href="{{ route('mensagens.create') }}" class="ml-auto rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">+ Nova mensagem</a>
     </div>
 
 

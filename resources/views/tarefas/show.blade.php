@@ -107,7 +107,7 @@
             @endif
         </section>
 
-        <section data-personalizavel="tarefas.ficha.bloco_historico" class="rounded-card bg-superficie p-6 shadow-suave">
+        <section class="rounded-card bg-superficie p-6 shadow-suave">
             <h2 class="mb-4 font-semibold text-titulo">Histórico</h2>
             <ul class="space-y-2 text-base">
                 <li>Criada por {{ $tarefa->criador?->name ?? 'sistema' }} em {{ $tarefa->created_at->format('d/m/Y H:i') }}{{ $tarefa->origem !== \App\Enums\OrigemTarefa::Manual ? ' ('.mb_strtolower($tarefa->origem->rotulo()).')' : '' }}</li>
@@ -155,7 +155,7 @@
         @endif
     </section>
 
-    <section data-personalizavel="tarefas.ficha.bloco_comentarios" class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
+    <section class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
         <h2 class="mb-4 font-semibold text-titulo">Comentários</h2>
 
         <div class="mb-6 space-y-4">

@@ -39,7 +39,7 @@
             <input name="municipio" maxlength="120" placeholder="Município" aria-label="Município" x-show="abrangencia === 'municipal'" class="{{ $campo }}">
             <input name="tribunal" maxlength="60" placeholder="Tribunal (ex.: TJSP)" aria-label="Tribunal" x-show="abrangencia === 'tribunal'" class="{{ $campo }}">
             <input name="ato_normativo" maxlength="255" placeholder="Ato normativo (opcional)" aria-label="Ato normativo" class="{{ $campo }}">
-            <button data-personalizavel="configuracoes.feriados.botao_cadastrar" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="salvar" pequeno class="inline align-[-0.15em]" /> Cadastrar</button>
+            <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="salvar" pequeno class="inline align-[-0.15em]" /> Cadastrar</button>
         </form>
     </div>
 </x-layouts.app>

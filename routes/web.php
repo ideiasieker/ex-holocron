@@ -445,14 +445,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('auth')->controller(SistemaController::class)->group(function () {
         Route::get('/configuracoes/aparencia', 'aparencia')->name('configuracoes.aparencia');
-        Route::put('/configuracoes/aparencia', 'salvarAparencia')->name('configuracoes.aparencia.salvar');
-        Route::delete('/configuracoes/aparencia', 'restaurarAparencia')->name('configuracoes.aparencia.restaurar');
-        Route::post('/configuracoes/aparencia/tema/{tema}', 'aplicarTema')->where('tema', '[a-z-]+')->name('configuracoes.aparencia.tema');
-        Route::post('/configuracoes/aparencia/padrao/{tema}', 'definirTemaPadrao')->where('tema', '[a-z-]+')->name('configuracoes.aparencia.padrao');
         Route::put('/configuracoes/aparencia/painel', 'salvarPainel')->name('configuracoes.aparencia.painel');
-        Route::put('/configuracoes/aparencia/itens', 'salvarItensPersonalizados')->name('configuracoes.aparencia.itens');
-        Route::delete('/configuracoes/aparencia/itens/{chave}', 'restaurarItemPersonalizado')->where('chave', '[a-z._-]+')->name('configuracoes.aparencia.itens.restaurar');
-        Route::put('/configuracoes/aparencia/temas-oferecidos', 'salvarTemasOferecidos')->name('configuracoes.aparencia.temas_oferecidos');
         Route::put('/configuracoes/aparencia/agenda', 'salvarCoresAgenda')->name('configuracoes.aparencia.agenda');
         Route::delete('/configuracoes/aparencia/agenda', 'restaurarCoresAgenda')->name('configuracoes.aparencia.agenda.restaurar');
     });

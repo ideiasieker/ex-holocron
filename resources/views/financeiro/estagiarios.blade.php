@@ -14,12 +14,12 @@
                         <option value="{{ $pessoa->id }}" @selected(($filtros['estagiario'] ?? null) == $pessoa->id)>{{ $pessoa->name }}</option>
                     @endforeach
                 </select></label>
-            <button data-personalizavel="financeiro.estagiarios.botao_ver" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="ver" pequeno class="inline align-[-0.15em]" /> Ver</button>
+            <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="ver" pequeno class="inline align-[-0.15em]" /> Ver</button>
         </form>
         <x-exportar />
     </div>
 
-    <section data-personalizavel="financeiro.estagiarios.bloco_total_por_estagiario" class="mb-6 max-w-3xl rounded-card bg-superficie p-6 shadow-suave">
+    <section class="mb-6 max-w-3xl rounded-card bg-superficie p-6 shadow-suave">
         <h2 class="mb-3 font-semibold text-titulo">Total por estagiário</h2>
         <ul class="space-y-1 text-base">
             @forelse ($totais as $estagiarioId => $total)

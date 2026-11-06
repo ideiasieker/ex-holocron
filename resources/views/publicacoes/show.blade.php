@@ -40,14 +40,14 @@
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div class="flex gap-2">
             @if ($anterior)
-                <a data-personalizavel="publicacoes.ficha.botao_anterior" href="{{ route('publicacoes.show', [...['publicacao' => $anterior], ...$paraNavegar]) }}" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave" aria-label="Publicação anterior (mais recente)">‹ Anterior</a>
+                <a href="{{ route('publicacoes.show', [...['publicacao' => $anterior], ...$paraNavegar]) }}" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave" aria-label="Publicação anterior (mais recente)">‹ Anterior</a>
             @endif
             @if ($proxima)
-                <a data-personalizavel="publicacoes.ficha.botao_proxima" href="{{ route('publicacoes.show', [...['publicacao' => $proxima], ...$paraNavegar]) }}" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave" aria-label="Próxima publicação (mais antiga)">Próxima ›</a>
+                <a href="{{ route('publicacoes.show', [...['publicacao' => $proxima], ...$paraNavegar]) }}" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave" aria-label="Próxima publicação (mais antiga)">Próxima ›</a>
             @endif
         </div>
         @unless (request()->boolean('embed'))
-            <a data-personalizavel="publicacoes.ficha.botao_voltar_a_lista" href="{{ route('publicacoes.index') }}" class="rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar à lista</a>
+            <a href="{{ route('publicacoes.index') }}" class="rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar à lista</a>
         @endunless
     </div>
 
@@ -68,7 +68,7 @@
         </section>
 
         {{-- Processo: tratar exige o vínculo (D-105a) --}}
-        <section data-personalizavel="publicacoes.ficha.bloco_processo" class="rounded-card bg-superficie p-6 shadow-suave">
+        <section class="rounded-card bg-superficie p-6 shadow-suave">
             <h2 class="mb-4 font-semibold text-titulo">Processo</h2>
             @if ($processo && ! $veProcesso)
                 {{-- Processo restrito: a publicação aparece, o processo não (D54, D-66). --}}
@@ -90,7 +90,7 @@
                         @csrf
                         <input type="hidden" name="processo_id" value="{{ $sugerido->id }}">
                         <p class="mb-2 text-base">O processo {{ $sugerido->numeroCnjFormatado() }} já está cadastrado. Vincular?</p>
-                        <button data-personalizavel="publicacoes.ficha.botao_vincular_a_este_processo" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="vincular" pequeno class="inline align-[-0.15em]" /> Vincular a este processo</button>
+                        <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="vincular" pequeno class="inline align-[-0.15em]" /> Vincular a este processo</button>
                     </form>
                 @endif
 
@@ -100,7 +100,7 @@
                         @csrf
                         <x-seletor-contato nome="processo_id" rotulo="Processo" :url="route('processos.buscar')" vazio="Nenhum processo encontrado." />
                         @error('processo_id', 'vinculo') <p class="-mt-3 mb-2 text-base text-red-700">{{ $message }}</p> @enderror
-                        <button data-personalizavel="publicacoes.ficha.botao_vincular" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="vincular" pequeno class="inline align-[-0.15em]" /> Vincular</button>
+                        <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="vincular" pequeno class="inline align-[-0.15em]" /> Vincular</button>
                     </form>
                     @can('processos.criar')
                         <p class="mt-2 text-base text-texto-secundario">Processo não cadastrado? <a href="{{ route('processos.create') }}" target="_blank" rel="noopener" class="text-acento-forte hover:underline">Cadastre</a> em outra aba e busque de novo.</p>
@@ -143,7 +143,7 @@
                 <x-sugestao-prazo-tratar :sugestao="$sugestaPrazo" :publicacao="$publicacao" />
 
                 {{-- Um bloco só: prazo, tarefa, audiência e "li a publicação", separados por linhas. --}}
-                <section data-personalizavel="publicacoes.ficha.bloco_tratar" class="space-y-6 rounded-card bg-superficie p-6 shadow-suave">
+                <section class="space-y-6 rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="font-semibold text-titulo">Tratar</h2>
 
                 <div>
