@@ -43,6 +43,23 @@
         <details class="relative">
             <summary class="cursor-pointer list-none rounded-pill p-2 text-texto hover:bg-areia-clara" aria-label="Mais ações" title="Mais ações"><span aria-hidden="true">⋮</span></summary>
             <div class="absolute right-0 z-30 mt-2 w-72 space-y-1 rounded-card bg-superficie p-2 text-base shadow-suave ring-1 ring-borda">
+                @if ($podeEditar && $processo->etapa === \App\Enums\EtapaProcesso::Fazer)
+                    <form method="POST" action="{{ route('processos.transformar.processo', $processo) }}" class="space-y-2 px-3 py-2">
+                        @csrf
+                        <label class="block">
+                            <span class="mb-1 block font-medium text-titulo">Transformar em processo</span>
+                            <input name="numero_cnj" value="{{ old('numero_cnj') }}" placeholder="Número CNJ (opcional)" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
+                        </label>
+                        <p class="text-texto-secundario">Sem CNJ, o processo fica extrajudicial e a data de distribuição é a de hoje.</p>
+                        @error('numero_cnj')<p class="text-red-700">{{ $message }}</p>@enderror
+                        <button type="submit" class="rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">Transformar em processo</button>
+                    </form>
+                @elseif ($podeEditar)
+                    <form method="POST" action="{{ route('processos.transformar.caso', $processo) }}">
+                        @csrf
+                        <button type="submit" class="block w-full rounded-pill px-3 py-2 text-left hover:bg-areia-clara">Transformar em caso</button>
+                    </form>
+                @endif
                 <span class="block rounded-pill px-3 py-2 text-texto-suave">Apensar outro processo a este</span>
                 <span class="block rounded-pill px-3 py-2 text-texto-suave">Apensar este processo a outro</span>
                 <span class="block rounded-pill px-3 py-2 text-texto-suave">Alterar instância atual</span>

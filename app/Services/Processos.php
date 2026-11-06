@@ -3,8 +3,10 @@
 namespace App\Services;
 
 use App\Enums\AcaoAuditoria;
+use App\Enums\EtapaProcesso;
 use App\Enums\FontePublicacao;
 use App\Enums\Polo;
+use App\Enums\TipoProcesso;
 use App\Enums\TipoVinculoProcesso;
 use App\Models\Andamento;
 use App\Models\Contato;
@@ -13,6 +15,7 @@ use App\Models\ProcessoVinculo;
 use App\Models\Qualificacao;
 use App\Models\RegraRateio;
 use App\Models\User;
+use App\Support\NumeroCnj;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Carbon;
@@ -232,5 +235,30 @@ class Processos
         $resultado = $processo->marcadoComoImportantePor()->toggle($usuario->id);
 
         return $resultado['attached'] !== [];
+    }
+
+    public function transformarEmProcesso(Processo $processo, ?string $numeroCnj): void
+    {
+        $cnj = filled($numeroCnj) ? (NumeroCnj::normalizar($numeroCnj) ?? $numeroCnj) : null;
+
+        if ($cnj !== null && ! NumeroCnj::valido($cnj)) {
+            throw new LogicException('O número CNJ não é válido. Confira os 20 dígitos.');
+        }
+
+        if ($cnj !== null && Processo::query()->where('numero_cnj', $cnj)->whereKeyNot($processo->id)->exists()) {
+            throw new LogicException('Já existe um processo com este número CNJ.');
+        }
+
+        $processo->forceFill([
+            'etapa' => EtapaProcesso::EmAndamento,
+            'tipo' => $cnj !== null ? TipoProcesso::Judicial : TipoProcesso::Extrajudicial,
+            'numero_cnj' => $cnj,
+            'data_distribuicao' => $cnj !== null ? $processo->data_distribuicao : now()->toDateString(),
+        ])->save();
+    }
+
+    public function transformarEmCaso(Processo $processo): void
+    {
+        $processo->forceFill(['etapa' => EtapaProcesso::Fazer, 'motivo_conclusao' => null])->save();
     }
 }

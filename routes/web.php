@@ -326,6 +326,8 @@ Route::middleware('auth')->group(function () {
             Route::post('/importante', 'alternarImportante')->name('importante');
             Route::post('/etiquetas', 'etiquetas')->name('etiquetas');
             Route::post('/favorito', 'alternarFavorito')->name('favorito');
+            Route::post('/transformar-em-processo', 'transformarEmProcesso')->name('transformar.processo');
+            Route::post('/transformar-em-caso', 'transformarEmCaso')->name('transformar.caso');
             Route::post('/vinculos', 'vincularProcesso')->name('vinculos.store');
             Route::delete('/vinculos/{vinculo}', 'desfazerVinculo')->whereNumber('vinculo')->name('vinculos.destroy');
         });

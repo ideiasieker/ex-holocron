@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\EtapaProcesso;
 use App\Enums\LadoAdvogado;
 use App\Enums\Perfil;
 use App\Enums\Polo;
@@ -233,6 +234,38 @@ class ProcessoFichaController extends Controller
         Etiqueta::sincronizar($processo, $request);
 
         return back()->with('status', 'Etiquetas salvas.');
+    }
+
+    public function transformarEmProcesso(Request $request, Processo $processo): RedirectResponse
+    {
+        $this->exigirEdicao($processo);
+
+        if ($processo->etapa !== EtapaProcesso::Fazer) {
+            return back()->withErrors(['numero_cnj' => 'Só um caso pode virar processo.']);
+        }
+
+        $dados = $request->validate(['numero_cnj' => ['nullable', 'string', 'max:40']]);
+
+        try {
+            $this->processos->transformarEmProcesso($processo, $dados['numero_cnj'] ?? null);
+        } catch (LogicException $erro) {
+            return back()->withErrors(['numero_cnj' => $erro->getMessage()])->withInput();
+        }
+
+        return back()->with('status', 'Caso transformado em processo.');
+    }
+
+    public function transformarEmCaso(Processo $processo): RedirectResponse
+    {
+        $this->exigirEdicao($processo);
+
+        if ($processo->etapa === EtapaProcesso::Fazer) {
+            return back()->withErrors(['numero_cnj' => 'Este registro já é um caso.']);
+        }
+
+        $this->processos->transformarEmCaso($processo);
+
+        return back()->with('status', 'Processo transformado em caso.');
     }
 
     public function alternarFavorito(Request $request, Processo $processo): RedirectResponse
