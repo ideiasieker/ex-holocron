@@ -57,3 +57,15 @@ Nota: a sessão de sugestão de prazos commitou com `git add` amplo e incluiu as
 - Commit local por padrão; envio ao GitHub só quando o administrador pedir (o envio dispara a atualização do teste).
 - Commitar só os arquivos da etapa (`git add` explícito).
 - Perguntas ao administrador com múltipla escolha.
+
+## Recibo e Nota fiscal (Financeiro) — pendente de detalhes
+
+- **Feito (`389e847`):** itens **Recibos** e **Nota fiscal** no menu Financeiro. Recibos lista os lançamentos pagos e abre uma página de recibo imprimível, só para lançamento pago. Nota fiscal é só o item do menu, sem tela (página "em construção").
+- **A fornecer pelo administrador:** o modelo do recibo, em **.docx**.
+- **Requisitos (07/11/2026):**
+  - O recibo é montado a partir do modelo, com campos do cliente, do processo e do lançamento com baixa (pagamento).
+  - O modelo usa papel timbrado como fundo da página.
+  - A assinatura entra como imagem PNG sobreposta.
+  - Os detalhes (campos, posição da assinatura, formato final) serão ajustados depois, com o modelo em mãos.
+- **Conferir quando o modelo chegar:** onde guardar o modelo e o PNG da assinatura (OneDrive, como os modelos de contrato, ou configuração do escritório); reaproveitar `GeracaoDocumento` e `TagsDocumento`; saída em .docx, .pdf ou ambos; quem pode emitir.
+- **Nota fiscal:** integração com emissão de nota fiscal fica para uma fase futura.
