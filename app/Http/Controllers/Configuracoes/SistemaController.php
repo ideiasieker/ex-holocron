@@ -17,6 +17,7 @@ use App\Models\Feriado;
 use App\Models\PermissaoPerfil;
 use App\Models\PreferenciaVisual;
 use App\Models\User;
+use App\Models\WhatsappConfiguracao;
 use App\Models\WorkflowRegra;
 use App\Services\FluxosDeTarefas;
 use App\Services\Permissoes;
@@ -192,7 +193,31 @@ class SistemaController extends Controller
 
     public function whatsapp(): View
     {
-        return view('configuracoes.whatsapp');
+        return view('configuracoes.whatsapp', [
+            'config' => WhatsappConfiguracao::atual(),
+            'urlWebhook' => url('/api/whatsapp/webhook'),
+        ]);
+    }
+
+    /**
+     * Credenciais em branco mantêm o valor salvo; o token e o segredo nunca voltam para a tela.
+     */
+    public function salvarWhatsapp(Request $request): RedirectResponse
+    {
+        $dados = $request->validate([
+            'numero_exibicao' => ['nullable', 'string', 'max:30'],
+            'phone_number_id' => ['nullable', 'string', 'max:64'],
+            'waba_id' => ['nullable', 'string', 'max:64'],
+            'access_token' => ['nullable', 'string', 'max:2000'],
+            'app_secret' => ['nullable', 'string', 'max:255'],
+            'verify_token' => ['nullable', 'string', 'max:128'],
+        ]);
+
+        $config = WhatsappConfiguracao::atual();
+        $config->fill(collect($dados)->reject(fn ($valor, $chave) => in_array($chave, ['access_token', 'app_secret'], true) && blank($valor))->all());
+        $config->save();
+
+        return redirect()->route('configuracoes.whatsapp')->with('status', 'Configuração do WhatsApp Business salva.');
     }
 
     public function aparencia(Request $request): View
