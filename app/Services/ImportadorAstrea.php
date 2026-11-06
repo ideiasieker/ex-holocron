@@ -582,6 +582,7 @@ class ImportadorAstrea
             'data_distribuicao' => $this->data($linha['Data de distribuição'])?->toDateString(),
             'nivel_acesso' => $linha['Acesso'] === 'Equipe' ? NivelAcesso::Privado : NivelAcesso::Publico,
             'codigo_pasta' => $this->texto($linha['Pasta'], 30),
+            'criado_por' => $this->usuarios[$linha['Quem criou']] ?? null,
         ];
 
         if ($existente instanceof Processo) {
@@ -593,6 +594,7 @@ class ImportadorAstrea
             $existente->fill($this->soPresentes($dados, [
                 'orgao_julgador' => 'Nome da Vara', 'instancia' => 'Instância', 'tipo_acao' => 'Tipo de ação', 'valor_causa' => 'Valor',
                 'situacao' => 'Status', 'data_distribuicao' => 'Data de distribuição', 'nivel_acesso' => 'Acesso', 'codigo_pasta' => 'Pasta',
+                'criado_por' => 'Quem criou',
             ]))->save();
             $this->contar('processos atualizados');
 
@@ -622,10 +624,11 @@ class ImportadorAstrea
             'situacao' => $inativo ? SituacaoProcesso::Arquivado : SituacaoProcesso::Ativo,
             'etapa' => $inativo ? EtapaProcesso::Concluido : EtapaProcesso::EmAndamento,
             'area_id' => $this->area($linha, null),
+            'criado_por' => $this->usuarios[$linha['Quem criou']] ?? null,
         ];
 
         if ($existente instanceof Processo) {
-            $existente->fill($this->soPresentes($dados, ['situacao' => 'Status', 'etapa' => 'Status']))->save();
+            $existente->fill($this->soPresentes($dados, ['situacao' => 'Status', 'etapa' => 'Status', 'criado_por' => 'Quem criou']))->save();
             $this->contar('casos atualizados');
 
             return $existente;
