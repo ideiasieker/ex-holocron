@@ -11,6 +11,7 @@ use App\Models\Processo;
 use App\Services\Contratos;
 use App\Services\GeracaoDocumento;
 use App\Support\Exportacao;
+use App\Support\NumeroCnj;
 use App\Support\OrdenarLista;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -105,6 +106,28 @@ class ContratoController extends Controller
         $contrato->processos()->sync($dados['processos'] ?? []);
 
         return redirect()->route('contratos.index')->with('status', 'Contrato cadastrado. Registre a assinatura quando o documento assinado voltar.');
+    }
+
+    public function vincularProcesso(Request $request, Contrato $contrato, Contratos $contratos): RedirectResponse
+    {
+        Gate::authorize('financeiro.criar');
+
+        $dados = $request->validate(['processo' => ['required', 'string', 'max:40']]);
+
+        $cnj = NumeroCnj::normalizar($dados['processo']);
+        $processo = Processo::query()
+            ->visiveisPara($request->user())
+            ->where(fn ($consulta) => $consulta->where('codigo_publico', $dados['processo'])
+                ->when($cnj !== null, fn ($busca) => $busca->orWhere('numero_cnj', $cnj)))
+            ->first();
+
+        if ($processo === null) {
+            return back()->withErrors(['processo' => 'Nenhum processo visível para você com este número.']);
+        }
+
+        $contratos->vincularProcesso($contrato, $processo);
+
+        return back()->with('status', 'Processo vinculado ao contrato. Os lançamentos pendentes passaram a apontar para ele.');
     }
 
     /**

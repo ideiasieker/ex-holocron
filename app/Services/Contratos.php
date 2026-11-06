@@ -3,8 +3,11 @@
 namespace App\Services;
 
 use App\Enums\Perfil;
+use App\Enums\SituacaoLancamento;
 use App\Enums\TipoLancamento;
 use App\Models\Contrato;
+use App\Models\Lancamento;
+use App\Models\Processo;
 use App\Models\User;
 use App\Notifications\Aviso;
 use App\Support\Avisos;
@@ -22,6 +25,22 @@ class Contratos
     /**
      * Registra a assinatura e gera os lançamentos. Repetir a chamada não duplica nada.
      */
+    /**
+     * Vincula um processo ao contrato. Lançamentos ainda não pagos ou cancelados que estavam sem processo passam a apontar para ele.
+     */
+    public function vincularProcesso(Contrato $contrato, Processo $processo): void
+    {
+        DB::transaction(function () use ($contrato, $processo): void {
+            $contrato->processos()->syncWithoutDetaching([$processo->id]);
+
+            Lancamento::query()
+                ->where('contrato_id', $contrato->id)
+                ->whereNull('processo_id')
+                ->whereIn('situacao', [SituacaoLancamento::Previsto, SituacaoLancamento::PagamentoInformado, SituacaoLancamento::Atrasado])
+                ->update(['processo_id' => $processo->id]);
+        });
+    }
+
     public function registrarAssinatura(Contrato $contrato, Carbon $dataAssinatura, User $autor): Contrato
     {
         return DB::transaction(function () use ($contrato, $dataAssinatura, $autor): Contrato {

@@ -48,6 +48,13 @@
                                     <button type="submit" class="rounded-pill bg-areia-clara px-3 py-1 text-base font-medium text-acento-forte hover:bg-acento-suave">Gerar documento</button>
                                 </form>
                             @endcan
+                            @can('financeiro.criar')
+                                <form method="POST" action="{{ route('contratos.processos.vincular', $contrato) }}" class="mb-2 flex flex-wrap items-center gap-2">
+                                    @csrf
+                                    <input name="processo" required placeholder="Número CNJ do processo" class="w-40 rounded-pill bg-areia-clara px-3 py-1 text-base outline-none">
+                                    <button type="submit" class="rounded-pill bg-superficie px-3 py-1 text-base ring-1 ring-acento hover:bg-acento-suave">Vincular processo</button>
+                                </form>
+                            @endcan
                             @if ($contrato->situacao !== 'assinado')
                                 @can('financeiro.criar')
                                     <form method="POST" action="{{ route('contratos.assinar', $contrato) }}" class="flex flex-wrap items-center gap-2">

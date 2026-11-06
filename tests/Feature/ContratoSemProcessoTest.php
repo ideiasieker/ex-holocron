@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Enums\SituacaoLancamento;
 use App\Enums\TipoLancamento;
 use App\Models\Atendimento;
 use App\Models\AtendimentoProposta;
 use App\Models\Contato;
 use App\Models\Contrato;
 use App\Models\Lancamento;
+use App\Models\Processo;
 use App\Models\User;
 use App\Services\Contratos;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -58,6 +60,26 @@ class ContratoSemProcessoTest extends TestCase
             ->get(route('contratos.create', ['atendimento' => $atendimento->id]))
             ->assertOk()
             ->assertSee('value="3000.00"', false);
+    }
+
+    public function test_vincular_processo_atualiza_so_os_lancamentos_pendentes(): void
+    {
+        $contrato = Contrato::query()->create([
+            'contato_id' => Contato::factory()->create()->id, 'tipo' => 'contrato', 'valor_inicial' => 1000,
+            'valor_parcela' => 500, 'quantidade_parcelas' => 1,
+        ]);
+        app(Contratos::class)->registrarAssinatura($contrato, Carbon::parse('2026-11-05'), $this->admin);
+        $pago = Lancamento::query()->where('contrato_id', $contrato->id)->first();
+        $pago->forceFill(['situacao' => SituacaoLancamento::Pago])->save();
+        $processo = Processo::factory()->create();
+
+        $this->actingAs($this->admin)
+            ->post(route('contratos.processos.vincular', $contrato), ['processo' => $processo->numero_cnj])
+            ->assertSessionHasNoErrors();
+
+        $this->assertTrue($contrato->fresh()->processos->contains($processo));
+        $this->assertNull($pago->fresh()->processo_id);
+        $this->assertSame(1, Lancamento::query()->where('contrato_id', $contrato->id)->where('processo_id', $processo->id)->count());
     }
 
     public function test_assinatura_sem_processo_lanca_no_financeiro_ligado_ao_cliente(): void
