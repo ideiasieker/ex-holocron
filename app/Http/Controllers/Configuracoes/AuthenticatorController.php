@@ -19,7 +19,7 @@ class AuthenticatorController extends Controller
     public function index(): View
     {
         return view('configuracoes.authenticator', [
-            'contas' => CofreTotpConta::query()->with(['criador:id,name', 'usuarios:id,name'])->orderBy('titulo')->get(),
+            'contas' => CofreTotpConta::query()->with(['criador:id,name', 'usuarios:id,name,codigo_publico'])->orderBy('titulo')->get(),
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
         ]);
     }
