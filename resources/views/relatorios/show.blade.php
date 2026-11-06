@@ -5,7 +5,7 @@
         <button data-personalizavel="relatorios.show.botao_ver" type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="ver" pequeno class="inline align-[-0.15em]" /> Ver</button>
         <div class="ml-auto flex flex-wrap gap-2">
             @foreach (['csv' => 'CSV', 'xlsx' => 'Excel', 'pdf' => 'PDF', 'docx' => 'Word', 'imprimir' => 'Imprimir'] as $formato => $rotulo)
-                <a href="{{ route('relatorios.show', [$chave, 'de' => $de->format('Y-m-d'), 'ate' => $ate->format('Y-m-d'), 'formato' => $formato]) }}" @if ($formato === 'imprimir') target="_blank" @endif class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave">{{ $formato === 'imprimir' ? 'Imprimir' : 'Exportar '.$rotulo }}</a>
+                <a href="{{ route('relatorios.show', [$chave, 'de' => $de->format('Y-m-d'), 'ate' => $ate->format('Y-m-d'), 'formato' => $formato]) }}" @if ($formato === 'imprimir') target="_blank" title="Imprimir" aria-label="Imprimir" class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave" @else class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave" @endif>@if ($formato === 'imprimir')<x-icone nome="imprimir" />@else{{ 'Exportar '.$rotulo }}@endif</a>
             @endforeach
         </div>
     </form>

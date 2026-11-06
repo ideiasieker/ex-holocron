@@ -84,7 +84,7 @@
         </p>
         <div class="flex items-center gap-2 text-base print:hidden">
             <x-exportar :imprimir="false" />
-            <button data-personalizavel="financeiro.livro_caixa.botao_imprimir" type="button" onclick="window.print()" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" pequeno class="inline align-[-0.15em]" /> Imprimir</button>
+            <button data-personalizavel="financeiro.livro_caixa.botao_imprimir" type="button" onclick="window.print()" title="Imprimir lista" aria-label="Imprimir lista" class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" /></button>
         </div>
     </div>
 
