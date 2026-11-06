@@ -253,6 +253,14 @@
                         @endforelse
                     </ul>
 
+                    <p class="mb-4 text-base"><span class="font-medium text-titulo">Contratos e procurações:</span>
+                        @forelse ($atendimento->contratos as $contratoDoAtendimento)
+                            <span class="mr-3 text-texto-secundario">{{ $contratoDoAtendimento->tipo === 'procuracao' ? 'Procuração' : 'Contrato' }} · {{ $contratoDoAtendimento->situacao === 'assinado' ? 'assinado' : 'gerado' }}</span>
+                        @empty
+                            <span class="text-texto-suave">nenhum</span>
+                        @endforelse
+                    </p>
+
                     <div class="grid gap-6 md:grid-cols-2">
                         <form method="POST" action="{{ route('atendimentos.casos.store', $atendimento) }}" class="space-y-2 text-base">
                             @csrf

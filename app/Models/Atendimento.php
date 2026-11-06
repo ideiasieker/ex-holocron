@@ -73,6 +73,14 @@ class Atendimento extends Model
     }
 
     /**
+     * @return HasMany<Contrato, $this>
+     */
+    public function contratos(): HasMany
+    {
+        return $this->hasMany(Contrato::class, 'atendimento_id');
+    }
+
+    /**
      * Só os que ainda não viraram processo.
      *
      * @param  Builder<Atendimento>  $consulta
