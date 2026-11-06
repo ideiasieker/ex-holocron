@@ -186,7 +186,10 @@ class Menu
                 'itens' => [
                     ['rotulo' => 'Livro Caixa', 'icone' => 'caixa', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.livro-caixa'],
                     ['rotulo' => 'Honorários', 'icone' => 'honorario', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.honorarios'],
-                    ['rotulo' => 'Meus pagamentos', 'icone' => 'honorario', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.meus-pagamentos'],                    ['rotulo' => 'Lançamentos', 'icone' => 'lancamento', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.lancamentos'],
+                    ['rotulo' => 'Meus pagamentos', 'icone' => 'honorario', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.meus-pagamentos'],
+                    ['rotulo' => 'Recibos', 'icone' => 'documento', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.recibos'],
+                    ['rotulo' => 'Nota fiscal', 'icone' => 'documento', 'modulo' => Modulo::Financeiro],
+                    ['rotulo' => 'Lançamentos', 'icone' => 'lancamento', 'modulo' => Modulo::Financeiro, 'rota' => 'financeiro.lancamentos'],
                 ],
             ],
             [

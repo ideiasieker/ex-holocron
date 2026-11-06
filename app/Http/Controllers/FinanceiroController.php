@@ -14,6 +14,7 @@ use App\Models\BloqueioHonorario;
 use App\Models\Caixa;
 use App\Models\CategoriaLancamento;
 use App\Models\Contato;
+use App\Models\EscritorioDados;
 use App\Models\FormaPagamento;
 use App\Models\Lancamento;
 use App\Models\LancamentoRateio;
@@ -260,6 +261,30 @@ class FinanceiroController extends Controller
         $this->financeiro->informarPagamento($lancamento, $request->user());
 
         return back()->with('status', 'Pagamento informado. O administrador aprova a baixa.');
+    }
+
+    public function recibos(): View
+    {
+        $lancamentos = Lancamento::query()
+            ->where('situacao', SituacaoLancamento::Pago)
+            ->with('contato:id,nome')
+            ->orderByDesc('data_pagamento')
+            ->orderByDesc('id')
+            ->paginate(30);
+
+        return view('financeiro.recibos', ['lancamentos' => $lancamentos]);
+    }
+
+    public function recibo(Lancamento $lancamento): View
+    {
+        abort_unless($lancamento->situacao === SituacaoLancamento::Pago, 404, 'Só há recibo de lançamento pago.');
+
+        $lancamento->load(['contato:id,nome', 'processo:id,numero_cnj,objeto']);
+
+        return view('financeiro.recibo', [
+            'lancamento' => $lancamento,
+            'escritorio' => EscritorioDados::atual(),
+        ]);
     }
 
     public function pagar(Request $request, Lancamento $lancamento): RedirectResponse

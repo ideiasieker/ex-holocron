@@ -179,6 +179,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/lancamentos/novo', 'novo')->name('lancamentos.novo');
         Route::post('/lancamentos', 'store')->name('lancamentos.store');
         Route::get('/lancamentos/{lancamento}', 'show')->name('lancamentos.show');
+        Route::get('/recibos', 'recibos')->name('recibos');
+        Route::get('/lancamentos/{lancamento}/recibo', 'recibo')->name('lancamentos.recibo');
         Route::post('/lancamentos/{lancamento}/informar', 'informar')->name('lancamentos.informar');
         Route::post('/lancamentos/{lancamento}/pagar', 'pagar')->name('lancamentos.pagar');
         Route::post('/lancamentos/{lancamento}/regra', 'regra')->name('lancamentos.regra');
