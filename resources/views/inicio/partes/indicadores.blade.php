@@ -13,7 +13,7 @@
     <div class="mb-4 flex flex-wrap items-center gap-2 text-base">
         @if ($indicadores['opcoes'] !== [])
             <label class="sr-only" for="escopo-indicadores">Mostrar</label>
-            <select id="escopo-indicadores" class="rounded-pill bg-superficie px-4 py-2 text-titulo outline-none" onchange="window.location = this.value">
+            <select id="escopo-indicadores" class="max-w-full min-w-0 truncate rounded-pill bg-superficie px-4 py-2 text-titulo outline-none" onchange="window.location = this.value">
                 @foreach ($indicadores['opcoes'] as $valor => $rotuloOpcao)
                     <option value="{{ $linkIndicadores(['indicadores_usuario' => $valor]) }}" @selected($indicadores['escolhido'] === (string) $valor)>{{ $rotuloOpcao }}</option>
                 @endforeach
