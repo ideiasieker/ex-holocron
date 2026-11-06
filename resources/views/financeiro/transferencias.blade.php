@@ -2,7 +2,7 @@
     @php $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto'; @endphp
 
     @if (session('status'))
-        <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-acento-forte" role="status">{{ session('status') }}</p>
+        <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-titulo" role="status">{{ session('status') }}</p>
     @endif
     @if ($errors->any())
         <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->first() }}</p>
@@ -43,7 +43,7 @@
                     <span class="text-texto-secundario">por {{ $transferencia->solicitante->name }}</span>
                     @if ($admin)
                         <form method="POST" action="{{ route('financeiro.transferencias.aprovar', $transferencia) }}">@csrf<button class="rounded-pill bg-acento px-3 py-1 text-base font-semibold text-titulo"><x-icone nome="aprovar" pequeno class="inline align-[-0.15em]" /> Aprovar</button></form>
-                        <form method="POST" action="{{ route('financeiro.transferencias.recusar', $transferencia) }}">@csrf<button class="rounded-pill bg-superficie px-3 py-1 text-base ring-1 ring-acento"><x-icone nome="recusar" pequeno class="inline align-[-0.15em]" /> Recusar</button></form>
+                        <form method="POST" action="{{ route('financeiro.transferencias.recusar', $transferencia) }}">@csrf<button class="rounded-pill bg-areia-clara px-3 py-1 text-base "><x-icone nome="recusar" pequeno class="inline align-[-0.15em]" /> Recusar</button></form>
                     @endif
                 </li>
             @empty

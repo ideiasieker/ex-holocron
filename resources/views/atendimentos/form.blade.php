@@ -49,7 +49,7 @@
                             <label class="flex flex-1 items-center gap-2">
                                 <input type="radio" name="contato_principal" :value="contato.id" x-model.number="principal" class="accent-acento-forte">
                                 <span x-text="contato.nome"></span>
-                                <span x-show="principal === contato.id" class="rounded-pill bg-acento-suave px-2 text-base text-acento-forte">principal</span>
+                                <span x-show="principal === contato.id" class="rounded-pill bg-acento-suave px-2 text-base text-titulo">principal</span>
                             </label>
                             <button type="button" class="text-base text-red-700 hover:underline" @click="remover(contato.id)"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Tirar</button>
                         </li>
@@ -86,7 +86,7 @@
 
                 @can('contatos.criar')
                     <p class="mt-2 text-base text-texto-secundario">
-                        Não achou? <a href="{{ route('contatos.create') }}" target="_blank" rel="noopener" class="text-acento-forte hover:underline">Cadastre o contato</a> em outra aba e busque de novo.
+                        Não achou? <a href="{{ route('contatos.create') }}" target="_blank" rel="noopener" class="text-titulo hover:underline">Cadastre o contato</a> em outra aba e busque de novo.
                     </p>
                 @endcan
             </section>
@@ -125,7 +125,7 @@
                     <div>
                         <div class="mb-1 flex items-center justify-between">
                             <label for="link_meet" class="text-base font-medium">Link do Google Meet</label>
-                            <a href="https://meet.google.com/new" target="_blank" rel="noopener" class="text-base text-acento-forte hover:underline"><x-icone nome="video" pequeno class="inline align-[-0.15em]" /> Criar reunião no Meet</a>
+                            <a href="https://meet.google.com/new" target="_blank" rel="noopener" class="text-base text-titulo hover:underline"><x-icone nome="video" pequeno class="inline align-[-0.15em]" /> Criar reunião no Meet</a>
                         </div>
                         <p class="mb-2 text-base text-texto-secundario">Sem link preenchido, o Holocron cria a reunião automaticamente ao salvar, com a data e hora do atendimento, e convida os responsáveis.</p>
                         <input id="link_meet" name="link_meet" type="url" value="{{ $valor('link_meet') }}" placeholder="https://meet.google.com/..." class="{{ $campo }}">
@@ -188,7 +188,7 @@
                         <button type="button" x-show="documentos.length > 1" @click="documentos.splice(indice, 1)" class="rounded-pill px-3 py-1 text-base text-texto-secundario hover:bg-areia-clara">Remover</button>
                     </div>
                 </template>
-                <button type="button" @click="documentos.push('')" class="rounded-pill px-3 py-1 text-base text-acento-forte hover:bg-acento-suave">+ Adicionar documento</button>
+                <button type="button" @click="documentos.push('')" class="rounded-pill px-3 py-1 text-base text-titulo hover:bg-acento-suave">+ Adicionar documento</button>
             </section>
 
             <section class="rounded-card bg-superficie p-4 shadow-suave">

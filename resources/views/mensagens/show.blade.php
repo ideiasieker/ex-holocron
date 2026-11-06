@@ -1,7 +1,7 @@
 <x-layouts.app :titulo="$raiz->assunto ?: 'Mensagem'" sem-titulo>
     {{-- Cabeçalho da conversa: voltar, assunto e participantes. --}}
     <div class="mb-3 flex flex-wrap items-center gap-3 rounded-card bg-superficie px-4 py-3 shadow-suave">
-        <a href="{{ route('mensagens.index') }}" class="rounded-pill px-2 py-1 text-base text-acento-forte hover:bg-acento-suave" aria-label="Voltar às mensagens"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar</a>
+        <a href="{{ route('mensagens.index') }}" class="rounded-pill px-2 py-1 text-base text-titulo hover:bg-acento-suave" aria-label="Voltar às mensagens"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar</a>
         <div class="min-w-0 flex-1">
             @if (isset($pessoa))
                 <p class="truncate font-semibold text-titulo">{{ $pessoa->name }}</p>
@@ -12,7 +12,7 @@
             @endif
         </div>
         @if ($raiz->processo && ! isset($pessoa))
-            <a href="{{ route('processos.show', $raiz->processo) }}" class="rounded-pill bg-acento-suave px-3 py-1 text-base text-acento-forte hover:underline">Processo {{ $raiz->processo->numeroCnjFormatado() }}</a>
+            <a href="{{ route('processos.show', $raiz->processo) }}" class="rounded-pill bg-acento-suave px-3 py-1 text-base text-titulo hover:underline">Processo {{ $raiz->processo->numeroCnjFormatado() }}</a>
         @endif
     </div>
 
@@ -46,11 +46,11 @@
                 <div @class(['flex', 'justify-end' => $minha, 'justify-start' => ! $minha])>
                     <article @class(['max-w-[75%] rounded-card px-3 py-2 shadow-suave', 'rounded-br-sm bg-acento-suave' => $minha, 'rounded-bl-sm bg-superficie' => ! $minha])>
                         @unless ($minha)
-                            <p class="text-base font-semibold text-acento-forte">{{ $mensagem->remetente->name }}</p>
+                            <p class="text-base font-semibold text-titulo">{{ $mensagem->remetente->name }}</p>
                         @endunless
                         <div class="whitespace-pre-line text-base">{{ $mensagem->corpo }}</div>
                         @foreach ($mensagem->anexos as $anexo)
-                            <p class="mt-1 text-base">📎 <a href="{{ route('mensagens.anexo', $anexo) }}" class="text-acento-forte hover:underline">{{ $anexo->nome }}</a></p>
+                            <p class="mt-1 text-base">📎 <a href="{{ route('mensagens.anexo', $anexo) }}" class="text-titulo hover:underline">{{ $anexo->nome }}</a></p>
                         @endforeach
                         <p class="mt-1 text-right text-base text-texto-suave">{{ $mensagem->created_at->format('d/m H:i') }}</p>
                     </article>

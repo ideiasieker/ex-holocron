@@ -25,7 +25,7 @@
                     <form method="POST" action="{{ route('perfil.foto.destroy') }}">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="text-base text-acento-forte hover:underline">Remover foto e voltar ao avatar</button>
+                        <button type="submit" class="text-base text-titulo hover:underline">Remover foto e voltar ao avatar</button>
                     </form>
                 @endif
             </div>
@@ -57,6 +57,6 @@
     <section class="mt-6 max-w-2xl rounded-card bg-superficie p-6 shadow-suave">
         <h2 class="mb-1 font-semibold text-titulo">Senha e 2FA</h2>
         <p class="mb-3 text-base text-texto-secundario">Troca de senha e autenticador (2FA) ficam em Segurança da conta.</p>
-        <a href="{{ route('seguranca') }}" class="text-base text-acento-forte hover:underline">Ir para Segurança da conta</a>
+        <a href="{{ route('seguranca') }}" class="text-base text-titulo hover:underline">Ir para Segurança da conta</a>
     </section>
 </x-layouts.app>

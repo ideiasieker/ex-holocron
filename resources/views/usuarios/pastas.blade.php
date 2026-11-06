@@ -59,7 +59,7 @@
                 <ul class="space-y-1 text-base">
                     @forelse ($pastas as $pasta)
                         <li class="flex items-center gap-3 rounded-pill px-3 py-1 hover:bg-areia-clara">
-                            <a href="{{ route('usuarios.pastas', [$usuario, 'pasta' => $pasta['id']]) }}" class="flex-1 text-acento-forte hover:underline">📁 {{ $pasta['name'] }}</a>
+                            <a href="{{ route('usuarios.pastas', [$usuario, 'pasta' => $pasta['id']]) }}" class="flex-1 text-titulo hover:underline">📁 {{ $pasta['name'] }}</a>
                             @if ($idsLiberados->has($pasta['id']))
                                 <span class="text-base text-texto-secundario">Liberada</span>
                             @else
@@ -79,5 +79,5 @@
         </div>
     @endif
 
-    <a href="{{ route('usuarios.index') }}" class="mt-6 inline-block text-base text-acento-forte hover:underline"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar aos usuários</a>
+    <a href="{{ route('usuarios.index') }}" class="mt-6 inline-block text-base text-titulo hover:underline"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar aos usuários</a>
 </x-layouts.app>

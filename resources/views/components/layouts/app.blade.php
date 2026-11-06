@@ -157,7 +157,7 @@
                                 href="{{ $item['url'] }}"
                                 @class([
                                     'block rounded-pill px-3 py-2',
-                                    'bg-acento-suave font-medium text-titulo' => $itemAtivo($item),
+                                    'bg-ativo font-medium text-white' => $itemAtivo($item),
                                     'hover:bg-areia-clara' => ! $itemAtivo($item),
                                 ])
                             >
@@ -206,7 +206,7 @@
                 @endunless
 
                 @if (session('status'))
-                    <p class="mb-6 rounded-pill bg-acento-suave px-4 py-3 text-base text-acento-forte" role="status">
+                    <p class="mb-6 rounded-pill bg-acento-suave px-4 py-3 text-base text-titulo" role="status">
                         {{ session('status') }}
                     </p>
                 @endif

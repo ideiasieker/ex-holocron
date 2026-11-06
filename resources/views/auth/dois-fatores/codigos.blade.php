@@ -3,7 +3,7 @@
         Se perder o celular, use um destes códigos no lugar do código do aplicativo. Cada código vale uma única vez.
     </p>
 
-    <p class="mb-4 rounded-pill bg-acento/15 px-4 py-3 text-base font-medium text-acento-forte">
+    <p class="mb-4 rounded-pill bg-acento/15 px-4 py-3 text-base font-medium text-titulo">
         Esta é a única vez que os códigos aparecem. Anote ou imprima agora e guarde em local seguro.
     </p>
 

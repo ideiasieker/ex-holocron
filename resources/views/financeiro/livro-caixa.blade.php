@@ -1,6 +1,6 @@
 <x-layouts.app titulo="Livro Caixa" sem-titulo>
     <div class="mb-4 flex justify-end gap-3 text-base">
-        <a href="{{ route('financeiro.transferencias.index') }}" class="text-acento-forte hover:underline">Transferências entre caixas</a>
+        <a href="{{ route('financeiro.transferencias.index') }}" class="text-titulo hover:underline">Transferências entre caixas</a>
     </div>
     @php
         $real = fn ($valor): string => 'R$ '.number_format((float) $valor, 2, ',', '.');

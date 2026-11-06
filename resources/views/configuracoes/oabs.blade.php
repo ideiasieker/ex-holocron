@@ -78,8 +78,8 @@
 
             <div class="mt-4 flex flex-wrap items-center gap-3 text-base">
                 <span class="text-texto-secundario">Mostrando <span x-text="contar()"></span> de {{ $monitoradas->count() }} OABs</span>
-                <button type="button" @click="limpar()" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-acento-forte hover:bg-acento-suave">Limpar filtros</button>
-                <button type="button" @click="alternarTodos()" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-acento-forte hover:bg-acento-suave" :aria-expanded="abertos">
+                <button type="button" @click="limpar()" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave">Limpar filtros</button>
+                <button type="button" @click="alternarTodos()" class="rounded-pill bg-areia-clara px-4 py-2 font-medium text-titulo hover:bg-acento-suave" :aria-expanded="abertos">
                     <span x-text="abertos ? 'Recolher todos' : 'Ampliar todos'"></span>
                 </button>
             </div>

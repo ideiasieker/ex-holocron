@@ -33,7 +33,7 @@
     @if ($processo->atendimentoOrigem)
         <p class="mb-4 rounded-card bg-superficie p-4 text-base shadow-suave">
             Originado do atendimento:
-            <a href="{{ route('atendimentos.show', $processo->atendimentoOrigem) }}" class="font-medium text-acento-forte hover:underline">{{ $processo->atendimentoOrigem->descricao ?: 'Atendimento' }}</a>
+            <a href="{{ route('atendimentos.show', $processo->atendimentoOrigem) }}" class="font-medium text-titulo hover:underline">{{ $processo->atendimentoOrigem->descricao ?: 'Atendimento' }}</a>
             @if ($processo->atendimentoOrigem->realizado_em)
                 <span class="text-texto-secundario">· {{ $processo->atendimentoOrigem->realizado_em->format('d/m/Y') }}</span>
             @endif
@@ -117,13 +117,13 @@
                 <div class="mb-4 flex items-center justify-between">
                     <h2 class="font-semibold text-titulo">Prazos</h2>
                     @can('prazos_audiencias.criar')
-                        <a data-lightbox href="{{ route('prazos.create', ['processo' => $processo->codigo_publico]) }}" class="text-base text-acento-forte hover:underline">+ Novo prazo</a>
+                        <a data-lightbox href="{{ route('prazos.create', ['processo' => $processo->codigo_publico]) }}" class="text-base text-titulo hover:underline">+ Novo prazo</a>
                     @endcan
                 </div>
                 <ul class="space-y-2 text-base">
                     @forelse ($processo->prazos->sortBy('data_fim') as $prazo)
                         <li>
-                            <a href="{{ route('prazos.show', $prazo) }}" class="font-medium text-acento-forte hover:underline">{{ $prazo->data_fim?->format('d/m/Y') }} · {{ $prazo->descricao }}</a>
+                            <a href="{{ route('prazos.show', $prazo) }}" class="font-medium text-titulo hover:underline">{{ $prazo->data_fim?->format('d/m/Y') }} · {{ $prazo->descricao }}</a>
                             <span class="text-texto-secundario">· {{ $prazo->estado?->nome }} · {{ $prazo->responsavel?->name }}</span>
                         </li>
                     @empty
@@ -135,13 +135,13 @@
                 <div class="mb-4 flex items-center justify-between">
                     <h2 class="font-semibold text-titulo">Audiências</h2>
                     @can('prazos_audiencias.criar')
-                        <a data-lightbox href="{{ route('audiencias.create', ['processo' => $processo->codigo_publico]) }}" class="text-base text-acento-forte hover:underline">+ Nova audiência</a>
+                        <a data-lightbox href="{{ route('audiencias.create', ['processo' => $processo->codigo_publico]) }}" class="text-base text-titulo hover:underline">+ Nova audiência</a>
                     @endcan
                 </div>
                 <ul class="space-y-2 text-base">
                     @forelse ($processo->audiencias->sortBy('data_hora') as $audiencia)
                         <li>
-                            <a href="{{ route('audiencias.show', $audiencia) }}" class="font-medium text-acento-forte hover:underline">{{ $audiencia->data_hora?->format('d/m/Y H:i') }} · {{ $audiencia->tipo?->rotulo() }}</a>
+                            <a href="{{ route('audiencias.show', $audiencia) }}" class="font-medium text-titulo hover:underline">{{ $audiencia->data_hora?->format('d/m/Y H:i') }} · {{ $audiencia->tipo?->rotulo() }}</a>
                             <span class="text-texto-secundario">· {{ $audiencia->situacao?->rotulo() }}</span>
                         </li>
                     @empty

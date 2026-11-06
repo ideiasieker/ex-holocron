@@ -15,7 +15,7 @@
 
 <x-layouts.app titulo="Tarefa">
     <div class="mb-6 flex flex-wrap items-center gap-3">
-        <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-acento-forte">{{ $tarefa->situacao->rotulo() }}</span>
+        <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-titulo">{{ $tarefa->situacao->rotulo() }}</span>
         <span class="rounded-pill bg-superficie px-3 py-1 text-base">Prioridade {{ mb_strtolower($tarefa->prioridade->rotulo()) }}</span>
         @if ($tarefa->estaAtrasada())
             <span class="rounded-pill bg-red-100 px-3 py-1 text-base font-medium text-red-800">Atrasada</span>
@@ -69,7 +69,7 @@
                     <dt class="text-base text-texto-secundario">Vínculo</dt>
                     <dd class="text-base">
                         @if ($vinculo)
-                            <a href="{{ $linkVinculo }}" class="text-acento-forte hover:underline">{{ \App\Http\Controllers\TarefaController::nomeDoVinculo($vinculo) }}</a>
+                            <a href="{{ $linkVinculo }}" class="text-titulo hover:underline">{{ \App\Http\Controllers\TarefaController::nomeDoVinculo($vinculo) }}</a>
                         @else
                             Tarefa avulsa
                         @endif
@@ -89,11 +89,11 @@
                     <form method="POST" action="{{ route('tarefas.concluir', $tarefa) }}">@csrf<button type="submit" class="{{ $botao }} bg-acento text-titulo hover:bg-acento-texto">Concluir</button></form>
                 @endif
                 @if ($pode['pendente'])
-                    <form method="POST" action="{{ route('tarefas.pendente', $tarefa) }}">@csrf<button type="submit" class="{{ $botao }} bg-superficie font-normal ring-1 ring-acento hover:bg-acento-suave">Voltar a pendente</button></form>
+                    <form method="POST" action="{{ route('tarefas.pendente', $tarefa) }}">@csrf<button type="submit" class="{{ $botao }} bg-areia-clara font-normal  hover:bg-acento-suave">Voltar a pendente</button></form>
                 @endif
                 @if ($pode['reabrir'])
                     <details class="relative">
-                        <summary class="cursor-pointer list-none {{ $botao }} bg-superficie font-normal ring-1 ring-acento hover:bg-acento-suave">Reabrir</summary>
+                        <summary class="cursor-pointer list-none {{ $botao }} bg-areia-clara font-normal  hover:bg-acento-suave">Reabrir</summary>
                         <form method="POST" action="{{ route('tarefas.reabrir', $tarefa) }}" class="absolute left-0 z-10 mt-2 w-80 rounded-card bg-superficie p-4 shadow-suave">
                             @csrf
                             <input name="motivo" required maxlength="500" placeholder="Motivo para reabrir" class="mb-2 {{ $campo }}">
@@ -118,10 +118,10 @@
                     <li>Concluída por {{ $tarefa->concluidaPor?->name }} em {{ $tarefa->concluida_em->format('d/m/Y H:i') }}</li>
                 @endif
                 @if ($tarefa->tarefaAnterior)
-                    <li>Depois de <a href="{{ route('tarefas.show', $tarefa->tarefaAnterior) }}" class="text-acento-forte hover:underline">{{ $tarefa->tarefaAnterior->descricao }}</a></li>
+                    <li>Depois de <a href="{{ route('tarefas.show', $tarefa->tarefaAnterior) }}" class="text-titulo hover:underline">{{ $tarefa->tarefaAnterior->descricao }}</a></li>
                 @endif
                 @foreach ($proximas as $proxima)
-                    <li>Seguida por <a href="{{ route('tarefas.show', $proxima) }}" class="text-acento-forte hover:underline">{{ $proxima->descricao }}</a></li>
+                    <li>Seguida por <a href="{{ route('tarefas.show', $proxima) }}" class="text-titulo hover:underline">{{ $proxima->descricao }}</a></li>
                 @endforeach
             </ul>
         </section>
@@ -131,7 +131,7 @@
     <section class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
         <h2 class="mb-3 text-lg font-medium text-titulo">Anexos</h2>
         @if (session('status') && ! session('errors'))
-            <p class="mb-3 text-base text-acento-forte">{{ session('status') }}</p>
+            <p class="mb-3 text-base text-titulo">{{ session('status') }}</p>
         @endif
         @if ($erroAnexos)
             <p class="mb-3 text-base text-red-700">{{ $erroAnexos }}</p>
@@ -147,7 +147,7 @@
             </form>
             <ul class="space-y-1 text-base">
                 @forelse ($anexos as $anexo)
-                    <li><a href="{{ $anexo['url'] }}" target="_blank" rel="noopener" class="text-acento-forte hover:underline">{{ $anexo['nome'] }}</a></li>
+                    <li><a href="{{ $anexo['url'] }}" target="_blank" rel="noopener" class="text-titulo hover:underline">{{ $anexo['nome'] }}</a></li>
                 @empty
                     <li class="text-texto-secundario">Nenhum anexo.</li>
                 @endforelse
@@ -164,7 +164,7 @@
                     <p class="whitespace-pre-line text-base">{{ \App\Support\Mencoes::destacar($comentario->texto, $comentario->mencionados) }}</p>
                     <p class="mt-1 text-base text-texto-secundario">
                         {{ $comentario->autor?->name }} · {{ $comentario->created_at->format('d/m/Y H:i') }}
-                        <button type="button" class="ml-2 text-acento-forte hover:underline" @click="respondendo = ! respondendo"><x-icone nome="resposta" pequeno class="inline align-[-0.15em]" /> Responder</button>
+                        <button type="button" class="ml-2 text-titulo hover:underline" @click="respondendo = ! respondendo"><x-icone nome="resposta" pequeno class="inline align-[-0.15em]" /> Responder</button>
                     </p>
 
                     @if ($comentario->respostas->isNotEmpty())

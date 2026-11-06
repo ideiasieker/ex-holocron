@@ -152,11 +152,11 @@
                             <td class="px-3 py-3 font-medium text-titulo">{{ $area['rotulo'] }}</td>
                             <td class="px-3 py-3 text-right tabular-nums">{{ number_format($area['registros'], 0, ',', '.') }}</td>
                             <td class="px-3 py-3">
-                                <a href="{{ route('configuracoes.importacao-astrea.areas.exportar', $area['chave']) }}" class="rounded-pill bg-areia-clara px-3 py-1 text-base font-medium text-acento-forte">Exportar</a>
+                                <a href="{{ route('configuracoes.importacao-astrea.areas.exportar', $area['chave']) }}" class="rounded-pill bg-areia-clara px-3 py-1 text-base font-medium text-titulo">Exportar</a>
                             </td>
                             <td class="px-3 py-3">
                                 <details>
-                                    <summary class="cursor-pointer rounded-pill bg-areia-clara px-3 py-1 text-base font-medium text-acento-forte">Importar</summary>
+                                    <summary class="cursor-pointer rounded-pill bg-areia-clara px-3 py-1 text-base font-medium text-titulo">Importar</summary>
                                     <form method="POST" action="{{ route('configuracoes.importacao-astrea.areas.importar', $area['chave']) }}" enctype="multipart/form-data" class="mt-2 space-y-2"
                                         data-pergunta="Importar o arquivo para {{ $area['rotulo'] }}? A área precisa estar vazia." onsubmit="return confirm(this.dataset.pergunta)">
                                         @csrf

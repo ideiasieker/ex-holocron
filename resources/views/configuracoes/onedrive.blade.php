@@ -37,8 +37,8 @@
             @endif
             <div class="flex flex-wrap gap-2">
                 <a href="{{ route('configuracoes.onedrive.index', ['escolher' => 1]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">{{ $conexao->raiz_item_id ? 'Trocar a pasta raiz' : 'Escolher a pasta raiz' }}</a>
-                <a href="{{ route('configuracoes.onedrive.index', ['escolher' => 'modelos']) }}" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave">{{ $conexao->modelos_item_id ? 'Trocar a pasta de modelos' : 'Escolher a pasta de modelos' }}</a>
-                <form method="POST" action="{{ route('configuracoes.onedrive.conectar') }}">@csrf<button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave">Conectar de novo</button></form>
+                <a href="{{ route('configuracoes.onedrive.index', ['escolher' => 'modelos']) }}" class="rounded-pill bg-areia-clara px-4 py-2 text-base  hover:bg-acento-suave">{{ $conexao->modelos_item_id ? 'Trocar a pasta de modelos' : 'Escolher a pasta de modelos' }}</a>
+                <form method="POST" action="{{ route('configuracoes.onedrive.conectar') }}">@csrf<button type="submit" class="rounded-pill bg-areia-clara px-4 py-2 text-base  hover:bg-acento-suave">Conectar de novo</button></form>
                 <form method="POST" action="{{ route('configuracoes.onedrive.desconectar') }}">@csrf @method('DELETE')<button type="submit" class="rounded-pill px-4 py-2 text-base text-red-700 hover:bg-red-50"><x-icone nome="sair" pequeno class="inline align-[-0.15em]" /> Desconectar</button></form>
             </div>
         @endif
@@ -63,7 +63,7 @@
                 <div class="mb-4 flex flex-wrap items-center gap-3">
                     <p class="font-medium">{{ $atual['name'] }}</p>
                     @if ($atual['id'] !== 'root')
-                        <a href="{{ route('configuracoes.onedrive.index', ['escolher' => $escolhendo, 'pasta' => $atual['parentReference']['id'] ?? 'root']) }}" class="text-base text-acento-forte hover:underline"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar uma pasta</a>
+                        <a href="{{ route('configuracoes.onedrive.index', ['escolher' => $escolhendo, 'pasta' => $atual['parentReference']['id'] ?? 'root']) }}" class="text-base text-titulo hover:underline"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar uma pasta</a>
                         <form method="POST" action="{{ route(match ($escolhendo) { 'modelos' => 'configuracoes.onedrive.modelos', 'financeiro' => 'configuracoes.onedrive.financeiro', default => 'configuracoes.onedrive.raiz' }) }}" class="ml-auto">
                             @csrf
                             <input type="hidden" name="item_id" value="{{ $atual['id'] }}">
@@ -123,6 +123,6 @@
     <section class="mt-6 rounded-card bg-superficie p-6 shadow-suave">
         <h2 class="mb-1 font-semibold text-titulo">Clientes antigos</h2>
         <p class="mb-4 text-base text-texto-secundario">Conferência dos clientes sem pasta e das pastas que já existem no OneDrive. O vínculo é feito depois da importação do sistema antigo.</p>
-        <a href="{{ route('configuracoes.onedrive.vincular') }}" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave">Conferir clientes e pastas</a>
+        <a href="{{ route('configuracoes.onedrive.vincular') }}" class="rounded-pill bg-areia-clara px-4 py-2 text-base  hover:bg-acento-suave">Conferir clientes e pastas</a>
     </section>
 </x-layouts.app>

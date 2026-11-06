@@ -13,7 +13,7 @@
                 <dd class="text-titulo">{{ $processo->codigo_pasta ?: '—' }}</dd></div>
             <div class="flex flex-wrap items-center gap-2"><dt class="text-texto-secundario">Status:</dt>
                 <dd class="flex flex-wrap items-center gap-2">
-                    <span class="rounded-pill bg-acento-suave px-3 py-0.5 text-acento-forte">{{ $processo->situacao->rotulo() }}</span>
+                    <span class="rounded-pill bg-acento-suave px-3 py-0.5 text-titulo">{{ $processo->situacao->rotulo() }}</span>
                     <span class="text-texto">{{ $processo->instancia?->rotulo() ?? '—' }}</span>
                     @if ($processo->monitoramento)
                         <span @class(['inline-flex', 'text-green-700' => $processo->monitoramento->ativo, 'text-texto' => ! $processo->monitoramento->ativo]) title="{{ $processo->monitoramento->ativo ? 'Vinculado ao DataJud' : 'Não vinculado ao DataJud' }}"><x-icone nome="wifi" pequeno class="text-current" /></span>

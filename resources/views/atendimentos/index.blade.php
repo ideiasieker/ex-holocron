@@ -162,7 +162,7 @@
                                     <span class="rounded-pill bg-amber-100 px-3 py-1 text-base font-medium text-amber-800">Gravação pendente</span>
                                 @endif
                                 @if ($aceita)
-                                    <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-acento-forte">Proposta aceita</span>
+                                    <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-titulo">Proposta aceita</span>
                                 @elseif ($ultima?->enviada_em)
                                     <span class="rounded-pill bg-areia-clara px-3 py-1 text-base">Proposta enviada</span>
                                 @endif

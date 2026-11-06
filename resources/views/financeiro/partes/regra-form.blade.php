@@ -84,5 +84,5 @@
         </fieldset>
 
         <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Salvar regra</button>
-        <a href="{{ route('configuracoes.financeiro.index') }}" class="ml-3 text-base text-acento-forte hover:underline"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
+        <a href="{{ route('configuracoes.financeiro.index') }}" class="ml-3 text-base text-titulo hover:underline"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
     </form>

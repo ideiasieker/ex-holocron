@@ -7,7 +7,7 @@
     </p>
 
     @if (session('status'))
-        <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-acento-forte" role="status">{{ session('status') }}</p>
+        <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-titulo" role="status">{{ session('status') }}</p>
     @endif
     @if ($errors->any())
         <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->first() }}</p>
@@ -26,7 +26,7 @@
                     <span class="flex-1 font-medium">{{ $item->email }}</span>
                     <form method="POST" action="{{ route('perfil.emails.copia', $item) }}">
                         @csrf
-                        <button type="submit" class="rounded-pill px-3 py-1 text-base font-medium {{ $item->receber_copia ? 'bg-acento-suave text-acento-forte' : 'bg-superficie text-texto-secundario' }}">
+                        <button type="submit" class="rounded-pill px-3 py-1 text-base font-medium {{ $item->receber_copia ? 'bg-acento-suave text-titulo' : 'bg-superficie text-texto-secundario' }}">
                             {{ $item->receber_copia ? 'Recebe cópia' : 'Sem cópia' }}
                         </button>
                     </form>

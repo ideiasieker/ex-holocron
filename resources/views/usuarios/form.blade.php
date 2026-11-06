@@ -38,7 +38,7 @@
         @endif
         <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="salvar" pequeno class="inline align-[-0.15em]" /> Salvar</button>
         @if ($usuario)
-            <a href="{{ route('usuarios.pastas', $usuario) }}" class="ml-3 text-base text-acento-forte hover:underline"><x-icone nome="pasta" pequeno class="inline align-[-0.15em]" /> Pastas em Arquivos</a>
+            <a href="{{ route('usuarios.pastas', $usuario) }}" class="ml-3 text-base text-titulo hover:underline"><x-icone nome="pasta" pequeno class="inline align-[-0.15em]" /> Pastas em Arquivos</a>
         @endif
     </form>
     @if ($usuario && isset($ficha))

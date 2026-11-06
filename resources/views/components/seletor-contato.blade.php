@@ -19,7 +19,7 @@
 
     <div x-show="selecionado" class="flex items-center gap-2 rounded-pill bg-areia-clara px-3 py-2 text-base">
         <span class="flex-1" x-text="selecionado?.nome"></span>
-        <button type="button" class="text-acento-forte hover:underline" @click="limpar()">Trocar</button>
+        <button type="button" class="text-titulo hover:underline" @click="limpar()">Trocar</button>
     </div>
 
     <div x-show="! selecionado" class="relative">

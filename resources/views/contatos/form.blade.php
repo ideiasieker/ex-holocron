@@ -158,7 +158,7 @@
                 </template>
                 @error('telefones.*') <p class="mb-2 text-base text-red-700">{{ $message }}</p> @enderror
 
-                <button type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-base text-acento-forte hover:bg-acento-suave" @click="incluir('telefones')"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Adicionar telefone</button>
+                <button type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-base text-titulo hover:bg-acento-suave" @click="incluir('telefones')"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Adicionar telefone</button>
             </section>
 
             {{-- 4: e-mail, com tipo da lista configurável e endereço --}}
@@ -190,7 +190,7 @@
                 </template>
                 @error('emails.*') <p class="mb-2 text-base text-red-700">{{ $message }}</p> @enderror
 
-                <button type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-base text-acento-forte hover:bg-acento-suave" @click="incluir('emails')"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Adicionar e-mail</button>
+                <button type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-base text-titulo hover:bg-acento-suave" @click="incluir('emails')"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Adicionar e-mail</button>
             </section>
 
             {{-- 5: sites e redes sociais (quantos forem necessários) --}}
@@ -211,7 +211,7 @@
                 </template>
                 @error('sites_redes.*') <p class="mb-2 text-base text-red-700">{{ $message }}</p> @enderror
 
-                <button type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-base text-acento-forte hover:bg-acento-suave" @click="sites.push('')"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Adicionar site ou rede</button>
+                <button type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-base text-titulo hover:bg-acento-suave" @click="sites.push('')"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Adicionar site ou rede</button>
             </section>
 
             {{-- 6 a 9: endereço (tipo, CEP com preenchimento automático, logradouro, número, bairro, complemento, cidade e estado) --}}
@@ -278,7 +278,7 @@
                 </template>
                 @error('enderecos.*') <p class="mb-2 text-base text-red-700">{{ $message }}</p> @enderror
 
-                <button type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-base text-acento-forte hover:bg-acento-suave" @click="incluir('enderecos')"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Adicionar endereço</button>
+                <button type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-base text-titulo hover:bg-acento-suave" @click="incluir('enderecos')"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Adicionar endereço</button>
             </section>
 
             {{-- Outros dados do cadastro (documento, origem, responsável e demais campos) --}}
@@ -572,7 +572,7 @@
                                     <button type="button" class="rounded-pill px-3 py-2 text-base text-red-700 hover:bg-red-50" @click="herdeiros.splice(indice, 1)"><x-icone nome="excluir" pequeno class="inline align-[-0.15em]" /> Remover</button>
                                 </div>
                             </template>
-                            <button type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-base text-acento-forte hover:bg-acento-suave" @click="herdeiros.push({ nome: '', parentesco: '' })"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Adicionar herdeiro</button>
+                            <button type="button" class="rounded-pill bg-areia-clara px-4 py-2 text-base text-titulo hover:bg-acento-suave" @click="herdeiros.push({ nome: '', parentesco: '' })"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Adicionar herdeiro</button>
                         </div>
 
                         <div class="md:col-span-2">
@@ -667,7 +667,7 @@
             <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">
                 {{ $editando ? 'Salvar alterações' : 'Cadastrar contato' }}
             </button>
-            <a href="{{ $editando ? route('contatos.show', $contato) : route('contatos.index') }}" class="rounded-pill px-4 py-2 text-base text-acento-forte hover:bg-acento-suave"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
+            <a href="{{ $editando ? route('contatos.show', $contato) : route('contatos.index') }}" class="rounded-pill px-4 py-2 text-base text-titulo hover:bg-acento-suave"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
         </div>
     </form>
 </x-layouts.app>

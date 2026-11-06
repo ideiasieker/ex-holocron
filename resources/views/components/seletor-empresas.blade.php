@@ -23,7 +23,7 @@
             <input type="hidden" name="empresas[]" :value="empresa.id">
             <span class="flex-1" x-text="empresa.nome"></span>
             <span x-show="indice === 0" class="text-base text-texto-secundario">principal</span>
-            <button type="button" class="text-acento-forte hover:underline" @click="remover(empresa.id)"><x-icone nome="excluir" pequeno class="inline align-[-0.15em]" /> Remover</button>
+            <button type="button" class="text-titulo hover:underline" @click="remover(empresa.id)"><x-icone nome="excluir" pequeno class="inline align-[-0.15em]" /> Remover</button>
         </div>
     </template>
 

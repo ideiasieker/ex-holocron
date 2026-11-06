@@ -18,7 +18,7 @@
     <div class="mb-6 flex flex-wrap items-center gap-3">
         <span @class([
             'rounded-pill px-3 py-1 text-base font-medium',
-            'bg-acento-suave text-acento-forte' => $contato->eCliente(),
+            'bg-acento-suave text-titulo' => $contato->eCliente(),
             'bg-superficie' => ! $contato->eCliente(),
         ])>{{ $contato->perfil->rotulo() }}</span>
         <span class="rounded-pill bg-superficie px-3 py-1 text-base">{{ $contato->tipo_pessoa->rotulo() }}</span>
@@ -96,7 +96,7 @@
                     <h3 class="mb-2 mt-6 text-base font-semibold">Pessoas de contato</h3>
                     <ul class="space-y-1 text-base">
                         @foreach ($contato->pessoasDeContato as $pessoa)
-                            <li><a href="{{ route('contatos.show', $pessoa) }}" class="text-acento-forte hover:underline">{{ $pessoa->nome }}</a></li>
+                            <li><a href="{{ route('contatos.show', $pessoa) }}" class="text-titulo hover:underline">{{ $pessoa->nome }}</a></li>
                         @endforeach
                     </ul>
                 @endif
@@ -119,7 +119,7 @@
                             @if ($telefone->whatsapp)
                                 <a href="https://wa.me/55{{ $telefone->numero }}" target="_blank" rel="noopener" title="Abrir no WhatsApp" aria-label="Abrir no WhatsApp" class="ml-1 inline-flex align-middle text-[#25D366] hover:opacity-80"><x-icone nome="whatsapp-marca" /></a>
                             @endif
-                            @if ($telefone->principal) <span class="ml-1 rounded-pill bg-acento-suave px-2 text-base text-acento-forte">principal</span> @endif
+                            @if ($telefone->principal) <span class="ml-1 rounded-pill bg-acento-suave px-2 text-base text-titulo">principal</span> @endif
                         </li>
                     @empty
                         <li class="text-texto-suave">—</li>
@@ -130,9 +130,9 @@
                 <ul class="mb-4 space-y-1 text-base">
                     @forelse ($contato->emails as $email)
                         <li>
-                            <a href="mailto:{{ $email->email }}" class="text-acento-forte hover:underline">{{ $email->email }}</a>
+                            <a href="mailto:{{ $email->email }}" class="text-titulo hover:underline">{{ $email->email }}</a>
                             @if ($email->descricao) <span class="text-texto-secundario">· {{ $email->descricao }}</span> @endif
-                            @if ($email->principal) <span class="ml-1 rounded-pill bg-acento-suave px-2 text-base text-acento-forte">principal</span> @endif
+                            @if ($email->principal) <span class="ml-1 rounded-pill bg-acento-suave px-2 text-base text-titulo">principal</span> @endif
                         </li>
                     @empty
                         <li class="text-texto-suave">—</li>
@@ -145,7 +145,7 @@
                         <li>
                             {{ $endereco->emUmaLinha() }}
                             @if ($endereco->descricao) <span class="text-texto-secundario">· {{ $endereco->descricao }}</span> @endif
-                            @if ($endereco->principal) <span class="ml-1 rounded-pill bg-acento-suave px-2 text-base text-acento-forte">principal</span> @endif
+                            @if ($endereco->principal) <span class="ml-1 rounded-pill bg-acento-suave px-2 text-base text-titulo">principal</span> @endif
                         </li>
                     @empty
                         <li class="text-texto-suave">—</li>
@@ -174,7 +174,7 @@
                             <dt class="text-base text-texto-secundario">Responsável pelo espólio</dt>
                             <dd class="text-base">
                                 @if ($contato->responsavelEspolio)
-                                    <a href="{{ route('contatos.show', $contato->responsavelEspolio) }}" class="text-acento-forte hover:underline">{{ $contato->responsavelEspolio->nome }}</a>
+                                    <a href="{{ route('contatos.show', $contato->responsavelEspolio) }}" class="text-titulo hover:underline">{{ $contato->responsavelEspolio->nome }}</a>
                                 @else
                                     <span class="text-texto-suave">—</span>
                                 @endif

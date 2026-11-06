@@ -32,13 +32,13 @@
 
         @if (! $editando && ($atendimentoOrigem ?? null))
             <input type="hidden" name="atendimento_codigo" value="{{ $atendimentoOrigem->codigo_publico }}">
-            <p class="rounded-card bg-superficie shadow-suave p-4 text-base text-acento-forte">Convertendo o atendimento: {{ $atendimentoOrigem->descricao }}. O registro do atendimento passa a acompanhar este processo.</p>
+            <p class="rounded-card bg-superficie shadow-suave p-4 text-base text-titulo">Convertendo o atendimento: {{ $atendimentoOrigem->descricao }}. O registro do atendimento passa a acompanhar este processo.</p>
         @endif
 
         @if (! $editando && ($origem ?? null))
             <input type="hidden" name="vinculo_origem_id" value="{{ $origem->id }}">
             <input type="hidden" name="vinculo_tipo" value="{{ $tipoVinculo->value }}">
-            <p class="rounded-card bg-superficie shadow-suave p-4 text-base text-acento-forte">
+            <p class="rounded-card bg-superficie shadow-suave p-4 text-base text-titulo">
                 Novo {{ mb_strtolower($tipoVinculo->rotulo()) }} do processo {{ $origem->numeroCnjFormatado() ?? 'extrajudicial' }}. Cliente, área, acesso e responsáveis vêm da origem; mude o que precisar.
             </p>
         @endif
@@ -81,7 +81,7 @@
                     />
                     @can('contatos.criar')
                         <p class="-mt-2 mb-4 text-base text-texto-secundario">
-                            Não achou? <a href="{{ route('contatos.create') }}" target="_blank" rel="noopener" class="text-acento-forte hover:underline">Cadastre o contato</a> em outra aba. As outras partes entram na ficha, depois de salvar.
+                            Não achou? <a href="{{ route('contatos.create') }}" target="_blank" rel="noopener" class="text-titulo hover:underline">Cadastre o contato</a> em outra aba. As outras partes entram na ficha, depois de salvar.
                         </p>
                     @endcan
                 @endunless

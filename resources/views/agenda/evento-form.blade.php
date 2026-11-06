@@ -70,7 +70,7 @@
                 <div class="sm:col-span-2">
                     <div class="mb-1 flex items-center justify-between">
                         <label for="link_meet" class="text-base font-medium">Link do Google Meet</label>
-                        <a href="https://meet.google.com/new" target="_blank" rel="noopener" class="text-base text-acento-forte hover:underline"><x-icone nome="video" pequeno class="inline align-[-0.15em]" /> Criar reunião no Meet</a>
+                        <a href="https://meet.google.com/new" target="_blank" rel="noopener" class="text-base text-titulo hover:underline"><x-icone nome="video" pequeno class="inline align-[-0.15em]" /> Criar reunião no Meet</a>
                     </div>
                     <input id="link_meet" name="link_meet" type="url" maxlength="255" value="{{ old('link_meet', $evento->link_meet) }}" placeholder="https://meet.google.com/..." class="{{ $campo }}">
                 </div>

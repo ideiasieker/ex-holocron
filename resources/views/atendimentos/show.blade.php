@@ -33,7 +33,7 @@
         <span class="rounded-pill bg-superficie px-3 py-1 text-base">{{ $atendimento->realizado_em?->format('d/m/Y H:i') ?? 'Sem data' }}</span>
         <span class="rounded-pill bg-superficie px-3 py-1 text-base">{{ $atendimento->modalidade->rotulo() }}</span>
         @if ($atendimento->resultado)
-            <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-acento-forte">{{ $atendimento->resultado->rotulo() }}</span>
+            <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-titulo">{{ $atendimento->resultado->rotulo() }}</span>
         @endif
         @if ($atendimento->gravacaoPendente())
             <span class="rounded-pill bg-amber-100 px-3 py-1 text-base font-medium text-amber-800">Gravação pendente</span>
@@ -93,9 +93,9 @@
                 <ul class="space-y-3">
                     @foreach ($atendimento->contatos as $contato)
                         <li class="text-base">
-                            <a href="{{ route('contatos.show', $contato) }}" class="font-medium text-acento-forte hover:underline">{{ $contato->nome }}</a>
+                            <a href="{{ route('contatos.show', $contato) }}" class="font-medium text-titulo hover:underline">{{ $contato->nome }}</a>
                             @if ($contato->pivot->principal)
-                                <span class="ml-1 rounded-pill bg-acento-suave px-2 text-base text-acento-forte">principal</span>
+                                <span class="ml-1 rounded-pill bg-acento-suave px-2 text-base text-titulo">principal</span>
                             @endif
                             <p class="text-texto-secundario">
                                 {{ collect([$contato->telefonePrincipal()?->numeroFormatado(), $contato->emailPrincipal()])->filter()->implode(' · ') ?: 'Sem telefone ou e-mail' }}
@@ -117,7 +117,7 @@
                             <dt class="text-base text-texto-secundario">Gravação</dt>
                             <dd class="text-base">
                                 @if ($atendimento->link_gravacao)
-                                    <a href="{{ $atendimento->link_gravacao }}" target="_blank" rel="noopener" class="text-acento-forte hover:underline">Abrir gravação</a>
+                                    <a href="{{ $atendimento->link_gravacao }}" target="_blank" rel="noopener" class="text-titulo hover:underline">Abrir gravação</a>
                                 @else
                                     <span class="text-amber-800">Pendente. Inclua o link em Editar.</span>
                                 @endif
@@ -162,7 +162,7 @@
             @endif
 
             @if ($aceita)
-                <p class="rounded-card bg-superficie shadow-suave p-4 text-base text-acento-forte">
+                <p class="rounded-card bg-superficie shadow-suave p-4 text-base text-titulo">
                     Versão {{ $aceita->versao }} aceita em {{ $aceita->aceita_em->format('d/m/Y H:i') }}. O caso foi aberto com a tarefa Inicial.
                 </p>
             @endif
@@ -172,7 +172,7 @@
                     <div class="mb-3 flex flex-wrap items-center gap-2">
                         <h2 class="font-semibold text-titulo">Versão {{ $proposta->versao }}</h2>
                         @if ($proposta->aceita_em)
-                            <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-acento-forte">Aceita</span>
+                            <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-titulo">Aceita</span>
                         @endif
                         @if ($proposta->enviada_em)
                             <span class="rounded-pill bg-areia-clara px-3 py-1 text-base">Enviada por {{ $proposta->canal_envio === 'whatsapp' ? 'WhatsApp' : 'e-mail' }} em {{ $proposta->enviada_em->format('d/m/Y H:i') }}</span>
@@ -230,7 +230,7 @@
                                                 <button type="button" x-show="casos.length > 1" @click="casos.splice(indice, 1)" class="text-base text-red-700 hover:underline">Remover este caso</button>
                                             </div>
                                         </template>
-                                        <button type="button" @click="casos.push({ objeto: '', area_id: '', tarefa: false })" class="mb-3 text-base text-acento-forte hover:underline">+ Adicionar outro caso</button>
+                                        <button type="button" @click="casos.push({ objeto: '', area_id: '', tarefa: false })" class="mb-3 text-base text-titulo hover:underline">+ Adicionar outro caso</button>
                                         <button type="submit" class="w-full rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Confirmar aceite</button>
                                     </form>
                                 </details>
@@ -247,7 +247,7 @@
                     <h2 class="mb-3 font-semibold text-titulo">Casos e processos deste atendimento</h2>
                     <ul class="mb-4 space-y-1 text-base">
                         @forelse ($atendimento->processos as $casoDoAtendimento)
-                            <li><a href="{{ route('processos.show', $casoDoAtendimento) }}" class="text-acento-forte hover:underline">{{ $casoDoAtendimento->objeto ?: ($casoDoAtendimento->numeroCnjFormatado() ?? 'Sem objeto') }}</a> <span class="text-texto-secundario">· {{ $casoDoAtendimento->etapa->rotulo() }}</span></li>
+                            <li><a href="{{ route('processos.show', $casoDoAtendimento) }}" class="text-titulo hover:underline">{{ $casoDoAtendimento->objeto ?: ($casoDoAtendimento->numeroCnjFormatado() ?? 'Sem objeto') }}</a> <span class="text-texto-secundario">· {{ $casoDoAtendimento->etapa->rotulo() }}</span></li>
                         @empty
                             <li class="text-texto-suave">Nenhum caso ou processo vinculado.</li>
                         @endforelse
@@ -280,7 +280,7 @@
                             @csrf
                             <p class="font-medium text-titulo">Associar processo existente</p>
                             <input name="processo" required placeholder="Número CNJ do processo" class="block w-full rounded-pill bg-areia-clara px-3 py-2 outline-none">
-                            <button type="submit" class="rounded-pill bg-superficie px-4 py-2 font-semibold ring-1 ring-acento hover:bg-acento-suave">Associar</button>
+                            <button type="submit" class="rounded-pill bg-areia-clara px-4 py-2 font-semibold  hover:bg-acento-suave">Associar</button>
                         </form>
                     </div>
                 </section>

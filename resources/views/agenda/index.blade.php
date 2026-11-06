@@ -172,7 +172,7 @@
                     <button type="button" x-data="{ copiado: false }"
                         @click="navigator.clipboard.writeText(@js(session('endereco_assinatura'))); copiado = true; setTimeout(() => copiado = false, 2000)"
                         title="Copiar endereço .ics do Google Agenda" aria-label="Copiar endereço .ics"
-                        class="relative flex size-9 items-center justify-center rounded-pill bg-areia-clara text-acento-forte hover:bg-acento-suave">
+                        class="relative flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave">
                         <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
                         <span x-cloak x-show="copiado" class="absolute -bottom-6 whitespace-nowrap text-base text-texto-secundario">Copiado</span>
                     </button>
@@ -180,7 +180,7 @@
                     <form method="POST" action="{{ route('agenda.assinatura.gerar') }}">
                         @csrf
                         <button type="submit" title="Gerar endereço .ics do Google Agenda" aria-label="Gerar endereço .ics"
-                            class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-acento-forte hover:bg-acento-suave">
+                            class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave">
                             <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
                         </button>
                     </form>
@@ -258,7 +258,7 @@
                             @include('agenda.partes.item', ['compacto' => true])
                         @endforeach
                         @if ($doDia->count() > 4)
-                            <a href="{{ $link(['modo' => 'dia', 'data' => $dia->format('Y-m-d')]) }}" class="block px-2 text-base text-acento-forte hover:underline">+ {{ $doDia->count() - 4 }}</a>
+                            <a href="{{ $link(['modo' => 'dia', 'data' => $dia->format('Y-m-d')]) }}" class="block px-2 text-base text-titulo hover:underline">+ {{ $doDia->count() - 4 }}</a>
                         @endif
                     </div>
                 </section>
@@ -284,7 +284,7 @@
                 <div class="border-b border-borda bg-areia-clara"></div>
                 @foreach ($dias as $dia)
                     <a href="{{ $link(['modo' => 'dia', 'data' => $dia->format('Y-m-d')]) }}"
-                       @class(['border-b border-l border-borda bg-areia-clara px-2 py-2 text-center text-base font-semibold hover:underline', 'text-acento-forte' => $dia->isToday(), 'text-titulo' => ! $dia->isToday()])>
+                       @class(['border-b border-l border-borda bg-areia-clara px-2 py-2 text-center text-base font-semibold hover:underline', 'text-titulo' => $dia->isToday(), 'text-titulo' => ! $dia->isToday()])>
                         {{ $diasDaSemana[$dia->dayOfWeekIso - 1] }} {{ $dia->format('d/m') }}
                     </a>
                 @endforeach
@@ -317,7 +317,7 @@
         <div class="space-y-4 md:hidden">
             @foreach ($dias as $dia)
                 <section class="rounded-card bg-superficie p-3 shadow-suave">
-                    <a href="{{ $link(['modo' => 'dia', 'data' => $dia->format('Y-m-d')]) }}" @class(['mb-2 block text-base font-semibold hover:underline', 'text-acento-forte' => $dia->isToday(), 'text-titulo' => ! $dia->isToday()])>{{ $diasDaSemana[$dia->dayOfWeekIso - 1] }} {{ $dia->format('d/m') }}</a>
+                    <a href="{{ $link(['modo' => 'dia', 'data' => $dia->format('Y-m-d')]) }}" @class(['mb-2 block text-base font-semibold hover:underline', 'text-titulo' => $dia->isToday(), 'text-titulo' => ! $dia->isToday()])>{{ $diasDaSemana[$dia->dayOfWeekIso - 1] }} {{ $dia->format('d/m') }}</a>
                     <div class="space-y-1">
                         @forelse ($porDia->get($dia->format('Y-m-d'), collect())->sortBy(fn (array $item): int => $item['inicio']->timestamp) as $item)
                             @include('agenda.partes.item')

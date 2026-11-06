@@ -20,7 +20,7 @@
 <div class="mb-4 flex flex-wrap items-center gap-3">
     <nav class="flex flex-wrap gap-2" aria-label="Período">
         @foreach ($modos as $chave => $rotulo)
-            <a href="{{ $link(['modo' => $chave]) }}" @class(['rounded-pill px-3 py-1 text-base', 'bg-acento-suave font-medium text-acento-forte' => $modo === $chave, 'bg-superficie hover:bg-acento-suave' => $modo !== $chave])>{{ $rotulo }}</a>
+            <a href="{{ $link(['modo' => $chave]) }}" @class(['rounded-pill px-3 py-1 text-base', 'bg-ativo font-medium text-white' => $modo === $chave, 'bg-superficie hover:bg-acento-suave' => $modo !== $chave])>{{ $rotulo }}</a>
         @endforeach
     </nav>
 

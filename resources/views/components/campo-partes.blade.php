@@ -41,7 +41,7 @@
         </div>
     </template>
 
-    <button type="button" @click="adicionar()" class="text-base text-acento-forte hover:underline">+ Adicionar</button>
+    <button type="button" @click="adicionar()" class="text-base text-titulo hover:underline">+ Adicionar</button>
 
     @if ($ajuda)
         <p class="mt-1 text-base text-texto-secundario">{{ $ajuda }}</p>

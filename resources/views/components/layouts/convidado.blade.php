@@ -24,7 +24,7 @@
                 <h1 class="mb-6 text-lg font-semibold">{{ $titulo }}</h1>
 
                 @if (session('status'))
-                    <p class="mb-4 rounded-pill bg-acento/15 px-4 py-3 text-base text-acento-forte" role="status">
+                    <p class="mb-4 rounded-pill bg-acento/15 px-4 py-3 text-base text-titulo" role="status">
                         {{ session('status') }}
                     </p>
                 @endif

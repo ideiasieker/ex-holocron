@@ -5,7 +5,7 @@
     </p>
 
     @if (session('status'))
-        <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-acento-forte" role="status">{{ session('status') }}</p>
+        <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-titulo" role="status">{{ session('status') }}</p>
     @endif
     @if (session('ignorados'))
         <details class="mb-4 rounded-card bg-superficie p-4 text-base shadow-suave">

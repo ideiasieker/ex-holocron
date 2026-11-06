@@ -11,14 +11,14 @@
     </div>
 
     @if (session('status'))
-        <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-acento-forte" role="status">{{ session('status') }}</p>
+        <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-titulo" role="status">{{ session('status') }}</p>
     @endif
 
     <div class="grid gap-4 lg:grid-cols-[13rem_minmax(18rem,24rem)_minmax(0,1fr)]">
         {{-- Pastas do e-mail. A Lixeira guarda o que foi arquivado ou excluído, com o motivo. --}}
         <nav class="flex flex-row flex-wrap gap-1 rounded-card bg-superficie p-3 text-base shadow-suave lg:flex-col" aria-label="Pastas de e-mail">
             @foreach (['recebidos' => 'Recebidos', 'enviados' => 'Enviados', 'lixeira' => 'Lixeira / arquivados'] as $chave => $rotulo)
-                <a href="{{ route('mensagens.index', ['aba' => 'email', 'pasta' => $chave]) }}" @class(['rounded-pill px-3 py-2', 'bg-acento-suave font-semibold text-titulo' => $pasta === $chave, 'hover:bg-areia-clara' => $pasta !== $chave])>{{ $rotulo }}</a>
+                <a href="{{ route('mensagens.index', ['aba' => 'email', 'pasta' => $chave]) }}" @class(['rounded-pill px-3 py-2', 'bg-ativo font-semibold text-white' => $pasta === $chave, 'hover:bg-areia-clara' => $pasta !== $chave])>{{ $rotulo }}</a>
             @endforeach
         </nav>
 
@@ -29,7 +29,7 @@
                     <input type="hidden" name="aba" value="email">
                     <input type="hidden" name="pasta" value="{{ $pasta }}">
                     <input name="q" type="search" value="{{ $filtros['q'] ?? '' }}" placeholder="Buscar e-mail" aria-label="Buscar e-mail" class="min-w-0 flex-1 rounded-pill bg-areia-clara px-3 py-2 outline-none focus:ring-2 focus:ring-acento-texto">
-                    <button type="submit" class="rounded-pill bg-superficie px-4 py-2 ring-1 ring-acento hover:bg-acento-suave">Buscar</button>
+                    <button type="submit" class="rounded-pill bg-areia-clara px-4 py-2  hover:bg-acento-suave">Buscar</button>
                 </form>
                 <span class="text-texto-secundario">{{ $emails->total() }} {{ $emails->total() === 1 ? 'e-mail' : 'e-mails' }}{{ $admin ? ' (todas as caixas)' : '' }}</span>
                 <x-exportar />
@@ -61,8 +61,8 @@
                                 @endforeach
                             </select></label>
                     @endif
-                    <button type="submit" class="rounded-pill bg-superficie px-4 py-2 ring-1 ring-acento hover:bg-acento-suave">Aplicar</button>
-                    <a href="{{ route('mensagens.index', ['aba' => 'email', 'pasta' => $pasta]) }}" class="rounded-pill px-3 py-2 text-acento-forte hover:bg-acento-suave">Limpar</a>
+                    <button type="submit" class="rounded-pill bg-areia-clara px-4 py-2  hover:bg-acento-suave">Aplicar</button>
+                    <a href="{{ route('mensagens.index', ['aba' => 'email', 'pasta' => $pasta]) }}" class="rounded-pill px-3 py-2 text-titulo hover:bg-acento-suave">Limpar</a>
                 </form>
             </details>
 

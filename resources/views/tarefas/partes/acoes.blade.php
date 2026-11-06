@@ -17,7 +17,7 @@
         <form method="POST" action="{{ route('tarefas.feita', $tarefa) }}">
             @csrf
             <input type="hidden" name="voltar" value="{{ $voltar }}">
-            <button type="submit" title="Marcar como feita" aria-label="Marcar como feita" class="rounded-pill p-1 hover:text-acento-forte">
+            <button type="submit" title="Marcar como feita" aria-label="Marcar como feita" class="rounded-pill p-1 hover:text-titulo">
                 <x-icone nome="aprovar" />
             </button>
         </form>
@@ -26,12 +26,12 @@
         <form method="POST" action="{{ route('tarefas.pendente', $tarefa) }}">
             @csrf
             <input type="hidden" name="voltar" value="{{ $voltar }}">
-            <button type="submit" title="Desmarcar como feita" aria-label="Desmarcar como feita" class="rounded-pill p-1 text-acento-forte hover:text-texto-secundario">
+            <button type="submit" title="Desmarcar como feita" aria-label="Desmarcar como feita" class="rounded-pill p-1 text-titulo hover:text-texto-secundario">
                 <x-icone nome="aprovar" />
             </button>
         </form>
     @else
-        <span class="p-1 {{ $tarefa->situacao === \App\Enums\SituacaoTarefa::Pendente ? 'text-texto-suave' : 'text-acento-forte' }}" title="{{ $tarefa->situacao->rotulo() }}">
+        <span class="p-1 {{ $tarefa->situacao === \App\Enums\SituacaoTarefa::Pendente ? 'text-texto-suave' : 'text-titulo' }}" title="{{ $tarefa->situacao->rotulo() }}">
             <x-icone nome="aprovar" />
         </span>
     @endif
@@ -41,7 +41,7 @@
         @if ($podeConcluir)
             <form method="POST" action="{{ route('tarefas.concluir', $tarefa) }}">
                 @csrf
-                <button type="submit" title="Confirmar tarefa concluída" aria-label="Confirmar tarefa concluída" class="size-6 rounded-md ring-1 ring-acento hover:bg-acento-suave"></button>
+                <button type="submit" title="Confirmar tarefa concluída" aria-label="Confirmar tarefa concluída" class="size-6 rounded-md  hover:bg-acento-suave"></button>
             </form>
         @elseif ($tarefa->situacao === \App\Enums\SituacaoTarefa::Concluida)
             <span class="flex size-6 items-center justify-center rounded-md bg-acento text-titulo" title="Concluída">

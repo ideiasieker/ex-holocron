@@ -231,7 +231,7 @@
                                 <span class="text-texto-suave" aria-hidden="true">|</span>
                                 <button type="button" title="Copiar número" class="whitespace-nowrap text-titulo underline hover:no-underline"
                                     @click="navigator.clipboard.writeText(@js($numero ?? '')); copiado = true; setTimeout(() => copiado = false, 1500)">{{ $numero ?? 'Extrajudicial' }}</button>
-                                <span x-show="copiado" x-cloak class="text-base text-acento-forte">copiado</span>
+                                <span x-show="copiado" x-cloak class="text-base text-titulo">copiado</span>
                             </div>
                             @if ($processo->etiquetas->isNotEmpty())
                                 <div class="mt-0.5">
@@ -247,7 +247,7 @@
                             @endif
                             @if ($processo->codigo_pasta)
                                 <div>
-                                    <a data-lightbox href="{{ route('arquivos.index', $cliente ? ['contato' => $cliente->codigo_publico] : ['processo' => $processo->codigo_publico]) }}" class="text-base text-acento-forte hover:underline">Pasta {{ $processo->codigo_pasta }}</a>
+                                    <a data-lightbox href="{{ route('arquivos.index', $cliente ? ['contato' => $cliente->codigo_publico] : ['processo' => $processo->codigo_publico]) }}" class="text-base text-titulo hover:underline">Pasta {{ $processo->codigo_pasta }}</a>
                                 </div>
                             @endif
                         </td>

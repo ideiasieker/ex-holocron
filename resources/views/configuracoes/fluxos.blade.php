@@ -6,9 +6,9 @@
     @endif
 
     <div class="mb-4 flex flex-wrap gap-2 text-base">
-        <a href="{{ route('configuracoes.fluxos') }}" @class(['rounded-pill px-3 py-1', 'bg-acento-suave font-medium' => ! $grupo])>Todos</a>
+        <a href="{{ route('configuracoes.fluxos') }}" @class(['rounded-pill px-3 py-1', 'bg-ativo font-medium text-white' => ! $grupo])>Todos</a>
         @foreach (\App\Enums\GrupoWorkflow::cases() as $opcao)
-            <a href="{{ route('configuracoes.fluxos', ['grupo' => $opcao->value]) }}" @class(['rounded-pill px-3 py-1', 'bg-acento-suave font-medium' => $grupo === $opcao])>{{ $opcao->rotulo() }}</a>
+            <a href="{{ route('configuracoes.fluxos', ['grupo' => $opcao->value]) }}" @class(['rounded-pill px-3 py-1', 'bg-ativo font-medium text-white' => $grupo === $opcao])>{{ $opcao->rotulo() }}</a>
         @endforeach
     </div>
 
@@ -20,7 +20,7 @@
                     <li class="flex flex-wrap items-center gap-3 rounded-pill px-3 py-2 hover:bg-areia-clara">
                         <span @class(['flex-1 font-medium', 'text-texto-suave' => ! $regra->ativo])>{{ $regra->nome }}</span>
                         <span class="text-base text-texto-secundario">{{ $regra->grupo->rotulo() }} · {{ $regra->gatilho->rotulo() }} → {{ $regra->acoes->map(fn ($acao) => $acao->tipo->rotulo())->implode(', ') }}</span>
-                        <form method="POST" action="{{ route('configuracoes.fluxos.alternar', $regra) }}">@csrf<button class="text-base text-acento-forte hover:underline">{{ $regra->ativo ? 'Desligar' : 'Religar' }}</button></form>
+                        <form method="POST" action="{{ route('configuracoes.fluxos.alternar', $regra) }}">@csrf<button class="text-base text-titulo hover:underline">{{ $regra->ativo ? 'Desligar' : 'Religar' }}</button></form>
                     </li>
                 @empty
                     <li class="text-texto-suave">Nenhum fluxo cadastrado.</li>

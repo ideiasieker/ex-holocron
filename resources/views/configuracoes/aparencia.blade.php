@@ -50,7 +50,7 @@
         <form method="POST" action="{{ route('configuracoes.aparencia.agenda.restaurar') }}" class="mt-2">
             @csrf
             @method('DELETE')
-            <button type="submit" class="text-base text-acento-forte hover:underline">Voltar às cores padrão da agenda</button>
+            <button type="submit" class="text-base text-titulo hover:underline">Voltar às cores padrão da agenda</button>
         </form>
     </section>
     @endif

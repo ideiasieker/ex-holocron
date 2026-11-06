@@ -46,7 +46,7 @@
         <template x-for="(usuario, posicao) in opcoes" :key="usuario.nome">
             <li role="option" :aria-selected="posicao === ativo"
                 @mousedown.prevent="escolher(usuario)"
-                :class="posicao === ativo ? 'bg-acento-suave text-acento-forte' : ''"
+                :class="posicao === ativo ? 'bg-acento-suave text-titulo' : ''"
                 class="cursor-pointer rounded-pill px-3 py-1.5 text-base hover:bg-areia-clara">
                 @<span x-text="usuario.nome"></span>
             </li>

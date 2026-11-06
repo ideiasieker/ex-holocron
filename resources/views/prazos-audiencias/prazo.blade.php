@@ -8,7 +8,7 @@
 
 <x-layouts.app titulo="Prazo">
     <div class="mb-6 flex flex-wrap items-center gap-3">
-        <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-acento-forte">{{ $prazo->estado?->nome }}</span>
+        <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-titulo">{{ $prazo->estado?->nome }}</span>
         @if ($prazo->estaAtrasado())
             <span class="rounded-pill bg-red-100 px-3 py-1 text-base font-medium text-red-800">Atrasado</span>
         @elseif ($prazo->estaEm(\App\Enums\SituacaoPrazo::Aberto) && $prazo->data_fim->isToday())
@@ -62,7 +62,7 @@
                     <dt class="text-base text-texto-secundario">Processo</dt>
                     <dd class="text-base">
                         @if ($prazo->processo)
-                            <a href="{{ route('processos.show', $prazo->processo) }}" class="text-acento-forte hover:underline">{{ $prazo->processo->numeroCnjFormatado() ?? 'Processo extrajudicial' }}</a>
+                            <a href="{{ route('processos.show', $prazo->processo) }}" class="text-titulo hover:underline">{{ $prazo->processo->numeroCnjFormatado() ?? 'Processo extrajudicial' }}</a>
                         @endif
                     </dd>
                 </div>
@@ -70,7 +70,7 @@
                     <dt class="text-base text-texto-secundario">Origem</dt>
                     <dd class="text-base">
                         @if ($prazo->publicacao)
-                            <a href="{{ route('publicacoes.show', $prazo->publicacao) }}" class="text-acento-forte hover:underline">Publicação de {{ $prazo->publicacao->data_disponibilizacao?->format('d/m/Y') }}</a>
+                            <a href="{{ route('publicacoes.show', $prazo->publicacao) }}" class="text-titulo hover:underline">Publicação de {{ $prazo->publicacao->data_disponibilizacao?->format('d/m/Y') }}</a>
                         @elseif ($prazo->andamento)
                             Andamento de {{ $prazo->andamento->data->format('d/m/Y') }}
                         @else
@@ -89,7 +89,7 @@
                 <p class="mb-3 text-base text-red-700">{{ $errors->remarcacao->first() }}</p>
             @endif
             <details @if ($errors->remarcacao->any()) open @endif>
-                <summary class="cursor-pointer text-base text-acento-forte">Abrir formulário</summary>
+                <summary class="cursor-pointer text-base text-titulo">Abrir formulário</summary>
                 <form method="POST" action="{{ route('prazos.remarcar', $prazo) }}" class="mt-3 grid gap-3 sm:grid-cols-2">
                     @csrf
                     @include('prazos-audiencias.partes.contagem', [

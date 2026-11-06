@@ -7,7 +7,7 @@
     </p>
 
     @if (session('status'))
-        <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-acento-forte" role="status">{{ session('status') }}</p>
+        <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-titulo" role="status">{{ session('status') }}</p>
     @endif
     @if ($errors->any())
         <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->first() }}</p>
@@ -54,7 +54,7 @@
 
                     <form method="POST" action="{{ route('configuracoes.caixas-email.caixas.testar', $caixa) }}" class="mt-4">
                         @csrf
-                        <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base font-medium ring-1 ring-acento hover:bg-acento-suave">Testar conexão (IMAP e SMTP)</button>
+                        <button type="submit" class="rounded-pill bg-areia-clara px-4 py-2 text-base font-medium  hover:bg-acento-suave">Testar conexão (IMAP e SMTP)</button>
                     </form>
 
                     <h3 class="mb-2 mt-6 text-base font-semibold text-titulo">Aliases recebidos nesta caixa</h3>
@@ -73,7 +73,7 @@
                                         @endforeach
                                     </select>
                                     <label class="flex items-center gap-1 text-base"><input type="checkbox" name="principal" value="1" @checked($alias->principal) class="accent-acento-forte"> Principal</label>
-                                    <button type="submit" class="rounded-pill bg-superficie px-3 py-1 text-base font-medium ring-1 ring-acento hover:bg-acento-suave"><x-icone nome="salvar" pequeno class="inline align-[-0.15em]" /> Salvar</button>
+                                    <button type="submit" class="rounded-pill bg-areia-clara px-3 py-1 text-base font-medium  hover:bg-acento-suave"><x-icone nome="salvar" pequeno class="inline align-[-0.15em]" /> Salvar</button>
                                 <form method="POST" action="{{ route('configuracoes.caixas-email.aliases.excluir', $alias) }}" class="mt-2 flex items-center gap-2">
                                     @csrf
                                     <input name="motivo" required maxlength="500" placeholder="Motivo para remover" aria-label="Motivo para remover o alias" class="rounded-pill bg-superficie px-3 py-1 text-base outline-none">

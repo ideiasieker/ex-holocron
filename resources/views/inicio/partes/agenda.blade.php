@@ -17,7 +17,7 @@
     {{-- Título do período no lugar do nome do bloco, centralizado na linha. --}}
     <div class="mb-4 flex items-center justify-between gap-3">
         <p class="text-left text-base font-semibold text-titulo first-letter:uppercase">{{ $periodo['titulo'] }}</p>
-        <a href="{{ route('agenda.index') }}" class="shrink-0 text-base text-acento-forte hover:underline">Ver agenda</a>
+        <a href="{{ route('agenda.index') }}" class="shrink-0 text-base text-titulo hover:underline">Ver agenda</a>
     </div>
 
     <div class="mb-4 flex flex-wrap items-center justify-center gap-2 text-base">
@@ -49,7 +49,7 @@
                     <span class="font-medium text-titulo first-letter:uppercase">{{ \Illuminate\Support\Carbon::parse($data)->translatedFormat('l') }}</span>
                     <span class="text-texto-secundario">{{ \Illuminate\Support\Carbon::parse($data)->format('d/m') }}</span>
                     @if (\Illuminate\Support\Carbon::parse($data)->isToday())
-                        <span class="rounded-pill bg-acento-suave px-2 text-acento-forte">Hoje</span>
+                        <span class="rounded-pill bg-acento-suave px-2 text-titulo">Hoje</span>
                     @endif
                 </p>
 

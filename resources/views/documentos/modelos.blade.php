@@ -19,7 +19,7 @@
                     <template x-for="(passo, indice) in pilha" :key="passo.id + '-' + indice">
                         <span class="flex items-center gap-1">
                             <button type="button" class="rounded-pill px-2 py-1 hover:bg-areia-clara"
-                                :class="indice === pilha.length - 1 ? 'font-semibold text-titulo' : 'text-acento-forte'"
+                                :class="indice === pilha.length - 1 ? 'font-semibold text-titulo' : 'text-titulo'"
                                 @click="irPara(indice)" x-text="passo.nome"></button>
                             <span x-show="indice < pilha.length - 1" class="text-texto-suave" aria-hidden="true">›</span>
                         </span>
@@ -44,18 +44,18 @@
                         <tr class="hover:bg-areia-clara">
                             <td class="px-4 py-2">
                                 <button x-show="item.pasta" type="button" @click="entrar(item)" class="flex items-center gap-3 text-left font-medium text-titulo hover:underline">
-                                    <x-icone nome="pasta" class="size-5 text-acento-forte" />
+                                    <x-icone nome="pasta" class="size-5 text-titulo" />
                                     <span x-text="item.nome"></span>
                                 </button>
                                 <a x-show="!item.pasta" :href="item.abrir" target="_blank" rel="noopener" class="flex items-center gap-3 text-titulo hover:underline">
-                                    <x-icone nome="documento" class="size-5 text-acento-forte" />
+                                    <x-icone nome="documento" class="size-5 text-titulo" />
                                     <span x-text="item.nome"></span>
                                 </a>
                             </td>
                             <td class="hidden px-4 py-2 text-texto-secundario md:table-cell" x-text="data(item.modificado)"></td>
                             <td class="hidden px-4 py-2 text-right text-texto-secundario sm:table-cell" x-text="item.pasta ? '—' : tamanho(item.tamanho)"></td>
                             <td class="px-4 py-2 text-right">
-                                <a x-show="!item.pasta" :href="item.baixar" class="inline-flex items-center gap-1 rounded-pill px-3 py-1 text-acento-forte hover:bg-acento-suave">
+                                <a x-show="!item.pasta" :href="item.baixar" class="inline-flex items-center gap-1 rounded-pill px-3 py-1 text-titulo hover:bg-acento-suave">
                                     <x-icone nome="baixar" pequeno /> Baixar
                                 </a>
                             </td>

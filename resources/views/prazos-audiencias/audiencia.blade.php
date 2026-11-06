@@ -13,7 +13,7 @@
 
 <x-layouts.app titulo="Audiência">
     <div class="mb-6 flex flex-wrap items-center gap-3">
-        <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-acento-forte">{{ $audiencia->situacao->rotulo() }}</span>
+        <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-titulo">{{ $audiencia->situacao->rotulo() }}</span>
         <span class="rounded-pill bg-superficie px-3 py-1 text-base">{{ $audiencia->modalidade->rotulo() }}</span>
         <x-etiquetas-chips :etiquetas="$audiencia->etiquetas" />
         <a href="{{ \App\Support\GoogleAgenda::link('Audiência de '.mb_strtolower($audiencia->tipo->rotulo()).($audiencia->processo?->numeroCnjFormatado() ? ' · '.$audiencia->processo->numeroCnjFormatado() : ''), $audiencia->data_hora, null, false, collect([$audiencia->orgao, $audiencia->link ? 'Sala virtual: '.$audiencia->link : null, route('audiencias.show', $audiencia)])->filter()->implode("\n"), $audiencia->local) }}" target="_blank" rel="noopener" class="ml-auto rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="calendario" pequeno class="inline align-[-0.15em]" /> Adicionar ao Google Agenda</a>
@@ -77,7 +77,7 @@
                     <dt class="text-base text-texto-secundario">Processo</dt>
                     <dd class="text-base">
                         @if ($audiencia->processo)
-                            <a href="{{ route('processos.show', $audiencia->processo) }}" class="text-acento-forte hover:underline">{{ $audiencia->processo->numeroCnjFormatado() ?? 'Processo extrajudicial' }}</a>
+                            <a href="{{ route('processos.show', $audiencia->processo) }}" class="text-titulo hover:underline">{{ $audiencia->processo->numeroCnjFormatado() ?? 'Processo extrajudicial' }}</a>
                         @endif
                     </dd>
                 </div>
@@ -92,10 +92,10 @@
                     </div>
                 @endif
                 @if ($audiencia->audienciaAnterior)
-                    <div class="sm:col-span-3 text-base">Redesignada a partir da <a href="{{ route('audiencias.show', $audiencia->audienciaAnterior) }}" class="text-acento-forte hover:underline">audiência de {{ $audiencia->audienciaAnterior->data_hora->format('d/m/Y H:i') }}</a>.</div>
+                    <div class="sm:col-span-3 text-base">Redesignada a partir da <a href="{{ route('audiencias.show', $audiencia->audienciaAnterior) }}" class="text-titulo hover:underline">audiência de {{ $audiencia->audienciaAnterior->data_hora->format('d/m/Y H:i') }}</a>.</div>
                 @endif
                 @if ($audiencia->audienciaSeguinte)
-                    <div class="sm:col-span-3 text-base">Redesignada para a <a href="{{ route('audiencias.show', $audiencia->audienciaSeguinte) }}" class="text-acento-forte hover:underline">audiência de {{ $audiencia->audienciaSeguinte->data_hora->format('d/m/Y H:i') }}</a>.</div>
+                    <div class="sm:col-span-3 text-base">Redesignada para a <a href="{{ route('audiencias.show', $audiencia->audienciaSeguinte) }}" class="text-titulo hover:underline">audiência de {{ $audiencia->audienciaSeguinte->data_hora->format('d/m/Y H:i') }}</a>.</div>
                 @endif
             </dl>
 
@@ -143,7 +143,7 @@
                         <p class="mb-3 text-base text-red-700">{{ $errors->remarcacao->first() }}</p>
                     @endif
                     <details @if ($errors->remarcacao->any()) open @endif>
-                        <summary class="cursor-pointer text-base text-acento-forte">Abrir formulário</summary>
+                        <summary class="cursor-pointer text-base text-titulo">Abrir formulário</summary>
                         <form method="POST" action="{{ route('audiencias.remarcar', $audiencia) }}" class="mt-3 space-y-3">
                             @csrf
                             <div>

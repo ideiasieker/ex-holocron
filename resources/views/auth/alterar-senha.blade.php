@@ -15,7 +15,7 @@
         </form>
 
         <p class="mt-6 text-center text-base">
-            <a href="{{ route('seguranca') }}" class="text-acento-forte hover:underline"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar</a>
+            <a href="{{ route('seguranca') }}" class="text-titulo hover:underline"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar</a>
         </p>
     </div>
 </x-layouts.app>

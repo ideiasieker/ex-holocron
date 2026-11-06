@@ -7,7 +7,7 @@
 
 <x-layouts.app titulo="Financeiro">
     @if (session('status'))
-        <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-acento-forte" role="status">{{ session('status') }}</p>
+        <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-titulo" role="status">{{ session('status') }}</p>
     @endif
 
     <section class="max-w-2xl rounded-card bg-superficie p-6 shadow-suave">
@@ -27,7 +27,7 @@
                 @if ($conexao->financeiro_item_id)
                     <form method="POST" action="{{ route('configuracoes.financeiro.arquivar') }}">
                         @csrf
-                        <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave">Gerar agora (mês anterior)</button>
+                        <button type="submit" class="rounded-pill bg-areia-clara px-4 py-2 text-base  hover:bg-acento-suave">Gerar agora (mês anterior)</button>
                     </form>
                 @endif
             </div>
@@ -142,7 +142,7 @@
                         @can('restaurar-registros')
                             <form method="POST" action="{{ route('configuracoes.listas.restaurar', ['caixas', $excluida->id]) }}">
                                 @csrf
-                                <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento-forte hover:bg-acento-suave">Restaurar</button>
+                                <button type="submit" class="rounded-pill bg-areia-clara px-4 py-2 text-base hover:bg-acento-suave">Restaurar</button>
                             </form>
                         @endcan
                     </li>

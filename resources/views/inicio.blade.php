@@ -5,7 +5,7 @@
         <section class="rounded-card border border-borda p-6">
             <div class="mb-4 flex items-center">
                 <h2 class="flex-1 text-base font-bold uppercase text-texto-secundario">Tarefas</h2>
-                <a href="{{ route('tarefas.index') }}" class="text-base text-acento-forte hover:underline"><x-icone nome="ver" pequeno class="inline align-[-0.15em]" /> Ver todas</a>
+                <a href="{{ route('tarefas.index') }}" class="text-base text-titulo hover:underline"><x-icone nome="ver" pequeno class="inline align-[-0.15em]" /> Ver todas</a>
             </div>
 
             {{-- Bloco de filtros. --}}
@@ -83,7 +83,7 @@
 
                             <div class="mt-1 flex flex-wrap items-center gap-x-3 text-base">
                                 @if ($processo?->codigo_pasta)
-                                    <a data-lightbox href="{{ route('arquivos.index', $cliente ? ['contato' => $cliente->codigo_publico] : ['processo' => $processo->codigo_publico]) }}" class="font-medium text-acento-forte hover:underline">{{ $processo->codigo_pasta }}</a>
+                                    <a data-lightbox href="{{ route('arquivos.index', $cliente ? ['contato' => $cliente->codigo_publico] : ['processo' => $processo->codigo_publico]) }}" class="font-medium text-titulo hover:underline">{{ $processo->codigo_pasta }}</a>
                                 @endif
                                 @if ($processo)
                                     <a href="{{ route('processos.show', $processo) }}" class="min-w-0 truncate text-texto hover:underline">{{ $processo->tipo_acao ?: ($processo->numeroCnjFormatado() ?? 'Processo sem nome') }}</a>
@@ -139,7 +139,7 @@
                             <td class="whitespace-nowrap py-2 pr-2 tabular-nums text-titulo">{{ $movimentacao['data']->format('d/m/Y') }}</td>
                             <td class="py-2">
                                 @if ($movimentacao['pode_ver'])
-                                    <a href="{{ route('processos.show', $movimentacao['processo']) }}" class="whitespace-nowrap font-medium text-acento-forte hover:underline">{{ $numero }}</a>
+                                    <a href="{{ route('processos.show', $movimentacao['processo']) }}" class="whitespace-nowrap font-medium text-titulo hover:underline">{{ $numero }}</a>
                                 @else
                                     <span class="whitespace-nowrap text-titulo">{{ $numero }}</span>
                                 @endif
@@ -147,7 +147,7 @@
                                 {{-- Ícone abre a publicação do DJEN em lightbox. Não lida: olho. Tratada: tarefa. Só para linhas que vêm de publicação, e só para quem pode abri-la. --}}
                                 @if ($publicacaoDaLinha !== null)
                                     @can('publicacoes.acessar')
-                                        <a data-lightbox data-lightbox-titulo="Movimentação processual" href="{{ route('publicacoes.show', $publicacaoDaLinha) }}" class="ml-2 inline-flex align-[-0.15em] {{ $naoLida ? 'text-acento-forte hover:text-titulo' : 'text-texto-secundario hover:text-titulo' }}" aria-label="{{ $naoLida ? 'Ver publicação não lida do DJEN' : 'Ver publicação tratada do DJEN' }}">
+                                        <a data-lightbox data-lightbox-titulo="Movimentação processual" href="{{ route('publicacoes.show', $publicacaoDaLinha) }}" class="ml-2 inline-flex align-[-0.15em] {{ $naoLida ? 'text-titulo hover:text-titulo' : 'text-texto-secundario hover:text-titulo' }}" aria-label="{{ $naoLida ? 'Ver publicação não lida do DJEN' : 'Ver publicação tratada do DJEN' }}">
                                             <x-icone :nome="$naoLida ? 'ver' : 'tarefa'" pequeno />
                                         </a>
                                     @endcan

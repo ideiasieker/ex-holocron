@@ -7,7 +7,7 @@
     </p>
 
     @if (session('status'))
-        <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-acento-forte" role="status">{{ session('status') }}</p>
+        <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-titulo" role="status">{{ session('status') }}</p>
     @endif
     @if ($errors->any())
         <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->first() }}</p>
@@ -43,6 +43,6 @@
 
     <form method="POST" action="{{ route('configuracoes.email-transacional.testar') }}" class="mt-4">
         @csrf
-        <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base font-medium ring-1 ring-acento hover:bg-acento-suave">Enviar e-mail de teste para mim</button>
+        <button type="submit" class="rounded-pill bg-areia-clara px-4 py-2 text-base font-medium  hover:bg-acento-suave">Enviar e-mail de teste para mim</button>
     </form>
 </x-layouts.app>

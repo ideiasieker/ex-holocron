@@ -20,7 +20,7 @@
         </p>
         @if ($principal)
             <p class="mt-2 text-base">
-                Vínculos para o processo <a href="{{ route('processos.show', $principal) }}" class="font-medium text-acento-forte hover:underline">{{ $principal->numeroCnjFormatado() ?? 'extrajudicial' }}</a>.
+                Vínculos para o processo <a href="{{ route('processos.show', $principal) }}" class="font-medium text-titulo hover:underline">{{ $principal->numeroCnjFormatado() ?? 'extrajudicial' }}</a>.
             </p>
         @endif
     </div>

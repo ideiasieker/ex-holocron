@@ -7,7 +7,7 @@
             class="min-w-64 flex-1 rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
         <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button>
         @if (request('q'))
-            <a href="{{ route('mensagens.index', ['aba' => $aba]) }}" class="rounded-pill px-3 py-2 text-base text-acento-forte hover:bg-acento-suave">Limpar</a>
+            <a href="{{ route('mensagens.index', ['aba' => $aba]) }}" class="rounded-pill px-3 py-2 text-base text-titulo hover:bg-acento-suave">Limpar</a>
         @endif
     </form>
         {{-- No float (modo embed) não há exportação. --}}
@@ -54,8 +54,8 @@
         <ul class="space-y-1 text-base">
             @forelse ($conversas as $conversa)
                 <li>
-                    <a href="{{ route('mensagens.show', $conversa) }}" @class(['flex flex-wrap items-center gap-3 rounded-pill px-3 py-2 hover:bg-areia-clara', 'bg-acento-suave font-semibold text-titulo' => $naoLidas->has($conversa->id)])>
-                        <span class="w-20 text-base font-medium {{ $conversa->remetente_id === auth()->id() ? 'text-texto-secundario' : 'text-acento-forte' }}">{{ $conversa->remetente_id === auth()->id() ? 'Enviada' : 'Recebida' }}</span>
+                    <a href="{{ route('mensagens.show', $conversa) }}" @class(['flex flex-wrap items-center gap-3 rounded-pill px-3 py-2 hover:bg-areia-clara', 'bg-ativo font-semibold text-white' => $naoLidas->has($conversa->id)])>
+                        <span class="w-20 text-base font-medium {{ $conversa->remetente_id === auth()->id() ? 'text-texto-secundario' : 'text-titulo' }}">{{ $conversa->remetente_id === auth()->id() ? 'Enviada' : 'Recebida' }}</span>
                         <span class="w-40 truncate">{{ $conversa->remetente_id === auth()->id() ? $conversa->destinatarios->pluck('name')->implode(', ') : $conversa->remetente->name }}</span>
                         <span class="min-w-64 flex-1 truncate">{{ $conversa->assunto }} <span class="font-normal text-texto-secundario">— {{ \Illuminate\Support\Str::limit($conversa->corpo, 80) }}</span></span>
                         @if ($conversa->processo)<span class="rounded-pill bg-acento-suave px-2 text-base font-normal">{{ $conversa->processo->numeroCnjFormatado() }}</span>@endif

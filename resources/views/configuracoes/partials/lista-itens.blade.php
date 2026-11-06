@@ -52,7 +52,7 @@
 
                     @if ($lista === 'qualificacoes')
                         @if ($item->representa_cliente)
-                            <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-acento-forte">Torna o contato Cliente</span>
+                            <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-titulo">Torna o contato Cliente</span>
                         @endif
                     @endif
 
@@ -64,7 +64,7 @@
                         <span class="rounded-pill bg-areia px-3 py-1 text-base">Desativado</span>
                     @endunless
 
-                    <button type="button" class="rounded-pill px-3 py-1 text-base text-acento-forte hover:bg-acento-suave" @click="editando = ! editando; excluindo = false"><x-icone nome="editar" pequeno class="inline align-[-0.15em]" /> Editar</button>
+                    <button type="button" class="rounded-pill px-3 py-1 text-base text-titulo hover:bg-acento-suave" @click="editando = ! editando; excluindo = false"><x-icone nome="editar" pequeno class="inline align-[-0.15em]" /> Editar</button>
                     <button type="button" class="rounded-pill px-3 py-1 text-base text-red-700 hover:bg-red-50" @click="excluindo = ! excluindo; editando = false"><x-icone nome="excluir" pequeno class="inline align-[-0.15em]" /> Excluir</button>
                 </div>
 
@@ -136,7 +136,7 @@
                     @can('restaurar-registros')
                         <form method="POST" action="{{ route('configuracoes.listas.restaurar', [$lista, $excluido->id]) }}">
                             @csrf
-                            <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento-forte hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Restaurar</button>
+                            <button type="submit" class="rounded-pill bg-areia-clara px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Restaurar</button>
                         </form>
                     @endcan
                 </article>

@@ -20,7 +20,7 @@
                         <td class="px-4 py-3 font-medium">{{ $modelo->nome }}</td>
                         <td class="px-4 py-3">{{ $modelo->assunto ?: '—' }}</td>
                         <td class="px-4 py-3">{{ $modelo->ativo ? 'Ativo' : 'Inativo' }}</td>
-                        <td class="px-4 py-3 text-right"><a href="{{ route('mensagens.modelos.edit', $modelo) }}" class="text-acento-forte hover:underline">Editar</a></td>
+                        <td class="px-4 py-3 text-right"><a href="{{ route('mensagens.modelos.edit', $modelo) }}" class="text-titulo hover:underline">Editar</a></td>
                     </tr>
                 @empty
                     <tr><td colspan="4" class="px-4 py-6 text-center text-texto-secundario">Nenhum modelo cadastrado.</td></tr>

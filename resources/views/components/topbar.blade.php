@@ -106,7 +106,7 @@
                                     title="Copiar código" aria-label="Copiar código">
                                     <span x-text="codigos[@js($conta->codigo_publico)]?.codigo + ' · ' + restante(@js($conta->codigo_publico)) + 's'"></span>
                                     <span x-show="copiado !== @js($conta->codigo_publico)"><x-icone nome="copiar" pequeno /></span>
-                                    <span x-cloak x-show="copiado === @js($conta->codigo_publico)" class="font-sans text-acento-forte">Copiado</span>
+                                    <span x-cloak x-show="copiado === @js($conta->codigo_publico)" class="font-sans text-titulo">Copiado</span>
                                 </button>
                             </div>
                         </li>
@@ -114,7 +114,7 @@
                 </ul>
                 <p x-show="erro" x-text="erro" class="px-3 pt-2 text-base text-red-700" role="alert"></p>
                 @if ($usuario->ativo && $usuario->perfil === \App\Enums\Perfil::Administrador)
-                    <a href="{{ route('configuracoes.authenticator.index') }}" class="mt-2 block rounded-pill px-3 py-2 text-base text-acento-forte hover:bg-areia-clara">Gerenciar em Configurações</a>
+                    <a href="{{ route('configuracoes.authenticator.index') }}" class="mt-2 block rounded-pill px-3 py-2 text-base text-titulo hover:bg-areia-clara">Gerenciar em Configurações</a>
                 @endif
             </div>
         </div>
@@ -165,7 +165,7 @@
                 @if ($naoLidas > 0)
                     <form method="POST" action="{{ route('notificacoes.lidas') }}">
                         @csrf
-                        <button type="submit" class="text-base text-acento-forte hover:underline">Marcar todas como lidas</button>
+                        <button type="submit" class="text-base text-titulo hover:underline">Marcar todas como lidas</button>
                     </form>
                 @endif
             </div>
@@ -214,7 +214,7 @@
                 @endforelse
             </div>
 
-            <a href="{{ route('notificacoes.index') }}" class="mt-1 block rounded-pill px-3 py-2 text-center text-base text-acento-forte hover:bg-areia-clara"><x-icone nome="ver" pequeno class="inline align-[-0.15em]" /> Ver todas</a>
+            <a href="{{ route('notificacoes.index') }}" class="mt-1 block rounded-pill px-3 py-2 text-center text-base text-titulo hover:bg-areia-clara"><x-icone nome="ver" pequeno class="inline align-[-0.15em]" /> Ver todas</a>
         </div>
     </div>
 

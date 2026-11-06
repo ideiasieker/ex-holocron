@@ -6,7 +6,7 @@
 <x-layouts.app titulo="Compartilhar">
     <div class="mb-4 flex flex-wrap items-center gap-3">
         <h2 class="flex-1 font-semibold text-titulo">{{ isset($arquivo['folder']) ? '📁' : '📄' }} {{ $arquivo['name'] }}</h2>
-        <a href="{{ route('arquivos.index', [...$contexto, 'pasta' => $pasta]) }}" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar à pasta</a>
+        <a href="{{ route('arquivos.index', [...$contexto, 'pasta' => $pasta]) }}" class="rounded-pill bg-areia-clara px-4 py-2 text-base  hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar à pasta</a>
     </div>
 
     @if ($errors->any())
@@ -85,7 +85,7 @@
                         <span class="flex-1">🔗 Link · {{ ($acesso['link']['scope'] ?? '') === 'organization' ? 'só do escritório' : 'qualquer pessoa' }} · {{ $papel($acesso) }}</span>
                         @if (! empty($acesso['link']['webUrl']))
                             <input type="hidden" x-ref="link" value="{{ $acesso['link']['webUrl'] }}">
-                            <button type="button" @click="navigator.clipboard.writeText($refs.link.value); copiado = true" class="text-base text-acento-forte hover:underline" x-text="copiado ? 'Copiado' : 'Copiar link'"></button>
+                            <button type="button" @click="navigator.clipboard.writeText($refs.link.value); copiado = true" class="text-base text-titulo hover:underline" x-text="copiado ? 'Copiado' : 'Copiar link'"></button>
                         @endif
                     @else
                         <span class="flex-1">👤 {{ $acesso['grantedToV2']['user']['email'] ?? $acesso['grantedToV2']['user']['displayName'] ?? ($acesso['invitation']['email'] ?? 'Pessoa') }} · {{ $papel($acesso) }}</span>

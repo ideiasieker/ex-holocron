@@ -20,15 +20,16 @@
     --color-superficie: #ffffff;
     --color-pagina: #ffffff;
     --color-borda: #d0d0d0;
-    --color-texto: #595959;
-    --color-texto-secundario: #6b6b6b;
-    --color-texto-suave: #8c8c8c;
+    --color-texto: #404040;
+    --color-texto-secundario: #595959;
+    --color-texto-suave: #666666;
     --color-titulo: #000000;
     --color-acento: #dcdcdc;
     --color-acento-texto: #bdbdbd;
     --color-acento-forte: #333333;
     --color-acento-suave: #dcdcdc;
     --color-ativo: #4b4b4b;
+    --color-cabecalho: #cfcfcf;
     --color-sidebar: #ffffff;
 
     --radius-card: 14px;
@@ -41,10 +42,19 @@
     display: none !important;
 }
 
+@layer base {
+    a:hover {
+        text-decoration: underline;
+    }
+}
+
 /* Cabeçalho das colunas centralizado em todas as tabelas. Alinhamentos das classes (ex.: text-right) continuam valendo. */
 @layer base {
     th {
         text-align: center;
+        text-transform: uppercase;
+        font-weight: 700;
+        background-color: var(--color-cabecalho);
     }
 }
 

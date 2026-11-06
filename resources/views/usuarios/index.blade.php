@@ -75,7 +75,7 @@
                             @if (! $usuario->precisaDeDoisFatores())
                                 <span class="rounded-pill bg-areia px-3 py-1 text-base font-medium">Dispensado</span>
                             @elseif ($usuario->temDoisFatoresAtivo())
-                                <span class="rounded-pill bg-acento/20 px-3 py-1 text-base font-medium text-acento-forte">Ativo</span>
+                                <span class="rounded-pill bg-acento/20 px-3 py-1 text-base font-medium text-titulo">Ativo</span>
                             @else
                                 <span class="rounded-pill bg-amber-100 px-3 py-1 text-base font-medium text-amber-800">Pendente</span>
                             @endif
@@ -83,13 +83,13 @@
                         <td class="px-4 py-3">{{ $usuario->perfil->rotulo() }}</td>
                         <td class="px-4 py-3">
                             <div class="flex flex-wrap items-center gap-3 text-base">
-                                <a href="{{ route('usuarios.edit', $usuario) }}" class="text-acento-forte hover:underline"><x-icone nome="editar" pequeno class="inline align-[-0.15em]" /> Editar</a>
-                                <a href="{{ route('usuarios.pastas', $usuario) }}" class="text-acento-forte hover:underline"><x-icone nome="pasta" pequeno class="inline align-[-0.15em]" /> Pastas em Arquivos</a>
+                                <a href="{{ route('usuarios.edit', $usuario) }}" class="text-titulo hover:underline"><x-icone nome="editar" pequeno class="inline align-[-0.15em]" /> Editar</a>
+                                <a href="{{ route('usuarios.pastas', $usuario) }}" class="text-titulo hover:underline"><x-icone nome="pasta" pequeno class="inline align-[-0.15em]" /> Pastas em Arquivos</a>
 
                                 @if (auth()->user()->isNot($usuario))
                                     @if ($usuario->temDoisFatoresAtivo())
                                         <details class="relative rounded-pill bg-areia-clara px-3 py-1">
-                                            <summary class="cursor-pointer font-medium text-acento-forte">Zerar 2FA</summary>
+                                            <summary class="cursor-pointer font-medium text-titulo">Zerar 2FA</summary>
                                             <form method="POST" action="{{ route('usuarios.dois-fatores.zerar', $usuario) }}" class="absolute right-0 top-full z-10 mt-2 w-72 rounded-card bg-superficie p-4 shadow-suave">
                                                 @csrf
                                                 <p class="mb-2 text-base text-texto">Apaga o autenticador e os códigos de recuperação e encerra as sessões abertas. No próximo acesso, o usuário lê um novo QR Code.</p>
@@ -101,7 +101,7 @@
 
                                     @if ($usuario->precisaDeDoisFatores())
                                         <details class="relative rounded-pill bg-areia-clara px-3 py-1">
-                                            <summary class="cursor-pointer font-medium text-acento-forte">Dispensar 2FA</summary>
+                                            <summary class="cursor-pointer font-medium text-titulo">Dispensar 2FA</summary>
                                             <form method="POST" action="{{ route('usuarios.dois-fatores.dispensar', $usuario) }}" class="absolute right-0 top-full z-10 mt-2 w-72 rounded-card bg-superficie p-4 shadow-suave">
                                                 @csrf
                                                 <p class="mb-2 text-base text-texto">O usuário passa a entrar só com e-mail e senha.</p>
@@ -112,7 +112,7 @@
                                     @else
                                         <form method="POST" action="{{ route('usuarios.dois-fatores.exigir', $usuario) }}">
                                             @csrf
-                                            <button type="submit" class="rounded-pill bg-areia-clara px-3 py-1 font-medium text-acento-forte">Voltar a exigir 2FA</button>
+                                            <button type="submit" class="rounded-pill bg-areia-clara px-3 py-1 font-medium text-titulo">Voltar a exigir 2FA</button>
                                         </form>
                                     @endif
                                 @endif

@@ -91,7 +91,6 @@
 
     <x-exportar :imprimir="false" />
     <button type="button" @click="window.print()" title="Imprimir lista" aria-label="Imprimir lista" class="flex size-9 items-center justify-center rounded-pill bg-areia-clara text-titulo hover:bg-acento-suave"><x-icone nome="imprimir" /></button>
-    <span class="text-base text-texto-secundario">{{ $contatos->total() }} {{ $apenasClientes ? ($contatos->total() === 1 ? 'cliente' : 'clientes') : ($contatos->total() === 1 ? 'contato' : 'contatos') }}</span>
 
     {{-- Quantidade por página: mantém os filtros atuais. --}}
     <form method="GET" action="{{ route($rotaLista) }}" class="flex items-center gap-2 text-base">
@@ -144,7 +143,7 @@
                                 @if ($chave === 'perfil')
                                     <span @class([
                                         'rounded-pill px-3 py-1 text-base font-medium',
-                                        'bg-acento-suave text-acento-forte' => $contato->eCliente(),
+                                        'bg-acento-suave text-titulo' => $contato->eCliente(),
                                         'bg-areia-clara' => ! $contato->eCliente(),
                                     ])>{{ $contato->perfil->rotulo() }}</span>
                                 @else

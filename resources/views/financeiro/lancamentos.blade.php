@@ -70,7 +70,7 @@
                     @endforeach
                 </select>
             </form>
-            <a href="{{ route('financeiro.estagiarios') }}" class="text-base text-acento-forte hover:underline">Remuneração de estagiários</a>
+            <a href="{{ route('financeiro.estagiarios') }}" class="text-base text-titulo hover:underline">Remuneração de estagiários</a>
             <x-exportar />
             @can('financeiro.criar')
                 <a href="{{ route('financeiro.lancamentos.novo') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Novo lançamento</a>

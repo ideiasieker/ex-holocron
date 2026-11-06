@@ -26,7 +26,7 @@
     @endif
 
     @if ($anterior)
-        <p class="mb-6 rounded-card bg-superficie shadow-suave p-4 text-base text-acento-forte">
+        <p class="mb-6 rounded-card bg-superficie shadow-suave p-4 text-base text-titulo">
             Próxima tarefa depois de "{{ $anterior->descricao }}". Vínculo e responsáveis vêm da anterior.
         </p>
     @endif

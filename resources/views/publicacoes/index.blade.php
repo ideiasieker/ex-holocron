@@ -127,12 +127,12 @@
         />
 
         <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
-        <a href="{{ route('publicacoes.index') }}" class="rounded-pill px-4 py-2 text-base text-acento-forte hover:bg-acento-suave">Limpar filtros</a>
+        <a href="{{ route('publicacoes.index') }}" class="rounded-pill px-4 py-2 text-base text-titulo hover:bg-acento-suave">Limpar filtros</a>
     </form>
 
     <div class="nao-imprimir mb-4 flex flex-wrap items-center gap-2">
         @foreach ($chips as $campo => $valor)
-            <a href="{{ route('publicacoes.index', \Illuminate\Support\Arr::except(request()->query(), [$campo, 'page'])) }}" class="rounded-pill bg-acento-suave px-3 py-1 text-base text-acento-forte hover:bg-acento" title="Retirar filtro">
+            <a href="{{ route('publicacoes.index', \Illuminate\Support\Arr::except(request()->query(), [$campo, 'page'])) }}" class="rounded-pill bg-acento-suave px-3 py-1 text-base text-titulo hover:bg-acento" title="Retirar filtro">
                 {{ $nomes[$campo] }}: {{ $valorDoChip($campo, $valor) }} ✕
             </a>
         @endforeach

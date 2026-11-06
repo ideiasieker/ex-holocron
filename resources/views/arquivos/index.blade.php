@@ -61,7 +61,7 @@
         <details class="mb-6 rounded-card bg-superficie p-4 shadow-suave" @if ($entidade && ! $base) open @endif>
             <summary class="cursor-pointer text-base font-medium text-titulo">Ir para a pasta de um cliente ou processo</summary>
             @if ($entidade)
-                <a href="{{ route('arquivos.index') }}" class="mt-2 inline-block text-base text-acento-forte hover:underline"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar à pasta raiz</a>
+                <a href="{{ route('arquivos.index') }}" class="mt-2 inline-block text-base text-titulo hover:underline"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar à pasta raiz</a>
             @endif
             <form method="GET" action="{{ route('arquivos.index') }}" class="mt-4 grid gap-4 lg:grid-cols-2">
                 <div>
@@ -102,7 +102,7 @@
                 @endif
                 @if ($veRaiz)
                     <p class="mt-4 text-base">Já tem pasta no OneDrive (cliente antigo)?
-                        <a href="{{ route('arquivos.index', [...$contexto, 'associar' => 1]) }}" class="font-medium text-acento-forte hover:underline">Associar uma pasta que já existe</a>
+                        <a href="{{ route('arquivos.index', [...$contexto, 'associar' => 1]) }}" class="font-medium text-titulo hover:underline">Associar uma pasta que já existe</a>
                     </p>
                 @endif
             </section>
@@ -121,11 +121,11 @@
                                 @csrf
                                 <input type="hidden" name="item" value="{{ $atual['id'] }}">
                                 <input type="hidden" name="atual" value="{{ $comoAtual }}">
-                                <button type="submit" class="rounded-pill {{ $comoAtual ? 'bg-ativo font-semibold text-white hover:bg-acento-texto' : 'bg-superficie ring-1 ring-acento hover:bg-areia-clara' }} px-4 py-2 text-base">{{ $rotulo }}</button>
+                                <button type="submit" class="rounded-pill {{ $comoAtual ? 'bg-ativo font-semibold text-white hover:bg-acento-texto' : 'bg-areia-clara  hover:bg-areia-clara' }} px-4 py-2 text-base">{{ $rotulo }}</button>
                             </form>
                         @endforeach
                     @endif
-                    <a href="{{ route('arquivos.index', array_diff_key($contexto, ['associar' => 1])) }}" class="text-base text-acento-forte hover:underline"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
+                    <a href="{{ route('arquivos.index', array_diff_key($contexto, ['associar' => 1])) }}" class="text-base text-titulo hover:underline"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
                 </section>
             @elseif ($entidade && ($pastasDaEntidade->count() > 1 || $veRaiz))
                 {{-- Pastas do cliente ou processo: a atual e as anteriores (R019, D185, DFF049 → N137). --}}
@@ -135,9 +135,9 @@
                         <span class="inline-flex items-center gap-1 rounded-pill {{ in_array($associada->item_id, array_column($caminho, 'id'), true) ? 'bg-acento-suave' : 'bg-areia-clara' }} px-3 py-1 text-base">
                             <a href="{{ route('arquivos.index', [...$contexto, 'pasta' => $associada->item_id]) }}" class="hover:underline">📁 {{ $associada->nome }}</a>
                             @if ($associada->tipo === \App\Models\PastaOneDrive::PRINCIPAL)
-                                <span class="text-base font-semibold text-acento-forte">atual</span>
+                                <span class="text-base font-semibold text-titulo">atual</span>
                             @elseif ($veRaiz)
-                                <form method="POST" action="{{ route('arquivos.associadas.atual', [...$contexto, 'pasta' => $associada->id]) }}">@csrf<button type="submit" class="text-base text-acento-forte hover:underline">tornar atual</button></form>
+                                <form method="POST" action="{{ route('arquivos.associadas.atual', [...$contexto, 'pasta' => $associada->id]) }}">@csrf<button type="submit" class="text-base text-titulo hover:underline">tornar atual</button></form>
                             @endif
                             @if ($veRaiz)
                                 <form method="POST" action="{{ route('arquivos.associadas.desassociar', [...$contexto, 'pasta' => $associada->id]) }}" onsubmit="return confirm(@js('Desassociar '.$associada->nome.'? A pasta continua no OneDrive.'))">@csrf @method('DELETE')<button type="submit" class="text-base text-texto-secundario hover:text-red-700" aria-label="Desassociar {{ $associada->nome }}">✕</button></form>
@@ -145,7 +145,7 @@
                         </span>
                     @endforeach
                     @if ($veRaiz)
-                        <a href="{{ route('arquivos.index', [...$contexto, 'associar' => 1]) }}" class="ml-auto text-base text-acento-forte hover:underline">+ Associar pasta</a>
+                        <a href="{{ route('arquivos.index', [...$contexto, 'associar' => 1]) }}" class="ml-auto text-base text-titulo hover:underline">+ Associar pasta</a>
                     @endif
                 </section>
             @endif
@@ -182,12 +182,12 @@
 
                 {{-- Conteúdo da pasta --}}
                 <section class="rounded-card bg-superficie p-6 shadow-suave"
-                         :class="{ 'ring-2 ring-acento': alvo === 'aqui' }"
+                         :class="{ 'ring-2': alvo === 'aqui' }"
                          @dragover="sobre($event, 'aqui')" @dragleave.self="alvo = null" @drop="soltar($event, @js($atual['id']), @js($atual['name']))">
                     <div class="mb-4 flex flex-wrap items-center gap-3">
                         <button type="button" @click="painelAberto = ! painelAberto" :aria-expanded="painelAberto ? 'true' : 'false'"
                             :title="painelAberto ? 'Ocultar painel de pastas' : 'Mostrar painel de pastas'"
-                            class="rounded-pill bg-superficie px-3 py-2 text-base ring-1 ring-acento hover:bg-acento-suave">
+                            class="rounded-pill bg-areia-clara px-3 py-2 text-base  hover:bg-acento-suave">
                             <span x-text="painelAberto ? '◂ Ocultar pastas' : '▸ Mostrar pastas'"></span>
                         </button>
                         <div class="flex-1">
@@ -207,11 +207,11 @@
                             </p>
                         </div>
                         @if ($veRaiz && ! $erro)
-                            <a href="{{ route('arquivos.compartilhar', [...$contexto, 'item' => $atual['id'], 'pasta' => $atual['id']]) }}" class="rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave">Compartilhar esta pasta</a>
+                            <a href="{{ route('arquivos.compartilhar', [...$contexto, 'item' => $atual['id'], 'pasta' => $atual['id']]) }}" class="rounded-pill bg-areia-clara px-4 py-2 text-base  hover:bg-acento-suave">Compartilhar esta pasta</a>
                         @endif
                         @if ($podeEnviar && ! $erro)
                             <details class="relative">
-                                <summary class="cursor-pointer list-none rounded-pill bg-superficie px-4 py-2 text-base ring-1 ring-acento hover:bg-acento-suave">+ Nova pasta</summary>
+                                <summary class="cursor-pointer list-none rounded-pill bg-areia-clara px-4 py-2 text-base  hover:bg-acento-suave">+ Nova pasta</summary>
                                 <form method="POST" action="{{ route('arquivos.nova-pasta', $contexto) }}" class="absolute right-0 z-10 mt-2 flex w-80 gap-2 rounded-card bg-superficie p-3 shadow-suave">
                                     @csrf
                                     <input type="hidden" name="pasta" value="{{ $atual['id'] }}">
@@ -262,7 +262,7 @@
                                         <td class="px-4 py-2">
                                             @if ($pasta)
                                                 <a href="{{ route('arquivos.index', [...$contexto, 'pasta' => $item['id']]) }}" class="flex items-center gap-3 font-medium text-titulo hover:underline" draggable="false">
-                                                    <x-icone nome="pasta" class="size-6 shrink-0 text-acento-forte" />
+                                                    <x-icone nome="pasta" class="size-6 shrink-0 text-titulo" />
                                                     <span>{{ $item['name'] }}</span>
                                                 </a>
                                             @else

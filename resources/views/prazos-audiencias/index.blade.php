@@ -155,7 +155,7 @@
                 @php $referencia = $solicitacao->referencia; $ePrazo = $referencia instanceof \App\Models\Prazo; @endphp
                 <article class="rounded-card bg-superficie p-6 shadow-suave">
                     <p class="mb-1 font-medium">
-                        <a href="{{ $ePrazo ? route('prazos.show', $referencia) : route('audiencias.show', $referencia) }}" class="text-acento-forte hover:underline">
+                        <a href="{{ $ePrazo ? route('prazos.show', $referencia) : route('audiencias.show', $referencia) }}" class="text-titulo hover:underline">
                             {{ $ePrazo ? 'Prazo: '.$referencia->descricao : 'Audiência de '.$referencia->data_hora->format('d/m/Y H:i') }}
                         </a>
                     </p>

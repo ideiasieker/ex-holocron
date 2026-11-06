@@ -24,7 +24,7 @@
             <div><dt class="text-texto-secundario">Pagamento</dt><dd>{{ $lancamento->data_pagamento?->format('d/m/Y') ?? '—' }}</dd></div>
             <div><dt class="text-texto-secundario">Cliente</dt><dd>{{ $lancamento->contato?->nome ?? '—' }}</dd></div>
             <div><dt class="text-texto-secundario">Processo</dt><dd>
-                @if ($lancamento->processo)<a href="{{ route('processos.show', $lancamento->processo) }}" class="text-acento-forte hover:underline">{{ $lancamento->processo->numeroCnjFormatado() ?? $lancamento->processo->objeto }}</a>
+                @if ($lancamento->processo)<a href="{{ route('processos.show', $lancamento->processo) }}" class="text-titulo hover:underline">{{ $lancamento->processo->numeroCnjFormatado() ?? $lancamento->processo->objeto }}</a>
                 @else — @endif
             </dd></div>
         </dl>
@@ -68,7 +68,7 @@
                         <span class="w-28 text-right font-medium">{{ $real($linha->valor_aplicado) }}</span>
                         <span class="w-24 text-base">{{ $linha->situacao->rotulo() }}</span>
                         @if ($veTudo && in_array($linha->situacao, [\App\Enums\SituacaoRateio::Previsto, \App\Enums\SituacaoRateio::Liberado], true) && $lancamento->situacao === \App\Enums\SituacaoLancamento::Pago)
-                            <form method="POST" action="{{ route('financeiro.honorarios.pagar', $linha) }}">@csrf<button class="text-base text-acento-forte hover:underline"><x-icone nome="pagar" pequeno class="inline align-[-0.15em]" /> Pagar</button></form>
+                            <form method="POST" action="{{ route('financeiro.honorarios.pagar', $linha) }}">@csrf<button class="text-base text-titulo hover:underline"><x-icone nome="pagar" pequeno class="inline align-[-0.15em]" /> Pagar</button></form>
                         @endif
                     </li>
                 @empty
@@ -78,5 +78,5 @@
         </section>
     @endif
 
-    <a href="{{ route('financeiro.lancamentos') }}" class="mt-6 inline-block text-base text-acento-forte hover:underline"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar aos lançamentos</a>
+    <a href="{{ route('financeiro.lancamentos') }}" class="mt-6 inline-block text-base text-titulo hover:underline"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar aos lançamentos</a>
 </x-layouts.app>

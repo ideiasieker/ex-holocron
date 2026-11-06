@@ -61,7 +61,7 @@
         <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-ultimos-historicos">
             <div class="mb-4 flex items-center justify-between">
                 <h2 id="titulo-ultimos-historicos" class="font-semibold text-titulo">Últimos históricos</h2>
-                <button type="button" @click="aba = 'andamentos'" class="text-base text-acento-forte hover:underline" aria-label="Abrir o histórico completo">Ver histórico ↗</button>
+                <button type="button" @click="aba = 'andamentos'" class="text-base text-titulo hover:underline" aria-label="Abrir o histórico completo">Ver histórico ↗</button>
             </div>
             <ul class="divide-y divide-borda text-base">
                 @forelse ($ultimosHistoricos as $item)
@@ -85,7 +85,7 @@
             <h2 id="titulo-apensos" class="mb-2 font-semibold text-titulo">Apensos</h2>
             @forelse ($processo->vinculados as $vinculo)
                 @if ($vinculo->processo && $vinculo->processo->visivelPara(auth()->user()))
-                    <p class="text-base"><a href="{{ route('processos.show', $vinculo->processo) }}" class="font-medium text-acento-forte hover:underline">{{ $vinculo->processo->numeroCnjFormatado() ?? 'Extrajudicial' }}</a></p>
+                    <p class="text-base"><a href="{{ route('processos.show', $vinculo->processo) }}" class="font-medium text-titulo hover:underline">{{ $vinculo->processo->numeroCnjFormatado() ?? 'Extrajudicial' }}</a></p>
                 @else
                     <p class="text-base text-texto-secundario">{{ $vinculo->processo?->numeroCnjFormatado() ?? 'Processo restrito' }}</p>
                 @endif
@@ -100,7 +100,7 @@
         <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-proximas">
             <div class="mb-4 flex items-center justify-between">
                 <h2 id="titulo-proximas" class="font-semibold text-titulo">Próximas atividades</h2>
-                <button type="button" @click="aba = 'atividades'" class="text-base text-acento-forte hover:underline" aria-label="Abrir atividades">Ver ↗</button>
+                <button type="button" @click="aba = 'atividades'" class="text-base text-titulo hover:underline" aria-label="Abrir atividades">Ver ↗</button>
             </div>
             <ul class="space-y-3 text-base">
                 @forelse ($proximas->take(5) as $item)
@@ -127,7 +127,7 @@
                 <div class="flex justify-between"><dt class="text-texto-secundario">A faturar</dt><dd>{{ \App\Support\Avisos::dinheiro($resumoFinanceiro['honorarios']['a_faturar']) }}</dd></div>
                 <div class="flex justify-between border-t border-borda pt-2"><dt class="text-texto-secundario">Total lançado</dt><dd>{{ \App\Support\Avisos::dinheiro($resumoFinanceiro['honorarios']['total']) }}</dd></div>
             </dl>
-            <a href="{{ route('processos.exito', $processo) }}" class="mt-3 inline-block text-base text-acento-forte hover:underline">Honorário de êxito</a>
+            <a href="{{ route('processos.exito', $processo) }}" class="mt-3 inline-block text-base text-titulo hover:underline">Honorário de êxito</a>
         </section>
 
         <section class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-despesas">

@@ -13,7 +13,7 @@
     @endif
 
     @if (session('status'))
-        <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-acento-forte" role="status">{{ session('status') }}</p>
+        <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-titulo" role="status">{{ session('status') }}</p>
     @endif
 
     <div class="grid gap-6 xl:grid-cols-3">
@@ -27,7 +27,7 @@
                         <span class="text-base text-texto-secundario">{{ $modelo->nome_arquivo }}</span>
                         <form method="POST" action="{{ route('configuracoes.modelos-documento.alternar', $modelo) }}">
                             @csrf
-                            <button type="submit" class="rounded-pill px-3 py-1 text-base font-medium {{ $modelo->ativo ? 'bg-acento-suave text-acento-forte' : 'bg-superficie text-texto-secundario' }}">
+                            <button type="submit" class="rounded-pill px-3 py-1 text-base font-medium {{ $modelo->ativo ? 'bg-acento-suave text-titulo' : 'bg-superficie text-texto-secundario' }}">
                                 {{ $modelo->ativo ? 'Ativo' : 'Inativo' }}
                             </button>
                         </form>
@@ -74,7 +74,7 @@
                 <ul class="space-y-2 text-base">
                     @foreach ($itensDoGrupo as $campoTag => $descricao)
                         <li>
-                            <span class="block font-mono text-base text-acento-forte">{{ '${'.$campoTag.'}' }}</span>
+                            <span class="block font-mono text-base text-titulo">{{ '${'.$campoTag.'}' }}</span>
                             <span class="text-texto-secundario">{{ $descricao }}</span>
                         </li>
                     @endforeach
@@ -82,7 +82,7 @@
             @endforeach
             <ul class="mt-4 space-y-2 text-base">
                 <li>
-                    <span class="block font-mono text-base text-acento-forte">{{ '${parc_numero}' }} · {{ '${parc_descricao}' }} · {{ '${parc_valor}' }}</span>
+                    <span class="block font-mono text-base text-titulo">{{ '${parc_numero}' }} · {{ '${parc_descricao}' }} · {{ '${parc_valor}' }}</span>
                     <span class="text-texto-secundario">Linha da tabela de pagamento (repetida para cada parcela)</span>
                 </li>
             </ul>

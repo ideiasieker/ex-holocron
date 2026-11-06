@@ -23,7 +23,7 @@
             <x-etiquetas-chips :etiquetas="$publicacao->etiquetas" />
         </div>
         <div class="flex flex-wrap items-center justify-center gap-2 justify-self-center text-base">
-            <span class="rounded-pill bg-acento-suave px-3 py-1 font-medium text-acento-forte">{{ $publicacao->situacao->rotulo() }}</span>
+            <span class="rounded-pill bg-acento-suave px-3 py-1 font-medium text-titulo">{{ $publicacao->situacao->rotulo() }}</span>
             @if ($publicacao->tratada_em)
                 <span class="text-texto-secundario">em {{ $publicacao->tratada_em->copy()->setTimezone('America/Sao_Paulo')->format('d/m/Y H:i') }}</span>
             @endif
@@ -55,7 +55,7 @@
         {{-- Texto e informações recebidas (D-102) --}}
         <section class="rounded-card bg-superficie p-6 shadow-suave lg:col-span-2">
             <dl class="mb-4 grid gap-4 sm:grid-cols-3">
-                <div><dt class="text-base text-texto-secundario">Processo</dt><dd class="text-base">@if ($processo && $veProcesso)<a href="{{ route('processos.show', $processo) }}" class="font-medium text-acento-forte hover:underline">{{ $numero ?: '—' }}</a>@else{{ $numero ?: '—' }}@endif</dd></div>
+                <div><dt class="text-base text-texto-secundario">Processo</dt><dd class="text-base">@if ($processo && $veProcesso)<a href="{{ route('processos.show', $processo) }}" class="font-medium text-titulo hover:underline">{{ $numero ?: '—' }}</a>@else{{ $numero ?: '—' }}@endif</dd></div>
                 <div><dt class="text-base text-texto-secundario">Tribunal e órgão</dt><dd class="text-base">{{ collect([$publicacao->tribunal, $publicacao->orgao])->filter()->implode(' · ') }}</dd></div>
                 <div><dt class="text-base text-texto-secundario">Tipo</dt><dd class="text-base">{{ $publicacao->tipo_ato ?? '—' }}</dd></div>
                 <div><dt class="text-base text-texto-secundario">Disponibilização</dt><dd class="text-base">{{ $publicacao->data_disponibilizacao?->format('d/m/Y') ?? '—' }}</dd></div>
@@ -75,8 +75,8 @@
                 <p class="text-base">{{ $processo->numeroCnjFormatado() ?? 'Processo extrajudicial' }}</p>
                 <p class="text-base text-texto-secundario">Processo de acesso restrito.{{ $podeTratar ? ' Você recebe a OAB desta publicação e pode tratá-la.' : ' Trata quem vê o processo ou recebe a OAB da publicação.' }}</p>
             @elseif ($processo)
-                <a href="{{ route('processos.show', $processo) }}" class="font-medium text-acento-forte hover:underline">{{ $processo->numeroCnjFormatado() ?? 'Processo extrajudicial' }}</a>
-                <p class="text-base text-texto-secundario">@foreach ($processo->contatos as $cliente)<a href="{{ route('contatos.show', $cliente) }}" class="hover:text-acento-forte hover:underline">{{ $cliente->nome }}</a>@if (! $loop->last), @endif @endforeach</p>
+                <a href="{{ route('processos.show', $processo) }}" class="font-medium text-titulo hover:underline">{{ $processo->numeroCnjFormatado() ?? 'Processo extrajudicial' }}</a>
+                <p class="text-base text-texto-secundario">@foreach ($processo->contatos as $cliente)<a href="{{ route('contatos.show', $cliente) }}" class="hover:text-titulo hover:underline">{{ $cliente->nome }}</a>@if (! $loop->last), @endif @endforeach</p>
                 @if ($publicacao->prazo)
                     <p class="mt-3 text-base">Prazo gerado: {{ $publicacao->prazo->descricao }}, até {{ $publicacao->prazo->data_fim->format('d/m/Y') }}.</p>
                 @endif
@@ -95,7 +95,7 @@
                 @endif
 
                 <details @if ($errors->vinculo->any() || ! $processo) open @endif>
-                    <summary class="cursor-pointer text-base text-acento-forte">{{ $processo ? 'Trocar o processo' : 'Escolher o processo' }}</summary>
+                    <summary class="cursor-pointer text-base text-titulo">{{ $processo ? 'Trocar o processo' : 'Escolher o processo' }}</summary>
                     <form method="POST" action="{{ route('publicacoes.vincular', $publicacao) }}" class="mt-3">
                         @csrf
                         <x-seletor-contato nome="processo_id" rotulo="Processo" :url="route('processos.buscar')" vazio="Nenhum processo encontrado." />
@@ -103,7 +103,7 @@
                         <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="vincular" pequeno class="inline align-[-0.15em]" /> Vincular</button>
                     </form>
                     @can('processos.criar')
-                        <p class="mt-2 text-base text-texto-secundario">Processo não cadastrado? <a href="{{ route('processos.create') }}" target="_blank" rel="noopener" class="text-acento-forte hover:underline">Cadastre</a> em outra aba e busque de novo.</p>
+                        <p class="mt-2 text-base text-texto-secundario">Processo não cadastrado? <a href="{{ route('processos.create') }}" target="_blank" rel="noopener" class="text-titulo hover:underline">Cadastre</a> em outra aba e busque de novo.</p>
                     @endcan
                 </details>
             @endif

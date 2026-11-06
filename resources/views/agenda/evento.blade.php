@@ -16,7 +16,7 @@
 
 <x-layouts.app titulo="Evento">
     <div class="mb-6 flex flex-wrap items-center gap-3">
-        <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-acento-forte">{{ $evento->situacao->rotulo() }}</span>
+        <span class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-titulo">{{ $evento->situacao->rotulo() }}</span>
         <div class="ml-auto flex flex-wrap gap-2">
             <a href="{{ \App\Support\GoogleAgenda::link($evento->titulo, $evento->inicio, $evento->fim, $evento->dia_inteiro, collect([$evento->descricao, $evento->link_meet ? 'Meet: '.$evento->link_meet : null])->filter()->implode("\n\n"), $evento->local) }}" target="_blank" rel="noopener" class="rounded-pill bg-superficie px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="calendario" pequeno class="inline align-[-0.15em]" /> Adicionar ao Google Agenda</a>
             @if ($evento->link_meet)
@@ -61,7 +61,7 @@
                 <dt class="text-base text-texto-secundario">Vínculo</dt>
                 <dd class="text-base">
                     @if ($vinculo)
-                        <a href="{{ $linkVinculo }}" class="text-acento-forte hover:underline">{{ \App\Http\Controllers\TarefaController::nomeDoVinculo($vinculo) }}</a>
+                        <a href="{{ $linkVinculo }}" class="text-titulo hover:underline">{{ \App\Http\Controllers\TarefaController::nomeDoVinculo($vinculo) }}</a>
                     @else
                         Sem vínculo
                     @endif

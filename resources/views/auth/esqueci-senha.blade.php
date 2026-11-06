@@ -12,6 +12,6 @@
     </form>
 
     <p class="mt-6 text-center text-base">
-        <a href="{{ route('login') }}" class="text-acento-forte hover:underline"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar para a entrada</a>
+        <a href="{{ route('login') }}" class="text-titulo hover:underline"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar para a entrada</a>
     </p>
 </x-layouts.convidado>

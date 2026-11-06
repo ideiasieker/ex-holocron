@@ -79,7 +79,7 @@
             </template>
         </ul>
         <div class="flex flex-wrap items-center gap-2 pt-1">
-            <label class="cursor-pointer rounded-pill bg-acento-suave px-3 py-1 text-acento-forte hover:bg-acento hover:text-titulo" :class="(! pastaAtual || enviando) && 'pointer-events-none opacity-50'">
+            <label class="cursor-pointer rounded-pill bg-acento-suave px-3 py-1 text-titulo hover:bg-acento hover:text-titulo" :class="(! pastaAtual || enviando) && 'pointer-events-none opacity-50'">
                 <span x-text="enviando ? 'Enviando…' : 'Enviar arquivo do computador para esta pasta'"></span>
                 <input type="file" class="sr-only" :disabled="! pastaAtual || enviando" @change="enviarArquivo($event)">
             </label>

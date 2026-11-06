@@ -23,7 +23,7 @@
 
         <div class="flex items-center gap-3">
             <button type="submit" class="rounded-pill bg-acento px-5 py-2 font-semibold text-titulo hover:bg-acento-texto">Salvar</button>
-            <a href="{{ route('mensagens.modelos.index') }}" class="text-base text-acento-forte hover:underline">Voltar</a>
+            <a href="{{ route('mensagens.modelos.index') }}" class="text-base text-titulo hover:underline">Voltar</a>
         </div>
     </form>
 </x-layouts.app>

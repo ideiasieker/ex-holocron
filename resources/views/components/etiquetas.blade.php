@@ -67,7 +67,7 @@
                             <button type="button" @click="alternar(opcao)" class="flex w-full items-center gap-3 rounded-pill px-3 py-2 text-left text-base hover:bg-areia-clara" :aria-pressed="marcada(opcao.id)">
                                 <span class="size-3 shrink-0 rounded-sm" :style="`background-color: ${opcao.cor}`" aria-hidden="true"></span>
                                 <span class="flex-1" :class="marcada(opcao.id) && 'font-medium text-titulo'" x-text="opcao.nome"></span>
-                                <span x-show="marcada(opcao.id)" class="text-acento-forte" aria-hidden="true">✓</span>
+                                <span x-show="marcada(opcao.id)" class="text-titulo" aria-hidden="true">✓</span>
                             </button>
                         </li>
                     </template>
@@ -75,13 +75,13 @@
                 </div>
                 <div class="mt-2 flex items-center justify-between border-t border-borda px-3 pt-2 text-base">
                     <span class="text-texto-secundario" x-text="selecionadas.length + ' aplicada(s)'"></span>
-                    <button type="button" @click="retirarTodas()" x-show="selecionadas.length > 0" class="text-acento-forte hover:underline">Retirar todas</button>
+                    <button type="button" @click="retirarTodas()" x-show="selecionadas.length > 0" class="text-titulo hover:underline">Retirar todas</button>
                 </div>
             @endif
 
             @can('configuracoes.editar')
                 <div class="mt-2 border-t border-borda px-3 pt-2 text-base">
-                    <a href="{{ route('configuracoes.listas.index', 'etiquetas') }}" class="inline-flex items-center gap-2 text-acento-forte hover:underline">
+                    <a href="{{ route('configuracoes.listas.index', 'etiquetas') }}" class="inline-flex items-center gap-2 text-titulo hover:underline">
                         <x-icone nome="engrenagem" pequeno /> Gerenciar etiquetas
                     </a>
                 </div>

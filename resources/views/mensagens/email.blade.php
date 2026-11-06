@@ -2,7 +2,7 @@
     <div class="mb-4 flex flex-wrap items-center gap-3 text-base">
         <a href="{{ route('mensagens.index', ['aba' => 'email']) }}" class="rounded-pill px-3 py-1 hover:bg-acento-suave">← E-mails</a>
         @if (session('status'))
-            <span class="rounded-pill bg-acento-suave px-3 py-1 text-acento-forte" role="status">{{ session('status') }}</span>
+            <span class="rounded-pill bg-acento-suave px-3 py-1 text-titulo" role="status">{{ session('status') }}</span>
         @endif
     </div>
 
@@ -93,7 +93,7 @@
                     <span class="mb-1 block font-medium">Motivo</span>
                     <input name="motivo" required maxlength="500" class="rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
                 </label>
-                <button type="submit" class="rounded-pill bg-superficie px-4 py-2 text-base font-medium ring-1 ring-acento hover:bg-acento-suave">Mover para a Lixeira</button>
+                <button type="submit" class="rounded-pill bg-areia-clara px-4 py-2 text-base font-medium  hover:bg-acento-suave">Mover para a Lixeira</button>
             </form>
         </section>
     @endif

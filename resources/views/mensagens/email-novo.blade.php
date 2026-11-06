@@ -132,7 +132,7 @@
             <input name="anexos_arquivos[]" type="file" multiple class="block w-full text-base">
         </label>
         <div class="flex justify-end">
-            <button type="submit" class="rounded-pill bg-superficie px-5 py-2 text-base font-semibold ring-1 ring-acento hover:bg-acento-suave">Enviar para Documentos</button>
+            <button type="submit" class="rounded-pill bg-areia-clara px-5 py-2 text-base font-semibold  hover:bg-acento-suave">Enviar para Documentos</button>
         </div>
     </form>
 </x-layouts.app>

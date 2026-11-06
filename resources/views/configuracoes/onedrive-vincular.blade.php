@@ -12,7 +12,7 @@
 
         <div class="mb-4 flex flex-wrap items-end gap-4">
             <p class="text-base">{{ $totalPastas }} pastas com código no OneDrive · {{ $clientes->total() }} clientes sem pasta</p>
-            <a href="{{ route('configuracoes.onedrive.vincular', [...request()->only('q'), 'renovar' => 1]) }}" class="text-base text-acento-forte hover:underline">Ler o OneDrive de novo</a>
+            <a href="{{ route('configuracoes.onedrive.vincular', [...request()->only('q'), 'renovar' => 1]) }}" class="text-base text-titulo hover:underline">Ler o OneDrive de novo</a>
             <form method="GET" action="{{ route('configuracoes.onedrive.vincular') }}" class="ml-auto">
                 <input name="q" value="{{ $termo }}" placeholder="Buscar cliente" aria-label="Buscar cliente" class="rounded-pill bg-superficie px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
             </form>
@@ -25,7 +25,7 @@
                     @php $doCliente = $sugestoes[$cliente->id] ?? []; @endphp
                     <article class="flex flex-wrap items-start gap-4 rounded-card bg-superficie p-4 shadow-suave">
                         <div class="min-w-64 flex-1">
-                            <a href="{{ route('contatos.show', $cliente) }}" class="font-medium text-acento-forte hover:underline">{{ $cliente->nome }}</a>
+                            <a href="{{ route('contatos.show', $cliente) }}" class="font-medium text-titulo hover:underline">{{ $cliente->nome }}</a>
                             <p class="text-base text-texto-secundario">Códigos: {{ implode(', ', $codigos[$cliente->id] ?? []) ?: 'nenhum' }}</p>
                         </div>
                         <div class="flex-1 space-y-1 text-base">
