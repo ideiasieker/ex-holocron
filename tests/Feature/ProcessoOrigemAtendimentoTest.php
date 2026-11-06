@@ -15,8 +15,8 @@ class ProcessoOrigemAtendimentoTest extends TestCase
     public function test_ficha_do_processo_mostra_o_atendimento_de_origem(): void
     {
         $admin = $this->entrarComDoisFatores(User::factory()->administrador()->comDoisFatores()->create());
-        $processo = Processo::factory()->create();
-        Atendimento::factory()->create(['descricao' => 'Consulta inicial sobre cobrança', 'processo_id' => $processo->id]);
+        $atendimento = Atendimento::factory()->create(['descricao' => 'Consulta inicial sobre cobrança']);
+        $processo = Processo::factory()->create(['atendimento_id' => $atendimento->id]);
 
         $this->actingAs($admin)->get(route('processos.show', $processo))
             ->assertOk()

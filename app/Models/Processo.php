@@ -58,6 +58,7 @@ class Processo extends Model
      */
     protected $fillable = [
         'criado_por',
+        'atendimento_id',
         'percentual_exito',
         'valor_executado',
         'mandado_pagamento_em',
@@ -214,11 +215,11 @@ class Processo extends Model
     /**
      * Atendimento que originou o processo (conversão direta).
      *
-     * @return HasOne<Atendimento, $this>
+     * @return BelongsTo<Atendimento, $this>
      */
-    public function atendimentoOrigem(): HasOne
+    public function atendimentoOrigem(): BelongsTo
     {
-        return $this->hasOne(Atendimento::class);
+        return $this->belongsTo(Atendimento::class, 'atendimento_id');
     }
 
     /**

@@ -245,7 +245,9 @@ class ProcessoController extends Controller
             Etiqueta::sincronizar($processo, $request);
 
             if (filled($request->validated('atendimento_codigo'))) {
-                Atendimento::query()->naoConvertidos()->where('codigo_publico', $request->validated('atendimento_codigo'))->update(['processo_id' => $processo->id]);
+                $atendimento = Atendimento::query()->naoConvertidos()->where('codigo_publico', $request->validated('atendimento_codigo'))->first();
+                $atendimento?->forceFill(['processo_id' => $processo->id])->save();
+                $processo->forceFill(['atendimento_id' => $atendimento?->id])->save();
             }
 
             if ($origem !== null) {
