@@ -29,9 +29,10 @@ class ContatoPaginacaoTest extends TestCase
     {
         $advogado = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
         Contato::factory()->count(30)->create();
+        $ultimo = Contato::factory()->create(['nome' => 'Contato Sem Paginacao']);
 
         $this->actingAs($advogado)->get(route('contatos.index', ['por_pagina' => 'todos']))
             ->assertOk()
-            ->assertSee('30 contatos');
+            ->assertSee($ultimo->nome);
     }
 }
