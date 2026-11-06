@@ -11,6 +11,7 @@ use App\Enums\SituacaoProcesso;
 use App\Enums\TipoProcesso;
 use App\Exceptions\NumeroCnjInvalidoException;
 use App\Jobs\CriarPastaNoOneDrive;
+use App\Jobs\SincronizarProcessoDataJud;
 use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\ControlaAcesso;
 use App\Models\Concerns\NormalizaBusca;
@@ -144,6 +145,10 @@ class Processo extends Model
                     ['processo_id' => $processo->id],
                     ['fonte' => FontePublicacao::Datajud, 'ativo' => true],
                 );
+
+                if ($processo->wasRecentlyCreated || $processo->wasChanged('numero_cnj')) {
+                    SincronizarProcessoDataJud::dispatch($processo->id);
+                }
             }
         });
 

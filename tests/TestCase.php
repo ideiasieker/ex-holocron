@@ -2,9 +2,11 @@
 
 namespace Tests;
 
+use App\Jobs\SincronizarProcessoDataJud;
 use App\Models\User;
 use App\Services\DoisFatores;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Bus;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -24,6 +26,9 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         $this->withoutVite();
+
+        // A consulta imediata ao DataJud só roda nos testes que pedem: sem isso, cada processo com CNJ chamaria a API.
+        Bus::fake([SincronizarProcessoDataJud::class]);
     }
 
     /**

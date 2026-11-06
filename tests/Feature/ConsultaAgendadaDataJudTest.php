@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\FontePublicacao;
 use App\Enums\TipoProcesso;
+use App\Jobs\SincronizarProcessoDataJud;
 use App\Models\Processo;
 use App\Models\ProcessoMonitorado;
 use App\Models\User;
@@ -11,6 +12,7 @@ use App\Services\AndamentosDataJud;
 use App\Services\ConsultaAgendadaDataJud;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -66,6 +68,7 @@ class ConsultaAgendadaDataJudTest extends TestCase
 
     public function test_fora_da_janela_das_18h_as_6h_nao_faz_nenhuma_requisicao(): void
     {
+        Bus::fake([SincronizarProcessoDataJud::class]);
         Http::fake(['datajud.teste/*' => Http::response($this->respostaComMovimentos())]);
         $processo = $this->processoComCnj();
         $this->monitorar($processo, true, Carbon::parse('2026-11-04 10:00', 'America/Sao_Paulo')->subHour());
@@ -142,6 +145,7 @@ class ConsultaAgendadaDataJudTest extends TestCase
 
     public function test_processo_desvinculado_nao_e_consultado(): void
     {
+        Bus::fake([SincronizarProcessoDataJud::class]);
         Http::fake(['datajud.teste/*' => Http::response($this->respostaComMovimentos())]);
         $agora = $this->agoraDeNoite();
         $this->monitorar($this->processoComCnj(), false, $agora->copy()->subMinute());

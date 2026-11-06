@@ -2,16 +2,12 @@
 
 namespace App\Services;
 
-use App\Enums\Perfil;
 use App\Enums\TipoClasseProcessual;
 use App\Models\ClasseProcessual;
 use App\Models\Processo;
-use App\Models\User;
-use App\Notifications\Aviso;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Notification;
 
 /**
  * Dados da capa do processo vindos do DataJud. Área é sempre do escritório e nunca é alterada aqui.
@@ -50,18 +46,13 @@ class CapaDataJud
                 $atual = $atual->value;
             }
 
-            if (blank($atual)) {
-                $processo->{$campo} = $novo;
-                $processo->save();
-
-                continue;
-            }
-
             if ($this->iguais($campo, $atual, $novo)) {
                 continue;
             }
 
-            $this->pendente($processo, $campo, $atual, $novo);
+            // Movimentação oficial da Justiça: sobrescreve o campo, inclusive o editado à mão (D69).
+            $processo->{$campo} = $novo;
+            $processo->save();
         }
     }
 
@@ -165,42 +156,5 @@ class CapaDataJud
             'valor_causa' => round((float) $atual, 2) === round((float) $novo, 2),
             default => mb_strtolower(trim((string) $atual)) === mb_strtolower(trim((string) $novo)),
         };
-    }
-
-    private function pendente(Processo $processo, string $campo, mixed $atual, mixed $novo): void
-    {
-        $novoTexto = (string) $novo;
-
-        $jaExiste = DatabaseNotification::query()
-            ->whereNull('read_at')
-            ->where('data->tipo', self::TIPO_PENDENCIA)
-            ->where('data->processo_id', $processo->id)
-            ->where('data->campo', $campo)
-            ->where('data->novo', $novoTexto)
-            ->exists();
-
-        if ($jaExiste) {
-            return;
-        }
-
-        $rotulo = self::ROTULOS[$campo] ?? $campo;
-        $destinatarios = User::query()
-            ->where('ativo', true)
-            ->whereIn('perfil', [Perfil::Administrador, Perfil::AdvogadoPrincipal])
-            ->get();
-
-        Notification::send($destinatarios, new Aviso(
-            self::TIPO_PENDENCIA,
-            'Aprovar troca de '.$rotulo,
-            "O DataJud traz outro valor para {$rotulo} do processo {$processo->numero_cnj}. Aprove ou recuse na tela do processo.",
-            [
-                'processo_id' => $processo->id,
-                'campo' => $campo,
-                'rotulo' => $rotulo,
-                'atual' => (string) $atual,
-                'novo' => $novoTexto,
-                'link' => route('processos.show', $processo),
-            ],
-        ));
     }
 }

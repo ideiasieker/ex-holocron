@@ -18,6 +18,7 @@ enum EventoCaso: string
     case VoltouACaso = 'voltou_a_caso';
     case TarefaCriada = 'tarefa_criada';
     case EventoAgenda = 'evento_agenda';
+    case Distribuicao = 'distribuicao';
 
     public function rotulo(): string
     {
@@ -33,6 +34,7 @@ enum EventoCaso: string
             self::VoltouACaso => 'Transformado em caso',
             self::TarefaCriada => 'Tarefa criada',
             self::EventoAgenda => 'Evento na agenda',
+            self::Distribuicao => 'Distribuição',
         };
     }
 }
