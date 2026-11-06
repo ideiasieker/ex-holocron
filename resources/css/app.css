@@ -57,6 +57,13 @@
     display: none !important;
 }
 
+/* Cabeçalho das colunas centralizado em todas as tabelas. Alinhamentos das classes (ex.: text-right) continuam valendo. */
+@layer base {
+    th {
+        text-align: center;
+    }
+}
+
 /*
  * Tabelas no celular (pedido de 04/11/2026): sem rolagem lateral. Abaixo de 768px,
  * cada linha vira um cartão empilhado; o título da coluna aparece acima do valor
