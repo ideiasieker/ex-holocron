@@ -247,7 +247,7 @@ class ProcessoFichaController extends Controller
         $dados = $request->validate(['numero_cnj' => ['nullable', 'string', 'max:40']]);
 
         try {
-            $this->processos->transformarEmProcesso($processo, $dados['numero_cnj'] ?? null);
+            $this->processos->transformarEmProcesso($processo, $dados['numero_cnj'] ?? null, $request->user());
         } catch (LogicException $erro) {
             return back()->withErrors(['numero_cnj' => $erro->getMessage()])->withInput();
         }
@@ -255,7 +255,7 @@ class ProcessoFichaController extends Controller
         return back()->with('status', 'Caso transformado em processo.');
     }
 
-    public function transformarEmCaso(Processo $processo): RedirectResponse
+    public function transformarEmCaso(Request $request, Processo $processo): RedirectResponse
     {
         $this->exigirEdicao($processo);
 
@@ -263,7 +263,7 @@ class ProcessoFichaController extends Controller
             return back()->withErrors(['numero_cnj' => 'Este registro já é um caso.']);
         }
 
-        $this->processos->transformarEmCaso($processo);
+        $this->processos->transformarEmCaso($processo, $request->user());
 
         return back()->with('status', 'Processo transformado em caso.');
     }

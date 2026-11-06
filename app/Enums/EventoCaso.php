@@ -13,6 +13,11 @@ enum EventoCaso: string
     case ContatoDesvinculado = 'contato_desvinculado';
     case ConvertidoEmProcesso = 'convertido_em_processo';
     case Historico = 'historico';
+    case Aceite = 'aceite';
+    case Protocolado = 'protocolado';
+    case VoltouACaso = 'voltou_a_caso';
+    case TarefaCriada = 'tarefa_criada';
+    case EventoAgenda = 'evento_agenda';
 
     public function rotulo(): string
     {
@@ -23,6 +28,11 @@ enum EventoCaso: string
             self::ContatoVinculado => 'Envolvido incluído',
             self::ContatoDesvinculado => 'Envolvido retirado',
             self::ConvertidoEmProcesso => 'Convertido em processo',
+            self::Aceite => 'Proposta aceita',
+            self::Protocolado => 'Transformado em processo',
+            self::VoltouACaso => 'Transformado em caso',
+            self::TarefaCriada => 'Tarefa criada',
+            self::EventoAgenda => 'Evento na agenda',
         };
     }
 }

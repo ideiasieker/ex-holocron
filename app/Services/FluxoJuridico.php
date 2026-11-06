@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\EtapaProcesso;
+use App\Enums\EventoCaso;
 use App\Enums\GatilhoWorkflow;
 use App\Enums\NivelAcesso;
 use App\Enums\Polo;
@@ -27,7 +28,7 @@ use LogicException;
  */
 class FluxoJuridico
 {
-    public function __construct(private Tarefas $tarefas) {}
+    public function __construct(private Tarefas $tarefas, private LinhaDoTempo $linha) {}
 
     /**
      * Aceite da proposta: abre o processo (Fazer) a partir do atendimento e a tarefa "Inicial" de 15 dias
@@ -54,6 +55,7 @@ class FluxoJuridico
 
             foreach ($casos as $caso) {
                 $processo = $this->abrirProcessoDoAtendimento($atendimento, $caso['objeto'], $caso['area_id']);
+                $this->linha->registrar($processo, EventoCaso::Aceite, "Proposta versão {$proposta->versao} aceita pelo atendimento.", $autor, ['atendimento_id' => $atendimento->id]);
 
                 if ($caso['tarefa']) {
                     $this->tarefas->criarTarefaInicial($processo, $responsaveis !== [] ? $responsaveis : [$autor->id], $autor);
@@ -117,6 +119,7 @@ class FluxoJuridico
 
             $processo->vincularContato($cliente, $this->qualificacaoCliente(), principal: true);
             $processo->responsaveis()->sync($atendimento->responsaveis()->pluck('users.id'));
+            $this->linha->registrar($processo, EventoCaso::Aberto, 'Caso aberto a partir do atendimento.', null, ['atendimento_id' => $atendimento->id]);
 
             return $processo;
         });

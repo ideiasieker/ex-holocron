@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\AcaoAuditoria;
+use App\Enums\EventoCaso;
 use App\Enums\GatilhoWorkflow;
 use App\Enums\OrigemTarefa;
 use App\Enums\Perfil;
@@ -82,7 +83,7 @@ class Tarefas
      */
     public function criarTarefaInicial(Processo $processo, array $responsaveis, User $autor): Tarefa
     {
-        return $this->criar([
+        $tarefa = $this->criar([
             'descricao' => 'Inicial',
             'detalhes' => $processo->objeto,
             'data' => today()->addDays(self::DIAS_TAREFA_INICIAL),
@@ -91,6 +92,10 @@ class Tarefas
             'origem' => OrigemTarefa::Inicial,
             'processo_id' => $processo->id,
         ], $responsaveis, $autor);
+
+        app(LinhaDoTempo::class)->registrar($processo, EventoCaso::TarefaCriada, 'Tarefa Inicial criada, com prazo de '.self::DIAS_TAREFA_INICIAL.' dias.', $autor, ['tarefa_id' => $tarefa->id]);
+
+        return $tarefa;
     }
 
     /**

@@ -374,6 +374,14 @@ class ProcessoController extends Controller
                 'usuario' => 'Sistema',
                 'link' => null,
             ]))
+            ->concat($processo->linhaDoTempo()->with('usuario:id,name')->get()->map(fn ($evento): array => [
+                'data' => $evento->ocorrido_em,
+                'descricao' => $evento->tipo->rotulo(),
+                'conteudo' => (string) $evento->descricao,
+                'fonte' => 'Sistema',
+                'usuario' => $evento->usuario?->name ?? 'Sistema',
+                'link' => null,
+            ]))
             ->filter(fn (array $item): bool => $item['data'] !== null)
             ->sortByDesc(fn (array $item): int => $item['data']->timestamp)
             ->values();

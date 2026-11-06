@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\EventoCaso;
 use App\Enums\SituacaoEvento;
 use App\Models\Atendimento;
 use App\Models\Contato;
@@ -9,6 +10,7 @@ use App\Models\Etiqueta;
 use App\Models\Evento;
 use App\Models\Processo;
 use App\Models\User;
+use App\Services\LinhaDoTempo;
 use App\Support\AvisosAgenda;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
@@ -59,6 +61,10 @@ class EventoController extends Controller
             $evento->responsaveis()->sync($responsaveis);
             AvisosAgenda::agenda($evento, true, $request->user());
             Etiqueta::sincronizar($evento, $request);
+
+            if ($evento->processo_id !== null) {
+                app(LinhaDoTempo::class)->registrar($evento->processo, EventoCaso::EventoAgenda, 'Evento agendado: '.$evento->titulo, $request->user(), ['evento_id' => $evento->id]);
+            }
 
             return $evento;
         });

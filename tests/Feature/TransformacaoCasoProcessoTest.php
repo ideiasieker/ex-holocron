@@ -52,6 +52,19 @@ class TransformacaoCasoProcessoTest extends TestCase
         $this->assertSame(now()->toDateString(), $caso->data_distribuicao->toDateString());
     }
 
+    public function test_transformacao_entra_na_linha_do_tempo_da_ficha(): void
+    {
+        $caso = Processo::factory()->create(['etapa' => EtapaProcesso::Fazer, 'tipo' => TipoProcesso::Extrajudicial, 'numero_cnj' => null]);
+
+        $this->actingAs($this->administrador)->post(route('processos.transformar.processo', $caso));
+
+        $this->assertDatabaseHas('processo_linha_tempo', ['processo_id' => $caso->id, 'tipo' => 'protocolado']);
+
+        $this->actingAs($this->administrador)
+            ->get(route('processos.show', $caso))
+            ->assertSee('Transformado em processo');
+    }
+
     public function test_cnj_invalido_nao_transforma(): void
     {
         $caso = Processo::factory()->create(['etapa' => EtapaProcesso::Fazer, 'tipo' => TipoProcesso::Extrajudicial, 'numero_cnj' => null]);

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\AcaoAuditoria;
 use App\Enums\EtapaProcesso;
+use App\Enums\EventoCaso;
 use App\Enums\FontePublicacao;
 use App\Enums\Polo;
 use App\Enums\TipoProcesso;
@@ -37,6 +38,7 @@ class Processos
         private FluxoJuridico $fluxo,
         private Financeiro $financeiro,
         private Auditoria $auditoria,
+        private LinhaDoTempo $linha,
     ) {}
 
     /**
@@ -237,7 +239,7 @@ class Processos
         return $resultado['attached'] !== [];
     }
 
-    public function transformarEmProcesso(Processo $processo, ?string $numeroCnj): void
+    public function transformarEmProcesso(Processo $processo, ?string $numeroCnj, User $autor): void
     {
         $cnj = filled($numeroCnj) ? (NumeroCnj::normalizar($numeroCnj) ?? $numeroCnj) : null;
 
@@ -255,10 +257,14 @@ class Processos
             'numero_cnj' => $cnj,
             'data_distribuicao' => $cnj !== null ? $processo->data_distribuicao : now()->toDateString(),
         ])->save();
+
+        $this->linha->registrar($processo, EventoCaso::Protocolado, $cnj !== null ? 'Transformado em processo judicial (CNJ '.NumeroCnj::formatar($cnj).').' : 'Transformado em processo extrajudicial.', $autor);
     }
 
-    public function transformarEmCaso(Processo $processo): void
+    public function transformarEmCaso(Processo $processo, User $autor): void
     {
         $processo->forceFill(['etapa' => EtapaProcesso::Fazer, 'motivo_conclusao' => null])->save();
+
+        $this->linha->registrar($processo, EventoCaso::VoltouACaso, 'Transformado em caso.', $autor);
     }
 }
