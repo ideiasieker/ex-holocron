@@ -50,7 +50,7 @@
                 <button
                     type="button"
                     @click="aba = '{{ $chave }}'"
-                    :class="aba === '{{ $chave }}' ? 'bg-acento font-medium text-titulo' : 'bg-superficie text-texto hover:bg-acento-suave'"
+                    :class="aba === '{{ $chave }}' ? 'bg-ativo font-medium text-white' : 'bg-superficie text-texto hover:bg-acento-suave'"
                     class="rounded-pill px-4 py-2 text-base"
                 >{{ $tituloAba }}</button>
             @endforeach

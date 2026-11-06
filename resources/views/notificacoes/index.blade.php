@@ -39,10 +39,10 @@
     @endif
 
     <div class="mb-4 flex flex-wrap items-center gap-2 text-base">
-        <a href="{{ route('notificacoes.index', ['aba' => 'caixa']) }}" @class(['rounded-pill px-4 py-2', 'bg-acento font-medium text-titulo' => $aba === 'caixa', 'bg-superficie hover:bg-acento-suave' => $aba !== 'caixa'])>
+        <a href="{{ route('notificacoes.index', ['aba' => 'caixa']) }}" @class(['rounded-pill px-4 py-2', 'bg-ativo font-medium text-white' => $aba === 'caixa', 'bg-superficie hover:bg-acento-suave' => $aba !== 'caixa'])>
             Caixa de entrada <span class="text-base">({{ $naoLidas }} não lidas)</span>
         </a>
-        <a href="{{ route('notificacoes.index', ['aba' => 'arquivadas']) }}" @class(['rounded-pill px-4 py-2', 'bg-acento font-medium text-titulo' => $aba === 'arquivadas', 'bg-superficie hover:bg-acento-suave' => $aba !== 'arquivadas'])>
+        <a href="{{ route('notificacoes.index', ['aba' => 'arquivadas']) }}" @class(['rounded-pill px-4 py-2', 'bg-ativo font-medium text-white' => $aba === 'arquivadas', 'bg-superficie hover:bg-acento-suave' => $aba !== 'arquivadas'])>
             Arquivadas <span class="text-base">({{ $arquivadas }})</span>
         </a>
 

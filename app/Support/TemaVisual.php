@@ -14,20 +14,20 @@ final class TemaVisual
 {
     /** @var array<string, array{rotulo: string, padrao: string}> */
     public const CORES = [
-        'areia' => ['rotulo' => 'Cor da sidebar antiga (areia)', 'padrao' => '#E5E5DF'],
-        'areia-clara' => ['rotulo' => 'Fundo de campos e destaques', 'padrao' => '#F2F2EE'],
+        'areia' => ['rotulo' => 'Fundo de overlay e contornos fortes', 'padrao' => '#D0D0D0'],
+        'areia-clara' => ['rotulo' => 'Fundo de campos e destaques', 'padrao' => '#EBEBEB'],
         'pagina' => ['rotulo' => 'Fundo da página', 'padrao' => '#FFFFFF'],
         'superficie' => ['rotulo' => 'Fundo de cartões e blocos', 'padrao' => '#FFFFFF'],
         'sidebar' => ['rotulo' => 'Menu lateral', 'padrao' => '#FFFFFF'],
-        'borda' => ['rotulo' => 'Bordas e linhas', 'padrao' => '#E8E8E2'],
-        'texto' => ['rotulo' => 'Texto', 'padrao' => '#595956'],
-        'texto-secundario' => ['rotulo' => 'Texto secundário', 'padrao' => '#818C8B'],
-        'texto-suave' => ['rotulo' => 'Texto suave', 'padrao' => '#A5A5A0'],
+        'borda' => ['rotulo' => 'Bordas e linhas', 'padrao' => '#D0D0D0'],
+        'texto' => ['rotulo' => 'Texto', 'padrao' => '#595959'],
+        'texto-secundario' => ['rotulo' => 'Texto secundário', 'padrao' => '#6B6B6B'],
+        'texto-suave' => ['rotulo' => 'Texto suave', 'padrao' => '#8C8C8C'],
         'titulo' => ['rotulo' => 'Títulos', 'padrao' => '#000000'],
-        'acento' => ['rotulo' => 'Destaque (botões e itens ativos)', 'padrao' => '#A8A254'],
-        'acento-texto' => ['rotulo' => 'Destaque em texto (hover)', 'padrao' => '#8A8444'],
-        'acento-forte' => ['rotulo' => 'Links e textos de destaque', 'padrao' => '#6F6A32'],
-        'acento-suave' => ['rotulo' => 'Destaque suave (fundo)', 'padrao' => '#EFEEE3'],
+        'acento' => ['rotulo' => 'Botões e destaque suave', 'padrao' => '#DCDCDC'],
+        'acento-texto' => ['rotulo' => 'Destaque em texto (hover)', 'padrao' => '#BDBDBD'],
+        'acento-forte' => ['rotulo' => 'Links e textos de destaque', 'padrao' => '#333333'],
+        'acento-suave' => ['rotulo' => 'Destaque suave (fundo)', 'padrao' => '#DCDCDC'],
     ];
 
     /**

@@ -104,7 +104,7 @@
                 <ul class="flex flex-wrap gap-2 text-base">
                     @foreach ($serie as $ocorrencia)
                         <li>
-                            <a href="{{ route('audiencias.show', $ocorrencia) }}" @class(['rounded-pill px-3 py-1', 'bg-acento font-medium text-titulo' => $ocorrencia->is($audiencia), 'bg-areia-clara hover:bg-acento-suave' => ! $ocorrencia->is($audiencia)])>
+                            <a href="{{ route('audiencias.show', $ocorrencia) }}" @class(['rounded-pill px-3 py-1', 'bg-ativo font-medium text-white' => $ocorrencia->is($audiencia), 'bg-areia-clara hover:bg-acento-suave' => ! $ocorrencia->is($audiencia)])>
                                 {{ $ocorrencia->data_hora->format('d/m') }} · {{ $ocorrencia->situacao->rotulo() }}
                             </a>
                         </li>

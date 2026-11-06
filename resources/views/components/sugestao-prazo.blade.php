@@ -4,7 +4,7 @@
     <div class="flex items-center justify-between">
         <h3 class="text-lg font-bold text-titulo">Sugestão de Prazo</h3>
         @if ($sugestao)
-            <span class="inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-sm font-medium text-blue-700">
+            <span class="inline-flex items-center rounded-md bg-areia-clara px-2 py-1 text-sm font-medium text-texto">
                 Confiança: {{ number_format($sugestao->confianca * 100) }}%
             </span>
         @endif

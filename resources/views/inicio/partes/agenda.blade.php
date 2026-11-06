@@ -25,7 +25,7 @@
             {{-- "Próximos 7 dias" é o padrão da agenda, não um filtro: não aparece entre as opções. --}}
             @foreach (\App\Http\Controllers\InicioController::MODOS_AGENDA as $chave => $rotulo)
                 @continue($chave === 'proximos')
-                <a href="{{ $linkAgenda(['agenda_modo' => $chave]) }}" data-personalizavel="inicio.agenda.botao_modo" @if ($agenda['modo'] === $chave) aria-current="true" @endif @class(['rounded-pill px-3 py-1', 'bg-acento font-medium text-titulo' => $agenda['modo'] === $chave, 'bg-superficie hover:bg-acento-suave' => $agenda['modo'] !== $chave])>{{ $rotulo }}</a>
+                <a href="{{ $linkAgenda(['agenda_modo' => $chave]) }}" data-personalizavel="inicio.agenda.botao_modo" @if ($agenda['modo'] === $chave) aria-current="true" @endif @class(['rounded-pill px-3 py-1', 'bg-ativo font-medium text-white' => $agenda['modo'] === $chave, 'bg-superficie hover:bg-acento-suave' => $agenda['modo'] !== $chave])>{{ $rotulo }}</a>
             @endforeach
         </nav>
         <div class="flex items-center gap-2">

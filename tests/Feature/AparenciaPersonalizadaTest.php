@@ -17,7 +17,7 @@ class AparenciaPersonalizadaTest extends TestCase
         $admin = User::factory()->administrador()->semDoisFatores()->create();
 
         $this->actingAs($admin)->put(route('configuracoes.aparencia.salvar'), [
-            'cores' => ['acento' => '#3F7A74', 'titulo' => '#000000', 'texto' => '#595956'],
+            'cores' => ['acento' => '#3F7A74', 'titulo' => '#000000', 'texto' => '#595959'],
         ])->assertRedirect();
 
         $this->assertSame(['acento' => '#3F7A74'], PreferenciaVisual::query()->where('user_id', $admin->id)->value('cores'));

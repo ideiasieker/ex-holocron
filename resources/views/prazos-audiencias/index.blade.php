@@ -22,7 +22,7 @@
     <div class="mb-6 flex flex-wrap items-center gap-3">
         <nav class="flex flex-wrap gap-2" aria-label="Abas">
             @foreach ($abas as $chave => $rotulo)
-                <a href="{{ route('prazos-audiencias.index', ['aba' => $chave]) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-acento font-medium text-titulo' => $aba === $chave, 'bg-superficie hover:bg-acento-suave' => $aba !== $chave])>{{ $rotulo }}</a>
+                <a href="{{ route('prazos-audiencias.index', ['aba' => $chave]) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-ativo font-medium text-white' => $aba === $chave, 'bg-superficie hover:bg-acento-suave' => $aba !== $chave])>{{ $rotulo }}</a>
             @endforeach
         </nav>
         @can('prazos_audiencias.criar')

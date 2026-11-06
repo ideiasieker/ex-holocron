@@ -27,7 +27,7 @@
                         @csrf
                         <button type="submit" @class([
                             'rounded-pill px-4 py-2 text-base',
-                            'bg-acento font-semibold text-titulo' => ($temaPadrao ?? 'atual') === $chave,
+                            'bg-ativo font-semibold text-white' => ($temaPadrao ?? 'atual') === $chave,
                             'bg-superficie ring-1 ring-acento-forte hover:bg-acento-suave' => ($temaPadrao ?? 'atual') !== $chave,
                         ])>{{ $tema['rotulo'] }}</button>
                     </form>

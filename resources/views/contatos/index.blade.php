@@ -81,11 +81,11 @@
     <div class="mb-6 flex flex-wrap items-center gap-2 print:hidden" x-data>
     <nav class="flex flex-wrap gap-1" aria-label="Filtrar pela letra inicial">
         <a href="{{ route($rotaLista, request()->except('letra', 'page')) }}"
-            @class(['rounded-pill px-3 py-1 text-base', 'bg-acento font-semibold text-titulo' => $letraAtual === null, 'bg-superficie text-texto hover:bg-acento-suave' => $letraAtual !== null])>Todas</a>
+            @class(['rounded-pill px-3 py-1 text-base', 'bg-ativo font-semibold text-white' => $letraAtual === null, 'bg-superficie text-texto hover:bg-acento-suave' => $letraAtual !== null])>Todas</a>
         @foreach ([...range('a', 'z'), '#'] as $letra)
             <a href="{{ route($rotaLista, [...request()->except('letra', 'page'), 'letra' => $letra]) }}"
                 @if ($letraAtual === $letra) aria-current="true" @endif
-                @class(['min-w-8 rounded-pill px-2 py-1 text-center text-base uppercase', 'bg-acento font-semibold text-titulo' => $letraAtual === $letra, 'bg-superficie text-texto hover:bg-acento-suave' => $letraAtual !== $letra])>{{ $letra }}</a>
+                @class(['min-w-8 rounded-pill px-2 py-1 text-center text-base uppercase', 'bg-ativo font-semibold text-white' => $letraAtual === $letra, 'bg-superficie text-texto hover:bg-acento-suave' => $letraAtual !== $letra])>{{ $letra }}</a>
         @endforeach
     </nav>
 

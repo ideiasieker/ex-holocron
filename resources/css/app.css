@@ -15,19 +15,20 @@
     --font-sans: 'Yantramanav', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 
-    --color-areia: #e5e5df;
-    --color-areia-clara: #f2f2ee;
+    --color-areia: #d0d0d0;
+    --color-areia-clara: #ebebeb;
     --color-superficie: #ffffff;
     --color-pagina: #ffffff;
-    --color-borda: #e8e8e2;
-    --color-texto: #595956;
-    --color-texto-secundario: #818c8b;
-    --color-texto-suave: #a5a5a0;
+    --color-borda: #d0d0d0;
+    --color-texto: #595959;
+    --color-texto-secundario: #6b6b6b;
+    --color-texto-suave: #8c8c8c;
     --color-titulo: #000000;
-    --color-acento: #a8a254;
-    --color-acento-texto: #8a8444;
-    --color-acento-forte: #6f6a32;
-    --color-acento-suave: #efeee3;
+    --color-acento: #dcdcdc;
+    --color-acento-texto: #bdbdbd;
+    --color-acento-forte: #333333;
+    --color-acento-suave: #dcdcdc;
+    --color-ativo: #4b4b4b;
     --color-sidebar: #ffffff;
 
     --radius-card: 14px;

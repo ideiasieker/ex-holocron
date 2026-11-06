@@ -121,7 +121,7 @@
                                 @csrf
                                 <input type="hidden" name="item" value="{{ $atual['id'] }}">
                                 <input type="hidden" name="atual" value="{{ $comoAtual }}">
-                                <button type="submit" class="rounded-pill {{ $comoAtual ? 'bg-acento font-semibold text-titulo hover:bg-acento-texto' : 'bg-superficie ring-1 ring-acento hover:bg-areia-clara' }} px-4 py-2 text-base">{{ $rotulo }}</button>
+                                <button type="submit" class="rounded-pill {{ $comoAtual ? 'bg-ativo font-semibold text-white hover:bg-acento-texto' : 'bg-superficie ring-1 ring-acento hover:bg-areia-clara' }} px-4 py-2 text-base">{{ $rotulo }}</button>
                             </form>
                         @endforeach
                     @endif

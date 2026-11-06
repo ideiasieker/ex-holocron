@@ -61,7 +61,7 @@
                     href="{{ route('inicio') }}"
                     @class([
                         'mb-1 flex h-9 items-center gap-3 rounded-pill px-3',
-                        'bg-acento font-medium text-black' => request()->routeIs('inicio'),
+                        'bg-ativo font-medium text-white' => request()->routeIs('inicio'),
                         'font-medium text-texto hover:bg-areia-clara hover:text-titulo' => ! request()->routeIs('inicio'),
                     ])
                 >
@@ -80,7 +80,7 @@
                             href="{{ $item['url'] }}"
                             @class([
                                 'mb-1 flex h-9 items-center gap-3 rounded-pill px-3',
-                                'bg-acento font-medium text-black' => $grupoAtivo,
+                                'bg-ativo font-medium text-white' => $grupoAtivo,
                                 'font-medium text-texto hover:bg-areia-clara hover:text-titulo' => ! $grupoAtivo,
                             ])
                         >
@@ -126,7 +126,7 @@
                                         href="{{ $item['url'] }}"
                                         @class([
                                             'flex h-8 items-center rounded-pill px-3',
-                                            'bg-acento font-medium text-black' => $itemAtivo($item),
+                                            'bg-ativo font-medium text-white' => $itemAtivo($item),
                                             'font-medium text-texto-secundario hover:bg-areia-clara hover:text-titulo' => ! $itemAtivo($item),
                                         ])
                                     >

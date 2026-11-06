@@ -158,7 +158,7 @@
         <div class="basis-full"></div>
         <nav class="flex flex-wrap gap-2" aria-label="Exibição">
             @foreach ($modos as $chave => $rotulo)
-                <a href="{{ route('agenda.index', [...$base, 'modo' => $chave, 'data' => $data->format('Y-m-d')]) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-acento font-medium text-titulo' => $modo === $chave, 'bg-superficie ring-1 ring-inset ring-acento-forte hover:bg-acento-suave' => $modo !== $chave])>{{ $rotulo }}</a>
+                <a href="{{ route('agenda.index', [...$base, 'modo' => $chave, 'data' => $data->format('Y-m-d')]) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-ativo font-medium text-white' => $modo === $chave, 'bg-superficie ring-1 ring-inset ring-acento-forte hover:bg-acento-suave' => $modo !== $chave])>{{ $rotulo }}</a>
             @endforeach
         </nav>
 
@@ -234,7 +234,7 @@
                                     title="{{ $quantos }} {{ $quantos === 1 ? 'compromisso' : 'compromissos' }}"
                                     @class([
                                         'rounded-pill py-0.5 hover:ring-2 hover:ring-acento-texto',
-                                        'bg-acento font-semibold text-titulo' => $quantos > 0,
+                                        'bg-ativo font-semibold text-white' => $quantos > 0,
                                         'text-texto' => $quantos === 0,
                                         'ring-2 ring-acento-texto' => $dia->isToday(),
                                     ])>{{ $dia->day }}</a>
