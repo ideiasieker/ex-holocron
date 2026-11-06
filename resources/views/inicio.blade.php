@@ -4,7 +4,7 @@
         {{-- Tarefas: filtros por responsável e situação (vazio = todos). Cada tarefa tem 3 colunas: ações, dados e ícones. --}}
         <section data-personalizavel="inicio.tarefas" class="rounded-card bg-superficie p-6 shadow-suave">
             <div class="mb-4 flex items-center">
-                <h2 class="flex-1 text-base font-medium text-texto-secundario">Tarefas</h2>
+                <h2 class="flex-1 text-base font-bold uppercase text-texto-secundario">Tarefas</h2>
                 <a href="{{ route('tarefas.index') }}" class="text-base text-acento-forte hover:underline"><x-icone nome="ver" pequeno class="inline align-[-0.15em]" /> Ver todas</a>
             </div>
 
@@ -112,7 +112,7 @@
         {{-- Movimentação processual: só o título por enquanto. --}}
         <section data-personalizavel="inicio.movimentacao" class="rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-movimentacao">
             <div class="mb-4 flex items-center">
-                <h2 id="titulo-movimentacao" class="flex-1 text-base font-medium text-titulo">Movimentação processual</h2>
+                <h2 id="titulo-movimentacao" class="flex-1 text-base font-bold uppercase text-titulo">Movimentação processual</h2>
             </div>
 
             <div class="max-h-[38rem] overflow-y-auto"><table class="lista-cartoes w-full text-base">
