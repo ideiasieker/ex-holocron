@@ -108,6 +108,13 @@
                 </details>
             @endif
         </section>
+
+        {{-- Sugestão de prazo (novo) --}}
+        @if ($publicacao->prazo === null && !$erroSugestao)
+            <x-sugestao-prazo :sugestao="$sugestaPrazo" :publicacao="$publicacao" :erro="$erroSugestao" />
+        @elseif ($erroSugestao)
+            <x-sugestao-prazo :sugestao="null" :publicacao="$publicacao" :erro="$erroSugestao" />
+        @endif
     </div>
 
     {{-- Tratamento (D-105): ações opcionais, ao menos uma ou a confirmação. --}}

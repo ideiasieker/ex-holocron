@@ -48,6 +48,7 @@ use App\Http\Controllers\PerfilDadosController;
 use App\Http\Controllers\PerfilEmailsController;
 use App\Http\Controllers\PrazoAudienciaController;
 use App\Http\Controllers\PrazoController;
+use App\Http\Controllers\PrazoSugestaoController;
 use App\Http\Controllers\ProcessoController;
 use App\Http\Controllers\ProcessoFichaController;
 use App\Http\Controllers\PublicacaoController;
@@ -306,6 +307,13 @@ Route::middleware('auth')->group(function () {
         Route::post('/{publicacao}/tratar', 'tratar')->name('tratar');
         Route::post('/{publicacao}/descartar', 'descartar')->name('descartar');
         Route::post('/{publicacao}/etiquetas', 'etiquetas')->name('etiquetas');
+    });
+
+    // Sugestão de prazos a partir de publicações
+    Route::middleware('can:publicacoes.acessar')->prefix('/publicacoes/{publicacao}/sugestao-prazo')->name('publicacoes.sugestao.')->controller(PrazoSugestaoController::class)->group(function () {
+        Route::post('/rapido', 'rapido')->name('rapido');
+        Route::post('/completo', 'completo')->name('completo');
+        Route::post('/criar', 'criar')->name('criar');
     });
 
     // Processos (Fase 3, bloco B3).

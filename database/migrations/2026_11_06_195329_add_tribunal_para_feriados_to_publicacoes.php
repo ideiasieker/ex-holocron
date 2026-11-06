@@ -1,0 +1,28 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::table('publicacoes', function (Blueprint $table) {
+            $table->string('tribunal_para_feriados', 30)->nullable()->after('tribunal');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::table('publicacoes', function (Blueprint $table) {
+            $table->dropColumn('tribunal_para_feriados');
+        });
+    }
+};
