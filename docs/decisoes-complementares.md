@@ -268,3 +268,23 @@ Decidida pelo administrador em 05/11/2026. Número D63 porque D26 a D28 já est�
 - Cada geração de código é auditada (usuário, conta e data, D14). Exclusão é lógica, com o fluxo de `solicitacoes_exclusao`.
 - Segredos de produção não são copiados para o dev (regra de dados fictícios do CLAUDE.md).
 - Pontos em aberto: habilidades de permissão (D35), fase de entrega e se o bloqueio por tentativas (D30) vale também para a geração de códigos.
+
+## Decisões de 06/11/2026 (plano de implementação aprovado)
+Registro completo do plano em `C:\Users\tomas\.claude\plans\cozy-brewing-valley.md`. Cada etapa só começa com o aval do administrador.
+
+- **D64 — Aparência única em preto e cinza.** Substitui a D36 (sidebar areia, acento oliva). Sem temas, sem cores por item. Paleta: página e blocos `#FFFFFF`; listas e filtros `#EBEBEB`; passar o mouse `#DCDCDC`; cabeçalho de tabela `#CFCFCF`; borda fina `#D0D0D0`; item ativo `#4B4B4B` com texto branco; texto `#000000` e `#595959`. Tabelas e blocos com borda fina cinza claro; títulos de tabelas e blocos em maiúsculas e negrito. Cores de sentido mantidas (vermelho, verde, amarelo) para erro, aprovação, atrasado, em dia e a concluir. A página Aparência fica só com Cores da agenda e Painel do Início.
+- **D65 — Caso e Processo com um registro e etapas.** Caso é o processo na etapa Fazer. Protocolar leva a Em andamento; voltar a Caso mantém o CNJ e o tipo. Tipo derivado do CNJ (Judicial ou Extrajudicial). Um Caso pode gerar vários processos; os demais (recurso, desdobramento, apenso) ficam ligados pelos vínculos existentes.
+- **D66 — Três portas de entrada.** Pelo atendimento (com aceite), direto como Caso (cliente já cadastrado) ou direto como Processo. Atendimento não é obrigatório.
+- **D67 — Um atendimento, vários casos ou processos.** Coluna `atendimento_id` em processos (a ser autorizada). Valor de proposta e contrato por processo quando houver diferença; caso contrário, um valor para todos.
+- **D68 — Contrato e procuração sem aceite.** Gerados pelo Gerador em Documentos, com lançamento no Financeiro preenchido na própria tela.
+- **D69 — DataJud sobrescreve a capa.** A movimentação oficial sobrescreve os campos da capa, inclusive os editados à mão; o campo continua editável. Consulta ao DataJud na hora ao informar o CNJ; publicações do DJEN desde a data de distribuição.
+- **D70 — Astrea.** Caso Ativo vira Caso (Fazer, Ativo). Caso Inativo vira Processo Extrajudicial concluído (Concluído, Encerrado, com a data de encerramento). Processos Ativos vão a Em andamento; inativos a Concluído, situação Encerrado.
+- **D71 — Importação isolada de usuários e e-mail.** Nenhuma importação cria, altera, restaura ou exclui usuários já existentes ou excluídos, nem toca em aliases, configurações de e-mail ou e-mails sincronizados. Contatos ligados a usuários não são alterados.
+- **D72 — Contatos responsáveis por empresa.** Pessoas marcadas como responsáveis entram junto com a empresa, com a mesma qualificação. Remover a empresa não remove as pessoas.
+- **D73 — Foto de contato.** Mesmo padrão da foto do usuário, em subpasta `contatos` dentro do volume existente. Exibida na ficha, no cadastro e na lista. Quem pode editar o contato pode trocar a foto.
+- **D74 — Movimentação processual.** Uma linha por movimentação, com texto completo. Abrir marca como lida só para quem abriu; some da lista dele. Janela de 7 dias mantida.
+- **D75 — Notificações.** O sino mostra só as não lidas; abrir marca como lida. Lidas ficam na página Notificações.
+- **D76 — Authenticator auditado.** Auditam-se abrir a chave, copiar o código e compartilhar ou remover acesso. Renovação automática não gera registro. Relatório Authenticator só para administrador, com filtros por chave, usuário e data. IP real do usuário na auditoria.
+- **D77 — Mensagens.** Formulário de e-mail sempre visível, desativado sem alias. Campo Cco. Mensagens internas com foto, nome em negrito e última mensagem, inclusive no widget flutuante.
+- **D78 — Relatórios.** Só Advogado Principal e Administrador (padrão da matriz; o administrador ajusta os dados existentes em Permissões).
+- **D79 — Menu Configurações.** Mostra só o título principal de cada item; sem lista de abas no painel lateral.
