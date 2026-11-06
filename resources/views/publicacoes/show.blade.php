@@ -135,8 +135,13 @@
                 action="{{ route('publicacoes.tratar', $publicacao) }}"
                 x-data="{ prazo: @js((bool) old('com_prazo')), tarefa: @js((bool) old('com_tarefa')), audiencia: @js((bool) old('com_audiencia')) }"
                 class="mt-6 space-y-4"
+                data-prazo-form
             >
                 @csrf
+
+                {{-- Sugestão de prazo integrada no formulário de Tratar --}}
+                <x-sugestao-prazo-tratar :sugestao="$sugestaPrazo" :publicacao="$publicacao" />
+
                 {{-- Um bloco só: prazo, tarefa, audiência e "li a publicação", separados por linhas. --}}
                 <section data-personalizavel="publicacoes.ficha.bloco_tratar" class="space-y-6 rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="font-semibold text-titulo">Tratar</h2>

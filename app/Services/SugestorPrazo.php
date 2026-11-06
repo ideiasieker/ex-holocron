@@ -75,7 +75,7 @@ class SugestorPrazo
 
     public function temPrazoExistente(Publicacao $publicacao): ?Prazo
     {
-        return $publicacao->prazos()->first();
+        return $publicacao->prazo;
     }
 
     private function extrairPrazoComConfianca(Publicacao $publicacao): array
