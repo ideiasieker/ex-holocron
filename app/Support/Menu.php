@@ -13,17 +13,17 @@ use Illuminate\Support\Str;
  *
  * - "aberto": mostra os subitens por padrão.
  * - "fechado": mostra só a linha do grupo até o usuário abrir.
- * - "unico": item sem filhos.
+
  * - coluna_secundaria: os itens abrem numa coluna ao lado da sidebar.
  *
- * Cada item informa o módulo de permissão (D35), o ícone e, quando tem, os subitens
- * (cada um com rótulo e ícone). Itens de módulos que o usuário não acessa somem do menu.
+ * Cada item informa o módulo de permissão (D35) e o ícone; só o título aparece no menu (D79).
+ * Itens de módulos que o usuário não acessa somem do menu.
  * Itens sem tela pronta apontam para a página "em construção".
  */
 class Menu
 {
     /**
-     * @return list<array{chave: string, rotulo: string, icone: string, estado: string, coluna_secundaria: bool, itens: list<array{rotulo: string, icone: string, url: string, rota: ?string, filhos: list<array{rotulo: string, icone: string}>}>}>
+     * @return list<array{chave: string, rotulo: string, icone: string, estado: string, coluna_secundaria: bool, itens: list<array{rotulo: string, icone: string, url: string, rota: ?string}>}>
      */
     public static function paraUsuario(User $usuario): array
     {
@@ -47,7 +47,6 @@ class Menu
                     'icone' => $item['icone'],
                     'url' => $temRota ? route($rota, $item['parametros'] ?? []) : route('em-construcao', Str::slug($grupo['rotulo'].' '.$item['rotulo'])),
                     'rota' => $temRota ? $rota : null,
-                    'filhos' => $item['filhos'] ?? [],
                 ];
             }
 
@@ -119,10 +118,6 @@ class Menu
 
             foreach ($grupo['itens'] as $item) {
                 $icones[] = $item['icone'] ?? '';
-
-                foreach ($item['filhos'] ?? [] as $filho) {
-                    $icones[] = $filho['icone'] ?? '';
-                }
             }
         }
 
@@ -229,49 +224,24 @@ class Menu
                         'icone' => 'engrenagem',
                         'modulo' => Modulo::Configuracoes,
                         'rota' => 'configuracoes.listas.inicio',
-                        'filhos' => [
-                            ['rotulo' => 'Áreas', 'icone' => 'area'],
-                            ['rotulo' => 'Tratamentos', 'icone' => 'tratamento'],
-                            ['rotulo' => 'Qualificações', 'icone' => 'qualificacao'],
-                            ['rotulo' => 'Etiquetas', 'icone' => 'etiqueta'],
-                            ['rotulo' => 'Equipes', 'icone' => 'equipe'],
-                            ['rotulo' => 'Feriados', 'icone' => 'calendario'],
-                        ],
                     ],
                     [
                         'rotulo' => 'Integrações',
                         'icone' => 'conexao',
                         'modulo' => Modulo::Configuracoes,
                         'rota' => 'configuracoes.integracoes.index',
-                        'filhos' => [
-                            ['rotulo' => 'OneDrive', 'icone' => 'nuvem'],
-                            ['rotulo' => 'OABs monitoradas', 'icone' => 'juridico'],
-                            ['rotulo' => 'Conta Google', 'icone' => 'conta'],
-                            ['rotulo' => 'Inteligência Artificial', 'icone' => 'ia'],
-                        ],
                     ],
                     [
                         'rotulo' => 'WhatsApp Business',
                         'icone' => 'whatsapp',
                         'modulo' => Modulo::Configuracoes,
                         'rota' => 'configuracoes.whatsapp',
-                        'filhos' => [
-                            ['rotulo' => 'Atendentes', 'icone' => 'pessoa'],
-                            ['rotulo' => 'Tratamentos', 'icone' => 'tratamento'],
-                            ['rotulo' => 'Respostas', 'icone' => 'resposta'],
-                        ],
                     ],
                     [
                         'rotulo' => 'Fluxos de tarefas',
                         'icone' => 'fluxo',
                         'modulo' => Modulo::Configuracoes,
                         'rota' => 'configuracoes.fluxos',
-                        'filhos' => [
-                            ['rotulo' => 'Atendimento', 'icone' => 'atendimento'],
-                            ['rotulo' => 'Financeiro', 'icone' => 'financeiro'],
-                            ['rotulo' => 'Jurídico', 'icone' => 'juridico'],
-                            ['rotulo' => 'Cliente', 'icone' => 'pessoa'],
-                        ],
                     ],
                     ['rotulo' => 'Financeiro', 'icone' => 'financeiro', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.financeiro.index'],
                     ['rotulo' => 'Escritório', 'icone' => 'aparencia', 'modulo' => Modulo::Configuracoes, 'rota' => 'configuracoes.escritorio.index'],

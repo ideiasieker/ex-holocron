@@ -173,16 +173,6 @@
                                     <x-icone :nome="$item['icone']" class="size-4" />
                                     {{ $item['rotulo'] }}
                                 </span>
-                                @if ($item['filhos'] !== [])
-                                    <ul class="mt-1 space-y-0.5 pl-6 text-base text-texto-suave">
-                                        @foreach ($item['filhos'] as $filho)
-                                            <li class="flex items-center gap-2">
-                                                <x-icone :nome="$filho['icone']" class="size-3.5" />
-                                                {{ $filho['rotulo'] }}
-                                            </li>
-                                        @endforeach
-                                    </ul>
-                                @endif
                             </a>
                         </li>
                     @endforeach

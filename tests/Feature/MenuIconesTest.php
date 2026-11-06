@@ -21,10 +21,6 @@ class MenuIconesTest extends TestCase
 
             foreach ($grupo['itens'] as $item) {
                 $this->assertNotSame('', (string) $item['icone'], "Item {$item['rotulo']} sem ícone");
-
-                foreach ($item['filhos'] as $filho) {
-                    $this->assertNotSame('', (string) $filho['icone'], "Subitem {$filho['rotulo']} sem ícone");
-                }
             }
         }
 
