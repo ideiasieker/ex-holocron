@@ -249,6 +249,7 @@ class AtendimentoController extends Controller
             'principal' => $atendimento->contatos->firstWhere('pivot.principal', true) ?? $atendimento->contatos->first(),
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'tiposHonorario' => TipoHonorario::cases(),
+            'areas' => Area::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
             'situacoesDocumento' => SituacaoDocumentoSolicitado::cases(),
             'camposEnvio' => Atendimentos::CAMPOS_ENVIO,
             'sugerirTarefa' => (bool) $request->session()->get('sugerir_tarefa'),

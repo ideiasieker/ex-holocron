@@ -211,9 +211,26 @@
                             @can('processos.criar')
                                 <details class="relative">
                                     <summary class="cursor-pointer list-none rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Registrar aceite</summary>
-                                    <form method="POST" action="{{ route('atendimentos.propostas.aceitar', [$atendimento, $proposta]) }}" class="absolute left-0 z-10 mt-2 w-80 rounded-card bg-superficie p-4 shadow-suave">
+                                    <form method="POST" action="{{ route('atendimentos.propostas.aceitar', [$atendimento, $proposta]) }}" class="absolute left-0 z-10 mt-2 w-[32rem] max-w-[calc(100vw-2rem)] rounded-card bg-superficie p-4 shadow-suave" x-data="{ casos: [{ objeto: '', area_id: '{{ $atendimento->area_id }}', tarefa: true }] }">
                                         @csrf
-                                        <p class="mb-3 text-base">O cliente aceitou a versão {{ $proposta->versao }}? O processo será aberto na etapa Fazer com {{ $principal?->nome ?? 'o contato principal' }} como cliente e a tarefa Inicial de 15 dias para os responsáveis.</p>
+                                        <p class="mb-3 text-base">O cliente aceitou a versão {{ $proposta->versao }}? Cada caso abre um processo na etapa Fazer, com {{ $principal?->nome ?? 'o contato principal' }} como cliente.</p>
+                                        <template x-for="(caso, indice) in casos" :key="indice">
+                                            <div class="mb-3 space-y-2 rounded-card bg-areia-clara p-3">
+                                                <input :name="`casos[${indice}][objeto]`" x-model="caso.objeto" placeholder="Objeto (vazio = descrição do atendimento)" class="block w-full rounded-pill bg-superficie px-3 py-2 text-base outline-none">
+                                                <select :name="`casos[${indice}][area_id]`" x-model="caso.area_id" class="block w-full rounded-pill bg-superficie px-3 py-2 text-base outline-none">
+                                                    <option value="">Área do atendimento</option>
+                                                    @foreach ($areas as $area)
+                                                        <option value="{{ $area->id }}">{{ $area->nome }}</option>
+                                                    @endforeach
+                                                </select>
+                                                <label class="flex items-center gap-2 text-base">
+                                                    <input type="checkbox" :name="`casos[${indice}][tarefa]`" value="1" x-model="caso.tarefa">
+                                                    Criar a tarefa Inicial de 15 dias para os responsáveis
+                                                </label>
+                                                <button type="button" x-show="casos.length > 1" @click="casos.splice(indice, 1)" class="text-base text-red-700 hover:underline">Remover este caso</button>
+                                            </div>
+                                        </template>
+                                        <button type="button" @click="casos.push({ objeto: '', area_id: '', tarefa: false })" class="mb-3 text-base text-acento-forte hover:underline">+ Adicionar outro caso</button>
                                         <button data-personalizavel="atendimentos.ficha.botao_confirmar_aceite" type="submit" class="w-full rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Confirmar aceite</button>
                                     </form>
                                 </details>
@@ -224,6 +241,42 @@
             @empty
                 <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhuma proposta ainda.</p>
             @endforelse
+
+            @can('processos.criar')
+                <section class="rounded-card bg-superficie p-6 shadow-suave">
+                    <h2 class="mb-3 font-semibold text-titulo">Casos e processos deste atendimento</h2>
+                    <ul class="mb-4 space-y-1 text-base">
+                        @forelse ($atendimento->processos as $casoDoAtendimento)
+                            <li><a href="{{ route('processos.show', $casoDoAtendimento) }}" class="text-acento-forte hover:underline">{{ $casoDoAtendimento->objeto ?: ($casoDoAtendimento->numeroCnjFormatado() ?? 'Sem objeto') }}</a> <span class="text-texto-secundario">· {{ $casoDoAtendimento->etapa->rotulo() }}</span></li>
+                        @empty
+                            <li class="text-texto-suave">Nenhum caso ou processo vinculado.</li>
+                        @endforelse
+                    </ul>
+
+                    <div class="grid gap-6 md:grid-cols-2">
+                        <form method="POST" action="{{ route('atendimentos.casos.store', $atendimento) }}" class="space-y-2 text-base">
+                            @csrf
+                            <p class="font-medium text-titulo">Abrir outro caso</p>
+                            <input name="objeto" placeholder="Objeto (vazio = descrição do atendimento)" class="block w-full rounded-pill bg-areia-clara px-3 py-2 outline-none">
+                            <select name="area_id" class="block w-full rounded-pill bg-areia-clara px-3 py-2 outline-none">
+                                <option value="">Área do atendimento</option>
+                                @foreach ($areas as $area)
+                                    <option value="{{ $area->id }}">{{ $area->nome }}</option>
+                                @endforeach
+                            </select>
+                            <label class="flex items-center gap-2"><input type="checkbox" name="tarefa" value="1"> Criar a tarefa Inicial de 15 dias</label>
+                            <button type="submit" class="rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">Abrir caso</button>
+                        </form>
+
+                        <form method="POST" action="{{ route('atendimentos.processos.associar', $atendimento) }}" class="space-y-2 text-base">
+                            @csrf
+                            <p class="font-medium text-titulo">Associar processo existente</p>
+                            <input name="processo" required placeholder="Número CNJ do processo" class="block w-full rounded-pill bg-areia-clara px-3 py-2 outline-none">
+                            <button type="submit" class="rounded-pill bg-superficie px-4 py-2 font-semibold ring-1 ring-acento hover:bg-acento-suave">Associar</button>
+                        </form>
+                    </div>
+                </section>
+            @endcan
 
             @if (! $aceita && auth()->user()->can('atendimento.editar'))
                 <section class="rounded-card bg-superficie p-6 shadow-suave">

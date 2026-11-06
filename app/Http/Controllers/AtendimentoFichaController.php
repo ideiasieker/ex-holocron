@@ -7,10 +7,12 @@ use App\Enums\TipoHonorario;
 use App\Models\Atendimento;
 use App\Models\AtendimentoDocumento;
 use App\Models\AtendimentoProposta;
+use App\Models\Processo;
 use App\Services\Atendimentos;
 use App\Services\FluxoJuridico;
 use App\Services\Tarefas;
 use App\Support\Dinheiro;
+use App\Support\NumeroCnj;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -76,13 +78,81 @@ class AtendimentoFichaController extends Controller
         Gate::authorize('atendimento.editar');
         Gate::authorize('processos.criar');
 
+        $dados = $request->validate([
+            'casos' => ['nullable', 'array', 'max:20'],
+            'casos.*.objeto' => ['nullable', 'string', 'max:255'],
+            'casos.*.area_id' => ['nullable', Rule::exists('areas', 'id')->whereNull('deleted_at')],
+            'casos.*.tarefa' => ['nullable', 'boolean'],
+        ]);
+
+        $casos = collect($dados['casos'] ?? [])
+            ->map(fn (array $caso): array => [
+                'objeto' => filled($caso['objeto'] ?? null) ? $caso['objeto'] : null,
+                'area_id' => filled($caso['area_id'] ?? null) ? (int) $caso['area_id'] : null,
+                'tarefa' => (bool) ($caso['tarefa'] ?? false),
+            ])
+            ->values()
+            ->all();
+
         try {
-            $this->atendimentos->aceitar($proposta, $request->user());
+            $processos = $this->atendimentos->aceitar($proposta, $request->user(), $casos);
         } catch (LogicException $erro) {
             return back()->withErrors(['aceite' => $erro->getMessage()]);
         }
 
-        return $this->voltar($atendimento, 'proposta', 'Proposta aceita. O processo foi aberto na etapa Fazer, com a tarefa Inicial de 15 dias.');
+        return $this->voltar($atendimento, 'proposta', count($processos) === 1
+            ? 'Proposta aceita. O processo foi aberto na etapa Fazer.'
+            : 'Proposta aceita. Foram abertos '.count($processos).' casos na etapa Fazer.');
+    }
+
+    public function abrirOutroCaso(Request $request, Atendimento $atendimento, FluxoJuridico $fluxo): RedirectResponse
+    {
+        Gate::authorize('atendimento.editar');
+        Gate::authorize('processos.criar');
+
+        $dados = $request->validate([
+            'objeto' => ['nullable', 'string', 'max:255'],
+            'area_id' => ['nullable', Rule::exists('areas', 'id')->whereNull('deleted_at')],
+            'tarefa' => ['nullable', 'boolean'],
+        ]);
+
+        try {
+            $fluxo->abrirOutroCaso(
+                $atendimento,
+                $request->user(),
+                filled($dados['objeto'] ?? null) ? $dados['objeto'] : null,
+                filled($dados['area_id'] ?? null) ? (int) $dados['area_id'] : null,
+                (bool) ($dados['tarefa'] ?? false),
+            );
+        } catch (LogicException $erro) {
+            return back()->withErrors(['caso' => $erro->getMessage()])->withInput();
+        }
+
+        return $this->voltar($atendimento, 'proposta', 'Caso aberto na etapa Fazer.');
+    }
+
+    public function associarProcesso(Request $request, Atendimento $atendimento): RedirectResponse
+    {
+        Gate::authorize('atendimento.editar');
+        Gate::authorize('processos.editar');
+
+        $dados = $request->validate(['processo' => ['required', 'string', 'max:40']]);
+
+        $cnj = NumeroCnj::normalizar($dados['processo']);
+        $processo = Processo::query()
+            ->where('codigo_publico', $dados['processo'])
+            ->when($cnj !== null, fn ($consulta) => $consulta->orWhere('numero_cnj', $cnj))
+            ->first();
+
+        if ($processo === null) {
+            return back()->withErrors(['processo' => 'Nenhum processo encontrado com este número ou código.']);
+        }
+
+        Gate::authorize('ver-registro', $processo);
+
+        $processo->forceFill(['atendimento_id' => $atendimento->id])->save();
+
+        return $this->voltar($atendimento, 'proposta', 'Processo associado ao atendimento.');
     }
 
     public function adicionarDocumento(Request $request, Atendimento $atendimento): RedirectResponse

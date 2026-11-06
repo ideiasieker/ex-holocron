@@ -33,28 +33,42 @@ class FluxoJuridico
      * Aceite da proposta: abre o processo (Fazer) a partir do atendimento e a tarefa "Inicial" de 15 dias
      * corridos para os responsáveis do atendimento (núcleo D-86 a D-89).
      */
-    public function aceitarProposta(AtendimentoProposta $proposta, User $autor): Processo
+    /**
+     * @param  list<array{objeto: ?string, area_id: ?int, tarefa: bool}>  $casos  Casos a gerar; sem lista, um caso com os dados do atendimento.
+     * @return list<Processo>
+     */
+    public function aceitarProposta(AtendimentoProposta $proposta, User $autor, array $casos = []): array
     {
         if ($proposta->aceita_em !== null) {
             throw new LogicException('Esta proposta já foi aceita.');
         }
 
-        return DB::transaction(function () use ($proposta, $autor): Processo {
+        $casos = $casos !== [] ? $casos : [['objeto' => null, 'area_id' => null, 'tarefa' => true]];
+
+        return DB::transaction(function () use ($proposta, $autor, $casos): array {
             $proposta->update(['aceita_em' => now()]);
 
             $atendimento = $proposta->atendimento;
-            $processo = $this->abrirProcessoDoAtendimento($atendimento);
-
             $responsaveis = $atendimento->responsaveis()->pluck('users.id')->all();
-            $this->tarefas->criarTarefaInicial($processo, $responsaveis !== [] ? $responsaveis : [$autor->id], $autor);
+            $processos = [];
 
-            Gatilhos::disparar(GatilhoWorkflow::PropostaAceita, [
-                'atendimento_id' => $atendimento->id,
-                'processo_id' => $processo->id,
-                'usuario_id' => $autor->id,
-            ]);
+            foreach ($casos as $caso) {
+                $processo = $this->abrirProcessoDoAtendimento($atendimento, $caso['objeto'], $caso['area_id']);
 
-            return $processo;
+                if ($caso['tarefa']) {
+                    $this->tarefas->criarTarefaInicial($processo, $responsaveis !== [] ? $responsaveis : [$autor->id], $autor);
+                }
+
+                Gatilhos::disparar(GatilhoWorkflow::PropostaAceita, [
+                    'atendimento_id' => $atendimento->id,
+                    'processo_id' => $processo->id,
+                    'usuario_id' => $autor->id,
+                ]);
+
+                $processos[] = $processo;
+            }
+
+            return $processos;
         });
     }
 
@@ -62,7 +76,21 @@ class FluxoJuridico
      * Atendimento que vira processo na etapa Fazer. Processo extrajudicial, sem CNJ até o protocolo.
      * A área é obrigatória em novo processo; o contato principal e os responsáveis do atendimento são copiados.
      */
-    public function abrirProcessoDoAtendimento(Atendimento $atendimento): Processo
+    public function abrirOutroCaso(Atendimento $atendimento, User $autor, ?string $objeto, ?int $areaId, bool $tarefa): Processo
+    {
+        return DB::transaction(function () use ($atendimento, $autor, $objeto, $areaId, $tarefa): Processo {
+            $processo = $this->abrirProcessoDoAtendimento($atendimento, $objeto, $areaId);
+
+            if ($tarefa) {
+                $responsaveis = $atendimento->responsaveis()->pluck('users.id')->all();
+                $this->tarefas->criarTarefaInicial($processo, $responsaveis !== [] ? $responsaveis : [$autor->id], $autor);
+            }
+
+            return $processo;
+        });
+    }
+
+    public function abrirProcessoDoAtendimento(Atendimento $atendimento, ?string $objeto = null, ?int $areaId = null): Processo
     {
         $cliente = $atendimento->contatoPrincipal() ?? $atendimento->contatos()->first();
 
@@ -70,16 +98,18 @@ class FluxoJuridico
             throw new LogicException('O atendimento não tem contato. Todo processo nasce de um contato.');
         }
 
-        if ($atendimento->area_id === null) {
+        $areaId ??= $atendimento->area_id;
+
+        if ($areaId === null) {
             throw new LogicException('Defina a área do atendimento antes de transformá-lo em processo. A área é obrigatória em novo processo.');
         }
 
-        return DB::transaction(function () use ($atendimento, $cliente): Processo {
+        return DB::transaction(function () use ($atendimento, $cliente, $objeto, $areaId): Processo {
             $processo = Processo::create([
                 'atendimento_id' => $atendimento->id,
                 'tipo' => TipoProcesso::Extrajudicial,
-                'objeto' => $atendimento->descricao,
-                'area_id' => $atendimento->area_id,
+                'objeto' => $objeto ?? $atendimento->descricao,
+                'area_id' => $areaId,
                 'situacao' => SituacaoProcesso::Ativo,
                 'etapa' => EtapaProcesso::Fazer,
                 'nivel_acesso' => NivelAcesso::Publico,

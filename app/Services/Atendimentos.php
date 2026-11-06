@@ -146,16 +146,20 @@ class Atendimentos
      * Aceite: abre o processo e a tarefa Inicial (D-87 a D-89). O resultado do
      * atendimento passa a "processo aberto" quando ainda não foi informado.
      */
-    public function aceitar(AtendimentoProposta $proposta, User $autor): Processo
+    /**
+     * @param  list<array{objeto: ?string, area_id: ?int, tarefa: bool}>  $casos
+     * @return list<Processo>
+     */
+    public function aceitar(AtendimentoProposta $proposta, User $autor, array $casos = []): array
     {
-        return DB::transaction(function () use ($proposta, $autor): Processo {
+        return DB::transaction(function () use ($proposta, $autor, $casos): array {
             $atendimento = $proposta->atendimento;
 
             if ($atendimento->propostas()->whereNotNull('aceita_em')->exists()) {
                 throw new LogicException('Este atendimento já tem uma proposta aceita.');
             }
 
-            $processo = $this->fluxo->aceitarProposta($proposta, $autor);
+            $processos = $this->fluxo->aceitarProposta($proposta, $autor, $casos);
 
             if ($atendimento->resultado === null) {
                 $atendimento->update(['resultado' => ResultadoAtendimento::CasoAberto]);
@@ -166,7 +170,7 @@ class Atendimentos
                 'texto' => "Versão {$proposta->versao} da proposta aceita. Processo aberto na etapa Fazer, com a tarefa Inicial.",
             ]);
 
-            return $processo;
+            return $processos;
         });
     }
 

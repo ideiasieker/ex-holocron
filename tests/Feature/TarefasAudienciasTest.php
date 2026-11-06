@@ -186,7 +186,7 @@ class TarefasAudienciasTest extends TestCase
             'atendimento_id' => $atendimento->id, 'versao' => 1, 'tipo_honorario' => TipoHonorario::Inicial, 'valor' => 3000,
         ]);
 
-        $processo = app(FluxoJuridico::class)->aceitarProposta($proposta, $this->principal);
+        [$processo] = app(FluxoJuridico::class)->aceitarProposta($proposta, $this->principal);
 
         $this->assertNotNull($proposta->fresh()->aceita_em);
         $this->assertSame(EtapaProcesso::Fazer, $processo->etapa);

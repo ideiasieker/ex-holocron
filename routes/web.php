@@ -287,6 +287,8 @@ Route::middleware('auth')->group(function () {
             Route::post('/propostas', 'novaProposta')->name('propostas.store');
             Route::post('/propostas/{proposta}/enviar', 'enviarProposta')->name('propostas.enviar');
             Route::post('/propostas/{proposta}/aceitar', 'aceitarProposta')->name('propostas.aceitar');
+            Route::post('/casos', 'abrirOutroCaso')->name('casos.store');
+            Route::post('/processos', 'associarProcesso')->name('processos.associar');
             Route::post('/documentos', 'adicionarDocumento')->name('documentos.store');
             Route::patch('/documentos/{documento}', 'atualizarDocumento')->name('documentos.update');
             Route::delete('/documentos/{documento}', 'removerDocumento')->name('documentos.destroy');
