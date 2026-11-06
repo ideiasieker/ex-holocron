@@ -7,11 +7,20 @@
             <p class="md:col-span-2 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->first() }}</p>
         @endif
 
+        <div class="md:col-span-2">
+            <label for="atendimento" class="mb-1 block text-base font-medium">Atendimento (opcional, preenche com a última proposta)</label>
+            <select id="atendimento" name="atendimento_id" class="{{ $campo }}" onchange="window.location = '{{ route('contratos.create') }}?atendimento=' + this.value">
+                <option value="">Sem atendimento</option>
+                @foreach ($atendimentos as $atendimentoOpcao)
+                    <option value="{{ $atendimentoOpcao->id }}" @selected(optional($atendimentoSelecionado)->id === $atendimentoOpcao->id)>{{ $atendimentoOpcao->descricao ?: 'Atendimento #'.$atendimentoOpcao->id }}</option>
+                @endforeach
+            </select>
+        </div>
         <div>
             <label for="contato_id" class="mb-1 block text-base font-medium">Cliente</label>
             <select id="contato_id" name="contato_id" required class="{{ $campo }}">
                 <option value="">Escolha</option>
-                @foreach ($contatos as $contato)<option value="{{ $contato->id }}" @selected(old('contato_id', request('contato_id')) == $contato->id)>{{ $contato->nome }}</option>@endforeach
+                @foreach ($contatos as $contato)<option value="{{ $contato->id }}" @selected((old('contato_id', request('contato_id', $preenchimento['contato_id'] ?? null))) == $contato->id)>{{ $contato->nome }}</option>@endforeach
             </select>
         </div>
         <div>
@@ -23,7 +32,7 @@
         </div>
         <div>
             <label for="valor_inicial" class="mb-1 block text-base font-medium">Valor da inicial (R$)</label>
-            <input id="valor_inicial" name="valor_inicial" type="number" step="0.01" min="0" value="{{ old('valor_inicial') }}" class="{{ $campo }}">
+            <input id="valor_inicial" name="valor_inicial" type="number" step="0.01" min="0" value="{{ old('valor_inicial', $preenchimento['valor_inicial'] ?? null) }}" class="{{ $campo }}">
         </div>
         <div>
             <label for="quantidade_parcelas" class="mb-1 block text-base font-medium">Quantidade de parcelas</label>
@@ -34,7 +43,7 @@
             <input id="valor_parcela" name="valor_parcela" type="number" step="0.01" min="0" value="{{ old('valor_parcela') }}" class="{{ $campo }}">
         </div>
         <div class="md:col-span-2">
-            <label for="processos" class="mb-1 block text-base font-medium">Processos (Ctrl para escolher mais de um)</label>
+            <label for="processos" class="mb-1 block text-base font-medium">Processos (opcional; Ctrl para escolher mais de um)</label>
             <select id="processos" name="processos[]" multiple size="6" class="{{ $campo }} h-auto py-2">
                 @foreach ($processos as $processo)<option value="{{ $processo->id }}">{{ $processo->numeroCnjFormatado() ?? $processo->objeto }} · {{ $processo->contatos->first()?->nome }}</option>@endforeach
             </select>

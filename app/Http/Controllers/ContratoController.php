@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\OneDriveException;
+use App\Models\Atendimento;
 use App\Models\Contato;
 use App\Models\Contrato;
 use App\Models\ModeloDocumento;
@@ -60,9 +61,20 @@ class ContratoController extends Controller
     {
         Gate::authorize('financeiro.criar');
 
+        $atendimento = filled($request->query('atendimento'))
+            ? Atendimento::query()->with(['contatos:id,nome', 'propostas' => fn ($propostas) => $propostas->latest('versao')->limit(1)])->find($request->query('atendimento'))
+            : null;
+        $proposta = $atendimento?->propostas->first();
+
         return view('contratos.form', [
             'contatos' => Contato::query()->orderBy('nome')->limit(500)->get(['id', 'nome']),
+            'atendimentos' => Atendimento::query()->latest('id')->limit(300)->get(['id', 'descricao']),
             'processos' => Processo::query()->visiveisPara($request->user())->with('contatos:id,nome')->latest('id')->limit(300)->get(),
+            'atendimentoSelecionado' => $atendimento,
+            'preenchimento' => [
+                'contato_id' => $atendimento?->contatos->firstWhere('pivot.principal', true)?->id ?? $atendimento?->contatos->first()?->id,
+                'valor_inicial' => $proposta?->valor,
+            ],
         ]);
     }
 
@@ -72,6 +84,7 @@ class ContratoController extends Controller
 
         $dados = $request->validate([
             'contato_id' => ['required', 'integer', 'exists:contatos,id'],
+            'atendimento_id' => ['nullable', 'integer', 'exists:atendimentos,id'],
             'tipo' => ['required', 'in:contrato,procuracao'],
             'valor_inicial' => ['nullable', 'numeric', 'min:0'],
             'valor_parcela' => ['nullable', 'numeric', 'min:0'],
@@ -80,12 +93,9 @@ class ContratoController extends Controller
             'processos.*' => ['integer', 'exists:processos,id'],
         ]);
 
-        if (empty($dados['processos'])) {
-            return back()->withErrors(['processos' => 'Vincule o contrato a pelo menos um processo.'])->withInput();
-        }
-
         $contrato = Contrato::query()->create([
             'contato_id' => $dados['contato_id'],
+            'atendimento_id' => $dados['atendimento_id'] ?? null,
             'tipo' => $dados['tipo'],
             'situacao' => Contrato::GERADO,
             'valor_inicial' => $dados['valor_inicial'] ?? null,

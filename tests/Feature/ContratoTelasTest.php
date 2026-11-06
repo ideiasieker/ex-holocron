@@ -32,15 +32,15 @@ class ContratoTelasTest extends TestCase
         $this->assertCount(3, Lancamento::query()->where('contrato_id', $contrato->id)->get());
     }
 
-    public function test_contrato_sem_processo_ou_caso_e_recusado(): void
+    public function test_contrato_sem_processo_e_aceito(): void
     {
         $admin = User::factory()->administrador()->semDoisFatores()->create();
         $contato = Contato::factory()->create();
 
         $this->actingAs($admin)->post(route('contratos.store'), [
             'contato_id' => $contato->id, 'tipo' => 'procuracao',
-        ])->assertSessionHasErrors('processos');
+        ])->assertSessionHasNoErrors();
 
-        $this->assertSame(0, Contrato::query()->count());
+        $this->assertSame(1, Contrato::query()->count());
     }
 }
