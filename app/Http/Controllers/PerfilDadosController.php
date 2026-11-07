@@ -54,10 +54,10 @@ class PerfilDadosController extends Controller
     public function salvarFoto(Request $request): RedirectResponse
     {
         $request->validate([
-            'foto' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'foto' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], [
             'foto.mimes' => 'A foto precisa ser JPG, PNG ou WEBP.',
-            'foto.max' => 'A foto pode ter no máximo 3 MB.',
+            'foto.max' => 'A foto pode ter no máximo 2 MB.',
         ]);
 
         $usuario = $request->user();

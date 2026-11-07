@@ -298,3 +298,8 @@ Registro completo do plano em `C:\Users\tomas\.claude\plans\cozy-brewing-valley.
 - A regra de bloqueio geral (tarefa atrasada bloqueia todos os honorários, exceto salário) só vale a partir de 01/01/2027.
 - Até 31/12/2026, vale somente o bloqueio do honorário do processo cadastrado, como hoje.
 - A regra ainda não foi implementada; a implementação deve ser condicionada à data de início.
+
+## Decisão de 07/11/2026 — fotos no storage privado (altera D02 apenas para fotos)
+- Fotos de contatos e de usuários ficam no storage privado do Laravel (disco `local`, pastas `fotos-contatos` e `fotos-usuarios`), e não no OneDrive. Só o caminho vai para o banco (`contatos.foto_caminho`, `users.foto_caminho`).
+- Limite de 2 MB, formatos JPG, PNG e WEBP. Aprovado pelo administrador em 07/11/2026.
+- Os demais arquivos continuam no OneDrive (D02 mantido).
