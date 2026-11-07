@@ -52,6 +52,7 @@ class AtendimentoController extends Controller
             'modalidade' => ['nullable', 'in:presencial,virtual'],
             'resultado' => ['nullable', 'in:sem_resultado,'.collect(ResultadoAtendimento::cases())->pluck('value')->implode(',')],
             'gravacao' => ['nullable', 'in:pendente'],
+            'convertidos' => ['nullable', 'in:1'],
             'de' => ['nullable', 'date'],
             'ate' => ['nullable', 'date', 'after_or_equal:de'],
             'por_pagina' => ['nullable', 'in:10,25,50,100'],
@@ -63,8 +64,9 @@ class AtendimentoController extends Controller
 
         $termo = trim((string) ($filtros['q'] ?? ''));
 
+        // D40: o filtro Convertidos mostra os atendimentos que já geraram processo.
         $consulta = Atendimento::query()
-            ->naoConvertidos()
+            ->when($filtros['convertidos'] ?? null, fn (Builder $consulta) => $consulta->whereHas('processo'), fn (Builder $consulta) => $consulta->naoConvertidos())
             ->with(['contatos', 'responsaveis', 'area', 'propostas', 'etiquetas'])
             ->when($filtros['etiqueta'] ?? null, fn (Builder $consulta, $etiqueta) => $consulta->comEtiqueta((int) $etiqueta))
             ->when(! empty($filtros['etiquetas'] ?? null), fn (Builder $consulta) => $consulta->comQualquerEtiqueta(array_map('intval', $filtros['etiquetas'])))

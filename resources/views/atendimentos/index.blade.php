@@ -50,6 +50,7 @@
 
         <noscript><button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold"><x-icone nome="lupa" pequeno class="inline align-[-0.15em]" /> Buscar</button></noscript>
         <x-filtro-etiqueta :etiquetas="$etiquetas" :atuais="$filtros['etiquetas'] ?? []" icone />
+        <a href="{{ request()->fullUrlWithQuery(['convertidos' => ($filtros['convertidos'] ?? false) ? null : 1, 'page' => null]) }}" aria-pressed="{{ ($filtros['convertidos'] ?? false) ? 'true' : 'false' }}" class="rounded-pill px-3 py-2 text-base hover:bg-areia-clara {{ ($filtros['convertidos'] ?? false) ? 'font-semibold text-titulo' : 'text-texto-secundario' }}">Convertidos</a>
     </form>
 
 
