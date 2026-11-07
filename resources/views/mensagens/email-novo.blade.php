@@ -11,7 +11,8 @@
 
     @if ($aliases->isEmpty())
         <p class="max-w-3xl rounded-card bg-superficie p-6 text-base text-texto-secundario shadow-suave">Nenhum endereço de e-mail está ligado ao seu usuário. O administrador liga um alias em Configurações › Integrações › E-mail, e então você poderá escrever por aqui.</p>
-    @else
+    @endif
+    <fieldset @disabled($aliases->isEmpty()) class="min-w-0 max-w-3xl">
     <form method="POST" action="{{ route('mensagens.email.enviar') }}" enctype="multipart/form-data" class="max-w-3xl space-y-4 rounded-card bg-superficie p-6 shadow-suave">
         @csrf
 
@@ -108,7 +109,7 @@
             <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="enviar" pequeno class="inline align-[-0.15em]" /> Enviar</button>
         </div>
     </form>
-    @endif
+    </fieldset>
 
     <form method="POST" action="{{ route('mensagens.email.documento') }}" enctype="multipart/form-data" class="mt-6 max-w-3xl space-y-3 rounded-card bg-superficie p-6 shadow-suave">
         @csrf
