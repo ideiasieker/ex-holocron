@@ -52,6 +52,7 @@ use App\Http\Controllers\PrazoController;
 use App\Http\Controllers\PrazoSugestaoController;
 use App\Http\Controllers\ProcessoController;
 use App\Http\Controllers\ProcessoFichaController;
+use App\Http\Controllers\ProcessoRapidoController;
 use App\Http\Controllers\PublicacaoController;
 use App\Http\Controllers\RelatorioController;
 use App\Http\Controllers\RemarcacaoController;
@@ -331,6 +332,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/processos/consulta', [ConsultaProcessualController::class, 'index'])->middleware('throttle:60,1')->name('processos.consulta');
         Route::post('/processos/consulta/lote', [ConsultaProcessualController::class, 'lote'])->middleware('throttle:10,1')->name('processos.consulta.lote.store');
         Route::post('/processos/consulta/individual', [ConsultaProcessualController::class, 'individual'])->middleware('throttle:10,1')->name('processos.consulta.individual.store');
+        Route::get('/processos/consulta/adicionar', [ProcessoRapidoController::class, 'create'])->name('processos.adicionar.create');
+        Route::post('/processos/consulta/adicionar', [ProcessoRapidoController::class, 'store'])->name('processos.adicionar.store');
         Route::get('/processos/consulta/lote/{loteId}', [ConsultaProcessualController::class, 'loteAcompanhar'])->whereUuid('loteId')->name('processos.consulta.lote');
         Route::resource('processos', ProcessoController::class);
 

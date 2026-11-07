@@ -65,6 +65,7 @@ class Processo extends Model
         'mandado_pagamento_em',
         'tipo',
         'numero_cnj',
+        'titulo',
         'numero_externo',
         'tribunal',
         'orgao_julgador',
