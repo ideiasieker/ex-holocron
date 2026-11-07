@@ -17,6 +17,10 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->timestamp('lido_em');
             $table->timestamps();
+            $table->softDeletes();
+            $table->foreignId('excluido_por')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamp('excluido_em')->nullable();
+            $table->text('motivo_exclusao')->nullable();
 
             $table->unique(['andamento_id', 'user_id']);
         });
