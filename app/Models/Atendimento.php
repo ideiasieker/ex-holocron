@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Registro do que foi conversado com o contato (núcleo D-77 a D-89).
@@ -57,11 +58,18 @@ class Atendimento extends Model
     }
 
     /**
-     * @return BelongsTo<Processo, $this>
+     * Processo aberto a partir deste atendimento (processos.atendimento_id).
+     *
+     * @return HasOne<Processo, $this>
      */
-    public function processo(): BelongsTo
+    public function processo(): HasOne
     {
-        return $this->belongsTo(Processo::class);
+        return $this->hasOne(Processo::class, 'atendimento_id');
+    }
+
+    public function estaConvertido(): bool
+    {
+        return $this->processo()->exists();
     }
 
     /**
@@ -87,7 +95,7 @@ class Atendimento extends Model
      */
     public function scopeNaoConvertidos(Builder $consulta): void
     {
-        $consulta->whereNull('processo_id');
+        $consulta->whereDoesntHave('processo');
     }
 
     /**

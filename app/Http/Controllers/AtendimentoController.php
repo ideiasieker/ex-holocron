@@ -304,7 +304,7 @@ class AtendimentoController extends Controller
     {
         Gate::authorize('processos.criar');
 
-        if ($atendimento->processo_id !== null) {
+        if ($atendimento->estaConvertido()) {
             return redirect()->route('processos.show', $atendimento->processo);
         }
 
@@ -318,7 +318,7 @@ class AtendimentoController extends Controller
     {
         Gate::authorize('atendimento.editar');
 
-        if ($atendimento->processo_id !== null) {
+        if ($atendimento->estaConvertido()) {
             return redirect()->route('processos.show', $atendimento->processo)->with('status', 'Atendimento convertido em processo: a edição fica no processo.');
         }
 
@@ -334,7 +334,7 @@ class AtendimentoController extends Controller
 
     public function update(AtendimentoRequest $request, Atendimento $atendimento, MeetAtendimento $meet): RedirectResponse
     {
-        abort_if($atendimento->processo_id !== null, 409, 'Atendimento convertido em processo.');
+        abort_if($atendimento->estaConvertido(), 409, 'Atendimento convertido em processo.');
 
         $this->atendimentos->atualizar(
             $atendimento,

@@ -252,7 +252,6 @@ class ProcessoController extends Controller
 
             if (filled($request->validated('atendimento_codigo'))) {
                 $atendimento = Atendimento::query()->naoConvertidos()->where('codigo_publico', $request->validated('atendimento_codigo'))->first();
-                $atendimento?->forceFill(['processo_id' => $processo->id])->save();
                 $processo->forceFill(['atendimento_id' => $atendimento?->id])->save();
             }
 
