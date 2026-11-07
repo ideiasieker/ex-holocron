@@ -47,7 +47,8 @@ class AtendimentoController extends Controller
     {
         $filtros = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
-            'responsavel' => ['nullable', 'integer'],
+            'responsavel' => ['nullable', 'array'],
+            'responsavel.*' => ['integer'],
             'modalidade' => ['nullable', 'in:presencial,virtual'],
             'resultado' => ['nullable', 'in:sem_resultado,'.collect(ResultadoAtendimento::cases())->pluck('value')->implode(',')],
             'gravacao' => ['nullable', 'in:pendente'],
@@ -70,7 +71,7 @@ class AtendimentoController extends Controller
             ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->where(fn (Builder $busca) => $busca
                 ->pesquisar($termo)
                 ->orWhereHas('contatos', fn (Builder $contatos) => $contatos->pesquisar($termo))))
-            ->when($filtros['responsavel'] ?? null, fn (Builder $consulta, int $usuario) => $consulta->whereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereKey($usuario)))
+            ->when(filled($filtros['responsavel'] ?? null), fn (Builder $consulta) => $consulta->whereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereIn('users.id', $filtros['responsavel'])))
             ->when($filtros['modalidade'] ?? null, fn (Builder $consulta, string $modalidade) => $consulta->where('modalidade', $modalidade))
             ->when($filtros['resultado'] ?? null, fn (Builder $consulta, string $resultado) => $resultado === 'sem_resultado'
                 ? $consulta->whereNull('resultado')
