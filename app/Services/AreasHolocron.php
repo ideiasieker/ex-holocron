@@ -23,7 +23,7 @@ class AreasHolocron
         'processos' => ['Processos', [
             'processos', 'processo_contato', 'processo_usuario', 'processo_favorito', 'processo_importante',
             'processo_vinculos', 'processo_linha_tempo', 'processos_monitorados', 'advogados_vinculados', 'andamentos', 'estados_prazo',
-            'prazos', 'prazo_historico', 'solicitacoes_remarcacao', 'pastas_liberadas', 'pastas_onedrive', 'sequencias_pasta',
+            'prazos', 'prazo_responsaveis', 'prazo_historico', 'solicitacoes_remarcacao', 'pastas_liberadas', 'pastas_onedrive', 'sequencias_pasta',
         ]],
         'contatos' => ['Contatos', ['contatos', 'contato_emails', 'contato_empresa', 'contato_enderecos', 'contato_telefones', 'tipos_telefone', 'tipos_email', 'tipos_endereco']],
         'atendimentos' => ['Atendimentos', ['atendimentos', 'atendimento_contato', 'atendimento_documentos', 'atendimento_propostas', 'atendimento_registros', 'atendimento_usuario']],

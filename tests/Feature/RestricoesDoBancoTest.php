@@ -35,7 +35,7 @@ class RestricoesDoBancoTest extends TestCase
         'notifications', 'password_reset_tokens', 'sessions',
         // Vínculos (pivôs)
         'atendimento_contato', 'atendimento_usuario', 'audiencia_usuario', 'caixa_usuario',
-        'cofre_totp_conta_usuario',
+        'cofre_totp_conta_usuario', 'prazo_responsaveis',
         'caso_contato', 'caso_usuario', 'equipe_usuario', 'mensagem_destinatario',
         'contato_empresa', 'processo_contato', 'processo_favorito', 'processo_importante', 'processo_usuario', 'tarefa_usuario',
         'regras_rateio_itens', 'oab_monitorada_usuario', 'publicacao_oab', 'evento_usuario', 'etiquetaveis', 'contrato_processo', 'contrato_caso',
