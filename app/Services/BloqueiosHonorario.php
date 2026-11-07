@@ -37,6 +37,12 @@ use Illuminate\Support\Facades\Gate;
  */
 class BloqueiosHonorario
 {
+    /**
+     * Data a partir da qual a regra geral vale: tarefa ou prazo atrasado bloqueia todos os honorários do usuário.
+     * Até lá, o bloqueio vale só para o honorário do processo (D20 a D25, retenção de vigência).
+     */
+    public const INICIO_BLOQUEIO_GERAL = '2027-01-01';
+
     public function __construct(private Auditoria $auditoria) {}
 
     /**
@@ -55,7 +61,7 @@ class BloqueiosHonorario
             ->with('responsaveis')
             ->each(function (Tarefa $tarefa) use (&$criados): void {
                 foreach ($tarefa->responsaveis as $responsavel) {
-                    $criados += (int) $this->bloquear($responsavel, MotivoBloqueio::TarefaAtrasada, $tarefa, $tarefa->processo_id);
+                    $criados += (int) $this->bloquear($responsavel, MotivoBloqueio::TarefaAtrasada, $tarefa, $this->processoDoBloqueio($tarefa->processo_id));
                 }
             });
 
@@ -64,7 +70,7 @@ class BloqueiosHonorario
             ->whereDate('data_fim', '<', today())
             ->with('responsavel')
             ->each(function (Prazo $prazo) use (&$criados): void {
-                $criados += (int) $this->bloquear($prazo->responsavel, MotivoBloqueio::PrazoAtrasado, $prazo, $prazo->processo_id, null);
+                $criados += (int) $this->bloquear($prazo->responsavel, MotivoBloqueio::PrazoAtrasado, $prazo, $this->processoDoBloqueio($prazo->processo_id));
             });
 
         return $criados;
@@ -186,13 +192,24 @@ class BloqueiosHonorario
      */
     private function noVinculo(Builder $lancamento, ?int $processoId): void
     {
-        $lancamento->where(function (Builder $vinculo) use ($processoId): void {
-            $vinculo->whereRaw('0 = 1');
+        // Bloqueio geral (processo nulo): alcança todos os honorários do usuário.
+        if ($processoId === null) {
+            $lancamento->whereRaw('1 = 1');
 
-            if ($processoId !== null) {
-                $vinculo->orWhere('processo_id', $processoId);
-            }
+            return;
+        }
+
+        $lancamento->where(function (Builder $vinculo) use ($processoId): void {
+            $vinculo->whereRaw('0 = 1')->orWhere('processo_id', $processoId);
         });
+    }
+
+    /**
+     * Antes de INICIO_BLOQUEIO_GERAL, o bloqueio segue o processo. Depois, vale para todos os honorários (processo nulo).
+     */
+    private function processoDoBloqueio(?int $processoId): ?int
+    {
+        return now()->toDateString() >= self::INICIO_BLOQUEIO_GERAL ? null : $processoId;
     }
 
     /**
