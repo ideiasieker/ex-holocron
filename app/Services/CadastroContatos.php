@@ -57,6 +57,7 @@ class CadastroContatos
     {
         $tinhaDocumento = filled($contato->cpf_cnpj);
         $tinhaObito = $contato->data_obito !== null;
+        $nomeAnterior = $contato->nome;
 
         DB::transaction(function () use ($contato, $dados): void {
             $this->preencher($contato, $dados);
@@ -70,6 +71,10 @@ class CadastroContatos
 
         if (! $tinhaObito && $contato->data_obito !== null) {
             $this->avisarObito($contato);
+        }
+
+        if ($nomeAnterior !== $contato->nome && app(NomesDuplicados::class)->contatoTemHomonimo($contato)) {
+            Avisos::paraAdministradores('nome_duplicado', 'Nome duplicado', "O contato {$contato->nome} tem outro cadastro com o mesmo nome. Confira.", ['contato_id' => $contato->id]);
         }
 
         return $contato;

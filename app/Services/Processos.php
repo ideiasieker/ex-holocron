@@ -15,6 +15,7 @@ use App\Models\ProcessoVinculo;
 use App\Models\Qualificacao;
 use App\Models\RegraRateio;
 use App\Models\User;
+use App\Support\Avisos;
 use App\Support\NumeroCnj;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Notifications\DatabaseNotification;
@@ -66,8 +67,13 @@ class Processos
             $novaRegra = $dados['regra_rateio_id'] ?? null;
             unset($dados['regra_rateio_id']);
 
+            $tituloAnterior = $processo->titulo;
             $processo->update($dados);
             $processo->responsaveis()->sync($responsaveis);
+
+            if (array_key_exists('titulo', $dados) && $tituloAnterior !== $processo->titulo && app(NomesDuplicados::class)->processoTemHomonimo($processo)) {
+                Avisos::paraAdministradores('nome_duplicado', 'Título duplicado', "O processo {$processo->titulo} tem outro cadastro com o mesmo título. Confira.", ['processo_id' => $processo->id]);
+            }
 
             if ($novaRegra !== null && (int) $novaRegra !== $regraAnterior) {
                 $this->financeiro->selecionarRegra($processo, RegraRateio::query()->findOrFail($novaRegra), $autor);
