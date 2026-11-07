@@ -38,6 +38,11 @@
             <input name="copia" list="sugestoes-destinatarios" value="{{ old('copia') }}" placeholder="Escolha ou digite" class="{{ $campo }}">
         </label>
 
+        <label class="block text-base">
+            <span class="mb-1 block font-medium">Cópia oculta (Cco, opcional)</span>
+            <input name="copia_oculta" list="sugestoes-destinatarios" value="{{ old('copia_oculta') }}" placeholder="Escolha ou digite" class="{{ $campo }}">
+        </label>
+
         <datalist id="sugestoes-destinatarios">
             @foreach ($sugestoes as $sugestao)
                 <option value="{{ $sugestao }}"></option>

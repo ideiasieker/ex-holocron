@@ -31,6 +31,7 @@ class EmailCaixaMensagem extends Mailable
         public ?string $referencia = null,
         public ?string $respondeA = null,
         public array $anexos = [],
+        public array $copiasOcultas = [],
     ) {}
 
     /**
@@ -50,6 +51,7 @@ class EmailCaixaMensagem extends Mailable
             from: $this->remetente,
             to: $this->destinatarios,
             cc: $this->copias,
+            bcc: $this->copiasOcultas,
             subject: $this->assunto,
         );
     }

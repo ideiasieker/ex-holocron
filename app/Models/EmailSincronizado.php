@@ -28,7 +28,7 @@ class EmailSincronizado extends Model
      */
     protected $fillable = [
         'caixa_id', 'endereco_id', 'usuario_id', 'direcao', 'message_id', 'in_reply_to', 'conversa',
-        'assunto', 'remetente', 'destinatarios', 'copias', 'corpo_texto', 'corpo_html', 'anexos',
+        'assunto', 'remetente', 'destinatarios', 'copias', 'copias_ocultas', 'corpo_texto', 'corpo_html', 'anexos',
         'data_email', 'lido_em', 'processo_id', 'processo_sugerido_id',
     ];
 
@@ -41,6 +41,7 @@ class EmailSincronizado extends Model
             'direcao' => DirecaoEmail::class,
             'destinatarios' => 'array',
             'copias' => 'array',
+            'copias_ocultas' => 'array',
             'anexos' => 'array',
             'data_email' => 'datetime',
             'lido_em' => 'datetime',

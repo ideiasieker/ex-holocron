@@ -341,6 +341,7 @@ class MensagemController extends Controller
             'alias_id' => ['required', 'integer', 'exists:enderecos_email,id'],
             'para' => ['required', 'string', 'max:1000'],
             'copia' => ['nullable', 'string', 'max:1000'],
+            'copia_oculta' => ['nullable', 'string', 'max:1000'],
             'assunto' => ['required', 'string', 'max:255'],
             'corpo' => ['required', 'string', 'max:20000'],
             'processo_id' => ['nullable', 'integer', 'exists:processos,id'],
@@ -367,6 +368,7 @@ class MensagemController extends Controller
         }
         $destinatarios = $this->listaDeEnderecos($dados['para']);
         $copias = $this->listaDeEnderecos((string) ($dados['copia'] ?? ''));
+        $copiasOcultas = $this->listaDeEnderecos((string) ($dados['copia_oculta'] ?? ''));
 
         if ($destinatarios === []) {
             return back()->withErrors(['para' => 'Informe pelo menos um destinatário com e-mail válido.'])->withInput();
@@ -375,7 +377,7 @@ class MensagemController extends Controller
         $processo = filled($dados['processo_id'] ?? null) ? Processo::query()->findOrFail($dados['processo_id']) : null;
 
         try {
-            $email = $envio->enviar($request->user(), $alias, $destinatarios, $copias, $dados['assunto'], $dados['corpo'], $processo, $respostaA, array_merge($this->anexosDoOneDrive($request->user(), $dados['anexos_onedrive'] ?? [], $onedrive, $acesso), $this->anexosDoComputador($request)));
+            $email = $envio->enviar($request->user(), $alias, $destinatarios, $copias, $dados['assunto'], $dados['corpo'], $processo, $respostaA, array_merge($this->anexosDoOneDrive($request->user(), $dados['anexos_onedrive'] ?? [], $onedrive, $acesso), $this->anexosDoComputador($request)), $copiasOcultas);
         } catch (RuntimeException $erro) {
             return back()->withErrors(['envio' => $erro->getMessage()])->withInput();
         }

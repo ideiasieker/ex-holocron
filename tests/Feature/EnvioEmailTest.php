@@ -46,6 +46,24 @@ class EnvioEmailTest extends TestCase
         $this->assertNotEmpty($enviado->message_id);
     }
 
+    public function test_copia_oculta_vai_no_envio_mas_fica_so_no_registro_do_remetente(): void
+    {
+        Mail::fake();
+        $ana = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
+        $alias = $this->caixaComAlias($ana);
+
+        $this->actingAs($ana)->post(route('mensagens.email.enviar'), [
+            'alias_id' => $alias->id, 'para' => 'cliente@exemplo.com', 'copia_oculta' => 'auditoria@exemplo.com',
+            'assunto' => 'Com Cco', 'corpo' => 'Oi.',
+        ])->assertRedirect();
+
+        Mail::assertSent(EmailCaixaMensagem::class, fn (EmailCaixaMensagem $m) => $m->assunto === 'Com Cco' && $m->hasBcc('auditoria@exemplo.com') && ! $m->hasTo('auditoria@exemplo.com'));
+
+        $enviado = EmailSincronizado::query()->where('direcao', DirecaoEmail::Enviado)->sole();
+        $this->assertSame(['auditoria@exemplo.com'], $enviado->copias_ocultas);
+        $this->assertSame([], $enviado->copias);
+    }
+
     public function test_nao_envia_por_alias_de_outro_usuario(): void
     {
         Mail::fake();
