@@ -36,7 +36,7 @@ class ConversaoAtendimentoEmProcessoTest extends TestCase
         ])->assertSessionHasNoErrors();
 
         $processo = Processo::query()->latest('id')->firstOrFail();
-        $this->assertSame($processo->id, $atendimento->refresh()->processo_id);
+        $this->assertSame($atendimento->id, $processo->refresh()->atendimento_id);
 
         $this->actingAs($admin)->get(route('atendimentos.index'))->assertDontSee('Cobrança de honorários');
         $this->actingAs($admin)->get(route('atendimentos.edit', $atendimento))->assertRedirect(route('processos.show', $processo));

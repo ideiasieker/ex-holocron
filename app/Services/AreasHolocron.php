@@ -22,10 +22,10 @@ class AreasHolocron
     public const AREAS = [
         'processos' => ['Processos', [
             'processos', 'processo_contato', 'processo_usuario', 'processo_favorito', 'processo_importante',
-            'processo_vinculos', 'processo_linha_tempo', 'processos_monitorados', 'advogados_vinculados', 'andamentos', 'estados_prazo',
+            'processo_vinculos', 'processo_linha_tempo', 'processos_monitorados', 'advogados_vinculados', 'andamentos', 'andamento_leituras', 'consulta_processual_registros', 'estados_prazo',
             'prazos', 'prazo_responsaveis', 'prazo_historico', 'solicitacoes_remarcacao', 'pastas_liberadas', 'pastas_onedrive', 'sequencias_pasta',
         ]],
-        'contatos' => ['Contatos', ['contatos', 'contato_emails', 'contato_empresa', 'contato_enderecos', 'contato_telefones', 'tipos_telefone', 'tipos_email', 'tipos_endereco']],
+        'contatos' => ['Contatos', ['contatos', 'contato_responsaveis', 'contato_emails', 'contato_empresa', 'contato_enderecos', 'contato_telefones', 'tipos_telefone', 'tipos_email', 'tipos_endereco']],
         'atendimentos' => ['Atendimentos', ['atendimentos', 'atendimento_contato', 'atendimento_documentos', 'atendimento_propostas', 'atendimento_registros', 'atendimento_usuario']],
         'agenda' => ['Agenda e equipes', [
             'tarefas', 'tarefa_comentarios', 'tarefa_usuario', 'listas_tarefas', 'eventos', 'evento_usuario',

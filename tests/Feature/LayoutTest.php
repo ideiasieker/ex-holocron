@@ -12,11 +12,11 @@ class LayoutTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_menu_tem_41_itens_em_7_grupos(): void
+    public function test_menu_tem_42_itens_em_7_grupos(): void
     {
         $grupos = Menu::paraUsuario(User::factory()->administrador()->make());
 
-        $this->assertSame(41, Menu::totalDeItens());
+        $this->assertSame(42, Menu::totalDeItens());
         $this->assertSame(
             ['Área de Trabalho', 'Documentos', 'Jurídico', 'Prazos e Audiências', 'Financeiro', 'Relatórios', 'Configurações'],
             array_column($grupos, 'rotulo'),
@@ -42,7 +42,9 @@ class LayoutTest extends TestCase
         $advogado = Menu::paraUsuario(User::factory()->make(['perfil' => Perfil::Advogado]));
         $financeiro = Menu::paraUsuario(User::factory()->make(['perfil' => Perfil::Financeiro]));
 
-        $this->assertNotContains('Financeiro', array_column($advogado, 'rotulo'));
+        // Financeiro aparece para quem só tem Meus pagamentos (linha própria, todos os usuários).
+        $itensFinanceiroAdvogado = collect($advogado)->firstWhere('rotulo', 'Financeiro')['itens'] ?? [];
+        $this->assertSame(['Meus pagamentos'], array_column($itensFinanceiroAdvogado, 'rotulo'));
         $this->assertNotContains('Relatórios', array_column($advogado, 'rotulo'));
         $this->assertNotContains('Configurações', array_column($advogado, 'rotulo'));
         $this->assertContains('Documentos', array_column($advogado, 'rotulo'));
@@ -58,9 +60,9 @@ class LayoutTest extends TestCase
             'rotulo',
         );
 
-        $this->assertCount(10, $relatorios(Perfil::Administrador));
-        $this->assertCount(10, $relatorios(Perfil::AdvogadoPrincipal));
-        $this->assertSame(['Área', 'Audiências', 'Estagiário', 'Tarefas', 'Atendimentos'], $relatorios(Perfil::Financeiro));
+        $this->assertCount(11, $relatorios(Perfil::Administrador));
+        $this->assertCount(11, $relatorios(Perfil::AdvogadoPrincipal));
+        $this->assertSame([], $relatorios(Perfil::Financeiro));
         $this->assertSame([], $relatorios(Perfil::Advogado));
     }
 
