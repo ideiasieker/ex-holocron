@@ -293,3 +293,8 @@ Registro completo do plano em `C:\Users\tomas\.claude\plans\cozy-brewing-valley.
 - Altera a regra "prazo tem responsável único" (D08 e CLAUDE.md). Prazo e tarefa podem ter um ou mais responsáveis; qualquer usuário marcado é responsável e vê o prazo ou a tarefa.
 - Estrutura: tabela `prazo_responsaveis` (autorizada em 07/11/2026). A coluna `prazos.responsavel_id` continua por compatibilidade e sai numa publicação seguinte.
 - Pendente: telas (filtros e listas com múltipla escolha), notificações e recálculo para todos os responsáveis.
+
+## Decisão de 07/11/2026 — retenção de honorários por atraso (vigência)
+- A regra de bloqueio geral (tarefa atrasada bloqueia todos os honorários, exceto salário) só vale a partir de 01/01/2027.
+- Até 31/12/2026, vale somente o bloqueio do honorário do processo cadastrado, como hoje.
+- A regra ainda não foi implementada; a implementação deve ser condicionada à data de início.
