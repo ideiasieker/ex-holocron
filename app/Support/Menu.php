@@ -199,7 +199,7 @@ class Menu
                 'estado' => 'fechado',
                 'coluna_secundaria' => true,
                 // Relatórios com valores ficam em módulo próprio (D45).
-                'itens' => array_map(
+                'itens' => [...array_map(
                     fn (string $rotulo): array => [
                         'rotulo' => $rotulo,
                         'icone' => 'grafico',
@@ -210,7 +210,7 @@ class Menu
                             : Modulo::Relatorios,
                     ],
                     ['Área', 'Audiências', 'Advogado', 'Cliente', 'Estagiário', 'Indicação', 'Honorários', 'Impostos', 'Tarefas', 'Atendimentos'],
-                ),
+                ), ['rotulo' => 'Nomes duplicados', 'icone' => 'grafico', 'rota' => 'relatorios.nomes_duplicados', 'modulo' => Modulo::Relatorios]],
             ],
             [
                 'chave' => 'configuracoes',

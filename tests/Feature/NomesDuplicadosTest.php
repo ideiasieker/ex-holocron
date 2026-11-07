@@ -23,7 +23,7 @@ class NomesDuplicadosTest extends TestCase
         Contato::factory()->create(['nome' => 'JOAO DA SILVA', 'cpf_cnpj' => '12345678909']);
         Contato::factory()->create(['nome' => 'Outra Pessoa']);
 
-        $this->actingAs($admin)->get(route('configuracoes.nomes_duplicados'))
+        $this->actingAs($admin)->get(route('relatorios.nomes_duplicados'))
             ->assertOk()
             ->assertSee('Contatos (1)')
             ->assertSee('sem CPF/CNPJ');
@@ -33,7 +33,7 @@ class NomesDuplicadosTest extends TestCase
     {
         $advogado = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
 
-        $this->actingAs($advogado)->get(route('configuracoes.nomes_duplicados'))->assertForbidden();
+        $this->actingAs($advogado)->get(route('relatorios.nomes_duplicados'))->assertForbidden();
     }
 
     public function test_criar_contato_com_nome_repetido_avisa_o_administrador(): void

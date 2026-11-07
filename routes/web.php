@@ -174,6 +174,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/documentos/em-breve/{item}', [DocumentoController::class, 'posterior'])->name('documentos.posterior');
 
     // Relatórios (bloco F): o acesso de cada um é conferido no controller (D45).
+    Route::get('/relatorios/nomes-duplicados', [NomesDuplicadosController::class, 'index'])->name('relatorios.nomes_duplicados');
     Route::get('/relatorios/{relatorio}', [RelatorioController::class, 'show'])->name('relatorios.show');
 
     // Financeiro (bloco D)
@@ -211,8 +212,6 @@ Route::middleware('auth')->group(function () {
         });
 
     // Contatos e Clientes (Fase 3, bloco A). Módulo aberto: todos os perfis entram (D35).
-    Route::get('/configuracoes/nomes-duplicados', [NomesDuplicadosController::class, 'index'])->middleware('auth')->name('configuracoes.nomes_duplicados');
-
     Route::middleware('can:contatos.acessar')->group(function () {
         Route::get('/contatos/buscar', [ContatoController::class, 'buscar'])->middleware('throttle:120,1')->name('contatos.buscar');
         Route::resource('contatos', ContatoController::class);
