@@ -77,6 +77,24 @@
         <div x-show="aba === 'informacoes'" class="grid gap-6 lg:grid-cols-2">
             <section class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Informações pessoais</h2>
+                <div class="mb-6 flex flex-wrap items-center gap-4">
+                    @if ($contato->foto_caminho)
+                        <img src="{{ route('contatos.foto.show', $contato) }}" alt="Foto de {{ $contato->nome }}" class="h-24 w-24 rounded-card object-cover">
+                    @endif
+                    <form method="POST" action="{{ route('contatos.foto.store', $contato) }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2">
+                        @csrf
+                        <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required class="text-base" aria-label="Foto do contato">
+                        <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Enviar foto (até 2 MB)</button>
+                    </form>
+                    @if ($contato->foto_caminho)
+                        <form method="POST" action="{{ route('contatos.foto.destroy', $contato) }}">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="rounded-pill px-4 py-2 text-base text-texto-secundario hover:underline">Remover foto</button>
+                        </form>
+                    @endif
+                </div>
+
                 <dl class="grid gap-4 sm:grid-cols-2">
                     {!! $dado($pf ? 'CPF' : 'CNPJ', $contato->cpfCnpjFormatado()) !!}
                     @if ($pf)

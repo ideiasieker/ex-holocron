@@ -31,6 +31,7 @@ use App\Http\Controllers\Configuracoes\OneDriveController;
 use App\Http\Controllers\Configuracoes\SistemaController;
 use App\Http\Controllers\ConsultaProcessualController;
 use App\Http\Controllers\ContatoController;
+use App\Http\Controllers\ContatoFotoController;
 use App\Http\Controllers\ContratoController;
 use App\Http\Controllers\DocumentoController;
 use App\Http\Controllers\EmConstrucaoController;
@@ -211,6 +212,11 @@ Route::middleware('auth')->group(function () {
     Route::middleware('can:contatos.acessar')->group(function () {
         Route::get('/contatos/buscar', [ContatoController::class, 'buscar'])->middleware('throttle:120,1')->name('contatos.buscar');
         Route::resource('contatos', ContatoController::class);
+        Route::controller(ContatoFotoController::class)->group(function (): void {
+            Route::get('/contatos/{contato}/foto', 'show')->name('contatos.foto.show');
+            Route::post('/contatos/{contato}/foto', 'store')->name('contatos.foto.store');
+            Route::delete('/contatos/{contato}/foto', 'destroy')->name('contatos.foto.destroy');
+        });
     });
     Route::get('/clientes', [ContatoController::class, 'clientes'])->name('clientes.index');
 
