@@ -94,6 +94,7 @@ class ProcessoController extends Controller
             'buscar_termo' => ['nullable', 'string', 'max:100'],
             'grau' => ['nullable', 'in:1grau,2grau,superior,supremo'],
             'importantes' => ['nullable', 'in:1'],
+            'incompletos' => ['nullable', 'in:1'],
             'favoritos' => ['nullable', 'in:1'],
             'apensos' => ['nullable', 'in:1'],
             'vinculo' => ['nullable', 'in:recurso,desdobramento,apenso'],
@@ -143,6 +144,7 @@ class ProcessoController extends Controller
             ->when(filled($filtros['area'] ?? null), fn (Builder $consulta) => $consulta->whereIn('area_id', $filtros['area']))
             ->when(filled($filtros['criado_por'] ?? null), fn (Builder $consulta) => $consulta->where('criado_por', (int) $filtros['criado_por']))
             ->when($filtros['importantes'] ?? null, fn (Builder $consulta) => $consulta->whereHas('marcadoComoImportantePor', fn (Builder $marcacoes) => $marcacoes->whereKey($usuario->id)))
+            ->when($filtros['incompletos'] ?? null, fn (Builder $consulta) => $consulta->whereNull('area_id'))
             ->when($filtros['favoritos'] ?? null, fn (Builder $consulta) => $consulta->whereHas('favoritadoPor', fn (Builder $favoritos) => $favoritos->whereKey($usuario->id)))
             ->tap(fn (Builder $ordenavel) => $this->ordenar($ordenavel, $filtros['ordem'] ?? null, $filtros['direcao'] ?? 'asc'));
 

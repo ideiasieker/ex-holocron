@@ -154,6 +154,8 @@
             title="Só processos importantes" aria-label="Só processos importantes"
             aria-pressed="{{ ($filtros['importantes'] ?? false) ? 'true' : 'false' }}"
             @class(['rounded-pill px-2 py-1 text-lg leading-none hover:bg-areia-clara', 'text-yellow-400' => ($filtros['importantes'] ?? false), 'text-texto-suave' => ! ($filtros['importantes'] ?? false)])>★</a>
+        {{-- Processos sem área (cadastro incompleto). --}}
+        <a href="{{ request()->fullUrlWithQuery(['incompletos' => ($filtros['incompletos'] ?? false) ? null : 1, 'page' => null]) }}" aria-pressed="{{ ($filtros['incompletos'] ?? false) ? 'true' : 'false' }}" class="rounded-pill px-3 py-1 text-base hover:bg-areia-clara {{ ($filtros['incompletos'] ?? false) ? 'font-semibold text-titulo' : 'text-texto-secundario' }}">Incompletos</a>
         <x-exportar :imprimir="true" />
         @can('processos.criar')
             <a href="{{ route('processos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="mais" pequeno class="inline align-[-0.15em]" /> Novo processo</a>
@@ -239,6 +241,9 @@
                                 <span class="text-texto-suave" aria-hidden="true">|</span>
                                 <button type="button" title="Copiar número" class="whitespace-nowrap text-titulo underline hover:no-underline"
                                     @click="navigator.clipboard.writeText(@js($numero ?? '')); copiado = true; setTimeout(() => copiado = false, 1500)">{{ $numero ?? 'Extrajudicial' }}</button>
+                                    @unless ($processo->area_id)
+                                        <span class="ml-2 rounded-pill bg-areia-clara px-2 py-0.5 text-sm text-texto-secundario">Incompleto</span>
+                                    @endunless
                                 <span x-show="copiado" x-cloak class="text-base text-titulo">copiado</span>
                             </div>
                             @if ($processo->etiquetas->isNotEmpty())

@@ -23,6 +23,9 @@
 @endphp
 
 <x-layouts.app :titulo="$titulo" sem-titulo>
+    @unless ($processo->area_id)
+        <div class="mb-4 rounded-card bg-areia-clara p-4 text-base">Cadastro incompleto: falta definir a área. Complete o cadastro para liberar os demais recursos do processo.</div>
+    @endunless
 @php
                 $origem = $processo->vinculoDeOrigem;
                 $vinculadosVisiveis = $processo->vinculados->filter(fn ($vinculo) => $vinculo->processo && $vinculo->processo->visivelPara(auth()->user()));
