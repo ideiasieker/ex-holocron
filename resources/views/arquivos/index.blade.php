@@ -252,7 +252,7 @@
                     <p x-show="mensagem" x-cloak x-text="mensagem" class="mb-2 text-base text-red-700"></p>
 
                     {{-- Lista no estilo do OneDrive: nome com ícone por tipo, modificado, tamanho e um menu de ações por item. --}}
-                    <div x-data="{ selecionados: [], detalheId: null, arquivos: @js(collect($itens)->reject(fn ($i) => isset($i['folder']))->pluck('id')->values()), detalhes: @js(collect($itens)->mapWithKeys(fn ($i) => [$i['id'] => ['nome' => $i['name'], 'pasta' => isset($i['folder']), 'tamanho' => isset($i['folder']) ? null : $tamanho($i['size'] ?? null), 'modificado' => $quando($i), 'autor' => $i['lastModifiedBy']['user']['displayName'] ?? null, 'url' => $i['webUrl'] ?? null]])->all()) }"
+                    <div x-data="{ selecionados: [], detalheId: null, moverPara(destinoId) { const f = this.$refs.formMoverLote; f.querySelectorAll('input[name="itens[]"]').forEach((e) => e.remove()); this.selecionados.forEach((id) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = 'itens[]'; i.value = id; f.appendChild(i); }); f.querySelector('[name=destino]').value = destinoId; f.submit(); }, arquivos: @js(collect($itens)->reject(fn ($i) => isset($i['folder']))->pluck('id')->values()), detalhes: @js(collect($itens)->mapWithKeys(fn ($i) => [$i['id'] => ['nome' => $i['name'], 'pasta' => isset($i['folder']), 'tamanho' => isset($i['folder']) ? null : $tamanho($i['size'] ?? null), 'modificado' => $quando($i), 'autor' => $i['lastModifiedBy']['user']['displayName'] ?? null, 'url' => $i['webUrl'] ?? null]])->all()) }"
                          x-effect="detalheId = selecionados.length === 1 ? selecionados[0] : null">
                     <div class="flex gap-4">
                     <div class="min-w-0 flex-1">
@@ -432,6 +432,22 @@
                            :href="(() => { const b = @js(route('arquivos.baixar', $contexto)); return b + (b.includes('?') ? '&' : '?') + 'item=' + selecionados[0]; })()">Baixar</a>
                         <a x-show="selecionados.length === 1" x-cloak class="rounded-pill px-3 py-1 hover:bg-white/10"
                            :href="(() => { const b = @js(route('arquivos.compartilhar', $contexto)); return b + (b.includes('?') ? '&' : '?') + 'item=' + selecionados[0] + '&pasta=' + @js($atual['id']); })()">Compartilhar</a>
+                        <div class="relative" x-data="{ moverAberto: false, destinos: @js(collect($caminho)->slice(0, -1)->concat(collect($itens)->filter(fn ($i) => isset($i['folder']))->map(fn ($i) => ['id' => $i['id'], 'name' => $i['name']]))->map(fn ($p) => ['id' => $p['id'], 'nome' => $p['name']])->values()) }">
+                            <button type="button" @click="moverAberto = ! moverAberto" :aria-expanded="moverAberto ? 'true' : 'false'" class="rounded-pill px-3 py-1 hover:bg-white/10">Mover</button>
+                            <div x-show="moverAberto" x-cloak @click.outside="moverAberto = false"
+                                 class="absolute bottom-full left-0 mb-2 w-64 max-h-64 overflow-y-auto rounded-card bg-superficie p-2 text-texto shadow-lg">
+                                <p class="px-2 py-1 text-sm text-texto-secundario">Mover para</p>
+                                <template x-for="destino in destinos" :key="destino.id">
+                                    <button type="button" class="block w-full truncate rounded-pill px-3 py-2 text-left hover:bg-areia-clara" x-text="destino.nome" @click="moverAberto = false; moverPara(destino.id)"></button>
+                                </template>
+                                <p x-show="destinos.length === 0" class="px-2 py-1 text-sm text-texto-secundario">Nenhuma pasta disponível aqui.</p>
+                            </div>
+                        </div>
+                        <form x-ref="formMoverLote" method="POST" action="{{ route('arquivos.mover-lote', $contexto) }}" class="hidden">
+                            @csrf
+                            <input type="hidden" name="pasta" value="{{ $atual['id'] }}">
+                            <input type="hidden" name="destino">
+                        </form>
                         <button type="button" @click="selecionados = []" class="rounded-pill px-3 py-1 hover:bg-white/10" aria-label="Limpar seleção">Limpar</button>
                     </div>
                     </div>
