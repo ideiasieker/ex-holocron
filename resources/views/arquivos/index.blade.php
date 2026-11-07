@@ -1,3 +1,14 @@
+<x-layouts.app titulo="Arquivos">
+<style>
+    /* Gerenciador de Arquivos: paleta azul vale só para este módulo (decisão de 07/11/2026). */
+    .gerenciador-arquivos { --acento-arq: #0f6cbd; --acento-arq-hover: #115ea3; --selecao-arq: #e5f1fb; }
+    .gerenciador-arquivos .bg-acento { background-color: var(--acento-arq) !important; color: #ffffff !important; }
+    .gerenciador-arquivos .bg-acento:hover { background-color: var(--acento-arq-hover) !important; }
+    .gerenciador-arquivos .text-titulo:hover { color: var(--acento-arq); }
+    .gerenciador-arquivos .bg-acento-suave, .gerenciador-arquivos .hover\:bg-acento-suave:hover { background-color: var(--selecao-arq) !important; }
+    .gerenciador-arquivos :focus-visible { outline: 2px solid var(--acento-arq); outline-offset: 2px; }
+</style>
+<div class="gerenciador-arquivos">
 @php
     $nomeDaEntidade = match (true) {
         $entidade instanceof \App\Models\Processo => 'Processo '.($entidade->numeroCnjFormatado() ?? 'extrajudicial').($entidade->codigo_pasta ? ' · '.$entidade->codigo_pasta : ''),
@@ -44,7 +55,6 @@
     ] : [];
 @endphp
 
-<x-layouts.app titulo="Arquivos">
     @if (! empty($erroPasta ?? null))
         <p class="mb-6 rounded-card bg-superficie p-4 text-base text-red-700 ring-1 ring-red-200" role="alert">{{ $erroPasta }}</p>
     @endif
@@ -326,4 +336,5 @@
             </div>
         @endif
     @endif
+</div>
 </x-layouts.app>
