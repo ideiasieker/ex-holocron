@@ -8,6 +8,7 @@ use App\Enums\Perfil;
 use App\Enums\TipoVinculoProcesso;
 use App\Models\AdvogadoVinculado;
 use App\Models\Andamento;
+use App\Models\AndamentoLeitura;
 use App\Models\Contato;
 use App\Models\Etiqueta;
 use App\Models\Processo;
@@ -15,6 +16,7 @@ use App\Models\ProcessoVinculo;
 use App\Models\Qualificacao;
 use App\Services\CapaDataJud;
 use App\Services\Processos;
+use App\Services\TextoDoAndamento;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
@@ -106,9 +108,18 @@ class ProcessoFichaController extends Controller
     {
         Gate::authorize('ver-registro', $processo);
 
+        // Abrir o andamento marca como lido, só para quem abriu (cada usuário tem a própria leitura).
+        AndamentoLeitura::query()->firstOrCreate(
+            ['andamento_id' => $andamento->id, 'user_id' => auth()->id()],
+            ['lido_em' => now()],
+        );
+
+        $texto = TextoDoAndamento::para($andamento);
+
         return view('processos.andamento', [
             'processo' => $processo,
             'andamento' => $andamento,
+            'textoHtml' => $texto !== null ? TextoDoAndamento::sanitizar($texto) : null,
         ]);
     }
 
