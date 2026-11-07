@@ -46,7 +46,7 @@ class InicioMovimentacaoProcessualTest extends TestCase
             ->assertViewHas('movimentacoes', fn ($movimentacoes): bool => $movimentacoes->first()['publicacao']?->id === $publicacao->id)
             ->assertSee('data-lightbox data-lightbox-titulo="Movimentação processual" href="'.route('publicacoes.show', $publicacao).'"', false)
             ->assertSee('aria-label="Ver publicação não lida do DJEN"', false)
-            ->assertSee('hover:bg-acento-suave/70', false);
+            ->assertSee('font-semibold text-titulo', false);
     }
 
     public function test_publicacao_tratada_mostra_icone_de_tarefa_e_cor_de_lida(): void
@@ -63,8 +63,7 @@ class InicioMovimentacaoProcessualTest extends TestCase
             ->assertSee('data-lightbox data-lightbox-titulo="Movimentação processual" href="'.route('publicacoes.show', $publicacao).'"', false)
             ->assertSee('aria-label="Ver publicação tratada do DJEN"', false)
             ->assertDontSee('aria-label="Ver publicação não lida do DJEN"', false)
-            ->assertDontSee('hover:bg-acento-suave/70', false)
-            ->assertSee('bg-superficie text-texto-secundario', false);
+            ->assertSee('text-texto-secundario', false);
     }
 
     public function test_olho_aparece_mesmo_quando_a_movimentacao_do_datajud_e_mais_nova(): void

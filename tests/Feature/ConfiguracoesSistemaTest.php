@@ -93,7 +93,7 @@ class ConfiguracoesSistemaTest extends TestCase
         $this->actingAs($this->admin)->post(route('configuracoes.fluxos.alternar', $regra))->assertRedirect();
         $this->assertFalse($regra->fresh()->ativo);
 
-        foreach (['configuracoes.fluxos', 'configuracoes.equipes', 'configuracoes.whatsapp', 'configuracoes.aparencia', 'usuarios.create'] as $rota) {
+        foreach (['configuracoes.fluxos', 'configuracoes.equipes', 'configuracoes.aparencia', 'usuarios.create'] as $rota) {
             $this->actingAs($this->admin)->get(route($rota))->assertOk();
         }
     }

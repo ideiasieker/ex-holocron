@@ -380,7 +380,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/fluxos', 'fluxos')->name('fluxos');
         Route::post('/fluxos', 'salvarFluxo')->name('fluxos.salvar');
         Route::post('/fluxos/{regra}/alternar', 'alternarFluxo')->name('fluxos.alternar');
-        Route::get('/whatsapp', 'whatsapp')->name('whatsapp');
     });
     // Honorário de êxito do processo (lançado quando o mandado de pagamento é informado).
     Route::middleware(['auth', 'can:financeiro.acessar'])->group(function () {

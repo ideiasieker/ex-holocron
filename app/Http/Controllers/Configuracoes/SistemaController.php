@@ -190,11 +190,6 @@ class SistemaController extends Controller
 
     // ---------------------------------------------------------------- WhatsApp e Aparência (E5)
 
-    public function whatsapp(): View
-    {
-        return view('configuracoes.whatsapp');
-    }
-
     public function aparencia(Request $request): View
     {
         $usuario = $request->user();

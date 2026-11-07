@@ -235,12 +235,6 @@ class Menu
                         'rota' => 'configuracoes.integracoes.index',
                     ],
                     [
-                        'rotulo' => 'WhatsApp Business',
-                        'icone' => 'whatsapp',
-                        'modulo' => Modulo::Configuracoes,
-                        'rota' => 'configuracoes.whatsapp',
-                    ],
-                    [
                         'rotulo' => 'Fluxos de tarefas',
                         'icone' => 'fluxo',
                         'modulo' => Modulo::Configuracoes,

@@ -132,9 +132,9 @@
                         $naoLida = $publicacaoDaLinha !== null && ! $tratada;
                         @endphp
                         <tr @class([
-                            'hover:bg-gray-200' => ! $naoLida && ! $tratada,
-                            'bg-acento-suave hover:bg-acento-suave/70' => $naoLida,
-                            'bg-superficie text-texto-secundario hover:bg-areia-clara' => $tratada,
+                            'hover:bg-areia-clara' => true,
+                            'font-semibold text-titulo' => $naoLida,
+                            'text-texto-secundario' => $tratada,
                         ])>
                             <td class="whitespace-nowrap py-2 pr-2 tabular-nums text-titulo">{{ $movimentacao['data']->format('d/m/Y') }}</td>
                             <td class="py-2">
