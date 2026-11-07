@@ -6,6 +6,7 @@ use App\Jobs\ConsultarLoteCnj;
 use App\Models\ConsultaProcessualRegistro;
 use App\Models\Processo;
 use App\Services\ConsultaProcessual;
+use App\Support\AliasDataJud;
 use App\Support\NumeroCnj;
 use App\Support\TribunaisLoteOab;
 use Illuminate\Database\Eloquent\Collection;
@@ -141,6 +142,46 @@ class ConsultaProcessualController extends Controller
         ConsultarLoteCnj::dispatch($registro->id);
 
         return redirect()->route('processos.consulta', ['lote' => $registro->codigo_publico]);
+    }
+
+    /**
+     * Busca individual: um CNJ em um tribunal escolhido. Consulta só esse processo e grava o resultado
+     * como um registro de consulta, igual ao lote, sem créditos (a API é direta).
+     */
+    public function individual(Request $request): RedirectResponse
+    {
+        $dados = $request->validate([
+            'tribunal' => ['required', 'string', 'max:10'],
+            'numero' => ['required', 'string', 'max:40'],
+        ]);
+
+        $tribunal = mb_strtoupper($dados['tribunal']);
+
+        if (! TribunaisLoteOab::contem($tribunal)) {
+            throw ValidationException::withMessages(['tribunal' => 'Escolha um tribunal da lista.']);
+        }
+
+        $numero = NumeroCnj::normalizar($dados['numero']);
+
+        if ($numero === null) {
+            throw ValidationException::withMessages(['numero' => 'Informe um número CNJ válido (20 dígitos).']);
+        }
+
+        if (! AliasDataJud::pertenceAoTribunal($numero, $tribunal)) {
+            throw ValidationException::withMessages(['numero' => 'Este número CNJ não pertence ao tribunal escolhido.']);
+        }
+
+        $registro = ConsultaProcessualRegistro::query()->create([
+            'user_id' => $request->user()->id,
+            'tipos' => ['cnj'],
+            'parametros' => ['tribunal' => $tribunal, 'modo' => 'individual'],
+            'status' => 'pendente',
+            'itens' => [$numero => ['numero_cnj' => $numero, 'status' => 'na_fila']],
+        ]);
+
+        ConsultarLoteCnj::dispatch($registro->id);
+
+        return redirect()->route('processos.consulta.lote', $registro->codigo_publico);
     }
 
     public function loteAcompanhar(Request $request, string $loteId): View

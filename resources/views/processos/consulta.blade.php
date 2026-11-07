@@ -16,6 +16,30 @@
         @endif
     </div>
 
+    <section class="mb-6 rounded-card bg-superficie p-4 shadow-suave print:hidden">
+        <h2 class="mb-3 font-semibold text-titulo">Busca individual</h2>
+        <form method="POST" action="{{ route('processos.consulta.individual.store') }}" class="grid gap-4 sm:grid-cols-3">
+            @csrf
+            <div>
+                <label for="tribunal_individual" class="{{ $rotulo }}">Tribunal ou órgão</label>
+                <select id="tribunal_individual" name="tribunal" required class="{{ $campo }}">
+                    <option value="">Escolha</option>
+                    @foreach ($tribunais as $tribunal)
+                        <option value="{{ $tribunal }}" @selected(old('tribunal') === $tribunal)>{{ $tribunal }}</option>
+                    @endforeach
+                </select>
+                @error('tribunal') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
+            </div>
+            <div class="sm:col-span-2">
+                <label for="numero_individual" class="{{ $rotulo }}">Número CNJ</label>
+                <input id="numero_individual" name="numero" required value="{{ old('numero') }}" placeholder="0000000-00.0000.0.00.0000" class="{{ $campo }}">
+                @error('numero') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
+            </div>
+            <div class="sm:col-span-3">
+                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Consultar processo</button>
+            </div>
+        </form>
+    </section>
     <form method="POST" action="{{ route('processos.consulta.lote.store') }}" class="mb-6 grid gap-4 rounded-card bg-superficie p-4 shadow-suave print:hidden"
           x-data="{ tipos: @js(old('tipos', ['cnj'])) }">
         @csrf
