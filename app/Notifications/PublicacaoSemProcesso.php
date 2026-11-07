@@ -49,12 +49,12 @@ class PublicacaoSemProcesso extends Notification implements ShouldQueue
     }
 
     /**
-     * Todas as partes da publicação, com o polo: "Partes: Nome (A), Outro Nome (P)".
+     * Todas as partes da publicação, só com os nomes: "Partes: Nome, Outro Nome".
      */
     private function textoDasPartes(): string
     {
         $partes = collect($this->publicacao->dados_estruturados['partes'] ?? [])
-            ->map(fn (array $parte): string => $parte['nome'].(($parte['polo'] ?? '') !== '' ? ' ('.$parte['polo'].')' : ''));
+            ->map(fn (array $parte): string => $parte['nome']);
 
         return $partes->isEmpty() ? '' : ' Partes: '.$partes->implode(', ').'.';
     }

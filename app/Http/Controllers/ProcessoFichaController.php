@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Enums\EtapaProcesso;
 use App\Enums\LadoAdvogado;
 use App\Enums\Perfil;
-use App\Enums\Polo;
 use App\Enums\TipoVinculoProcesso;
 use App\Models\AdvogadoVinculado;
 use App\Models\Andamento;
@@ -40,7 +39,6 @@ class ProcessoFichaController extends Controller
         $dados = $request->validateWithBag('parte', [
             'contato_id' => ['required', 'integer', Rule::exists('contatos', 'id')->whereNull('deleted_at')],
             'qualificacao_id' => ['required', 'integer', Rule::exists('qualificacoes', 'id')->where('ativo', true)->whereNull('deleted_at')],
-            'polo' => ['nullable', Rule::enum(Polo::class)],
         ], ['contato_id.required' => 'Escolha o contato.']);
 
         try {
@@ -48,7 +46,6 @@ class ProcessoFichaController extends Controller
                 $processo,
                 Contato::query()->findOrFail($dados['contato_id']),
                 Qualificacao::query()->findOrFail($dados['qualificacao_id']),
-                Polo::tryFrom((string) ($dados['polo'] ?? '')),
             );
         } catch (LogicException $erro) {
             return back()->withErrors(['contato_id' => $erro->getMessage()], 'parte');
@@ -68,21 +65,6 @@ class ProcessoFichaController extends Controller
         }
 
         return $this->voltar($processo, 'informacoes', 'Parte retirada.');
-    }
-
-    public function alterarPolo(Request $request, Processo $processo, int $vinculo): RedirectResponse
-    {
-        $this->exigirEdicao($processo);
-
-        $dados = $request->validate(['polo' => ['nullable', Rule::enum(Polo::class)]]);
-
-        try {
-            $this->processos->alterarPolo($processo, $vinculo, Polo::tryFrom((string) ($dados['polo'] ?? '')));
-        } catch (LogicException $erro) {
-            return back()->withErrors(['parte' => $erro->getMessage()]);
-        }
-
-        return $this->voltar($processo, 'informacoes', 'Polo atualizado.');
     }
 
     public function adicionarAdvogado(Request $request, Processo $processo): RedirectResponse

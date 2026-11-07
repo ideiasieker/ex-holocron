@@ -43,7 +43,7 @@
         <details class="mb-6 rounded-card bg-superficie shadow-suave p-6" @if ($sugerirTarefa || $errors->sugestoes->any()) open @endif>
             <summary class="cursor-pointer font-semibold text-titulo">Tarefas sugeridas para esta audiência</summary>
             <p class="mt-2 text-base text-texto-secundario">
-                Lado do cliente: {{ $poloCliente?->rotulo() ?? 'não informado (informe o polo do cliente nas partes do processo)' }}. Marque, ajuste a data e crie. Os prazos citados não substituem o prazo processual.
+                Lado do cliente: {{ $ladoCliente === 'passivo' ? 'passivo (réu, requerido, executado)' : ($ladoCliente === 'ativo' ? 'ativo (autor, requerente, exequente)' : 'não informado (confira a qualificação do cliente no processo)') }}. Marque, ajuste a data e crie. Os prazos citados não substituem o prazo processual.
             </p>
             @if ($errors->sugestoes->any())
                 <p class="mt-2 text-base text-red-700">{{ $errors->sugestoes->first() }}</p>

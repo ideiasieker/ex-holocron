@@ -4,7 +4,6 @@ namespace App\Models\Concerns;
 
 use App\Enums\AcaoAuditoria;
 use App\Enums\PerfilContato;
-use App\Enums\Polo;
 use App\Models\Contato;
 use App\Models\Qualificacao;
 use App\Services\Auditoria;
@@ -26,7 +25,7 @@ trait VinculaContatos
     public function contatos(): BelongsToMany
     {
         return $this->belongsToMany(Contato::class, $this->tabelaDeContatos())
-            ->withPivot(['id', 'qualificacao_id', 'polo', 'principal'])
+            ->withPivot(['id', 'qualificacao_id', 'principal'])
             ->withTimestamps();
     }
 
@@ -42,11 +41,10 @@ trait VinculaContatos
         return $this->contatos()->wherePivotIn('qualificacao_id', $clientes->all());
     }
 
-    public function vincularContato(Contato $contato, Qualificacao $qualificacao, ?Polo $polo = null, bool $principal = false): void
+    public function vincularContato(Contato $contato, Qualificacao $qualificacao, bool $principal = false): void
     {
         $this->contatos()->attach($contato->id, [
             'qualificacao_id' => $qualificacao->id,
-            'polo' => $polo?->value,
             'principal' => $principal,
         ]);
 

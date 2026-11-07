@@ -20,7 +20,7 @@ class BuscaPorClienteCompletaTest extends TestCase
         $admin = $this->entrarComDoisFatores(User::factory()->administrador()->comDoisFatores()->create());
         $cliente = Contato::factory()->create(['nome' => 'Cliente Visao Completa']);
         $processo = Processo::factory()->create(['tipo_acao' => 'Ação de teste', 'objeto' => 'Objeto do teste']);
-        $processo->vincularContato($cliente, Qualificacao::query()->firstOrCreate(['nome' => 'Cliente'], ['representa_cliente' => true, 'parte_contraria' => false, 'ativo' => true]), null, true);
+        $processo->vincularContato($cliente, Qualificacao::query()->firstOrCreate(['nome' => 'Cliente'], ['representa_cliente' => true, 'parte_contraria' => false, 'ativo' => true]), true);
         Tarefa::query()->create([
             'descricao' => 'Tarefa da visão completa', 'data' => '2026-11-10', 'processo_id' => $processo->id,
             'lista_id' => ListaTarefa::query()->create(['nome' => 'Geral'])->id,

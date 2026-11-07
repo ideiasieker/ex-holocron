@@ -6,7 +6,6 @@ use App\Enums\AcaoAuditoria;
 use App\Enums\EtapaProcesso;
 use App\Enums\EventoCaso;
 use App\Enums\FontePublicacao;
-use App\Enums\Polo;
 use App\Enums\TipoProcesso;
 use App\Enums\TipoVinculoProcesso;
 use App\Models\Andamento;
@@ -55,27 +54,6 @@ class Processos
     }
 
     /**
-     * Muda o polo de uma parte e confere de novo o conflito de interesse (D-17a).
-     */
-    public function alterarPolo(Processo $processo, int $vinculoId, ?Polo $polo): void
-    {
-        $vinculo = DB::table('processo_contato')->where('processo_id', $processo->id)->where('id', $vinculoId)->first()
-            ?? throw new LogicException('Esta parte não está no processo.');
-
-        DB::table('processo_contato')->where('id', $vinculo->id)->update(['polo' => $polo?->value, 'updated_at' => now()]);
-
-        $this->auditoria->registrar(
-            acao: AcaoAuditoria::Editar,
-            entidade: $processo->getTable(),
-            entidadeId: $processo->id,
-            entidadeCodigoPublico: $processo->codigo_publico,
-            dadosAntes: ['contato_vinculado' => $vinculo->contato_id, 'polo' => $vinculo->polo],
-            dadosDepois: ['contato_vinculado' => $vinculo->contato_id, 'polo' => $polo?->value],
-        );
-
-    }
-
-    /**
      * @param  array<string, mixed>  $dados
      * @param  array<int, array{papel: ?string}>  $responsaveis
      */
@@ -105,7 +83,7 @@ class Processos
         });
     }
 
-    public function vincular(Processo $processo, Contato $contato, Qualificacao $qualificacao, ?Polo $polo): void
+    public function vincular(Processo $processo, Contato $contato, Qualificacao $qualificacao): void
     {
         $existe = DB::table('processo_contato')
             ->where('processo_id', $processo->id)
@@ -118,7 +96,7 @@ class Processos
         }
 
         try {
-            $processo->vincularContato($contato, $qualificacao, $polo);
+            $processo->vincularContato($contato, $qualificacao);
         } catch (UniqueConstraintViolationException) {
             throw new LogicException("{$contato->nome} já está no processo como {$qualificacao->nome}.");
         }

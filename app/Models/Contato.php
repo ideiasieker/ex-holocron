@@ -195,7 +195,7 @@ class Contato extends Model
     public function processos(): BelongsToMany
     {
         return $this->belongsToMany(Processo::class, 'processo_contato')
-            ->withPivot(['qualificacao_id', 'polo', 'principal'])
+            ->withPivot(['qualificacao_id', 'principal'])
             ->withTimestamps();
     }
 

@@ -18,6 +18,22 @@ class Qualificacao extends Model
     /** @use HasFactory<QualificacaoFactory> */
     use Auditavel, HasFactory, NormalizaBusca, RegistraExclusao;
 
+    /**
+     * Qualificações do lado passivo (réu, requerido, executado…). As demais são do lado ativo (autor, requerente…).
+     * O processo não guarda polo: o lado vem daqui, pela qualificação que o cliente tem no processo.
+     *
+     * @var list<string>
+     */
+    public const NOMES_PASSIVOS = [
+        'Réu', 'Requerido', 'Executado', 'Reclamado', 'Impetrado', 'Autoridade coatora', 'Embargado',
+        'Apelado', 'Agravado', 'Recorrido', 'Querelado',
+    ];
+
+    public function ehPassiva(): bool
+    {
+        return in_array(mb_strtolower((string) $this->nome), array_map(mb_strtolower(...), self::NOMES_PASSIVOS), true);
+    }
+
     protected $table = 'qualificacoes';
 
     /**

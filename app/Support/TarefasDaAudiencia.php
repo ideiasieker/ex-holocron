@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use App\Enums\ModalidadeAudiencia;
-use App\Enums\Polo;
 use App\Enums\PrioridadeTarefa;
 use App\Enums\TipoAudiencia;
 use App\Models\Audiencia;
@@ -26,8 +25,8 @@ class TarefasDaAudiencia
     public static function para(Audiencia $audiencia): array
     {
         $data = Carbon::parse($audiencia->data_hora);
-        $poloCliente = self::poloDoCliente($audiencia);
-        $defendemos = $poloCliente === Polo::Passivo;
+        $ladoCliente = self::ladoDoCliente($audiencia);
+        $defendemos = $ladoCliente === 'passivo';
         $antes = fn (int $dias): Carbon => self::naoAntesDeHoje(DiasUteis::subtrair($data, $dias));
         $depois = fn (int $dias): Carbon => DiasUteis::somar($data, $dias);
         $sugestoes = [];
@@ -95,25 +94,20 @@ class TarefasDaAudiencia
     }
 
     /**
-     * Polo do cliente no processo: o do vínculo de cliente ou, se
-     * vazio, o do termo do próprio cliente no registro (como no conflito, D-17a).
+     * Lado do cliente no processo, pela qualificação que ele tem (sem polo): 'passivo', 'ativo' ou null se não houver.
      */
-    public static function poloDoCliente(Audiencia $audiencia): ?Polo
+    public static function ladoDoCliente(Audiencia $audiencia): ?string
     {
-        [$tabela, $chave, $id] = ['processo_contato', 'processo_id', $audiencia->processo_id];
+        $clientes = Qualificacao::withTrashed()->where('representa_cliente', true)->get()->keyBy('id');
 
-        $clientes = Qualificacao::withTrashed()->where('representa_cliente', true)->pluck('id')->all();
-        $vinculos = DB::table($tabela)->where($chave, $id)->get();
+        $vinculo = DB::table('processo_contato')
+            ->where('processo_id', $audiencia->processo_id)
+            ->whereIn('qualificacao_id', $clientes->keys()->all())
+            ->first();
 
-        foreach ($vinculos->whereIn('qualificacao_id', $clientes) as $vinculoCliente) {
-            $polo = $vinculoCliente->polo ?? $vinculos->where('contato_id', $vinculoCliente->contato_id)->whereIn('polo', ['ativo', 'passivo'])->first()?->polo;
+        $qualificacao = $vinculo ? $clientes->get($vinculo->qualificacao_id) : null;
 
-            if ($polo !== null) {
-                return Polo::tryFrom($polo);
-            }
-        }
-
-        return null;
+        return $qualificacao === null ? null : ($qualificacao->ehPassiva() ? 'passivo' : 'ativo');
     }
 
     /**

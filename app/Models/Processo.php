@@ -241,7 +241,7 @@ class Processo extends Model
     public function contatos(): BelongsToMany
     {
         return $this->belongsToMany(Contato::class, $this->tabelaDeContatos())
-            ->withPivot(['id', 'qualificacao_id', 'polo', 'principal', 'veio_da_consulta_publica'])
+            ->withPivot(['id', 'qualificacao_id', 'principal', 'veio_da_consulta_publica'])
             ->withTimestamps();
     }
 

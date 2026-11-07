@@ -146,14 +146,14 @@ class FluxoJuridico
 
             foreach ($demaisClientes as $demais) {
                 if ($demais->id !== $cliente->id) {
-                    $processo->vincularContato($demais, $this->qualificacaoCliente(), null);
+                    $processo->vincularContato($demais, $this->qualificacaoCliente());
                 }
             }
 
             $qualificacaoOutros ??= Qualificacao::query()->where('nome', 'Outros envolvidos')->where('ativo', true)->firstOrFail();
 
             foreach ($outrosEnvolvidos as $outro) {
-                $processo->vincularContato($outro, $qualificacaoOutros, null);
+                $processo->vincularContato($outro, $qualificacaoOutros);
             }
 
             return $processo;

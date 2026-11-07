@@ -10,7 +10,6 @@ use App\Enums\InstanciaProcesso;
 use App\Enums\ModalidadeAudiencia;
 use App\Enums\NivelAcesso;
 use App\Enums\PerfilContato;
-use App\Enums\Polo;
 use App\Enums\PrioridadeTarefa;
 use App\Enums\SituacaoAudiencia;
 use App\Enums\SituacaoEvento;
@@ -702,8 +701,7 @@ class ImportadorAstrea
                 continue;
             }
 
-            $polo = $this->poloAstrea($qualificacoesClientes[$posicao] ?? null);
-            $this->ligarContato($registro, $contato, $qualificacaoCliente, $polo, ($principais[$posicao] ?? '') === 'Sim' || $posicao === 0);
+            $this->ligarContato($registro, $contato, $qualificacaoCliente, ($principais[$posicao] ?? '') === 'Sim' || $posicao === 0);
 
             if ($contato->perfil !== PerfilContato::Cliente) {
                 $contato->update(['perfil' => PerfilContato::Cliente]);
@@ -718,7 +716,7 @@ class ImportadorAstrea
 
             if ($contato instanceof Contato) {
                 $qualificacao = $this->qualificacao($qualificacoesPartes[$posicao] ?? null);
-                $this->ligarContato($registro, $contato, $qualificacao, null, ($partesPrincipais[$posicao] ?? '') === 'Sim');
+                $this->ligarContato($registro, $contato, $qualificacao, ($partesPrincipais[$posicao] ?? '') === 'Sim');
             }
         }
     }
@@ -1105,12 +1103,12 @@ class ImportadorAstrea
         return array_values(array_unique(array_filter(array_map(fn (string $codigo): ?int => $this->usuarios[trim($codigo)] ?? null, $codigos))));
     }
 
-    private function ligarContato(Model $registro, Contato $contato, Qualificacao $qualificacao, ?Polo $polo, bool $principal): void
+    private function ligarContato(Model $registro, Contato $contato, Qualificacao $qualificacao, bool $principal): void
     {
         $existe = $registro->contatos()->where('contatos.id', $contato->id)->wherePivot('qualificacao_id', $qualificacao->id)->exists();
 
         if (! $existe) {
-            $registro->contatos()->attach($contato->id, ['qualificacao_id' => $qualificacao->id, 'polo' => $polo?->value, 'principal' => $principal]);
+            $registro->contatos()->attach($contato->id, ['qualificacao_id' => $qualificacao->id, 'principal' => $principal]);
         }
     }
 
@@ -1144,16 +1142,7 @@ class ImportadorAstrea
         $generica = ($astrea['tipo'] ?? '') === 'Passivo' ? 'parte contraria' : 'terceiro interessado';
 
         return Qualificacao::query()->where('nome_busca', $generica)->first()
-            ?? Qualificacao::create(['nome' => $generica === 'parte contraria' ? 'Parte contrária' : 'Terceiro interessado', 'polo' => $generica === 'parte contraria' ? null : Polo::Terceiro]);
-    }
-
-    private function poloAstrea(?string $codigo): ?Polo
-    {
-        return match ($this->qualificacoesAstrea[(string) $codigo]['tipo'] ?? null) {
-            'Ativo' => Polo::Ativo,
-            'Passivo' => Polo::Passivo,
-            default => null,
-        };
+            ?? Qualificacao::create(['nome' => $generica === 'parte contraria' ? 'Parte contrária' : 'Terceiro interessado']);
     }
 
     /**

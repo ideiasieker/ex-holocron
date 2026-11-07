@@ -125,7 +125,7 @@ class AudienciaController extends Controller
             'modalidades' => ModalidadeAudiencia::cases(),
             'sugerirTarefa' => (bool) $request->session()->get('sugerir_tarefa'),
             'sugestoes' => $audiencia->situacao === SituacaoAudiencia::Designada ? TarefasDaAudiencia::para($audiencia) : [],
-            'poloCliente' => TarefasDaAudiencia::poloDoCliente($audiencia),
+            'ladoCliente' => TarefasDaAudiencia::ladoDoCliente($audiencia),
         ]);
     }
 
