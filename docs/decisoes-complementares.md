@@ -303,3 +303,9 @@ Registro completo do plano em `C:\Users\tomas\.claude\plans\cozy-brewing-valley.
 - Fotos de contatos e de usuários ficam no storage privado do Laravel (disco `local`, pastas `fotos-contatos` e `fotos-usuarios`), e não no OneDrive. Só o caminho vai para o banco (`contatos.foto_caminho`, `users.foto_caminho`).
 - Limite de 2 MB, formatos JPG, PNG e WEBP. Aprovado pelo administrador em 07/11/2026.
 - Os demais arquivos continuam no OneDrive (D02 mantido).
+
+## Fontes de andamentos e publicações (verificado em 07/11/2026)
+- Não existe fonte DJE separada. O DJEN (Diário de Justiça Eletrônico Nacional) já traz as comunicações do Diário de Justiça, com o meio identificado.
+- Movimentações processuais vêm do DataJud (`Andamento`, fonte `datajud`). Comunicações e publicações vêm do DJEN (`Publicacao`, fonte `djen`).
+- Itens importados do Astrea ficam com a fonte `astrea`, sem reclassificação.
+- Pendente: comparar DataJud x DJEN para um mesmo CNJ quando o limite do DataJud liberar (checagem de dados, não bloqueia telas).
