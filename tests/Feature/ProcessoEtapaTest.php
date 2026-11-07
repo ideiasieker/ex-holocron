@@ -104,4 +104,10 @@ class ProcessoEtapaTest extends TestCase
             ->assertSee(route('processos.show', $encerrado))
             ->assertDontSee(route('processos.show', $inicial));
     }
+
+    public function test_rotulo_caso_ou_processo_pela_etapa(): void
+    {
+        $this->assertSame('Caso', (new Processo(['etapa' => EtapaProcesso::Fazer]))->rotuloNatureza());
+        $this->assertSame('Processo', (new Processo(['etapa' => EtapaProcesso::EmAndamento]))->rotuloNatureza());
+    }
 }

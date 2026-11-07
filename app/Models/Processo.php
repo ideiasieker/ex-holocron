@@ -212,6 +212,14 @@ class Processo extends Model
         return $this->tipo === TipoProcesso::Judicial && blank($this->numero_cnj) && filled($this->numero_externo);
     }
 
+    /**
+     * Caso é o processo na etapa Fazer; nas demais etapas é Processo (etapa 14).
+     */
+    public function rotuloNatureza(): string
+    {
+        return $this->etapa === EtapaProcesso::Fazer ? 'Caso' : 'Processo';
+    }
+
     public function numeroCnjFormatado(): ?string
     {
         return NumeroCnj::formatar($this->numero_cnj);

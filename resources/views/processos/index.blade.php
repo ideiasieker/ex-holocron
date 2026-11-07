@@ -225,7 +225,7 @@
                         </td>
                         {{-- Processo: título (+4px, 600), situação e número copiável, e as etiquetas (-4px, negrito). --}}
                         <td class="px-3 py-3">
-                            <a href="{{ route('processos.show', $processo) }}" class="block text-[calc(1rem_+_4px)] font-bold text-titulo hover:underline">{{ \App\Support\NomeProprio::normalizar($processo->tipo_acao ?: 'Ação sem nome', \App\Enums\TipoPessoa::Fisica) }}</a>
+                            <a href="{{ route('processos.show', $processo) }}" class="block text-[calc(1rem_+_4px)] font-bold text-titulo hover:underline"><span class="mr-1 rounded-pill bg-areia-clara px-2 text-base font-medium">{{ $processo->rotuloNatureza() }}</span> {{\App\Support\NomeProprio::normalizar($processo->tipo_acao ?: 'Ação sem nome', \App\Enums\TipoPessoa::Fisica) }}</a>
                             <div x-data="{ copiado: false }" class="mt-0.5 flex flex-wrap items-center gap-2 text-base">
                                 <span>{{ $processo->situacao === \App\Enums\SituacaoProcesso::Ativo ? 'Processo ativo' : 'Processo encerrado' }}</span>
                                 <span class="text-texto-suave" aria-hidden="true">|</span>

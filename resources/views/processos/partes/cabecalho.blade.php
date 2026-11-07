@@ -2,7 +2,7 @@
 @php($criador = \App\Models\User::query()->find($processo->criado_por))
 <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
     <div class="min-w-0 flex-1">
-        <p class="text-[calc(1rem_+_6px)] font-bold text-titulo">{{ $principal?->nome ?? 'Sem cliente' }}</p>
+        <p class="text-[calc(1rem_+_6px)] font-bold text-titulo"><span class="mr-2 rounded-pill bg-areia-clara px-2 text-base font-medium">{{ $processo->rotuloNatureza() }}</span>{{ $principal?->nome ?? 'Sem cliente' }}</p>
         <div class="mt-1 flex flex-wrap items-center gap-2">
             <x-etiquetas-chips :etiquetas="$processo->etiquetas" />
         </div>
