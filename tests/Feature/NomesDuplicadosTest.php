@@ -73,4 +73,17 @@ class NomesDuplicadosTest extends TestCase
 
         $this->assertTrue(DatabaseNotification::query()->where('notifiable_id', $admin->id)->where('data->tipo', 'nome_duplicado')->exists());
     }
+
+    public function test_nomes_parecidos_por_preposicao_ou_ordem_entram_no_relatorio(): void
+    {
+        $admin = User::factory()->administrador()->semDoisFatores()->create();
+        Contato::factory()->create(['nome' => 'Maria de Souza', 'cpf_cnpj' => null]);
+        Contato::factory()->create(['nome' => 'Souza Maria', 'cpf_cnpj' => null]);
+        Contato::factory()->create(['nome' => 'José Almeida', 'cpf_cnpj' => null]);
+
+        $this->actingAs($admin)->get(route('relatorios.nomes_duplicados'))
+            ->assertOk()
+            ->assertSee('Contatos (1)')
+            ->assertSee('Souza Maria');
+    }
 }
