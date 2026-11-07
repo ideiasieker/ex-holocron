@@ -1,9 +1,8 @@
 @php
     $usuario = auth()->user();
     $naoLidas = $usuario->unreadNotifications()->whereNull('arquivada_em')->count();
-    // Todas as não lidas (não descartadas) aparecem; das lidas, só as 8 mais recentes.
-    $ultimasNotificacoes = $usuario->unreadNotifications()->whereNull('arquivada_em')->latest()->get()
-        ->concat($usuario->readNotifications()->whereNull('arquivada_em')->latest()->limit(8)->get());
+    // O sino mostra só as não lidas (não descartadas). Ao ler, a notificação sai do sino e continua em Notificações.
+    $ultimasNotificacoes = $usuario->unreadNotifications()->whereNull('arquivada_em')->latest()->get();
     // Authenticator (D63): contas que o usuário pode ver. O ícone aparece para quem vê alguma conta.
     $contasTotp = app(\App\Services\CofreTotp::class)->visiveisPara($usuario);
 @endphp
