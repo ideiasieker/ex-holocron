@@ -60,16 +60,18 @@
             <h2 class="mb-4 font-semibold text-titulo">Campos disponíveis</h2>
             @php
                 $rotulosGrupos = ['escritorio' => 'Escritório', 'cliente' => 'Cliente', 'processo' => 'Processo', 'caso' => 'Caso', 'contrato' => 'Contrato', 'data' => 'Data'];
-                $grupos = collect($campos)->groupBy(fn ($descricao, $campoTag) => explode('.', $campoTag)[0]);
+                $grupos = collect($campos)->mapToGroups(fn ($descricao, $campoTag) => [explode('.', $campoTag)[0] => [$campoTag => $descricao]]);
             @endphp
             @foreach ($grupos as $grupo => $itensDoGrupo)
                 <h3 class="mb-2 mt-4 text-base font-medium uppercase tracking-wide text-texto-secundario first:mt-0">{{ $rotulosGrupos[$grupo] ?? ucfirst($grupo) }}</h3>
                 <ul class="space-y-2 text-base">
-                    @foreach ($itensDoGrupo as $campoTag => $descricao)
-                        <li>
-                            <span class="block font-mono text-base text-titulo">{{ '${'.$campoTag.'}' }}</span>
-                            <span class="text-texto-secundario">{{ $descricao }}</span>
-                        </li>
+                    @foreach ($itensDoGrupo as $campoDescricao)
+                        @foreach ($campoDescricao as $campoTag => $descricao)
+                            <li>
+                                <span class="block font-mono text-base text-titulo">{{ '${'.$campoTag.'}' }}</span>
+                                <span class="text-texto-secundario">{{ $descricao }}</span>
+                            </li>
+                        @endforeach
                     @endforeach
                 </ul>
             @endforeach
