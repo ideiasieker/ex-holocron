@@ -882,8 +882,11 @@ class ImportadorAstrea
         }
     }
 
+    private ?IndiceDeHistorico $indiceHistorico = null;
+
     private function importarPublicacoes(): void
     {
+        $this->indiceHistorico = IndiceDeHistorico::carregar();
         $this->informar('Publicações…');
         $limite = ($this->dataDoBackup ?? now())->copy()->subDays(self::DIAS_PUBLICACAO_PENDENTE);
 
@@ -899,6 +902,13 @@ class ImportadorAstrea
                 $numero = NumeroCnj::normalizar($cnj[0] ?? null);
                 $coletada = $this->data($linha['Data de lançamento']) ?? $this->data($linha['Data publicacao']) ?? now();
                 $tratada = $linha['Status'] === 'Tratada' || $coletada->lt($limite);
+                $dataPublicacao = $this->data($linha['Data divulgacao']) ?? $this->data($linha['Data publicacao']) ?? $coletada;
+
+                if ($processo !== null && $this->indiceHistorico->jaExiste($processo->id, $dataPublicacao, $linha['Matéria'])) {
+                    $this->contar('publicações já existentes no histórico (ignoradas)');
+
+                    return;
+                }
 
                 try {
                     $publicacao = Publicacao::create([
@@ -921,6 +931,10 @@ class ImportadorAstrea
                     return;
                 }
 
+                if ($processo !== null) {
+                    $this->indiceHistorico->registrar($processo->id, $dataPublicacao, $linha['Matéria']);
+                }
+
                 $this->registrar('publicacao', $linha['Código'], $publicacao);
                 $this->contar($tratada ? 'publicações (tratadas)' : 'publicações (a tratar)');
             });
@@ -934,6 +948,7 @@ class ImportadorAstrea
      */
     private function importarHistoricos(): void
     {
+        $this->indiceHistorico ??= IndiceDeHistorico::carregar();
         $this->informar('Históricos (andamentos)…');
         $lote = [];
         $agora = now()->toDateTimeString();
@@ -952,6 +967,14 @@ class ImportadorAstrea
             [$tipo, $id] = $registro;
 
             if ($tipo === 'processo') {
+                if ($this->indiceHistorico->jaExiste($id, $data, $descricao)) {
+                    $this->contar('históricos já existentes no processo (ignorados)');
+
+                    continue;
+                }
+
+                $this->indiceHistorico->registrar($id, $data, $descricao);
+
                 $lote[] = [
                     'processo_id' => $id,
                     'data' => $data->toDateTimeString(),
