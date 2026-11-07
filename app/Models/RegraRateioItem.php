@@ -19,7 +19,7 @@ class RegraRateioItem extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['regra_rateio_id', 'beneficiario_tipo', 'beneficiario_id', 'percentual', 'papel', 'piso_mensal', 'caixa_piso_id'];
+    protected $fillable = ['regra_rateio_id', 'beneficiario_tipo', 'beneficiario_id', 'percentual', 'piso_mensal', 'caixa_piso_id'];
 
     /**
      * @return array<string, mixed>
