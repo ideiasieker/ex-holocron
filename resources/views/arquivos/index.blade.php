@@ -252,7 +252,10 @@
                     <p x-show="mensagem" x-cloak x-text="mensagem" class="mb-2 text-base text-red-700"></p>
 
                     {{-- Lista no estilo do OneDrive: nome com ícone por tipo, modificado, tamanho e um menu de ações por item. --}}
-                    <div x-data="{ selecionados: [], arquivos: @js(collect($itens)->reject(fn ($i) => isset($i['folder']))->pluck('id')->values()) }">
+                    <div x-data="{ selecionados: [], detalheId: null, arquivos: @js(collect($itens)->reject(fn ($i) => isset($i['folder']))->pluck('id')->values()), detalhes: @js(collect($itens)->mapWithKeys(fn ($i) => [$i['id'] => ['nome' => $i['name'], 'pasta' => isset($i['folder']), 'tamanho' => isset($i['folder']) ? null : $tamanho($i['size'] ?? null), 'modificado' => $quando($i), 'autor' => $i['lastModifiedBy']['user']['displayName'] ?? null, 'url' => $i['webUrl'] ?? null]])->all()) }"
+                         x-effect="detalheId = selecionados.length === 1 ? selecionados[0] : null">
+                    <div class="flex gap-4">
+                    <div class="min-w-0 flex-1">
                     <div class="overflow-x-auto rounded-card ring-1 ring-borda">
                         <table class="lista-cartoes w-full text-left text-base">
                             <thead class="bg-areia-clara text-texto-secundario">
@@ -339,6 +342,47 @@
                                 @endforelse
                             </tbody>
                         </table>
+                    </div>
+                    </div>
+
+                    {{-- Painel de detalhes (340px): aparece quando um único item está selecionado. --}}
+                    <aside x-show="detalheId !== null && detalhes[detalheId]" x-cloak aria-label="Detalhes do arquivo"
+                           class="hidden w-[340px] shrink-0 flex-col rounded-card bg-superficie shadow-suave lg:flex"
+                           :class="detalheId !== null ? 'flex' : 'hidden'">
+                        <div class="flex items-center gap-2 border-b border-borda px-4 py-3">
+                            <span class="min-w-0 flex-1 truncate font-semibold" x-text="detalheId && detalhes[detalheId] ? detalhes[detalheId].nome : ''"></span>
+                            <button type="button" @click="selecionados = []" class="rounded-pill px-2 py-1 text-texto-secundario hover:bg-areia-clara" aria-label="Fechar detalhes">×</button>
+                        </div>
+                        <dl class="space-y-3 overflow-y-auto px-4 py-4 text-base">
+                            <div>
+                                <dt class="text-texto-secundario">Tipo</dt>
+                                <dd x-text="detalheId && detalhes[detalheId] ? (detalhes[detalheId].pasta ? 'Pasta' : 'Arquivo') : ''"></dd>
+                            </div>
+                            <div>
+                                <dt class="text-texto-secundario">Tamanho</dt>
+                                <dd x-text="detalheId && detalhes[detalheId] && detalhes[detalheId].tamanho ? detalhes[detalheId].tamanho : '—'"></dd>
+                            </div>
+                            <div>
+                                <dt class="text-texto-secundario">Modificado</dt>
+                                <dd x-text="detalheId && detalhes[detalheId] ? detalhes[detalheId].modificado : ''"></dd>
+                            </div>
+                            <div>
+                                <dt class="text-texto-secundario">Modificado por</dt>
+                                <dd x-text="detalheId && detalhes[detalheId] && detalhes[detalheId].autor ? detalhes[detalheId].autor : '—'"></dd>
+                            </div>
+                        </dl>
+                        <div class="flex flex-wrap gap-2 border-t border-borda px-4 py-3 text-base">
+                            <template x-if="detalheId && detalhes[detalheId] && ! detalhes[detalheId].pasta">
+                                <a :href="(() => { const b = @js(route('arquivos.baixar', $contexto)); return b + (b.includes('?') ? '&' : '?') + 'item=' + detalheId; })()" class="rounded-pill bg-acento px-3 py-1 font-medium">Baixar</a>
+                            </template>
+                            <template x-if="detalheId && detalhes[detalheId] && ! detalhes[detalheId].pasta">
+                                <a :href="(() => { const b = @js(route('arquivos.versoes', $contexto)); return b + (b.includes('?') ? '&' : '?') + 'item=' + detalheId; })()" class="rounded-pill bg-areia-clara px-3 py-1">Versões</a>
+                            </template>
+                            <template x-if="detalheId && detalhes[detalheId]">
+                                <a :href="(() => { const b = @js(route('arquivos.compartilhar', $contexto)); return b + (b.includes('?') ? '&' : '?') + 'item=' + detalheId + '&pasta=' + @js($atual['id']); })()" class="rounded-pill bg-areia-clara px-3 py-1">Compartilhar</a>
+                            </template>
+                        </div>
+                    </aside>
                     </div>
 
                     {{-- Barra de ações da seleção (flutuante). Baixar e Compartilhar valem para um item por vez. --}}
