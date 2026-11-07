@@ -81,7 +81,7 @@ class PermissoesTest extends TestCase
     public static function acessoAosRestritos(): array
     {
         return [
-            'relatórios' => [Modulo::Relatorios, [Perfil::Administrador, Perfil::AdvogadoPrincipal, Perfil::Financeiro]],
+            'relatórios' => [Modulo::Relatorios, [Perfil::Administrador, Perfil::AdvogadoPrincipal]],
             'relatórios financeiros' => [Modulo::RelatoriosFinanceiros, [Perfil::Administrador, Perfil::AdvogadoPrincipal]],
             'documentos' => [Modulo::Documentos, Perfil::cases()],
             'configurações' => [Modulo::Configuracoes, [Perfil::Administrador]],
@@ -114,7 +114,7 @@ class PermissoesTest extends TestCase
         $servico = app(Permissoes::class);
         $abertos = array_filter(Modulo::cases(), fn (Modulo $modulo): bool => ! $modulo->restrito());
 
-        $this->assertCount(12, $abertos);
+        $this->assertCount(13, $abertos); // inclui Meus pagamentos (todos)
 
         foreach (Perfil::cases() as $perfil) {
             foreach ($abertos as $modulo) {
