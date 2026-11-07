@@ -95,7 +95,8 @@ class ContatoRequest extends FormRequest
             'tratamento_id' => ['nullable', Rule::exists('tratamentos', 'id')->where('ativo', true)->whereNull('deleted_at')],
             'origem' => ['nullable', Rule::enum(OrigemContato::class)],
             'indicado_por_id' => ['nullable', 'required_if:origem,'.OrigemContato::Indicacao->value, $this->outroContato($contato)],
-            'responsavel_id' => ['nullable', Rule::exists('users', 'id')->where('ativo', true)],
+            'responsaveis' => ['nullable', 'array'],
+            'responsaveis.*' => ['integer', Rule::exists('users', 'id')->where('ativo', true)],
             'pessoa_juridica_id' => ['nullable', $this->outroContato($contato, TipoPessoa::Juridica)],
             'empresas' => ['nullable', 'array', 'max:20'],
             'empresas.*' => ['integer', $this->outroContato($contato, TipoPessoa::Juridica)],
@@ -301,6 +302,7 @@ class ContatoRequest extends FormRequest
     {
         $dados = $this->validated();
         $dados['ativo'] = $this->boolean('ativo', true);
+        $dados['responsaveis'] = array_values(array_unique(array_map('intval', $dados['responsaveis'] ?? [])));
 
         foreach (['telefones', 'emails', 'enderecos'] as $lista) {
             $dados[$lista] = array_map(

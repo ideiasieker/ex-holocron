@@ -114,11 +114,11 @@ class PrazoController extends Controller
         $novos = $this->contagem($dados, $prazo->processo?->tribunal);
         $novos['data_inicio'] = Carbon::parse($novos['data_inicio'])->toDateString();
         $novos['data_fim'] = Carbon::parse($novos['data_fim'])->toDateString();
+        $novos['responsaveis'] = array_map('intval', $dados['responsaveis']);
 
         try {
             if ($request->user()->can('aprovar-remarcacao')) {
                 $this->remarcacoes->remarcarDireto($prazo, $novos, $dados['motivo'], $request->user());
-                $prazo->responsaveis()->sync(array_map('intval', $dados['responsaveis']));
                 $mensagem = 'Prazo remarcado. A versão anterior ficou no histórico.';
             } else {
                 $this->remarcacoes->pedir($prazo, $novos, $dados['motivo'], $request->user());

@@ -248,6 +248,16 @@ class Contato extends Model
     /**
      * @return BelongsTo<User, $this>
      */
+    /**
+     * Responsáveis do contato no escritório, em lista (etapa 23).
+     *
+     * @return BelongsToMany<User, $this>
+     */
+    public function responsaveis(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'contato_responsaveis', 'contato_id', 'user_id')->withTimestamps();
+    }
+
     public function responsavel(): BelongsTo
     {
         return $this->belongsTo(User::class, 'responsavel_id');

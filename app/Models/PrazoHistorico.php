@@ -27,6 +27,7 @@ class PrazoHistorico extends Model
         'tipo_contagem',
         'data_fim',
         'responsavel_id',
+        'responsaveis_ids',
         'motivo',
         'autor_id',
         'criado_em',
@@ -42,6 +43,7 @@ class PrazoHistorico extends Model
             'data_inicio' => 'date',
             'data_fim' => 'date',
             'criado_em' => 'datetime',
+            'responsaveis_ids' => 'array',
         ];
     }
 

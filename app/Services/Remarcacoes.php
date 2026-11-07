@@ -42,7 +42,7 @@ class Remarcacoes
             throw new LogicException('Informe o motivo da remarcação.');
         }
 
-        $campos = $referencia instanceof Prazo ? Prazo::CAMPOS_VERSIONADOS : Audiencia::CAMPOS_REMARCAVEIS;
+        $campos = $referencia instanceof Prazo ? [...Prazo::CAMPOS_VERSIONADOS, 'responsaveis'] : Audiencia::CAMPOS_REMARCAVEIS;
 
         return $referencia->solicitacoes()->create([
             'dados_propostos' => array_intersect_key($dadosPropostos, array_flip($campos)),

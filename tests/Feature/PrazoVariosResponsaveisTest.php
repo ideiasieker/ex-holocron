@@ -43,4 +43,17 @@ class PrazoVariosResponsaveisTest extends TestCase
         $this->assertSame(1, $primeiro->notifications()->count());
         $this->assertSame(1, $segundo->notifications()->count());
     }
+
+    public function test_recalculo_grava_a_lista_de_responsaveis_e_a_versao_guarda_todos(): void
+    {
+        $primeiro = User::factory()->semDoisFatores()->create();
+        $segundo = User::factory()->semDoisFatores()->create();
+        $prazo = Prazo::factory()->create(['responsavel_id' => $primeiro->id]);
+
+        app(Prazos::class)->recalcular($prazo, ['responsaveis' => [$segundo->id, $primeiro->id]], 'Ajuste de equipe', $segundo);
+
+        $this->assertSame($segundo->id, $prazo->fresh()->responsavel_id);
+        $this->assertCount(2, $prazo->fresh()->responsaveis);
+        $this->assertEqualsCanonicalizing([$segundo->id, $primeiro->id], $prazo->historico()->latest('id')->first()->responsaveis_ids);
+    }
 }

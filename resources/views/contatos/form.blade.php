@@ -312,13 +312,11 @@
                     <x-seletor-contato nome="indicado_por_id" rotulo="Indicado por" :contato="$contato->indicadoPor" ajuda="Obrigatório quando a origem é Indicação." />
 
                     <div class="mb-4">
-                        <label for="responsavel_id" class="{{ $rotulo }}">Responsável no escritório</label>
-                        <select id="responsavel_id" name="responsavel_id" class="{{ $campo }}">
-                            <option value="">—</option>
-                            @foreach ($usuarios as $usuario)
-                                <option value="{{ $usuario->id }}" @selected((string) $valor('responsavel_id') === (string) $usuario->id)>{{ $usuario->name }}</option>
-                            @endforeach
-                        </select>
+                        <x-seletor-multiplo
+                            nome="responsaveis"
+                            rotulo="Responsáveis no escritório"
+                            :opcoes="$usuarios->map(fn ($usuario) => ['id' => $usuario->id, 'nome' => $usuario->name])->values()->all()"
+                            :selecionados="old('responsaveis', $contato->exists ? $contato->responsaveis->pluck('id')->all() : [])" />
                     </div>
 
                     <div class="mb-4">

@@ -83,8 +83,20 @@ class Prazos
 
         return DB::transaction(function () use ($prazo, $novos, $motivo, $autor): Prazo {
             $prazo->fill(array_intersect_key($novos, array_flip(Prazo::CAMPOS_VERSIONADOS)));
+
+            // Lista de responsáveis (etapa 23): o primeiro vira o responsavel_id; a lista inteira vai para o prazo e para a versão.
+            $responsaveis = isset($novos['responsaveis']) ? array_values(array_unique(array_map('intval', $novos['responsaveis']))) : null;
+
+            if ($responsaveis !== null && $responsaveis !== []) {
+                $prazo->responsavel_id = $responsaveis[0];
+            }
+
             $prazo->versao = $prazo->versao + 1;
             $prazo->save();
+
+            if ($responsaveis !== null && $responsaveis !== []) {
+                $prazo->responsaveis()->sync($responsaveis);
+            }
 
             $this->gravarVersao($prazo, $autor, $motivo);
 
@@ -171,6 +183,7 @@ class Prazos
             'tipo_contagem' => $prazo->tipo_contagem,
             'data_fim' => $prazo->data_fim,
             'responsavel_id' => $prazo->responsavel_id,
+            'responsaveis_ids' => $prazo->responsaveis()->pluck('users.id')->map(fn ($id): int => (int) $id)->all(),
             'motivo' => $motivo,
             'autor_id' => $autor->id,
             'criado_em' => now(),

@@ -95,6 +95,10 @@ class CadastroContatos
             ])->id;
         }
 
+        if (array_key_exists('responsaveis', $dados)) {
+            $contato->responsavel_id = $dados['responsaveis'][0] ?? null;
+        }
+
         $contato->fill(collect($dados)->only($contato->getFillable())->all());
 
         // A empresa principal (primeira da lista) fica também na coluna antiga.
@@ -109,6 +113,10 @@ class CadastroContatos
      */
     private function sincronizarListas(Contato $contato, array $dados): void
     {
+        if (array_key_exists('responsaveis', $dados)) {
+            $contato->responsaveis()->sync($dados['responsaveis']);
+        }
+
         $this->sincronizar($contato->telefones(), $dados['telefones'] ?? []);
         $this->sincronizar($contato->emails(), $dados['emails'] ?? []);
         $this->sincronizar($contato->enderecos(), $dados['enderecos'] ?? []);
