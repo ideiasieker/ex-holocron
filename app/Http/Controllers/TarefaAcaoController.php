@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Etiqueta;
 use App\Models\Tarefa;
 use App\Models\User;
+use App\Services\AcessoArquivos;
 use App\Services\AnexosDaTarefa;
 use App\Services\ExclusoesDefinitivas;
 use App\Services\Tarefas;
@@ -82,6 +83,26 @@ class TarefaAcaoController extends Controller
         }
 
         return back()->with('status', 'Anexo "'.$nome.'" enviado para o OneDrive.');
+    }
+
+    public function anexarDoOneDrive(Request $request, Tarefa $tarefa, AnexosDaTarefa $anexos, AcessoArquivos $acesso): RedirectResponse
+    {
+        $dados = $request->validateWithBag('anexo', [
+            'anexos_onedrive' => ['required', 'array', 'min:1'],
+            'anexos_onedrive.*' => ['required', 'string', 'max:255'],
+        ], ['anexos_onedrive.required' => 'Escolha ao menos um arquivo do OneDrive.']);
+
+        $nomes = [];
+
+        try {
+            foreach (array_unique($dados['anexos_onedrive']) as $itemId) {
+                $nomes[] = $anexos->copiarExistente($tarefa, $itemId, $request->user(), $acesso);
+            }
+        } catch (\Throwable $erro) {
+            return back()->withErrors(['anexos_onedrive' => $erro->getMessage()], 'anexo');
+        }
+
+        return back()->with('status', 'Anexado do OneDrive: '.implode(', ', $nomes).'.');
     }
 
     public function comentar(Request $request, Tarefa $tarefa): RedirectResponse

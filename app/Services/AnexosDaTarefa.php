@@ -49,6 +49,30 @@ class AnexosDaTarefa
         return $nome;
     }
 
+    /**
+     * Anexa um arquivo que já está no OneDrive, copiando-o para a pasta de anexos da tarefa.
+     * Quem não vê tudo só anexa arquivos de pastas que pode ver.
+     */
+    public function copiarExistente(Tarefa $tarefa, string $itemId, User $usuario, AcessoArquivos $acesso): string
+    {
+        $dados = $this->onedrive->dados($itemId);
+
+        if (isset($dados['folder'])) {
+            throw new RuntimeException('"'.$dados['name'].'" é uma pasta, não um arquivo.');
+        }
+
+        $pastaPai = $dados['parentReference']['id'] ?? null;
+
+        if (! $acesso->veTudo($usuario) && ($pastaPai === null || $acesso->caminho($usuario, $pastaPai) === null)) {
+            throw new RuntimeException('Você não tem acesso ao arquivo "'.$dados['name'].'".');
+        }
+
+        $pasta = $this->pastaDeAnexos($tarefa, criar: true);
+        $this->onedrive->copiar($itemId, $pasta);
+
+        return (string) $dados['name'];
+    }
+
     private function pastaDeAnexos(Tarefa $tarefa, bool $criar): ?string
     {
         $processo = $tarefa->processo;

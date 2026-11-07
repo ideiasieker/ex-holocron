@@ -145,6 +145,12 @@
                 <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-medium text-titulo hover:opacity-90">Anexar no OneDrive</button>
                 @error('arquivo', 'anexo')<span class="text-base text-red-700">{{ $message }}</span>@enderror
             </form>
+            <form method="POST" action="{{ route('tarefas.anexos.onedrive', $tarefa) }}" class="mb-4 space-y-2">
+                @csrf
+                <x-anexos-onedrive />
+                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-medium text-titulo hover:opacity-90">Anexar selecionados do OneDrive</button>
+                @error('anexos_onedrive', 'anexo')<span class="block text-base text-red-700">{{ $message }}</span>@enderror
+            </form>
             <ul class="space-y-1 text-base">
                 @forelse ($anexos as $anexo)
                     <li><a href="{{ $anexo['url'] }}" target="_blank" rel="noopener" class="text-titulo hover:underline">{{ $anexo['nome'] }}</a></li>
