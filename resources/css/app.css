@@ -112,3 +112,15 @@
     }
 }
 
+
+/* Blocos (decisão de 06/11/2026, etapa 18): borda fina cinza claro, sem sombra; títulos de bloco em maiúsculas e negrito. */
+.rounded-card.shadow-suave {
+    box-shadow: none;
+    border: 1px solid var(--color-borda);
+}
+
+.rounded-card > h2,
+.rounded-card > header > h2 {
+    text-transform: uppercase;
+    font-weight: 700;
+}
