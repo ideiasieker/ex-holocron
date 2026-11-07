@@ -7,6 +7,14 @@
     .gerenciador-arquivos .text-titulo:hover { color: var(--acento-arq); }
     .gerenciador-arquivos .bg-acento-suave, .gerenciador-arquivos .hover\:bg-acento-suave:hover { background-color: var(--selecao-arq) !important; }
     .gerenciador-arquivos :focus-visible { outline: 2px solid var(--acento-arq); outline-offset: 2px; }
+    /* Aparência do protótipo Explorer SharePoint (07/11/2026): cinza claro, linhas finas e seleção azul. */
+    .gerenciador-arquivos { --fluent-bg: #faf9f8; --fluent-line: #edebe9; --fluent-hover: #f3f2f1; --fluent-muted: #605e5c; --fluent-selecao: #eff6fc; background: var(--fluent-bg); border-radius: 6px; }
+    .gerenciador-arquivos table thead th { font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--fluent-muted); font-weight: 600; }
+    .gerenciador-arquivos table tbody tr { border-top: 1px solid var(--fluent-line); }
+    .gerenciador-arquivos table tbody tr:hover { background-color: var(--fluent-hover); }
+    .gerenciador-arquivos table tbody tr:has(input[type="checkbox"]:checked) { background-color: var(--fluent-selecao); }
+    .gerenciador-arquivos .rounded-card { border-radius: 6px; }
+    .gerenciador-arquivos .shadow-suave { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
 </style>
 <div class="gerenciador-arquivos">
 @php
@@ -244,10 +252,12 @@
                     <p x-show="mensagem" x-cloak x-text="mensagem" class="mb-2 text-base text-red-700"></p>
 
                     {{-- Lista no estilo do OneDrive: nome com ícone por tipo, modificado, tamanho e um menu de ações por item. --}}
+                    <div x-data="{ selecionados: [], arquivos: @js(collect($itens)->reject(fn ($i) => isset($i['folder']))->pluck('id')->values()) }">
                     <div class="overflow-x-auto rounded-card ring-1 ring-borda">
                         <table class="lista-cartoes w-full text-left text-base">
                             <thead class="bg-areia-clara text-texto-secundario">
                                 <tr>
+                                    <th scope="col" class="w-10 px-3 py-2"><span class="sr-only">Selecionar</span></th>
                                     <th scope="col" class="px-4 py-2 font-medium">Nome</th>
                                     <th scope="col" class="hidden px-4 py-2 font-medium md:table-cell">Modificado</th>
                                     <th scope="col" class="hidden px-4 py-2 font-medium sm:table-cell">Tamanho</th>
@@ -269,6 +279,9 @@
                                     <tr class="group select-none hover:bg-areia-clara"
                                         @if ($arrastavel) draggable="true" @dragstart="arrastar($event, @js($item['id']), @js($item['name']))" @endif
                                         @if ($pasta) :class="{ 'bg-acento-suave': alvo === @js($item['id']) }" @dragover.stop="sobre($event, @js($item['id']))" @dragleave="alvo = null" @drop="soltar($event, @js($item['id']), @js($item['name']))" @endif>
+                                        <td class="px-3 py-2">
+                                            <input type="checkbox" value="{{ $item['id'] }}" x-model="selecionados" aria-label="Selecionar {{ $item['name'] }}" class="accent-acento-forte">
+                                        </td>
                                         <td class="px-4 py-2">
                                             @if ($pasta)
                                                 <a href="{{ route('arquivos.index', [...$contexto, 'pasta' => $item['id']]) }}" class="flex items-center gap-3 font-medium text-titulo hover:underline" draggable="false">
@@ -326,6 +339,18 @@
                                 @endforelse
                             </tbody>
                         </table>
+                    </div>
+
+                    {{-- Barra de ações da seleção (flutuante). Baixar e Compartilhar valem para um item por vez. --}}
+                    <div x-show="selecionados.length > 0" x-cloak role="region" aria-label="Ações da seleção"
+                         class="fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 flex-wrap items-center gap-3 rounded-pill bg-acento-forte px-5 py-2 text-base text-white shadow-lg">
+                        <span x-text="selecionados.length === 1 ? '1 item selecionado' : selecionados.length + ' itens selecionados'"></span>
+                        <a x-show="selecionados.length === 1 && arquivos.includes(selecionados[0])" x-cloak class="rounded-pill px-3 py-1 hover:bg-white/10"
+                           :href="(() => { const b = @js(route('arquivos.baixar', $contexto)); return b + (b.includes('?') ? '&' : '?') + 'item=' + selecionados[0]; })()">Baixar</a>
+                        <a x-show="selecionados.length === 1" x-cloak class="rounded-pill px-3 py-1 hover:bg-white/10"
+                           :href="(() => { const b = @js(route('arquivos.compartilhar', $contexto)); return b + (b.includes('?') ? '&' : '?') + 'item=' + selecionados[0] + '&pasta=' + @js($atual['id']); })()">Compartilhar</a>
+                        <button type="button" @click="selecionados = []" class="rounded-pill px-3 py-1 hover:bg-white/10" aria-label="Limpar seleção">Limpar</button>
+                    </div>
                     </div>
 
                     @if ($podeEnviar && ! $erro)
