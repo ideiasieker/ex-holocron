@@ -79,6 +79,7 @@ class ProcessoController extends Controller
             'tipo' => ['nullable', 'array'],
             'tipo.*' => ['in:judicial,extrajudicial'],
             'etapa' => ['nullable', 'in:fazer,em_andamento,concluido'],
+            'natureza' => ['nullable', 'in:caso,processo'],
             'etapa.*' => ['in:'.collect(EtapaProcesso::cases())->pluck('value')->implode(',')],
             'status' => ['nullable', 'in:ativos,encerrados'],
             'responsavel' => ['nullable', 'array'],
@@ -129,6 +130,9 @@ class ProcessoController extends Controller
             // Filtros de marcação múltipla: qualquer um dos valores marcados.
             ->when(filled($filtros['tipo'] ?? null), fn (Builder $consulta) => $consulta->whereIn('tipo', $filtros['tipo']))
             ->when(filled($filtros['etapa'] ?? null), fn (Builder $consulta) => $consulta->where('etapa', $filtros['etapa']))
+            // Caso é o processo na etapa Fazer; Processo são as demais (etapa 14).
+            ->when(($filtros['natureza'] ?? null) === 'caso', fn (Builder $consulta) => $consulta->where('etapa', EtapaProcesso::Fazer))
+            ->when(($filtros['natureza'] ?? null) === 'processo', fn (Builder $consulta) => $consulta->where('etapa', '!=', EtapaProcesso::Fazer))
             ->when(($filtros['status'] ?? null) === 'ativos', fn (Builder $consulta) => $consulta->where('etapa', '!=', EtapaProcesso::Concluido))
             ->when(($filtros['status'] ?? null) === 'encerrados', fn (Builder $consulta) => $consulta->where('etapa', EtapaProcesso::Concluido))
             ->when(filled($filtros['mov_tipo'] ?? null), fn (Builder $consulta) => $this->filtrarPorMovimentacao($consulta, $filtros))

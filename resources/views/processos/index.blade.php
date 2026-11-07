@@ -67,6 +67,14 @@
         <div id="filtros-avancados" x-show="avancado" x-cloak x-data="{ periodo: @js($filtros['mov_periodo'] ?? '') }" class="basis-full grid gap-4 rounded-card bg-areia-clara p-4 lg:grid-cols-2">
             <div class="grid gap-3 sm:grid-cols-2">
                 <div>
+                    <label for="natureza" class="mb-1 block text-base font-medium">Caso ou processo</label>
+                    <select id="natureza" name="natureza" class="rounded-pill bg-superficie ring-1 ring-borda px-3 py-2 text-base outline-none w-full">
+                        <option value="">Todos</option>
+                        <option value="caso" @selected(($filtros['natureza'] ?? '') === 'caso')>Caso</option>
+                        <option value="processo" @selected(($filtros['natureza'] ?? '') === 'processo')>Processo</option>
+                    </select>
+                </div>
+                <div>
                     <label for="mov_tipo" class="mb-1 block text-base font-medium">Movimentação</label>
                     <select id="mov_tipo" name="mov_tipo" class="rounded-pill bg-superficie ring-1 ring-borda px-3 py-2 text-base outline-none w-full">
                         <option value="">Todas</option>
@@ -225,6 +233,7 @@
                         </td>
                         {{-- Processo: título (+4px, 600), situação e número copiável, e as etiquetas (-4px, negrito). --}}
                         <td class="px-3 py-3">
+                            <p class="text-base font-semibold text-titulo">{{ $cliente?->nome ?? 'Sem cliente' }}</p>
                             <a href="{{ route('processos.show', $processo) }}" class="block text-[calc(1rem_+_4px)] font-bold text-titulo hover:underline"><span class="mr-1 rounded-pill bg-areia-clara px-2 text-base font-medium">{{ $processo->rotuloNatureza() }}</span> {{\App\Support\NomeProprio::normalizar($processo->tipo_acao ?: 'Ação sem nome', \App\Enums\TipoPessoa::Fisica) }}</a>
                             <div x-data="{ copiado: false }" class="mt-0.5 flex flex-wrap items-center gap-2 text-base">
                                 <span>{{ $processo->situacao === \App\Enums\SituacaoProcesso::Ativo ? 'Processo ativo' : 'Processo encerrado' }}</span>

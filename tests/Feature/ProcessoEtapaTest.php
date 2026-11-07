@@ -110,4 +110,17 @@ class ProcessoEtapaTest extends TestCase
         $this->assertSame('Caso', (new Processo(['etapa' => EtapaProcesso::Fazer]))->rotuloNatureza());
         $this->assertSame('Processo', (new Processo(['etapa' => EtapaProcesso::EmAndamento]))->rotuloNatureza());
     }
+
+    public function test_filtro_caso_ou_processo_pela_etapa(): void
+    {
+        $caso = Processo::factory()->create(['etapa' => EtapaProcesso::Fazer]);
+        $processo = Processo::factory()->create(['etapa' => EtapaProcesso::EmAndamento]);
+        $administrador = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Administrador]);
+
+        $this->actingAs($administrador)->get(route('processos.index', ['natureza' => 'caso']))
+            ->assertOk()->assertSee(route('processos.show', $caso))->assertDontSee(route('processos.show', $processo));
+
+        $this->actingAs($administrador)->get(route('processos.index', ['natureza' => 'processo']))
+            ->assertOk()->assertSee(route('processos.show', $processo))->assertDontSee(route('processos.show', $caso));
+    }
 }
