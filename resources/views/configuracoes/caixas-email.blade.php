@@ -17,7 +17,7 @@
         <div class="space-y-6 xl:col-span-2">
             @forelse ($caixas as $caixa)
                 <section class="rounded-card bg-superficie p-6 shadow-suave">
-                    <h2 class="mb-4 font-semibold text-titulo">{{ $caixa->nome }} <span class="text-base font-normal text-texto-secundario">· {{ $caixa->endereco }}</span></h2>
+                    <details open class="group"><summary class="mb-4 flex cursor-pointer list-none items-center justify-between gap-3"><h2 class="font-semibold text-titulo">{{ $caixa->nome }} <span class="text-base font-normal text-texto-secundario">· {{ $caixa->endereco }}</span></h2><x-icone nome="seta" class="size-5 shrink-0 text-texto transition-transform group-open:rotate-90" /></summary>
 
                     <form method="POST" action="{{ route('configuracoes.caixas-email.caixas.update', $caixa) }}" class="grid gap-3 md:grid-cols-2">
                         @csrf
@@ -85,6 +85,7 @@
                             <li class="text-texto-secundario">Nenhum alias cadastrado nesta caixa.</li>
                         @endforelse
                     </ul>
+                    </details>
                 </section>
             @empty
                 <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">Nenhuma caixa cadastrada ainda.</p>
@@ -93,7 +94,7 @@
 
         <div class="space-y-6">
             <section class="rounded-card bg-superficie p-6 shadow-suave">
-                <h2 class="mb-4 font-semibold text-titulo">Nova caixa</h2>
+                <details open class="group"><summary class="mb-4 flex cursor-pointer list-none items-center justify-between gap-3"><h2 class="font-semibold text-titulo">Nova caixa</h2><x-icone nome="seta" class="size-5 shrink-0 text-texto transition-transform group-open:rotate-90" /></summary>
                 <form method="POST" action="{{ route('configuracoes.caixas-email.caixas.store') }}" class="grid gap-3">
                     @csrf
                     <input name="nome" required placeholder="Nome (ex.: Contato)" aria-label="Nome" class="{{ $campo }}">
@@ -112,10 +113,11 @@
                     <label class="flex items-center gap-2 text-base"><input type="checkbox" name="ativo" value="1" checked class="accent-acento-forte"> Sincronizar esta caixa</label>
                     <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Cadastrar caixa</button>
                 </form>
+                </details>
             </section>
 
             <section class="rounded-card bg-superficie p-6 shadow-suave">
-                <h2 class="mb-4 font-semibold text-titulo">Novo alias</h2>
+                <details open class="group"><summary class="mb-4 flex cursor-pointer list-none items-center justify-between gap-3"><h2 class="font-semibold text-titulo">Novo alias</h2><x-icone nome="seta" class="size-5 shrink-0 text-texto transition-transform group-open:rotate-90" /></summary>
                 <form method="POST" action="{{ route('configuracoes.caixas-email.aliases.store') }}" class="grid gap-3">
                     @csrf
                     <select name="caixa_id" required aria-label="Caixa que recebe" class="{{ $campo }}">
@@ -135,6 +137,7 @@
                     <label class="flex items-center gap-2 text-base"><input type="checkbox" name="principal" value="1" class="accent-acento-forte"> Principal deste usuário</label>
                     <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Cadastrar alias</button>
                 </form>
+                </details>
             </section>
         </div>
     </div>
