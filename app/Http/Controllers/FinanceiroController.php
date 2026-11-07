@@ -380,18 +380,17 @@ class FinanceiroController extends Controller
             'itens.*.usuario_id' => ['nullable', 'integer', 'exists:users,id'],
             'itens.*.contato_id' => ['nullable', 'integer', 'exists:contatos,id'],
             'itens.*.percentual' => ['nullable', 'string', 'max:10'],
-            'itens.*.papel' => ['nullable', 'string', 'max:40'],
+            'itens.*.responsavel' => ['nullable', 'boolean'],
             'itens.*.piso_mensal' => ['nullable', 'string', 'max:20'],
             'itens.*.caixa_piso_id' => ['nullable', 'integer', 'exists:caixas,id'],
         ]);
 
         $itens = collect($dados['itens'])
-            ->filter(fn (array $item): bool => filled($item['percentual'] ?? null) && (filled($item['usuario_id'] ?? null) || filled($item['contato_id'] ?? null)))
+            ->filter(fn (array $item): bool => filled($item['percentual'] ?? null) && (filled($item['usuario_id'] ?? null) || filled($item['contato_id'] ?? null) || ! empty($item['responsavel'])))
             ->map(fn (array $item): array => [
-                'beneficiario_tipo' => filled($item['usuario_id'] ?? null) ? TipoBeneficiario::Usuario : TipoBeneficiario::Contato,
-                'beneficiario_id' => (int) ($item['usuario_id'] ?: $item['contato_id']),
+                'beneficiario_tipo' => ! empty($item['responsavel']) ? TipoBeneficiario::Responsavel : (filled($item['usuario_id'] ?? null) ? TipoBeneficiario::Usuario : TipoBeneficiario::Contato),
+                'beneficiario_id' => ! empty($item['responsavel']) ? null : (int) ($item['usuario_id'] ?: $item['contato_id']),
                 'percentual' => str_replace(',', '.', (string) $item['percentual']),
-                'papel' => $item['papel'] ?? null,
                 'piso_mensal' => filled($item['piso_mensal'] ?? null) ? Dinheiro::paraDecimal($item['piso_mensal']) : null,
                 'caixa_piso_id' => filled($item['caixa_piso_id'] ?? null) ? (int) $item['caixa_piso_id'] : null,
             ])

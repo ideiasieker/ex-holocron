@@ -13,6 +13,7 @@ use App\Models\Lancamento;
 use App\Models\LancamentoRateio;
 use App\Models\Processo;
 use App\Models\RegraRateio;
+use App\Models\RegraRateioItem;
 use App\Models\TransferenciaCaixa;
 use App\Models\User;
 use App\Support\Avisos;
@@ -292,12 +293,65 @@ class Financeiro
         foreach ($regra->itens as $item) {
             $centavos = $partes[$item->id];
 
+            if ($item->beneficiario_tipo === TipoBeneficiario::Responsavel) {
+                $this->congelarParteDoResponsavel($lancamento, $regra, $item, $centavos, $agora);
+
+                continue;
+            }
+
             $lancamento->rateio()->create([
                 'regra_rateio_id' => $regra->id,
                 'beneficiario_tipo' => $item->beneficiario_tipo,
                 'beneficiario_id' => $item->beneficiario_id,
                 'percentual_aplicado' => $item->percentual,
                 'valor_aplicado' => number_format($centavos / 100, 2, '.', ''),
+                'situacao' => SituacaoRateio::Previsto,
+                'congelado_em' => $agora,
+            ]);
+        }
+    }
+
+    /**
+     * Parte "Responsável do processo" (etapa 24): divide igualmente entre os responsáveis do processo
+     * do lançamento (a diferença de centavos vai para o primeiro). Sem responsável, a parte fica
+     * pendente com beneficiário vazio e o administrador é avisado.
+     */
+    private function congelarParteDoResponsavel(Lancamento $lancamento, RegraRateio $regra, RegraRateioItem $item, int $centavos, CarbonInterface $agora): void
+    {
+        $responsaveis = $lancamento->processo?->responsaveis->values() ?? collect();
+
+        if ($responsaveis->isEmpty()) {
+            $lancamento->rateio()->create([
+                'regra_rateio_id' => $regra->id,
+                'beneficiario_tipo' => TipoBeneficiario::Responsavel,
+                'beneficiario_id' => null,
+                'percentual_aplicado' => $item->percentual,
+                'valor_aplicado' => number_format($centavos / 100, 2, '.', ''),
+                'situacao' => SituacaoRateio::Previsto,
+                'congelado_em' => $agora,
+            ]);
+
+            Avisos::paraAdministradores(
+                'rateio_sem_responsavel',
+                'Rateio sem responsável',
+                "O lançamento \"{$lancamento->descricao}\" não tem responsável no processo. A parte de {$item->percentual}% ficou pendente até alguém ser definido.",
+                ['lancamento_id' => $lancamento->id],
+            );
+
+            return;
+        }
+
+        $quantidade = $responsaveis->count();
+        $base = intdiv($centavos, $quantidade);
+        $resto = $centavos - ($base * $quantidade);
+
+        foreach ($responsaveis as $indice => $responsavel) {
+            $lancamento->rateio()->create([
+                'regra_rateio_id' => $regra->id,
+                'beneficiario_tipo' => TipoBeneficiario::Usuario,
+                'beneficiario_id' => $responsavel->id,
+                'percentual_aplicado' => round((float) $item->percentual / $quantidade, 2),
+                'valor_aplicado' => number_format(($base + ($indice === 0 ? $resto : 0)) / 100, 2, '.', ''),
                 'situacao' => SituacaoRateio::Previsto,
                 'congelado_em' => $agora,
             ]);

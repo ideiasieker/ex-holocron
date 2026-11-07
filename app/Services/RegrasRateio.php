@@ -106,22 +106,33 @@ class RegrasRateio
 
         foreach ($itens as $item) {
             $tipo = $item['beneficiario_tipo'] instanceof TipoBeneficiario ? $item['beneficiario_tipo'] : TipoBeneficiario::from($item['beneficiario_tipo']);
-            $chave = $tipo->value.':'.$item['beneficiario_id'];
 
-            if (isset($vistos[$chave])) {
-                throw new RateioInvalidoException('O mesmo beneficiário aparece duas vezes na regra.');
-            }
+            if ($tipo === TipoBeneficiario::Responsavel) {
+                if (isset($vistos['responsavel'])) {
+                    throw new RateioInvalidoException('A regra pode ter só uma linha de responsável do processo.');
+                }
 
-            $existe = $tipo === TipoBeneficiario::Usuario
-                ? User::query()->whereKey($item['beneficiario_id'])->exists()
-                : Contato::query()->whereKey($item['beneficiario_id'])->exists();
+                if (($item['piso_mensal'] ?? null) !== null) {
+                    throw new RateioInvalidoException('A garantia mensal não se aplica ao responsável do processo: escolha um usuário.');
+                }
+            } else {
+                $chave = $tipo->value.':'.$item['beneficiario_id'];
 
-            if (! $existe) {
-                throw new RateioInvalidoException("Beneficiário não encontrado ({$tipo->rotulo()} #{$item['beneficiario_id']}).");
-            }
+                if (isset($vistos[$chave])) {
+                    throw new RateioInvalidoException('O mesmo beneficiário aparece duas vezes na regra.');
+                }
 
-            if (($item['piso_mensal'] ?? null) !== null && ($item['caixa_piso_id'] ?? null) === null) {
-                throw new RateioInvalidoException('Quando há garantia mensal, escolha o caixa que paga a diferença.');
+                $existe = $tipo === TipoBeneficiario::Usuario
+                    ? User::query()->whereKey($item['beneficiario_id'])->exists()
+                    : Contato::query()->whereKey($item['beneficiario_id'])->exists();
+
+                if (! $existe) {
+                    throw new RateioInvalidoException("Beneficiário não encontrado ({$tipo->rotulo()} #{$item['beneficiario_id']}).");
+                }
+
+                if (($item['piso_mensal'] ?? null) !== null && ($item['caixa_piso_id'] ?? null) === null) {
+                    throw new RateioInvalidoException('Quando há garantia mensal, escolha o caixa que paga a diferença.');
+                }
             }
 
             $percentual = (int) round(((float) $item['percentual']) * 100);
@@ -130,7 +141,7 @@ class RegrasRateio
                 throw new RateioInvalidoException('Cada percentual precisa ser maior que zero.');
             }
 
-            $vistos[$chave] = true;
+            $vistos[$tipo === TipoBeneficiario::Responsavel ? 'responsavel' : $tipo->value.':'.$item['beneficiario_id']] = true;
             $centesimos += $percentual;
         }
 
@@ -147,9 +158,8 @@ class RegrasRateio
         foreach ($itens as $item) {
             $regra->itens()->create([
                 'beneficiario_tipo' => $item['beneficiario_tipo'],
-                'beneficiario_id' => $item['beneficiario_id'],
+                'beneficiario_id' => $item['beneficiario_id'] ?? null,
                 'percentual' => $item['percentual'],
-                'papel' => $item['papel'] ?? null,
                 'piso_mensal' => $item['piso_mensal'] ?? null,
                 'caixa_piso_id' => $item['caixa_piso_id'] ?? null,
             ]);

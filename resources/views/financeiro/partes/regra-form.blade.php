@@ -4,7 +4,7 @@
         'usuario_id' => $item->beneficiario_tipo === \App\Enums\TipoBeneficiario::Usuario ? $item->beneficiario_id : null,
         'contato_id' => $item->beneficiario_tipo === \App\Enums\TipoBeneficiario::Contato ? $item->beneficiario_id : null,
         'percentual' => number_format((float) $item->percentual, 2, ',', ''),
-        'papel' => $item->papel,
+        'responsavel' => $item->beneficiario_tipo === \App\Enums\TipoBeneficiario::Responsavel,
     ])->all() ?? []);
     $itens = array_pad(array_values($itens), max(5, count($itens) + 1), []);
 @endphp
@@ -64,7 +64,7 @@
                         </div>
                         <x-seletor-contato :nome="'itens['.$indice.'][contato_id]'" rotulo="ou quem indicou (contato)" :contato="filled($item['contato_id'] ?? null) ? \App\Models\Contato::query()->find($item['contato_id']) : null" />
                         <div><label for="itens-{{ $indice }}-percentual" class="mb-1 block text-base">%</label><input id="itens-{{ $indice }}-percentual" name="itens[{{ $indice }}][percentual]" value="{{ $item['percentual'] ?? '' }}" inputmode="decimal" placeholder="50" class="{{ $campo }} bg-superficie"></div>
-                        <div><label for="itens-{{ $indice }}-papel" class="mb-1 block text-base">Papel</label><input id="itens-{{ $indice }}-papel" name="itens[{{ $indice }}][papel]" value="{{ $item['papel'] ?? '' }}" maxlength="40" placeholder="responsável" class="{{ $campo }} bg-superficie"></div>
+                        <div class="flex items-center gap-2 pb-2 text-base"><input type="checkbox" id="itens-{{ $indice }}-responsavel" name="itens[{{ $indice }}][responsavel]" value="1" @checked(! empty($item['responsavel'])) class="accent-acento-forte"><label for="itens-{{ $indice }}-responsavel">Responsável do processo (sem escolher usuário)</label></div>
                         <div>
                             <label for="itens-{{ $indice }}-piso" class="mb-1 block text-base">Garantia mensal (R$)</label>
                             <input id="itens-{{ $indice }}-piso" name="itens[{{ $indice }}][piso_mensal]" value="{{ $item['piso_mensal'] ?? '' }}" placeholder="2.000,00" class="{{ $campo }} bg-superficie" inputmode="decimal">
