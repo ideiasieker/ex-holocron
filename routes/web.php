@@ -495,6 +495,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::post('/contas', 'store')->name('contas.store');
             Route::post('/contas/{conta}/excluir', 'excluir')->name('contas.excluir');
+            Route::post('/contas/{conta}/editar', 'atualizar')->name('contas.atualizar');
             Route::post('/contas/{conta}/compartilhar', 'compartilhar')->name('contas.compartilhar');
             Route::post('/contas/{conta}/compartilhar/{usuario}/remover', 'removerCompartilhamento')->name('contas.descompartilhar');
         });

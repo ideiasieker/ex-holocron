@@ -48,6 +48,26 @@ class AuthenticatorController extends Controller
         return back()->with('status', "Conta {$conta->titulo} cadastrada.");
     }
 
+    public function atualizar(Request $request, CofreTotpConta $conta, CofreTotp $cofre): RedirectResponse
+    {
+        $dados = $request->validate([
+            'titulo' => ['required', 'string', 'max:150'],
+            'uri' => ['nullable', 'string', 'max:2000'],
+            'emissor' => ['nullable', 'string', 'max:150'],
+            'conta' => ['nullable', 'string', 'max:190'],
+            'segredo' => ['nullable', 'string', 'max:500'],
+            'digitos' => ['nullable', 'integer'],
+            'periodo' => ['nullable', 'integer'],
+            'algoritmo' => ['nullable', 'string'],
+        ], [
+            'titulo.required' => 'Informe um título para a conta.',
+        ]);
+
+        $cofre->atualizar($conta, $dados);
+
+        return back()->with('status', "Conta {$conta->titulo} atualizada.");
+    }
+
     public function excluir(Request $request, CofreTotpConta $conta): RedirectResponse
     {
         $motivo = $request->validate(['motivo' => ['required', 'string', 'max:500']], ['motivo.required' => 'Informe o motivo.'])['motivo'];

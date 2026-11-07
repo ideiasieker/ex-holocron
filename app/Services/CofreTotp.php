@@ -37,6 +37,31 @@ class CofreTotp
      */
     public function cadastrar(array $dados, User $administrador): CofreTotpConta
     {
+        return CofreTotpConta::create([
+            ...$this->atributosDaConta($dados),
+            'criado_por' => $administrador->id,
+        ]);
+    }
+
+    /**
+     * Edita a conta. Sem novo segredo informado, o segredo salvo é mantido.
+     */
+    public function atualizar(CofreTotpConta $conta, array $dados): CofreTotpConta
+    {
+        if (blank($dados['uri'] ?? null) && blank($dados['segredo'] ?? null)) {
+            $dados['segredo'] = $conta->segredo;
+        }
+
+        $conta->update($this->atributosDaConta($dados));
+
+        return $conta;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function atributosDaConta(array $dados): array
+    {
         $informado = filled($dados['uri'] ?? null)
             ? $this->lerUri((string) $dados['uri'])
             : [
@@ -50,7 +75,7 @@ class CofreTotp
 
         $this->validarParametros($informado);
 
-        return CofreTotpConta::create([
+        return [
             'titulo' => $dados['titulo'],
             'emissor' => $informado['emissor'] ?: null,
             'conta' => $informado['conta'] ?: null,
@@ -58,8 +83,7 @@ class CofreTotp
             'digitos' => $informado['digitos'],
             'periodo' => $informado['periodo'],
             'algoritmo' => $informado['algoritmo'],
-            'criado_por' => $administrador->id,
-        ]);
+        ];
     }
 
     /**

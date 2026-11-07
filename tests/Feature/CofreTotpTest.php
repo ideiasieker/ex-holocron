@@ -28,6 +28,31 @@ class CofreTotpTest extends TestCase
         $this->assertStringNotContainsString('GEZDGNBVGY3TQOJQ', (string) DB::table('cofre_totp_contas')->value('segredo'));
     }
 
+    public function test_administrador_edita_conta_e_mantem_o_segredo_quando_o_campo_fica_em_branco(): void
+    {
+        $admin = User::factory()->administrador()->semDoisFatores()->create();
+        $conta = CofreTotpConta::factory()->create(['criado_por' => $admin->id, 'segredo' => 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 'titulo' => 'Antigo']);
+
+        $this->actingAs($admin)->post(route('configuracoes.authenticator.contas.atualizar', $conta), ['titulo' => 'Novo título', 'emissor' => 'Tribunal Y', 'segredo' => ''])
+            ->assertSessionHasNoErrors();
+
+        $conta->refresh();
+        $this->assertSame('Novo título', $conta->titulo);
+        $this->assertSame('Tribunal Y', $conta->emissor);
+        $this->assertSame('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', $conta->segredo);
+    }
+
+    public function test_administrador_troca_o_segredo_por_um_novo(): void
+    {
+        $admin = User::factory()->administrador()->semDoisFatores()->create();
+        $conta = CofreTotpConta::factory()->create(['criado_por' => $admin->id, 'segredo' => 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ']);
+
+        $this->actingAs($admin)->post(route('configuracoes.authenticator.contas.atualizar', $conta), ['titulo' => $conta->titulo, 'segredo' => 'JBSWY3DPEHPK3PXP'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('JBSWY3DPEHPK3PXP', $conta->refresh()->segredo);
+    }
+
     public function test_segredo_invalido_e_recusado(): void
     {
         $admin = User::factory()->administrador()->semDoisFatores()->create();
