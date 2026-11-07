@@ -171,7 +171,7 @@
             {{-- Painel de pastas recolhível: a escolha fica salva no navegador. --}}
             <div x-data="{ painelAberto: localStorage.getItem('holocron.arquivos.painel') !== 'fechado' }"
                  x-effect="localStorage.setItem('holocron.arquivos.painel', painelAberto ? 'aberto' : 'fechado')">
-            <div x-data="envioOneDrive(@js($configuracao))" :class="painelAberto ? 'lg:grid-cols-[18rem_1fr]' : 'lg:grid-cols-[1fr]'" class="grid gap-4">
+            <div x-data="envioOneDrive(@js($configuracao))" @dragenter.prevent="if (temArquivos($event)) arrastandoArquivos = true" @dragover.prevent @dragleave="if (! $el.contains($event.relatedTarget)) arrastandoArquivos = false" @drop="arrastandoArquivos = false" :class="painelAberto ? 'lg:grid-cols-[18rem_1fr]' : 'lg:grid-cols-[1fr]'" class="grid gap-4">
 
                 {{-- Formulário usado ao soltar um item sobre uma pasta. --}}
                 <form method="POST" action="{{ route('arquivos.mover', $contexto) }}" x-ref="formMover" class="hidden">
@@ -383,6 +383,12 @@
                             </template>
                         </div>
                     </aside>
+                    </div>
+
+                    {{-- Área de soltar: aparece quando arquivos do computador são arrastados sobre a tela. --}}
+                    <div x-show="arrastandoArquivos" x-cloak aria-hidden="true"
+                         class="pointer-events-none fixed inset-4 z-50 flex items-center justify-center rounded-card border-2 border-dashed border-[#0f6cbd] bg-[#0f6cbd]/10 text-lg font-semibold text-[#0f6cbd]">
+                        Solte para carregar em {{ $atual['name'] }}
                     </div>
 
                     {{-- Central de transferências (canto inferior direito). Fechar não cancela envios em andamento. --}}

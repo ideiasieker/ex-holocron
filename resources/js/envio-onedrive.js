@@ -18,6 +18,7 @@ export default (config) => ({
     enviando: false,
     progresso: 0,
     transferencias: [],
+    arrastandoArquivos: false,
     centralAberta: true,
     mensagem: '',
     alvo: null,
@@ -170,8 +171,12 @@ export default (config) => ({
         }
     },
 
-    async enviar(evento) {
-        const arquivos = Array.from(evento.target.files ?? []);
+    // Só mostra a área de soltar quando o que está sendo arrastado são arquivos do computador.
+    temArquivos(evento) {
+        return Array.from(evento.dataTransfer?.types ?? []).includes('Files');
+    },
+
+    async enviar(evento) {        const arquivos = Array.from(evento.target.files ?? []);
         evento.target.value = '';
         await this.enviarLista(arquivos, config.pasta);
     },
