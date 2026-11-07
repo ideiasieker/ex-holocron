@@ -309,3 +309,8 @@ Registro completo do plano em `C:\Users\tomas\.claude\plans\cozy-brewing-valley.
 - Movimentações processuais vêm do DataJud (`Andamento`, fonte `datajud`). Comunicações e publicações vêm do DJEN (`Publicacao`, fonte `djen`).
 - Itens importados do Astrea ficam com a fonte `astrea`, sem reclassificação.
 - Pendente: comparar DataJud x DJEN para um mesmo CNJ quando o limite do DataJud liberar (checagem de dados, não bloqueia telas).
+
+## Resultado da comparação DataJud x DJEN (07/11/2026)
+- CNJ 0805514-80.2023.8.19.0068: DataJud traz 11 movimentações (2024), batendo com o histórico do Astrea; DJEN traz 9 comunicações (2025 e 2026) que o DataJud não tem.
+- CNJ 3000597-92.2026.8.19.0068: DataJud traz 14 movimentações (abr. a jun./2026); DJEN traz 3 comunicações, a mais recente (07/10/2026) fora do DataJud.
+- Decisão: as duas fontes se complementam. Movimentações vêm do DataJud, comunicações do DJEN, combinadas por data sem duplicar.
