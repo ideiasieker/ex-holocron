@@ -1,6 +1,6 @@
 @php
     $dataBr = fn (?string $data): ?string => filled($data) ? \Illuminate\Support\Carbon::parse($data)->format('d/m/Y') : null;
-    $rotuloStatus = ['consultando' => 'Consultando', 'pronto' => 'Pronto', 'erro' => 'Erro'];
+    $rotuloStatus = ['consultando' => 'Consultando', 'pronto' => 'Pronto', 'erro' => 'Erro', 'fora_do_filtro' => 'Fora do tribunal escolhido'];
 @endphp
 
 <x-layouts.app titulo="Consulta em lote">

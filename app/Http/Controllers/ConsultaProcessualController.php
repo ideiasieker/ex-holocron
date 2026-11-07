@@ -98,7 +98,16 @@ class ConsultaProcessualController extends Controller
 
     public function lote(Request $request): RedirectResponse
     {
-        $dados = $request->validate(['numeros' => ['required', 'string', 'max:2000']]);
+        $dados = $request->validate([
+            'numeros' => ['required', 'string', 'max:2000'],
+            'tribunal' => ['nullable', 'string', 'max:10'],
+        ]);
+
+        $tribunal = filled($dados['tribunal'] ?? null) ? mb_strtoupper($dados['tribunal']) : null;
+
+        if ($tribunal !== null && ! TribunaisLoteOab::contem($tribunal)) {
+            throw ValidationException::withMessages(['tribunal' => 'Tribunal inválido para o filtro.']);
+        }
 
         $numeros = collect(preg_split('/[\s,;]+/', $dados['numeros'], -1, PREG_SPLIT_NO_EMPTY))
             ->map(fn (string $numero): ?string => NumeroCnj::normalizar($numero))
@@ -116,7 +125,7 @@ class ConsultaProcessualController extends Controller
 
         $loteId = (string) Str::uuid();
         Cache::put(ConsultarLoteCnj::chave($loteId), ['concluido' => false, 'itens' => []], now()->addDay());
-        ConsultarLoteCnj::dispatch($loteId, $numeros->all());
+        ConsultarLoteCnj::dispatch($loteId, $numeros->all(), $tribunal);
 
         return redirect()->route('processos.consulta.lote', $loteId);
     }

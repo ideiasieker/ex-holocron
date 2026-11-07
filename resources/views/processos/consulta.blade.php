@@ -33,6 +33,16 @@
             @error('numeros') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
         </div>
         <div>
+            <label for="tribunal_lote" class="{{ $rotulo }}">Filtrar por tribunal (opcional)</label>
+            <select id="tribunal_lote" name="tribunal" class="{{ $campo }}">
+                <option value="">Todos os tribunais</option>
+                @foreach ($tribunais as $tribunal)
+                    <option value="{{ $tribunal }}" @selected(old('tribunal') === $tribunal)>{{ $tribunal }}</option>
+                @endforeach
+            </select>
+            @error('tribunal') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
+        </div>
+        <div>
             <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Consultar lote</button>
         </div>
     </form>

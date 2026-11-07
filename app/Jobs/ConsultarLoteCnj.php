@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Services\ConsultaProcessual;
+use App\Support\AliasDataJud;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -26,7 +27,7 @@ class ConsultarLoteCnj implements ShouldQueue
     /**
      * @param  array<int, string>  $numeros
      */
-    public function __construct(public string $loteId, public array $numeros) {}
+    public function __construct(public string $loteId, public array $numeros, public ?string $tribunal = null) {}
 
     public static function chave(string $loteId): string
     {
@@ -36,6 +37,12 @@ class ConsultarLoteCnj implements ShouldQueue
     public function handle(ConsultaProcessual $consulta): void
     {
         foreach ($this->numeros as $numero) {
+            if ($this->tribunal !== null && ! AliasDataJud::pertenceAoTribunal($numero, $this->tribunal)) {
+                $this->atualizar($numero, ['status' => 'fora_do_filtro']);
+
+                continue;
+            }
+
             $this->atualizar($numero, ['status' => 'consultando']);
 
             try {

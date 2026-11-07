@@ -19,6 +19,22 @@ class AliasDataJud
     /** Justiça Militar estadual: só os tribunais que a wiki lista. */
     private const MILITAR = ['13' => 'tjmmg', '21' => 'tjmrs', '26' => 'tjmsp'];
 
+    /**
+     * Indica se o número CNJ pertence ao tribunal informado (ex.: TJRJ, TRT10, TRF1, TRE-GO), sem consultar a API.
+     */
+    public static function pertenceAoTribunal(string $numeroCnj, string $sigla): bool
+    {
+        $alias = self::para($numeroCnj);
+
+        if ($alias === null) {
+            return false;
+        }
+
+        $normalizar = fn (string $texto): string => preg_replace('/([a-z]+)0+(?=\d)/', '$1', preg_replace('/[^a-z0-9]/', '', strtolower($texto)));
+
+        return $normalizar($alias) === $normalizar($sigla);
+    }
+
     public static function para(string $numeroCnj): ?string
     {
         $digitos = preg_replace('/\D/', '', $numeroCnj);
