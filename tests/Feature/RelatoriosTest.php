@@ -30,7 +30,7 @@ class RelatoriosTest extends TestCase
     {
         $financeiro = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Financeiro]);
 
-        $this->actingAs($financeiro)->get(route('relatorios.show', 'tarefas'))->assertOk();
+        $this->actingAs($financeiro)->get(route('relatorios.show', 'tarefas'))->assertForbidden();
         $this->actingAs($financeiro)->get(route('relatorios.show', 'honorarios'))->assertForbidden();
     }
 }
