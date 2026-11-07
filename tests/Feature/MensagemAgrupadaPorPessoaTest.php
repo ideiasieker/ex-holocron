@@ -25,8 +25,8 @@ class MensagemAgrupadaPorPessoaTest extends TestCase
             ->assertOk()
             ->assertSee('Pessoas')
             ->assertSee('Grupos')
-            ->assertSee('Assunto em dupla')
-            ->assertSee('Assunto do grupo');
+            ->assertSee('Oi')
+            ->assertSee('Oi todos');
 
         $this->assertCount(2, MensagemInterna::query()->whereNull('resposta_a_id')->get());
     }
@@ -48,5 +48,20 @@ class MensagemAgrupadaPorPessoaTest extends TestCase
             ->assertOk()
             ->assertSee('Corpo um')
             ->assertSee('Corpo dois');
+    }
+
+    public function test_lista_mostra_a_ultima_mensagem_da_conversa_e_nao_a_primeira(): void
+    {
+        $ana = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado, 'name' => 'Ana Teste']);
+        $bruno = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado, 'name' => 'Bruno Teste']);
+
+        $this->actingAs($ana)->post(route('mensagens.store'), ['destinatarios' => [$bruno->id], 'assunto' => 'Abertura', 'corpo' => 'Primeira fala']);
+        $abertura = MensagemInterna::query()->where('assunto', 'Abertura')->firstOrFail();
+        $this->actingAs($bruno)->post(route('mensagens.responder', $abertura), ['corpo' => 'Resposta mais recente']);
+
+        $this->actingAs($ana)->get(route('mensagens.index', ['aba' => 'internas']))
+            ->assertOk()
+            ->assertSee('Resposta mais recente')
+            ->assertDontSee('Primeira fala');
     }
 }

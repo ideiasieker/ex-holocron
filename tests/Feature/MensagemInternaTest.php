@@ -28,8 +28,8 @@ class MensagemInternaTest extends TestCase
         $bruno = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
         $mensagem = $this->enviar($ana, $bruno, 'Procuração do cliente X');
 
-        $this->actingAs($bruno)->get(route('mensagens.index', ['aba' => 'recebidas']))->assertSee('Procuração do cliente X');
-        $this->actingAs($ana)->get(route('mensagens.index', ['aba' => 'enviadas']))->assertSee('Procuração do cliente X');
+        $this->actingAs($bruno)->get(route('mensagens.index', ['aba' => 'recebidas']))->assertSee('Preciso da procuração.');
+        $this->actingAs($ana)->get(route('mensagens.index', ['aba' => 'enviadas']))->assertSee('Preciso da procuração.');
         $this->actingAs($ana)->get(route('mensagens.show', $mensagem))->assertOk();
     }
 

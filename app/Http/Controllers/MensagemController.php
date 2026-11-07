@@ -219,11 +219,22 @@ class MensagemController extends Controller
      */
     private function secoesDasConversas(Builder $consulta, User $usuario): array
     {
-        $linhas = $consulta
-            ->with(['remetente:id,name,codigo_publico', 'destinatarios:id,name,codigo_publico'])
+        $conversas = $consulta
+            ->with(['remetente:id,name,codigo_publico,foto_caminho', 'destinatarios:id,name,codigo_publico,foto_caminho'])
             ->limit(300)
-            ->get()
-            ->map(function (MensagemInterna $conversa) use ($usuario): array {
+            ->get();
+
+        // Última mensagem de cada conversa (a resposta mais recente ou, sem respostas, a mensagem que abriu), numa consulta só.
+        $ultimas = MensagemInterna::query()
+            ->whereIn('resposta_a_id', $conversas->pluck('id'))
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get(['id', 'resposta_a_id', 'corpo', 'created_at'])
+            ->unique('resposta_a_id')
+            ->keyBy('resposta_a_id');
+
+        $linhas = $conversas
+            ->map(function (MensagemInterna $conversa) use ($usuario, $ultimas): array {
                 $outros = $conversa->destinatarios->push($conversa->remetente)
                     ->filter()
                     ->unique('id')
@@ -232,6 +243,7 @@ class MensagemController extends Controller
 
                 return [
                     'conversa' => $conversa,
+                    'ultima' => $ultimas->get($conversa->id) ?? $conversa,
                     'chave' => $outros->pluck('id')->sort()->implode(','),
                     'nomes' => $outros->pluck('name')->implode(', '),
                     'outro' => $outros->count() === 1 ? $outros->first() : null,
@@ -253,6 +265,8 @@ class MensagemController extends Controller
 
             return [
                 'conversa' => $recente['conversa'],
+                'ultima' => $recente['ultima'],
+                'outro' => $outro,
                 'nomes' => $recente['nomes'],
                 'nao_lida' => $grupo->contains(fn (array $linha): bool => $naoLidas->has($linha['conversa']->id)),
                 'url' => $outro !== null

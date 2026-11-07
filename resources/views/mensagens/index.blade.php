@@ -34,13 +34,14 @@
                 <ul class="divide-y divide-borda text-base">
                     @forelse ($secoes[$chaveSecao] as $linha)
                         <li>
-                            <a href="{{ $linha['url'] }}" @class(['flex flex-wrap items-center gap-3 px-3 py-2 hover:bg-areia-clara', 'font-semibold text-titulo' => $linha['nao_lida']])>
-                                <span class="w-56 truncate">{{ $linha['nomes'] ?: '—' }}</span>
-                                @unless (request()->boolean('embed'))
-                                <span class="min-w-64 flex-1 truncate">{{ $linha['conversa']->assunto }} <span class="font-normal text-texto-secundario">— {{ \Illuminate\Support\Str::limit($linha['conversa']->corpo, 80) }}</span></span>
+                            <a href="{{ $linha['url'] }}" class="flex items-center gap-3 px-3 py-2 hover:bg-areia-clara">
+                                <x-avatar :nome="$linha['nomes']" :usuario="$linha['outro']" />
+                                <span class="min-w-0 flex-1">
+                                    <span class="block truncate font-semibold text-titulo">{{ $linha['nomes'] ?: '—' }}</span>
+                                    <span class="block truncate text-texto-secundario">{{ \Illuminate\Support\Str::limit($linha['ultima']->corpo, 80) }}</span>
+                                </span>
                                 @if ($linha['nao_lida'])<span class="rounded-pill bg-acento px-2 text-base font-semibold text-titulo">Nova</span>@endif
-                                <span class="w-28 text-right text-base font-normal text-texto-secundario">{{ \Illuminate\Support\Carbon::parse($linha['conversa']->respostas_max_created_at ?? $linha['conversa']->created_at)->format('d/m H:i') }}</span>
-                                @endunless
+                                <span class="shrink-0 text-right text-base font-normal text-texto-secundario">{{ \Illuminate\Support\Carbon::parse($linha['ultima']->created_at)->format('d/m H:i') }}</span>
                             </a>
                         </li>
                     @empty
