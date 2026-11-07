@@ -14,6 +14,8 @@
     .gerenciador-arquivos table tbody tr:hover { background-color: var(--fluent-hover); }
     .gerenciador-arquivos table tbody tr:has(input[type="checkbox"]:checked) { background-color: var(--fluent-selecao); }
     .gerenciador-arquivos .rounded-card { border-radius: 6px; }
+    .gerenciador-arquivos nav[aria-label="Pastas"] { border-radius: 6px; }
+    .gerenciador-arquivos nav[aria-label="Pastas"]::before { content: 'Bibliotecas'; display: block; font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--fluent-muted); font-weight: 600; margin: 4px 8px 8px; }
     .gerenciador-arquivos .shadow-suave { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
 </style>
 <div class="gerenciador-arquivos">
@@ -252,7 +254,7 @@
                     <p x-show="mensagem" x-cloak x-text="mensagem" class="mb-2 text-base text-red-700"></p>
 
                     {{-- Lista no estilo do OneDrive: nome com ícone por tipo, modificado, tamanho e um menu de ações por item. --}}
-                    <div x-data="{ selecionados: [], detalheId: null, moverPara(destinoId) { const f = this.$refs.formMoverLote; f.querySelectorAll('input[name="itens[]"]').forEach((e) => e.remove()); this.selecionados.forEach((id) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = 'itens[]'; i.value = id; f.appendChild(i); }); f.querySelector('[name=destino]').value = destinoId; f.submit(); }, arquivos: @js(collect($itens)->reject(fn ($i) => isset($i['folder']))->pluck('id')->values()), detalhes: @js(collect($itens)->mapWithKeys(fn ($i) => [$i['id'] => ['nome' => $i['name'], 'pasta' => isset($i['folder']), 'tamanho' => isset($i['folder']) ? null : $tamanho($i['size'] ?? null), 'modificado' => $quando($i), 'autor' => $i['lastModifiedBy']['user']['displayName'] ?? null, 'url' => $i['webUrl'] ?? null]])->all()) }"
+                    <div x-data="{ selecionados: [], detalheId: null, moverPara(destinoId, destinoNome) { if (! window.confirm(this.selecionados.length + (this.selecionados.length === 1 ? ' item' : ' itens') + ' para "' + destinoNome + '"?')) { return; } const f = this.$refs.formMoverLote; f.querySelectorAll('input[name="itens[]"]').forEach((e) => e.remove()); this.selecionados.forEach((id) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = 'itens[]'; i.value = id; f.appendChild(i); }); f.querySelector('[name=destino]').value = destinoId; f.submit(); }, arquivos: @js(collect($itens)->reject(fn ($i) => isset($i['folder']))->pluck('id')->values()), detalhes: @js(collect($itens)->mapWithKeys(fn ($i) => [$i['id'] => ['nome' => $i['name'], 'pasta' => isset($i['folder']), 'tamanho' => isset($i['folder']) ? null : $tamanho($i['size'] ?? null), 'modificado' => $quando($i), 'autor' => $i['lastModifiedBy']['user']['displayName'] ?? null, 'url' => $i['webUrl'] ?? null]])->all()) }"
                          x-effect="detalheId = selecionados.length === 1 ? selecionados[0] : null">
                     <div class="flex gap-4">
                     <div class="min-w-0 flex-1">
@@ -438,7 +440,7 @@
                                  class="absolute bottom-full left-0 mb-2 w-64 max-h-64 overflow-y-auto rounded-card bg-superficie p-2 text-texto shadow-lg">
                                 <p class="px-2 py-1 text-sm text-texto-secundario">Mover para</p>
                                 <template x-for="destino in destinos" :key="destino.id">
-                                    <button type="button" class="block w-full truncate rounded-pill px-3 py-2 text-left hover:bg-areia-clara" x-text="destino.nome" @click="moverAberto = false; moverPara(destino.id)"></button>
+                                    <button type="button" class="block w-full truncate rounded-pill px-3 py-2 text-left hover:bg-areia-clara" x-text="destino.nome" @click="moverAberto = false; moverPara(destino.id, destino.nome)"></button>
                                 </template>
                                 <p x-show="destinos.length === 0" class="px-2 py-1 text-sm text-texto-secundario">Nenhuma pasta disponível aqui.</p>
                             </div>
