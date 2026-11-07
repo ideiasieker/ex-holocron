@@ -873,7 +873,7 @@ class ImportadorAstrea
                     'local' => $this->texto($local, 255),
                     'situacao' => $linha['Status'] === 'Feito' ? SituacaoAudiencia::Realizada : SituacaoAudiencia::Designada,
                     'observacoes' => collect([$nome, $this->semMarcacao($linha['Comentários'])])->map(fn (string $parte): string => trim($parte))->filter()->implode("\n\n") ?: null,
-                    'criado_por' => $responsaveis[0] ?? null,
+                    'criado_por' => $this->usuarios[$linha['Quem criou']] ?? null,
                 ]);
                 $audiencia->responsaveis()->syncWithoutDetaching($responsaveis);
                 $this->registrar('audiencia', $linha['Código'], $audiencia);
