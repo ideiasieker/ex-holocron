@@ -4,6 +4,7 @@
         $rotulosDestinatarios = ['cliente' => 'Cliente', 'usuario' => 'Usuário', 'responsavel' => 'Responsável', 'administrador' => 'Administrador'];
         $grupos = $itens->groupBy(fn ($item) => $item['definicao']['grupo']);
     @endphp
+<div x-data="{ aba: '{{ $grupos->keys()->first() ? Str::slug($grupos->keys()->first()) : 'modelos' }}' }">
 
     <p class="mb-6 max-w-3xl text-base text-texto-secundario">
         Configure cada tipo de e-mail automático do Holocron: se está ligado, quem recebe, com quanto tempo de antecedência e o texto.
@@ -16,8 +17,15 @@
     @if ($errors->any())
         <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->first() }}</p>
     @endif
+    <nav role="tablist" aria-label="Grupos de disparos" class="mb-6 flex flex-wrap gap-2 text-base">
+        @foreach ($grupos as $grupo => $itensDoGrupo)
+            <button type="button" role="tab" @click="aba = '{{ Str::slug($grupo) }}'" :aria-selected="aba === '{{ Str::slug($grupo) }}'" :class="aba === '{{ Str::slug($grupo) }}' ? 'bg-ativo font-medium text-white' : 'bg-superficie hover:bg-acento-suave'" class="rounded-pill px-4 py-2">{{ $grupo }}</button>
+        @endforeach
+        <button type="button" role="tab" @click="aba = 'modelos'" :aria-selected="aba === 'modelos'" :class="aba === 'modelos' ? 'bg-ativo font-medium text-white' : 'bg-superficie hover:bg-acento-suave'" class="rounded-pill px-4 py-2">Modelos próprios</button>
+    </nav>
 
     @foreach ($grupos as $grupo => $itensDoGrupo)
+        <div x-show="aba === '{{ Str::slug($grupo) }}'" x-cloak>
         <h2 class="mb-3 mt-6 text-base font-semibold uppercase tracking-wide text-texto-secundario">{{ $grupo }}</h2>
 
         @foreach ($itensDoGrupo as $item)
@@ -73,7 +81,9 @@
                 <button type="submit" class="rounded-pill bg-acento px-5 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="salvar" pequeno class="inline align-[-0.15em]" /> Salvar</button>
             </form>
         @endforeach
+        </div>
     @endforeach
+    <div x-show="aba === 'modelos'" x-cloak>
     <h2 class="mb-3 mt-10 text-base font-semibold uppercase tracking-wide text-texto-secundario">Modelos próprios</h2>
     <p class="mb-4 max-w-3xl text-base text-texto-secundario">Modelos automáticos que você cria. Cada um sai ao cliente com e-mail cadastrado, no momento definido pela antecedência, uma vez por compromisso ou lançamento.</p>
 
@@ -132,4 +142,6 @@
             <textarea name="corpo" required rows="5" maxlength="5000" class="{{ $campo }} rounded-card">{{ old('corpo') }}</textarea></label>
         <button type="submit" class="rounded-pill bg-acento px-5 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Criar modelo</button>
     </form>
+    </div>
+    </div>
 </x-layouts.app>

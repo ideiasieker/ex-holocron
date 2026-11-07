@@ -31,7 +31,7 @@ use LogicException;
 
 /**
  * Configurações (bloco E): permissões (matriz D35), feriados, equipes,
- * fluxos de tarefas, WhatsApp Business e Aparência.
+ * fluxos de tarefas e Aparência.
  */
 class SistemaController extends Controller
 {
@@ -188,7 +188,7 @@ class SistemaController extends Controller
         return back()->with('status', $regra->fresh()->ativo ? 'Fluxo religado.' : 'Fluxo desligado.');
     }
 
-    // ---------------------------------------------------------------- WhatsApp e Aparência (E5)
+    // ---------------------------------------------------------------- Aparência (E5)
 
     public function aparencia(Request $request): View
     {
