@@ -577,7 +577,9 @@ class ImportadorAstrea
             'tipo_acao' => $this->texto($this->tipoDeAcao($linha), 255),
             'objeto' => $objeto !== '' ? $objeto : null,
             'valor_causa' => $this->valor($linha['Valor']),
-            'situacao' => $linha['Status'] === 'Inativo' ? SituacaoProcesso::Arquivado : SituacaoProcesso::Ativo,
+            // D70: inativo vira Encerrado e Concluído; ativo vira Ativo em andamento.
+            'situacao' => $linha['Status'] === 'Inativo' ? SituacaoProcesso::Encerrado : SituacaoProcesso::Ativo,
+            'etapa' => $linha['Status'] === 'Inativo' ? EtapaProcesso::Concluido : EtapaProcesso::EmAndamento,
             'data_distribuicao' => $this->data($linha['Data de distribuição'])?->toDateString(),
             'nivel_acesso' => $linha['Acesso'] === 'Equipe' ? NivelAcesso::Privado : NivelAcesso::Publico,
             'codigo_pasta' => $this->texto($linha['Pasta'], 30),
@@ -592,7 +594,7 @@ class ImportadorAstrea
 
             $existente->fill($this->soPresentes($dados, [
                 'orgao_julgador' => 'Nome da Vara', 'instancia' => 'Instância', 'tipo_acao' => 'Tipo de ação', 'valor_causa' => 'Valor',
-                'situacao' => 'Status', 'data_distribuicao' => 'Data de distribuição', 'nivel_acesso' => 'Acesso', 'codigo_pasta' => 'Pasta',
+                'situacao' => 'Status', 'etapa' => 'Status', 'data_distribuicao' => 'Data de distribuição', 'nivel_acesso' => 'Acesso', 'codigo_pasta' => 'Pasta',
                 'criado_por' => 'Quem criou',
             ]))->save();
             $this->contar('processos atualizados');
@@ -620,7 +622,7 @@ class ImportadorAstrea
         $dados = [
             'tipo' => TipoProcesso::Extrajudicial,
             'objeto' => $this->descricao($linha) ?? '(sem descrição)',
-            'situacao' => $inativo ? SituacaoProcesso::Arquivado : SituacaoProcesso::Ativo,
+            'situacao' => $inativo ? SituacaoProcesso::Encerrado : SituacaoProcesso::Ativo,
             'etapa' => $inativo ? EtapaProcesso::Concluido : EtapaProcesso::EmAndamento,
             'area_id' => $this->area($linha, null),
             'criado_por' => $this->usuarios[$linha['Quem criou']] ?? null,

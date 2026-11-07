@@ -360,7 +360,8 @@ ao cliente', $tarefa->detalhes);
         app(ImportadorAstrea::class)->importar([$total, $diferencial]);
 
         $importado->refresh();
-        $this->assertSame(SituacaoProcesso::Arquivado, $importado->situacao);
+        $this->assertSame(SituacaoProcesso::Encerrado, $importado->situacao);
+        $this->assertSame(EtapaProcesso::Concluido, $importado->etapa);
         $this->assertSame('2ª Vara Cível', $importado->orgao_julgador);
         $this->assertSame(2, Processo::query()->count());
         $this->assertSame(3, Contato::query()->count());
