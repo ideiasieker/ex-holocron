@@ -8,7 +8,6 @@ namespace App\Enums;
 enum SituacaoProcesso: string
 {
     case Ativo = 'ativo';
-    case Suspenso = 'suspenso';
     case Arquivado = 'arquivado';
     case Encerrado = 'encerrado';
 
@@ -16,7 +15,6 @@ enum SituacaoProcesso: string
     {
         return match ($this) {
             self::Ativo => 'Ativo',
-            self::Suspenso => 'Suspenso',
             self::Arquivado => 'Arquivado',
             self::Encerrado => 'Encerrado',
         };

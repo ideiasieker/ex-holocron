@@ -201,7 +201,7 @@ class ProcessoTelasTest extends TestCase
         $this->actingAs($this->administrador)->put(route('processos.update', $processo), [
             'tipo' => 'extrajudicial',
             'area_id' => $this->area->id,
-            'situacao' => 'suspenso',
+            'situacao' => 'ativo',
             'nivel_acesso' => 'publico',
             'responsaveis' => [$this->advogado->id],
             'regra_rateio_id' => $regra->id,

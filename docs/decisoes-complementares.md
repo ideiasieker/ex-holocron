@@ -314,3 +314,10 @@ Registro completo do plano em `C:\Users\tomas\.claude\plans\cozy-brewing-valley.
 - CNJ 0805514-80.2023.8.19.0068: DataJud traz 11 movimentações (2024), batendo com o histórico do Astrea; DJEN traz 9 comunicações (2025 e 2026) que o DataJud não tem.
 - CNJ 3000597-92.2026.8.19.0068: DataJud traz 14 movimentações (abr. a jun./2026); DJEN traz 3 comunicações, a mais recente (07/10/2026) fora do DataJud.
 - Decisão: as duas fontes se complementam. Movimentações vêm do DataJud, comunicações do DJEN, combinadas por data sem duplicar.
+
+## Mapeamento das situações do caso (D40), aprovado em 07/11/2026
+- Aberto: etapa Fazer, situação Ativo.
+- Em andamento: etapa Em andamento, situação Ativo.
+- Concluído: etapa Concluído, situação Encerrado (inativo do Astrea, D70).
+- Arquivado: situação Arquivado.
+- "Suspenso" não existe no sistema e foi removido da situação do processo (nenhum processo usava).
