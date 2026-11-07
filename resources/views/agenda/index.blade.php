@@ -155,7 +155,6 @@
             <h2 class="ml-2 font-semibold text-titulo first-letter:uppercase">{{ $titulo }}</h2>
         </div>
 
-        <div class="basis-full"></div>
         <nav class="flex flex-wrap gap-2" aria-label="Exibição">
             @foreach ($modos as $chave => $rotulo)
                 <a href="{{ route('agenda.index', [...$base, 'modo' => $chave, 'data' => $data->format('Y-m-d')]) }}" @class(['rounded-pill px-4 py-2 text-base', 'bg-ativo font-medium text-white' => $modo === $chave, 'bg-superficie ring-1 ring-inset ring-acento-forte hover:bg-acento-suave' => $modo !== $chave])>{{ $rotulo }}</a>
