@@ -93,10 +93,6 @@ class FluxoJuridico
 
     public function abrirProcessoDoAtendimento(Atendimento $atendimento, ?string $objeto = null, ?int $areaId = null): Processo
     {
-        // D39: um caso gera no máximo um processo.
-        if ($atendimento->estaConvertido()) {
-            throw new LogicException('Este atendimento já virou processo. Um caso gera no máximo um processo (D39).');
-        }
 
         $cliente = $atendimento->contatoPrincipal() ?? $atendimento->contatos()->first();
 
@@ -123,7 +119,7 @@ class FluxoJuridico
 
             $processo->vincularContato($cliente, $this->qualificacaoCliente(), principal: true);
             $processo->responsaveis()->sync($atendimento->responsaveis()->pluck('users.id'));
-            $this->linha->registrar($processo, EventoCaso::Aberto, 'Caso aberto a partir do atendimento.', null, ['atendimento_id' => $atendimento->id]);
+            $this->linha->registrar($processo, EventoCaso::ConvertidoEmProcesso, 'Atendimento convertido em processo.', null, ['atendimento_id' => $atendimento->id]);
 
             return $processo;
         });
