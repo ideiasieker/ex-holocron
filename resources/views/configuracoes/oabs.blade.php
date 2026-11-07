@@ -7,9 +7,6 @@
 @endphp
 
 <x-layouts.app titulo="OABs monitoradas">
-    <p class="mb-6 max-w-3xl text-texto-secundario">
-        Advogados e sociedades de advogados pesquisados nos canais de publicação (Comunica e DataJud), e quem recebe as publicações de cada um. A pesquisa automática começa com a integração (Fase 4). Toda publicação aparece na lista de Publicações; quem recebe a OAB pode tratá-la mesmo quando o processo é restrito.
-    </p>
 
     @error('motivo')
         <p class="mb-6 rounded-pill bg-red-50 px-4 py-3 text-base text-red-700">{{ $message }}</p>

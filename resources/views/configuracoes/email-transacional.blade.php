@@ -1,10 +1,6 @@
 <x-layouts.app titulo="E-mails do sistema">
     @php $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto'; @endphp
 
-    <p class="mb-6 max-w-3xl text-base text-texto-secundario">
-        É por aqui que o Holocron envia as cópias das notificações para os e-mails pessoais. Preencha os dados do servidor de envio do escritório.
-        A senha é guardada criptografada e não aparece depois de salva.
-    </p>
 
     @if (session('status'))
         <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-titulo" role="status">{{ session('status') }}</p>

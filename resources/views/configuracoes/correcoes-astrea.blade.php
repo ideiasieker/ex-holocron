@@ -1,8 +1,4 @@
 <x-layouts.app titulo="Correções do Astrea">
-    <p class="mb-6 max-w-3xl text-base text-texto-secundario">
-        Envie o plano de correções gerado a partir dos arquivos do Astrea. O Astrea é a referência. Veja a prévia antes de aplicar.
-        Itens marcados como <strong>manual</strong> (ex.: números repetidos no Astrea) só são aplicados se você marcar.
-    </p>
 
     @if (session('status'))
         <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-titulo" role="status">{{ session('status') }}</p>

@@ -5,7 +5,6 @@
         <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->first() }}</p>
     @endif
 
-    <p class="mb-4 text-base text-texto-secundario">Equipes servem para o acesso "por equipe" de casos e processos e para os filtros da Agenda.</p>
 
     <div class="grid gap-4 lg:grid-cols-2">
         @foreach ([...$equipes, null] as $equipe)

@@ -1,5 +1,4 @@
 <x-layouts.app titulo="Modelos">
-    <p class="mb-4 max-w-3xl text-base text-texto-secundario">Modelos de documentos (.docx) do escritório, na pasta escolhida em Configurações › Integrações › OneDrive (sem escolha, DOCUMENTOS › MODELOS). Edite no Office (online ou no computador); o OneDrive guarda as versões. Área só dos administradores.</p>
 
     @if (! $conectado)
         <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">O OneDrive ainda não está conectado.</p>

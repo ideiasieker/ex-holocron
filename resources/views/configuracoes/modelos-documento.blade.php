@@ -1,10 +1,6 @@
 <x-layouts.app titulo="Modelos de documento">
     @php $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto'; @endphp
 
-    <p class="mb-6 text-base text-texto-secundario">
-        Os modelos são arquivos Word guardados na pasta de modelos do OneDrive. Edite-os no Word Online e use os campos entre chaves, como
-        <span class="font-mono">{{ '${cliente.nome}' }}</span>. Ao gerar um contrato, o sistema preenche os campos com os dados do cadastro e da proposta.
-    </p>
 
     @if (! $pastaConfigurada)
         <p class="mb-6 rounded-card bg-amber-100 px-4 py-3 text-base text-amber-900" role="alert">

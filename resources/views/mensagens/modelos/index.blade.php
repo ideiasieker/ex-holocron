@@ -1,6 +1,5 @@
 <x-layouts.app titulo="Modelos de mensagem" sem-titulo>
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p class="text-base text-texto-secundario">Textos padrão para disparos e respostas, com formatação.</p>
         <a href="{{ route('mensagens.modelos.create') }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Novo modelo</a>
     </div>
 

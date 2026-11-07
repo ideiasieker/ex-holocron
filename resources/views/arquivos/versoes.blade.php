@@ -4,7 +4,6 @@
             <h2 class="flex-1 font-semibold text-titulo">📄 {{ $arquivo['name'] }}</h2>
             <a href="{{ $voltar }}" class="rounded-pill bg-areia-clara px-4 py-2 text-base  hover:bg-acento-suave"><x-icone nome="voltar" pequeno class="inline align-[-0.15em]" /> Voltar à pasta</a>
         </div>
-        <p class="mb-4 text-base text-texto-secundario">O OneDrive guarda as versões anteriores a cada sobrescrita. Para restaurar uma versão, abra o arquivo no OneDrive.</p>
         <ul class="space-y-2 text-base">
             @forelse ($versoes as $versao)
                 <li class="flex flex-wrap gap-3">

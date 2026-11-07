@@ -1,10 +1,6 @@
 <x-layouts.app titulo="E-mail: caixas e aliases">
     @php $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto'; @endphp
 
-    <p class="mb-6 max-w-3xl text-base text-texto-secundario">
-        Cadastre a conta real da Hostinger (a caixa) e os endereços que ela recebe (os aliases). Cada alias é ligado a um usuário,
-        que passa a ver os e-mails recebidos nele. A senha é gravada criptografada e não aparece depois de salva.
-    </p>
 
     @if (session('status'))
         <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-titulo" role="status">{{ session('status') }}</p>

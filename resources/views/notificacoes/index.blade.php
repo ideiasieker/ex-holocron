@@ -3,7 +3,6 @@
     @if ($lembretesComFalha->isNotEmpty())
         <section class="mb-6 rounded-card bg-superficie p-4 shadow-suave">
             <h2 class="mb-1 font-semibold text-titulo">Lembretes a clientes não enviados</h2>
-            <p class="mb-3 text-base text-texto-secundario">Corrija o e-mail do cliente, se for o caso, e reenvie. O motivo aparece em cada linha.</p>
             <div class="overflow-x-auto">
                 <table class="lista-cartoes w-full min-w-[48rem] text-left text-base">
                     <thead class="text-base uppercase tracking-wide text-texto-secundario">

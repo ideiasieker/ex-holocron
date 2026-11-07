@@ -1,5 +1,4 @@
 <x-layouts.app titulo="Permissões">
-    <p class="mb-4 max-w-3xl text-base text-texto-secundario">Quem entra em cada módulo e o que pode fazer (D35). O terceiro eixo, o registro (processo restrito, por exemplo), segue a regra de cada cadastro. O administrador sempre mantém Configurações.</p>
 
     <form method="POST" action="{{ route('configuracoes.permissoes.salvar') }}">
         @csrf

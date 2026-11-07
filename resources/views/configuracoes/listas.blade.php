@@ -1,7 +1,4 @@
 <x-layouts.app titulo="Listas do sistema">
-    <p class="mb-6 max-w-2xl text-texto-secundario">
-        Valores usados nos cadastros. Só administradores veem esta tela. Itens desativados continuam nos registros antigos, mas deixam de aparecer para escolha.
-    </p>
 
     @include('configuracoes.partials.abas-sistema')
 

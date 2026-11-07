@@ -1,10 +1,6 @@
 <x-layouts.app titulo="Meus e-mails">
     @php $campo = 'rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto'; @endphp
 
-    <p class="mb-6 max-w-3xl text-base text-texto-secundario">
-        Seu e-mail de acesso é o da sua conta. Você pode cadastrar outros e-mails pessoais. Os que estiverem com
-        <strong>receber cópia</strong> recebem uma cópia das suas notificações do Holocron.
-    </p>
 
     @if (session('status'))
         <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-titulo" role="status">{{ session('status') }}</p>

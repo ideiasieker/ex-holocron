@@ -1,7 +1,4 @@
 <x-layouts.app titulo="Clientes antigos e pastas">
-    <p class="mb-6 max-w-3xl text-texto-secundario">
-        Clientes ainda sem pasta no Holocron e as pastas do OneDrive com os códigos dos processos deles (ex.: R019, D185, DFF049, N137). Marque as que são do cliente e escolha a atual; as outras ficam como anteriores. Nada é criado, movido ou apagado no OneDrive.
-    </p>
 
     @if (! $pronto)
         <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">O OneDrive ainda não está conectado, com a raiz e as pastas das áreas.</p>

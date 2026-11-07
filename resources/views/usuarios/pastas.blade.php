@@ -1,7 +1,4 @@
 <x-layouts.app titulo="Pastas de {{ $usuario->name }}">
-    <p class="mb-6 max-w-3xl text-texto-secundario">
-        O que {{ $usuario->name }} vê em Documentos › Arquivos. As pastas dos clientes dos processos em que está associado entram sozinhas; as demais você libera aqui. Revogar só corta o acesso pelo Holocron; nada é apagado.
-    </p>
 
     @if ($errors->any())
         <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->first() }}</p>
