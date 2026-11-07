@@ -36,7 +36,7 @@ class DataJud
         try {
             $resposta = Http::withHeaders(['Authorization' => 'APIKey '.$chave])
                 ->acceptJson()
-                ->timeout(30)
+                ->timeout(90)
                 ->post(rtrim((string) config('services.datajud.url'), '/')."/api_publica_{$alias}/_search", [
                     'query' => ['match' => ['numeroProcesso' => preg_replace('/\D/', '', $numeroCnj)]],
                 ]);

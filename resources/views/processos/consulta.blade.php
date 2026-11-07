@@ -87,7 +87,10 @@
             @endif
 
             @if ($porNumero['erro_capa'])
-                <p class="mt-3 text-base text-texto-suave">Capa do DataJud indisponível: {{ $porNumero['erro_capa'] }}</p>
+                <p class="mt-3 text-base text-texto-suave">
+                    Capa do DataJud indisponível: {{ $porNumero['erro_capa'] }}
+                    <a href="{{ request()->fullUrl() }}" class="font-medium text-titulo hover:underline">Tentar capa de novo</a>
+                </p>
             @endif
 
             <div class="mt-4 text-base">
