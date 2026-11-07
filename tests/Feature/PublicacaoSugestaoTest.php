@@ -6,23 +6,26 @@ use App\Models\Prazo;
 use App\Models\Processo;
 use App\Models\Publicacao;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class PublicacaoSugestaoTest extends TestCase
 {
+    use RefreshDatabase;
+
     private User $usuario;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->usuario = User::factory()->create();
+        $this->usuario = User::factory()->semDoisFatores()->create();
     }
 
     public function test_exibe_sugestao_ao_abrir_publicacao(): void
     {
         $publicacao = Publicacao::factory()->create([
             'dados_estruturados' => ['prazo' => 15],
-            'data_publicacao' => now()->toDateObject(),
+            'data_publicacao' => now()->startOfDay(),
         ]);
 
         $this->actingAs($this->usuario)
@@ -35,7 +38,7 @@ class PublicacaoSugestaoTest extends TestCase
     {
         $publicacao = Publicacao::factory()->create([
             'dados_estruturados' => ['prazo' => 20],
-            'data_publicacao' => now()->toDateObject(),
+            'data_publicacao' => now()->startOfDay(),
         ]);
 
         $this->actingAs($this->usuario)
@@ -48,7 +51,7 @@ class PublicacaoSugestaoTest extends TestCase
     {
         $publicacao = Publicacao::factory()->create([
             'dados_estruturados' => ['prazo' => 10],
-            'data_publicacao' => now()->toDateObject(),
+            'data_publicacao' => now()->startOfDay(),
         ]);
 
         $this->actingAs($this->usuario)
@@ -71,7 +74,7 @@ class PublicacaoSugestaoTest extends TestCase
         $publicacao = Publicacao::factory()->create([
             'processo_id' => $processo->id,
             'dados_estruturados' => ['prazo' => 15],
-            'data_publicacao' => now()->toDateObject(),
+            'data_publicacao' => now()->startOfDay(),
         ]);
 
         $this->actingAs($this->usuario)
