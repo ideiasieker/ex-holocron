@@ -93,6 +93,11 @@ class FluxoJuridico
 
     public function abrirProcessoDoAtendimento(Atendimento $atendimento, ?string $objeto = null, ?int $areaId = null): Processo
     {
+        // D39: um caso gera no máximo um processo.
+        if ($atendimento->estaConvertido()) {
+            throw new LogicException('Este atendimento já virou processo. Um caso gera no máximo um processo (D39).');
+        }
+
         $cliente = $atendimento->contatoPrincipal() ?? $atendimento->contatos()->first();
 
         if ($cliente === null) {

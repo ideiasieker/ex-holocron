@@ -109,12 +109,7 @@
             @endif
         </section>
 
-        {{-- Sugestão de prazo (novo) --}}
-        @if ($publicacao->prazo === null && !$erroSugestao)
-            <x-sugestao-prazo :sugestao="$sugestaPrazo" :publicacao="$publicacao" :erro="$erroSugestao" />
-        @elseif ($erroSugestao)
-            <x-sugestao-prazo :sugestao="null" :publicacao="$publicacao" :erro="$erroSugestao" />
-        @endif
+
     </div>
 
     {{-- Tratamento (D-105): ações opcionais, ao menos uma ou a confirmação. --}}
@@ -139,8 +134,6 @@
             >
                 @csrf
 
-                {{-- Sugestão de prazo integrada no formulário de Tratar --}}
-                <x-sugestao-prazo-tratar :sugestao="$sugestaPrazo" :publicacao="$publicacao" />
 
                 {{-- Um bloco só: prazo, tarefa, audiência e "li a publicação", separados por linhas. --}}
                 <section class="space-y-6 rounded-card bg-superficie p-6 shadow-suave">

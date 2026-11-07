@@ -16,7 +16,6 @@ use App\Models\Publicacao;
 use App\Models\User;
 use App\Services\Auditoria;
 use App\Services\Publicacoes;
-use App\Services\SugestorPrazo;
 use App\Support\CpfCnpj;
 use App\Support\Exportacao;
 use App\Support\NumeroCnj;
@@ -100,7 +99,7 @@ class PublicacaoController extends Controller
         ]);
     }
 
-    public function show(Request $request, Publicacao $publicacao, SugestorPrazo $sugestor): View
+    public function show(Request $request, Publicacao $publicacao): View
     {
         $publicacao->load(['processo.responsaveis', 'prazo', 'processo.contatos', 'oabs.usuario']);
 
@@ -112,25 +111,11 @@ class PublicacaoController extends Controller
             $sugerido = Processo::query()->visiveisPara($request->user())->where('numero_cnj', $numero)->first();
         }
 
-        // Sugestão de prazo: análise rápida automática
-        $sugestaPrazo = null;
-        $erroSugestao = null;
-
-        try {
-            if ($sugestor->temPrazoExistente($publicacao) === null) {
-                $sugestaPrazo = $sugestor->analisarRapido($publicacao);
-            }
-        } catch (\Exception $e) {
-            $erroSugestao = $e->getMessage();
-        }
-
         return view('publicacoes.show', [
             'publicacao' => $publicacao,
             'anterior' => $this->vizinha($publicacao, $request->user(), true),
             'proxima' => $this->vizinha($publicacao, $request->user(), false),
             'sugerido' => $sugerido,
-            'sugestaPrazo' => $sugestaPrazo,
-            'erroSugestao' => $erroSugestao,
             'podeTratar' => $request->user()->can('publicacoes.editar') && $publicacao->podeSerTratadaPor($request->user()),
             'veProcesso' => $publicacao->processo === null || $publicacao->processo->visivelPara($request->user()),
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
