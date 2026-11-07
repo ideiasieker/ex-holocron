@@ -39,14 +39,18 @@ class InicioMovimentacaoProcessualTest extends TestCase
     public function test_publicacao_do_djen_tem_olho_que_abre_em_lightbox(): void
     {
         $admin = User::factory()->administrador()->semDoisFatores()->create();
-        $publicacao = Publicacao::factory()->create(['processo_id' => Processo::factory()->create()->id, 'data_disponibilizacao' => now()->subDay()]);
+        $publicacao = Publicacao::factory()->create([
+            'processo_id' => Processo::factory()->create()->id,
+            'data_disponibilizacao' => now()->subDay(),
+            'conteudo' => "Cabeçalho do DJEN\nConteúdo: Texto do ato publicado",
+        ]);
 
         $this->actingAs($admin)->get(route('inicio'))
             ->assertOk()
             ->assertViewHas('movimentacoes', fn ($movimentacoes): bool => $movimentacoes->first()['publicacao']?->id === $publicacao->id)
-            ->assertSee('data-lightbox data-lightbox-titulo="Movimentação processual" href="'.route('publicacoes.show', $publicacao).'"', false)
-            ->assertSee('aria-label="Ver publicação não lida do DJEN"', false)
-            ->assertSee('font-semibold text-titulo', false);
+            ->assertSee('Texto do ato publicado', false)
+            ->assertDontSee('Cabeçalho do DJEN', false)
+            ->assertDontSee('Ver publicação', false);
     }
 
     public function test_publicacao_tratada_mostra_icone_de_tarefa_e_cor_de_lida(): void
@@ -60,23 +64,19 @@ class InicioMovimentacaoProcessualTest extends TestCase
 
         $this->actingAs($admin)->get(route('inicio'))
             ->assertOk()
-            ->assertSee('data-lightbox data-lightbox-titulo="Movimentação processual" href="'.route('publicacoes.show', $publicacao).'"', false)
-            ->assertSee('aria-label="Ver publicação tratada do DJEN"', false)
-            ->assertDontSee('aria-label="Ver publicação não lida do DJEN"', false)
-            ->assertSee('text-texto-secundario', false);
+            ->assertViewHas('movimentacoes', fn ($movimentacoes): bool => $movimentacoes->doesntContain(fn (array $item): bool => $item['publicacao']?->id === $publicacao->id));
     }
 
-    public function test_olho_aparece_mesmo_quando_a_movimentacao_do_datajud_e_mais_nova(): void
+    public function test_texto_do_andamento_mais_recente_aparece_na_linha(): void
     {
         $admin = User::factory()->administrador()->semDoisFatores()->create();
         $processo = Processo::factory()->create();
-        $publicacao = Publicacao::factory()->create(['processo_id' => $processo->id, 'data_disponibilizacao' => now()->subDays(2)]);
-        Andamento::factory()->create(['processo_id' => $processo->id, 'data' => now()->subDay()]);
+        Publicacao::factory()->create(['processo_id' => $processo->id, 'data_disponibilizacao' => now()->subDays(2)]);
+        Andamento::factory()->create(['processo_id' => $processo->id, 'data' => now()->subDay(), 'descricao' => 'Juntada de petição do autor']);
 
         $this->actingAs($admin)->get(route('inicio'))
             ->assertOk()
-            ->assertViewHas('movimentacoes', fn ($movimentacoes): bool => $movimentacoes->first()['publicacao']?->id === $publicacao->id)
-            ->assertSee('aria-label="Ver publicação não lida do DJEN"', false);
+            ->assertSee('Juntada de petição do autor', false);
     }
 
     public function test_mostra_so_os_ultimos_5_dias(): void

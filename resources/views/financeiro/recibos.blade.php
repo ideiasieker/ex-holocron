@@ -1,5 +1,5 @@
-<x-layouts.app titulo="Recibos">
-    <p class="mb-4 text-base text-texto-secundario">Pagamentos recebidos. Abra um lançamento para emitir o recibo.</p>
+<x-layouts.app titulo="Recibos" sem-titulo>
+    <div class="pt-4">
 
     <div class="overflow-x-auto rounded-card border border-borda p-4">
         <table class="lista-cartoes w-full text-left text-base">
@@ -33,4 +33,5 @@
     </div>
 
     <div class="mt-4">{{ $lancamentos->links() }}</div>
+    </div>
 </x-layouts.app>

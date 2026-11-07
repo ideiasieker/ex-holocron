@@ -57,7 +57,7 @@
                         'font-medium text-texto hover:bg-areia-clara hover:text-titulo' => ! request()->routeIs('inicio'),
                     ])
                 >
-                    <x-icone nome="inicio" />
+                    <x-icone nome="inicio" :class="request()->routeIs('inicio') ? 'text-white' : ''" />
                     Início
                 </a>
 
@@ -76,7 +76,7 @@
                                 'font-medium text-texto hover:bg-areia-clara hover:text-titulo' => ! $grupoAtivo,
                             ])
                         >
-                            <x-icone :nome="$grupo['icone']" />
+                            <x-icone :nome="$grupo['icone']" :class="$grupoAtivo ? 'text-white' : ''" />
                             {{ $grupo['rotulo'] }}
                         </a>
                     @elseif ($grupo['coluna_secundaria'])
@@ -122,7 +122,7 @@
                                             'font-medium text-texto-secundario hover:bg-areia-clara hover:text-titulo' => ! $itemAtivo($item),
                                         ])
                                     >
-                                        <x-icone :nome="$item['icone']" class="mr-2 size-4 shrink-0" />
+                                        <x-icone :nome="$item['icone']" class="mr-2 size-4 shrink-0" :class="$itemAtivo($item) ? 'text-white' : ''" />
                                         {{ $item['rotulo'] }}
                                     </a>
                                 </li>
@@ -162,7 +162,7 @@
                                 ])
                             >
                                 <span class="flex items-center gap-2">
-                                    <x-icone :nome="$item['icone']" class="size-4" />
+                                    <x-icone :nome="$item['icone']" class="size-4" :class="$itemAtivo($item) ? 'text-white' : ''" />
                                     {{ $item['rotulo'] }}
                                 </span>
                             </a>

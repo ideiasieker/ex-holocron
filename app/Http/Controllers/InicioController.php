@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\MostrarEtiquetaEm;
 use App\Enums\Perfil;
+use App\Enums\SituacaoPublicacao;
 use App\Enums\SituacaoTarefa;
 use App\Enums\TipoOabMonitorada;
 use App\Models\Andamento;
@@ -219,12 +220,22 @@ class InicioController extends Controller
     }
 
     /**
-     * Processos com o andamento mais recente (publicação ou movimentação) dos últimos 7 dias, do mais recente ao mais antigo.
+     * Processos com o andamento mais recente (publicação ou movimentação) dos últimos 5 dias, do mais recente ao mais antigo.
      * Publicações: as das OABs do escritório (advogado principal e sociedades), as recebidas pelo usuário
      * e as de processos que ele vê. Movimentações: as de processos que ele vê.
      *
      * @return Collection<int, array{data: Carbon, processo: Processo, pode_ver: bool, publicacao: ?Publicacao}>
      */
+    /**
+     * O texto da publicação do DJEN começa em "Conteúdo"; sem esse rótulo, mostra tudo.
+     */
+    private static function textoDaPublicacao(string $conteudo): string
+    {
+        $posicao = mb_stripos($conteudo, 'Conteúdo');
+
+        return trim($posicao === false ? $conteudo : mb_substr($conteudo, $posicao + mb_strlen('Conteúdo')), " \t\n\r\0\x0B:");
+    }
+
     private function movimentacoesProcessuais(User $usuario): Collection
     {
         $oabsDoEscritorio = OabMonitorada::query()
@@ -241,8 +252,8 @@ class InicioController extends Controller
             ? $processos->visiveisPara($usuario)
             : $processos->whereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereKey($usuario->id));
 
-        // Só os últimos 7 dias (hoje e os 6 anteriores).
-        $inicio = today()->subDays(6)->startOfDay();
+        // Só os últimos 5 dias (hoje e os 4 anteriores).
+        $inicio = today()->subDays(4)->startOfDay();
 
         $publicacoes = Publicacao::query()
             ->whereNotNull('processo_id')
@@ -262,6 +273,7 @@ class InicioController extends Controller
             ->map(fn (Publicacao $publicacao): array => [
                 'data' => ($dataDaPublicacao = $publicacao->data_publicacao ?? $publicacao->data_disponibilizacao) ? Carbon::parse($dataDaPublicacao) : null,
                 'processo' => $publicacao->processo,
+                'texto' => self::textoDaPublicacao((string) $publicacao->conteudo),
                 'publicacao' => $publicacao,
             ]);
 
@@ -272,7 +284,7 @@ class InicioController extends Controller
             ->orderByDesc('data')
             ->limit(500)
             ->get()
-            ->map(fn (Andamento $andamento): array => ['data' => $andamento->data, 'processo' => $andamento->processo, 'publicacao' => null]);
+            ->map(fn (Andamento $andamento): array => ['data' => $andamento->data, 'processo' => $andamento->processo, 'publicacao' => null, 'texto' => (string) $andamento->descricao]);
 
         return $publicacoes->concat($andamentos)
             ->filter(fn (array $item): bool => $item['processo'] !== null && $item['data'] !== null)
@@ -287,8 +299,8 @@ class InicioController extends Controller
 
                 return [...$grupo->sortByDesc(fn (array $item): int => $item['data']->getTimestamp())->first(), 'publicacao' => $publicacao];
             })
+            ->filter(fn (array $item): bool => $item['publicacao'] === null || $item['publicacao']->situacao === SituacaoPublicacao::NaoTratada)
             ->sortByDesc(fn (array $item): int => $item['data']->getTimestamp())
-            ->take(100)
             ->map(fn (array $item): array => [...$item, 'pode_ver' => $item['processo']->visivelPara($usuario)])
             ->values();
     }
