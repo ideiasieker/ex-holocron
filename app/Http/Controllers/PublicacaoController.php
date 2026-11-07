@@ -48,7 +48,8 @@ class PublicacaoController extends Controller
             'q' => ['nullable', 'string', 'max:100'],
             'de' => ['nullable', 'date'],
             'ate' => ['nullable', 'date'],
-            'responsavel' => ['nullable', 'integer'],
+            'responsavel' => ['nullable', 'array'],
+            'responsavel.*' => ['integer'],
             'tipo' => ['nullable', 'string', 'max:100'],
             'vinculo' => ['nullable', 'in:vinculada,pendente'],
             'situacao' => ['nullable', 'in:nao_tratada,tratada,descartada,todas'],
@@ -308,7 +309,7 @@ class PublicacaoController extends Controller
             }))
             ->when($filtros['de'] ?? null, fn (Builder $busca, string $de) => $busca->whereDate('data_disponibilizacao', '>=', $de))
             ->when($filtros['ate'] ?? null, fn (Builder $busca, string $ate) => $busca->whereDate('data_disponibilizacao', '<=', $ate))
-            ->when($filtros['responsavel'] ?? null, fn (Builder $busca, $id) => $busca->whereHas('processo.responsaveis', fn (Builder $responsaveis) => $responsaveis->whereKey((int) $id)))
+            ->when(filled($filtros['responsavel'] ?? null), fn (Builder $busca) => $busca->whereHas('processo.responsaveis', fn (Builder $responsaveis) => $responsaveis->whereIn('users.id', $filtros['responsavel'])))
             ->when($filtros['tipo'] ?? null, fn (Builder $busca, string $tipo) => $busca->where('tipo_ato', $tipo))
             ->when($filtros['vinculo'] ?? null, fn (Builder $busca, string $vinculo) => $busca->where('vinculo', $vinculo))
             ->when($filtros['tribunal'] ?? null, fn (Builder $busca, string $tribunal) => $busca->where('tribunal', $tribunal))

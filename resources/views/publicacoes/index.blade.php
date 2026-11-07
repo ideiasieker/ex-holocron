@@ -78,15 +78,7 @@
             <input id="ate" name="ate" type="date" value="{{ $filtros['ate'] ?? '' }}" @change="$root.submit()" class="{{ $seletor }}">
         </div>
 
-        <div>
-            <label for="responsavel" class="mb-1 block text-base font-medium">Responsável</label>
-            <select id="responsavel" name="responsavel" @change="$root.submit()" class="{{ $seletor }}">
-                <option value="">Todos</option>
-                @foreach ($usuarios as $usuario)
-                    <option value="{{ $usuario->id }}" @selected((int) ($filtros['responsavel'] ?? 0) === $usuario->id)>{{ $usuario->name }}</option>
-                @endforeach
-            </select>
-        </div>
+        <x-filtro-multiplo rotulo="Responsável" nome="responsavel" :opcoes="$usuarios->mapWithKeys(fn ($u) => [(string) $u->id => $u->name])->all()" :selecionadas="$filtros['responsavel'] ?? []" />
 
         <div>
             <label for="tipo" class="mb-1 block text-base font-medium">Tipo</label>
