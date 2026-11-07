@@ -26,6 +26,7 @@ class NotificacaoController extends Controller
         $filtros = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'estado' => ['nullable', 'in:nao_lidas,lidas'],
+            'tipo' => ['nullable', 'in:nome_duplicado'],
             'aba' => ['nullable', 'in:caixa,arquivadas'],
             'formato' => ['nullable', 'in:'.implode(',', Exportacao::FORMATOS)],
         ]);
@@ -36,6 +37,7 @@ class NotificacaoController extends Controller
             ->when($aba === 'arquivadas', fn ($consulta) => $consulta->whereNotNull('arquivada_em'), fn ($consulta) => $consulta->whereNull('arquivada_em'))
             ->when(($filtros['estado'] ?? null) === 'nao_lidas', fn ($consulta) => $consulta->whereNull('read_at'))
             ->when(($filtros['estado'] ?? null) === 'lidas', fn ($consulta) => $consulta->whereNotNull('read_at'))
+            ->when(($filtros['tipo'] ?? null) === 'nome_duplicado', fn ($consulta) => $consulta->where('data->tipo', 'nome_duplicado'))
             ->when(filled($filtros['q'] ?? null), fn ($consulta) => $consulta->where('data', 'like', '%'.addcslashes(trim($filtros['q']), '%_\\').'%'));
 
         $notificacoes = OrdenarLista::aplicar($notificacoes, $request, [

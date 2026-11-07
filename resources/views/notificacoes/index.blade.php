@@ -68,6 +68,13 @@
                 <option value="lidas" @selected(($filtros['estado'] ?? '') === 'lidas')>Lidas</option>
             </select>
         </div>
+        <div>
+            <label for="tipo" class="mb-1 block text-base font-medium">Tipo</label>
+            <select id="tipo" name="tipo" @change="$root.submit()" class="rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
+                <option value="">Todos</option>
+                <option value="nome_duplicado" @selected(($filtros['tipo'] ?? '') === 'nome_duplicado')>Nomes duplicados</option>
+            </select>
+        </div>
     </form>
 
     <div class="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
