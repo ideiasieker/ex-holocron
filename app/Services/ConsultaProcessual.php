@@ -53,9 +53,9 @@ class ConsultaProcessual
      *
      * @return Collection<int, array<string, mixed>>
      */
-    public function porOab(string $numeroOab, string $uf, CarbonInterface $inicio, CarbonInterface $fim): Collection
+    public function porOab(string $numeroOab, string $uf, CarbonInterface $inicio, CarbonInterface $fim, ?string $siglaTribunal = null): Collection
     {
-        return $this->agrupar($this->comunica->comunicacoesDaOab($numeroOab, $uf, $inicio, $fim))
+        return $this->agrupar($this->comunica->comunicacoesDaOab($numeroOab, $uf, $inicio, $fim, $siglaTribunal))
             ->sortByDesc('ultima_disponibilizacao')
             ->values();
     }

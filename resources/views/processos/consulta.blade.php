@@ -56,6 +56,16 @@
             </select>
             @error('uf') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
         </div>
+        <div class="sm:col-span-2">
+            <label for="tribunal" class="{{ $rotulo }}">Tribunal (opcional)</label>
+            <select id="tribunal" name="tribunal" class="{{ $campo }}">
+                <option value="">Todos</option>
+                @foreach ($tribunais as $tribunal)
+                    <option value="{{ $tribunal }}" @selected(($dados['tribunal'] ?? '') === $tribunal)>{{ $tribunal }}</option>
+                @endforeach
+            </select>
+            @error('tribunal') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
+        </div>
         <div class="sm:col-span-3">
             <label for="numero" class="{{ $rotulo }}">Número CNJ</label>
             <input id="numero" name="numero" value="{{ $dados['numero'] ?? '' }}" placeholder="0000000-00.0000.0.00.0000" maxlength="30" class="{{ $campo }}">

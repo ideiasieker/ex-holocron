@@ -27,14 +27,15 @@ class ComunicaPje
      *
      * @return Collection<int, array<string, mixed>>
      */
-    public function comunicacoesDaOab(string $numeroOab, string $uf, CarbonInterface $inicio, CarbonInterface $fim): Collection
+    public function comunicacoesDaOab(string $numeroOab, string $uf, CarbonInterface $inicio, CarbonInterface $fim, ?string $siglaTribunal = null): Collection
     {
-        return $this->coletar([
+        return $this->coletar(array_filter([
             'numeroOab' => preg_replace('/\D/', '', $numeroOab),
             'ufOab' => mb_strtoupper($uf),
+            'siglaTribunal' => $siglaTribunal !== null ? mb_strtoupper($siglaTribunal) : null,
             'dataDisponibilizacaoInicio' => $inicio->format('Y-m-d'),
             'dataDisponibilizacaoFim' => $fim->format('Y-m-d'),
-        ]);
+        ], fn ($valor): bool => $valor !== null));
     }
 
     /**

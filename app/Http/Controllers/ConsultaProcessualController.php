@@ -6,6 +6,7 @@ use App\Jobs\ConsultarLoteCnj;
 use App\Models\Processo;
 use App\Services\ConsultaProcessual;
 use App\Support\NumeroCnj;
+use App\Support\TribunaisLoteOab;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -35,6 +36,7 @@ class ConsultaProcessualController extends Controller
         $dados = $request->validate([
             'oab' => ['nullable', 'string', 'max:20'],
             'uf' => ['nullable', 'string', 'size:2'],
+            'tribunal' => ['nullable', 'string', 'max:10'],
             'numero' => ['nullable', 'string', 'max:30'],
             'inicio' => ['nullable', 'date'],
             'fim' => ['nullable', 'date'],
@@ -68,7 +70,17 @@ class ConsultaProcessualController extends Controller
                 }
 
                 [$inicio, $fim] = $this->periodo($dados);
-                $resultado['por_oab'] = $this->consulta->porOab($dados['oab'], $dados['uf'], $inicio, $fim);
+                if (filled($dados['tribunal'] ?? null) && ! TribunaisLoteOab::contem(mb_strtoupper($dados['tribunal']))) {
+                    throw ValidationException::withMessages(['tribunal' => 'Tribunal não aceita busca em lote por OAB.']);
+                }
+
+                $resultado['por_oab'] = $this->consulta->porOab(
+                    $dados['oab'],
+                    $dados['uf'],
+                    $inicio,
+                    $fim,
+                    filled($dados['tribunal'] ?? null) ? mb_strtoupper($dados['tribunal']) : null,
+                );
             }
         } catch (RuntimeException $erro) {
             $resultado['erro'] = $erro->getMessage();
@@ -78,6 +90,7 @@ class ConsultaProcessualController extends Controller
             'dados' => $dados,
             'principal' => $principal,
             'resultado' => $resultado,
+            'tribunais' => TribunaisLoteOab::SIGLAS,
             'ufs' => ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'],
             'existentes' => $this->existentes($resultado),
         ]);
