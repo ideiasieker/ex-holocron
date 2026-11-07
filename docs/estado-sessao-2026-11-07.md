@@ -69,3 +69,10 @@ Nota: a sessão de sugestão de prazos commitou com `git add` amplo e incluiu as
   - Os detalhes (campos, posição da assinatura, formato final) serão ajustados depois, com o modelo em mãos.
 - **Conferir quando o modelo chegar:** onde guardar o modelo e o PNG da assinatura (OneDrive, como os modelos de contrato, ou configuração do escritório); reaproveitar `GeracaoDocumento` e `TagsDocumento`; saída em .docx, .pdf ou ambos; quem pode emitir.
 - **Nota fiscal:** integração com emissão de nota fiscal fica para uma fase futura.
+
+## Pendências acrescentadas em 07/11/2026
+- **Agente de sugestão de prazos:** validar no dev (sugestão lateral e em Tratar, criar prazo) e confirmar a correção `prazos()` para `prazo()`.
+- **Gerador de contrato:** cadastro sem processo, vínculo com atendimento e preenchimento pela proposta; geração do documento a partir do modelo.
+- **Gerador de procuração:** mesmo fluxo do contrato, com o modelo de procuração.
+- **Gerador de recibo:** modelo .docx com papel timbrado de fundo, campos do cliente, do processo e do lançamento com baixa, e assinatura em PNG sobreposta.
+- **Gerador de hipossuficiência:** declaração a partir do modelo a definir, com campos do cliente e do processo.
