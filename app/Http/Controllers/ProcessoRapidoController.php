@@ -14,10 +14,12 @@ use App\Services\CadastroContatos;
 use App\Services\NomesDuplicados;
 use App\Services\Processos;
 use App\Support\Avisos;
+use App\Support\NormalizadorBusca;
 use App\Support\NumeroCnj;
 use App\Support\TribunaisLoteOab;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -50,6 +52,20 @@ class ProcessoRapidoController extends Controller
         ]);
     }
 
+    /**
+     * Contatos cujo nome é igual ao informado (sem acento e sem diferença de maiúsculas).
+     *
+     * @return Collection<int, Contato>
+     */
+    private function contatosComNome(string $nome): Collection
+    {
+        $chave = NormalizadorBusca::normalizar($nome);
+
+        return Contato::query()->orderBy('id')->get()
+            ->filter(fn (Contato $contato): bool => NormalizadorBusca::normalizar($contato->nome) === $chave)
+            ->values();
+    }
+
     public function store(Request $request, Processos $processos, CadastroContatos $cadastro): RedirectResponse
     {
         Gate::authorize('processos.criar');
@@ -60,6 +76,7 @@ class ProcessoRapidoController extends Controller
             'tribunal' => ['required', 'string', 'max:10'],
             'instancia' => ['nullable', Rule::enum(InstanciaProcesso::class)],
             'cliente' => ['required', 'string', 'max:255'],
+            'cliente_codigo' => ['nullable', 'string', 'max:40'],
             'pasta' => ['nullable', 'string', 'max:30'],
             'responsaveis' => ['required', 'array', 'min:1'],
             'responsaveis.*' => ['integer', 'exists:users,id'],
@@ -79,7 +96,21 @@ class ProcessoRapidoController extends Controller
         }
 
         $nomeCliente = trim($dados['cliente']);
-        $cliente = Contato::query()->whereRaw('LOWER(nome) = ?', [mb_strtolower($nomeCliente)])->first()
+        $encontrados = $this->contatosComNome($nomeCliente);
+
+        if ($encontrados->count() > 1 && blank($request->input('cliente_codigo'))) {
+            return redirect()->back()->withInput()
+                ->with('opcoes_cliente', $encontrados->mapWithKeys(fn (Contato $contato): array => [$contato->codigo_publico => $contato->nome.' · '.($contato->cpf_cnpj ? $contato->cpfCnpjFormatado() : 'sem CPF/CNPJ')])->all())
+                ->withErrors(['cliente_codigo' => 'Há mais de um contato com este nome. Escolha qual é.']);
+        }
+
+        $escolhido = blank($request->input('cliente_codigo')) ? null : $encontrados->firstWhere('codigo_publico', $request->input('cliente_codigo'));
+
+        if ($encontrados->count() > 1 && $escolhido === null) {
+            throw ValidationException::withMessages(['cliente_codigo' => 'Escolha um dos contatos com este nome.']);
+        }
+
+        $cliente = $escolhido ?? $encontrados->first()
             ?? $cadastro->criar(['nome' => $nomeCliente, 'tipo_pessoa' => TipoPessoa::Fisica->value, 'perfil' => PerfilContato::Cliente->value]);
 
         $processo = $processos->abrir(

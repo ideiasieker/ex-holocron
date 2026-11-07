@@ -42,6 +42,18 @@
             @error('cliente') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
         </div>
 
+        @if (session('opcoes_cliente'))
+            <fieldset>
+                <legend class="{{ $rotulo }}">Qual destes contatos é o cliente?</legend>
+                <div class="grid gap-2 text-base">
+                    @foreach (session('opcoes_cliente') as $codigo => $rotuloOpcao)
+                        <label class="flex items-center gap-2"><input type="radio" name="cliente_codigo" value="{{ $codigo }}" required class="accent-acento-forte"> {{ $rotuloOpcao }}</label>
+                    @endforeach
+                </div>
+                @error('cliente_codigo') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
+            </fieldset>
+        @endif
+
         <div>
             <label for="pasta" class="{{ $rotulo }}">Pasta</label>
             <input id="pasta" name="pasta" maxlength="30" value="{{ old('pasta') }}" class="{{ $campo }}">
