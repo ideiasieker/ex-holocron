@@ -37,6 +37,14 @@ export default function cofreTotp(urlBase, tokenCsrf) {
 
             await navigator.clipboard.writeText(registro.codigo.replace(/\s/g, ''));
             this.copiado = identificador;
+
+            // Registra a cópia na auditoria (sem o código). Falha de rede não impede a cópia.
+            fetch(`${urlBase}/${identificador}/copia`, {
+                method: 'POST',
+                headers: { Accept: 'application/json', 'X-CSRF-TOKEN': tokenCsrf, 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin',
+            }).catch(() => {});
+
             setTimeout(() => {
                 if (this.copiado === identificador) {
                     this.copiado = null;

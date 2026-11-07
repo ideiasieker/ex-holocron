@@ -1,4 +1,5 @@
 <x-layouts.app titulo="Authenticator">
+    <p class="mb-4 text-base"><a href="{{ route('configuracoes.authenticator.relatorio') }}" class="font-medium text-titulo hover:underline">Ver relatório de uso dos códigos</a></p>
     @php $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto'; @endphp
 
 

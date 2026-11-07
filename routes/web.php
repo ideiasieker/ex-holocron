@@ -16,6 +16,7 @@ use App\Http\Controllers\BuscaGlobalController;
 use App\Http\Controllers\CofreTotpController;
 use App\Http\Controllers\Configuracoes\AuthenticatorController;
 use App\Http\Controllers\Configuracoes\CaixaEmailController;
+use App\Http\Controllers\Configuracoes\CofreTotpRelatorioController;
 use App\Http\Controllers\Configuracoes\ConfiguracaoEmailController;
 use App\Http\Controllers\Configuracoes\CorrecoesAstreaController;
 use App\Http\Controllers\Configuracoes\DadosAreaController;
@@ -91,6 +92,8 @@ Route::get('/agenda/assinatura/{chave}.ics', [AgendaAssinaturaController::class,
 Route::middleware('auth')->group(function () {
     // Authenticator: gera o código de uma conta visível (ícone da topbar, D63).
     Route::post('/cofre-totp/{conta}/codigo', [CofreTotpController::class, 'codigo'])->name('cofre-totp.codigo');
+    Route::post('/cofre-totp/{conta}/copia', [CofreTotpController::class, 'copia'])->name('cofre-totp.copia');
+    Route::get('/configuracoes/authenticator/relatorio', [CofreTotpRelatorioController::class, 'index'])->middleware('can:administrar-cofre-totp')->name('configuracoes.authenticator.relatorio');
 
     // Meus e-mails: pessoais, com ou sem cópia das notificações (qualquer usuário, para si mesmo).
     Route::prefix('/perfil/emails')->name('perfil.emails.')->controller(PerfilEmailsController::class)->group(function () {

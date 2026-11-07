@@ -24,4 +24,5 @@ enum AcaoAuditoria: string
     case GerarCodigoTotp = 'gerar_codigo_totp';
     case CompartilharTotp = 'compartilhar_totp';
     case RemoverCompartilhamentoTotp = 'remover_compartilhamento_totp';
+    case CopiarCodigoTotp = 'copiar_codigo_totp';
 }
