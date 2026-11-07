@@ -79,6 +79,22 @@
         </div>
     </form>
 
+    @if ($lote !== null)
+        @unless ($lote['concluido'])
+            <meta http-equiv="refresh" content="5">
+        @endunless
+
+        <p class="mb-4 text-base text-texto-secundario">
+            @if ($lote['concluido'])
+                Consulta concluída. Nada foi gravado: o cadastro só acontece quando você confirma em "Cadastrar processo".
+            @else
+                Consultando os números em segundo plano. Esta tela atualiza sozinha a cada 5 segundos.
+            @endif
+        </p>
+
+        @include('processos.partes.consulta-resultados', $lote)
+    @endif
+
     <section class="mt-8 rounded-card bg-superficie p-6 shadow-suave">
         <h2 class="mb-4 font-semibold text-titulo">Minhas consultas</h2>
         @if ($consultas->isEmpty())

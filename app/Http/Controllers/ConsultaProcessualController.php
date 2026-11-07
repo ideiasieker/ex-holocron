@@ -8,6 +8,7 @@ use App\Models\Processo;
 use App\Services\ConsultaProcessual;
 use App\Support\NumeroCnj;
 use App\Support\TribunaisLoteOab;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -43,6 +44,7 @@ class ConsultaProcessualController extends Controller
             'inicio' => ['nullable', 'date'],
             'fim' => ['nullable', 'date'],
             'principal' => ['nullable', 'string', 'max:64'],
+            'lote' => ['nullable', 'uuid'],
         ]);
 
         $principal = filled($dados['principal'] ?? null)
@@ -53,9 +55,13 @@ class ConsultaProcessualController extends Controller
             $principal = null;
         }
 
+        $resultadoDoLote = filled($dados['lote'] ?? null) ? $this->dadosDoLote($this->registroDoUsuario($request, $dados['lote'])) : null;
+
         return view('processos.consulta', [
             'dados' => $dados,
             'principal' => $principal,
+            'lote' => $resultadoDoLote,
+            'loteId' => $dados['lote'] ?? null,
             'tribunais' => TribunaisLoteOab::SIGLAS,
             'ufs' => ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'],
             'consultas' => ConsultaProcessualRegistro::query()
@@ -134,16 +140,33 @@ class ConsultaProcessualController extends Controller
 
         ConsultarLoteCnj::dispatch($registro->id);
 
-        return redirect()->route('processos.consulta.lote', $registro->codigo_publico);
+        return redirect()->route('processos.consulta', ['lote' => $registro->codigo_publico]);
     }
 
     public function loteAcompanhar(Request $request, string $loteId): View
     {
-        $registro = ConsultaProcessualRegistro::query()
+        $registro = $this->registroDoUsuario($request, $loteId);
+
+        return view('processos.consulta-lote', [
+            'loteId' => $loteId,
+            ...$this->dadosDoLote($registro),
+            'consultas' => $this->consultasDoUsuario($request),
+        ]);
+    }
+
+    private function registroDoUsuario(Request $request, string $loteId): ConsultaProcessualRegistro
+    {
+        return ConsultaProcessualRegistro::query()
             ->where('codigo_publico', $loteId)
             ->where('user_id', $request->user()->id)
             ->firstOrFail();
+    }
 
+    /**
+     * @return array<string, mixed>
+     */
+    private function dadosDoLote(ConsultaProcessualRegistro $registro): array
+    {
         $itens = collect($registro->itens);
         $itensCnj = $itens->reject(fn (array $item, string $chave): bool => $chave === self::CHAVE_OAB)->values();
         $oab = $itens->get(self::CHAVE_OAB);
@@ -157,20 +180,23 @@ class ConsultaProcessualController extends Controller
             ->keyBy('numero_cnj')
             ->all();
 
-        return view('processos.consulta-lote', [
-            'loteId' => $loteId,
-            'concluido' => in_array($registro->status, ['concluida', 'interrompida'], true),
+        return [
             'registro' => $registro,
+            'concluido' => in_array($registro->status, ['concluida', 'interrompida'], true),
             'itens' => $itensCnj,
             'oab' => $oab,
             'processosOab' => $processosOab,
             'existentes' => $existentes,
-            'consultas' => ConsultaProcessualRegistro::query()
-                ->where('user_id', $request->user()->id)
-                ->latest()
-                ->limit(20)
-                ->get(),
-        ]);
+        ];
+    }
+
+    private function consultasDoUsuario(Request $request): Collection
+    {
+        return ConsultaProcessualRegistro::query()
+            ->where('user_id', $request->user()->id)
+            ->latest()
+            ->limit(20)
+            ->get();
     }
 
     /**
