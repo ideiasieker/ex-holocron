@@ -35,7 +35,8 @@ class PrazoAudienciaController extends Controller
             'q' => ['nullable', 'string', 'max:100'],
             'de' => ['nullable', 'date'],
             'ate' => ['nullable', 'date'],
-            'responsavel' => ['nullable', 'string', 'max:20'],
+            'responsavel' => ['nullable', 'array'],
+            'responsavel.*' => ['integer'],
             'estado' => ['nullable', 'string', 'max:20'],
             'situacao' => ['nullable', 'in:'.collect(SituacaoAudiencia::cases())->pluck('value')->implode(',').',todas'],
             'etiqueta' => ['nullable', 'integer'],
@@ -69,7 +70,7 @@ class PrazoAudienciaController extends Controller
                 ->orWhere(fn (Builder $doProcesso) => $porProcesso($doProcesso))))
             ->when($filtros['de'] ?? null, fn (Builder $consulta, string $de) => $consulta->whereDate('data_fim', '>=', $de))
             ->when($filtros['ate'] ?? null, fn (Builder $consulta, string $ate) => $consulta->whereDate('data_fim', '<=', $ate))
-            ->when(is_numeric($filtros['responsavel'] ?? null), fn (Builder $consulta) => $consulta->where('responsavel_id', (int) $filtros['responsavel']))
+            ->when(filled($filtros['responsavel'] ?? null), fn (Builder $consulta) => $consulta->where(fn (Builder $quem) => $quem->whereIn('responsavel_id', $filtros['responsavel'])->orWhereHas('responsaveis', fn (Builder $r) => $r->whereIn('users.id', $filtros['responsavel']))))
             // Abre nos prazos abertos; "todos" mostra qualquer estado.
             ->when(($filtros['estado'] ?? 'abertos') === 'abertos', fn (Builder $consulta) => $consulta->where('estado_id', $aberto->id))
             ->when(is_numeric($filtros['estado'] ?? null), fn (Builder $consulta) => $consulta->where('estado_id', (int) $filtros['estado']))
@@ -86,7 +87,7 @@ class PrazoAudienciaController extends Controller
             ))
             ->when($filtros['de'] ?? null, fn (Builder $consulta, string $de) => $consulta->whereDate('data_hora', '>=', $de))
             ->when($filtros['ate'] ?? null, fn (Builder $consulta, string $ate) => $consulta->whereDate('data_hora', '<=', $ate))
-            ->when(is_numeric($filtros['responsavel'] ?? null), fn (Builder $consulta) => $consulta->whereHas('responsaveis', fn (Builder $r) => $r->whereKey((int) $filtros['responsavel'])))
+            ->when(filled($filtros['responsavel'] ?? null), fn (Builder $consulta) => $consulta->whereHas('responsaveis', fn (Builder $r) => $r->whereIn('users.id', $filtros['responsavel'])))
             ->when(($filtros['situacao'] ?? 'designada') !== 'todas', fn (Builder $consulta) => $consulta->where('situacao', $filtros['situacao'] ?? 'designada'))
             ->orderBy('data_hora');
 
