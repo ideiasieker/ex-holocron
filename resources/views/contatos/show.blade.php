@@ -88,7 +88,7 @@
                     @endif
                     {!! $dado('Origem', $contato->origem?->rotulo()) !!}
                     {!! $dado('Indicado por', $contato->indicadoPor?->nome) !!}
-                    {!! $dado('Responsável no escritório', $contato->responsavel?->name) !!}
+                    {!! $dado('Responsáveis no escritório', $contato->responsaveis->pluck('name')->implode(' · ') ?: $contato->responsavel?->name) !!}
                     {!! $dado('Código da pasta', $contato->codigo_pasta) !!}
                 </dl>
 
