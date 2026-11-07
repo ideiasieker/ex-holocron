@@ -129,29 +129,34 @@ class Prazos
         $avisados = 0;
 
         Prazo::query()
-            ->with(['responsavel', 'processo'])
+            ->with(['responsavel', 'responsaveis', 'processo'])
             ->where('estado_id', EstadoPrazo::doSistema(SituacaoPrazo::Aberto)->id)
             ->whereDate('data_fim', '>=', $amanha)
             ->whereDate('data_fim', '<=', $limite)
             ->each(function (Prazo $prazo) use (&$avisados): void {
-                $jaAvisado = $prazo->responsavel->notifications()
-                    ->where('data->tipo', self::AVISO_VENCIMENTO)
-                    ->where('data->prazo_id', $prazo->id)
-                    ->where('data->versao', $prazo->versao)
-                    ->exists();
+                // Todos os responsáveis do prazo recebem o aviso, uma vez por versão.
+                $destinatarios = $prazo->responsaveis->push($prazo->responsavel)->filter()->unique('id');
 
-                if ($jaAvisado || ! $prazo->responsavel->ativo) {
-                    return;
+                foreach ($destinatarios as $usuario) {
+                    $jaAvisado = $usuario->notifications()
+                        ->where('data->tipo', self::AVISO_VENCIMENTO)
+                        ->where('data->prazo_id', $prazo->id)
+                        ->where('data->versao', $prazo->versao)
+                        ->exists();
+
+                    if ($jaAvisado || ! $usuario->ativo) {
+                        continue;
+                    }
+
+                    Avisos::paraUsuario(
+                        $usuario,
+                        self::AVISO_VENCIMENTO,
+                        'Prazo vence em '.$prazo->data_fim->format('d/m/Y'),
+                        "\"{$prazo->descricao}\" no processo ".($prazo->processo?->numeroCnjFormatado() ?? 'extrajudicial').' vence em '.$prazo->data_fim->format('d/m/Y').'.',
+                        ['prazo_id' => $prazo->id, 'versao' => $prazo->versao, 'processo_id' => $prazo->processo_id],
+                    );
+                    $avisados++;
                 }
-
-                Avisos::paraUsuario(
-                    $prazo->responsavel,
-                    self::AVISO_VENCIMENTO,
-                    'Prazo vence em '.$prazo->data_fim->format('d/m/Y'),
-                    "\"{$prazo->descricao}\" no processo ".($prazo->processo?->numeroCnjFormatado() ?? 'extrajudicial').' vence em '.$prazo->data_fim->format('d/m/Y').'.',
-                    ['prazo_id' => $prazo->id, 'versao' => $prazo->versao, 'processo_id' => $prazo->processo_id],
-                );
-                $avisados++;
             });
 
         return $avisados;

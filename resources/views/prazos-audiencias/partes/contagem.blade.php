@@ -26,11 +26,10 @@
     <input id="{{ $prefixo }}-fim" name="data_fim" type="date" value="{{ old('data_fim', $valores['data_fim'] ?? '') }}" class="{{ $campo }}">
 </div>
 <div class="sm:col-span-2">
-    <label for="{{ $prefixo }}-responsavel" class="{{ $rotulo }}">Responsável (único)</label>
-    <select id="{{ $prefixo }}-responsavel" name="responsavel_id" class="{{ $campo }}">
-        @foreach ($usuarios as $usuario)
-            <option value="{{ $usuario->id }}" @selected((int) old('responsavel_id', $valores['responsavel_id'] ?? auth()->id()) === $usuario->id)>{{ $usuario->name }}</option>
-        @endforeach
-    </select>
+    <x-seletor-multiplo
+        nome="responsaveis"
+        rotulo="Responsáveis (qualquer um marcado é responsável pelo prazo)"
+        :opcoes="$usuarios->map(fn ($usuario) => ['id' => $usuario->id, 'nome' => $usuario->name])->values()->all()"
+        :selecionados="old('responsaveis', $valores['responsaveis_ids'] ?? [auth()->id()])" />
 </div>
 <p class="text-base text-texto-secundario sm:col-span-4">Sem o fim, o sistema conta os dias a partir do início (dias úteis pulam fins de semana e feriados cadastrados). O cálculo final é do advogado responsável.</p>

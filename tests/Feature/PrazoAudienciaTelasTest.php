@@ -78,7 +78,7 @@ class PrazoAudienciaTelasTest extends TestCase
             'data_inicio' => '2026-11-05',
             'dias' => 5,
             'tipo_contagem' => 'dias_uteis',
-            'responsavel_id' => $this->advogado->id,
+            'responsaveis' => [$this->advogado->id],
         ])->assertSessionHasNoErrors();
 
         $prazo = Prazo::query()->sole();
@@ -98,7 +98,7 @@ class PrazoAudienciaTelasTest extends TestCase
             'data_inicio' => '2026-11-05',
             'dias' => 5,
             'tipo_contagem' => 'dias_uteis',
-            'responsavel_id' => $this->advogado->id,
+            'responsaveis' => [$this->advogado->id],
             'etiquetas' => [$etiqueta->id],
         ])->assertSessionHasNoErrors();
 
@@ -111,7 +111,7 @@ class PrazoAudienciaTelasTest extends TestCase
 
         $this->actingAs($this->advogado)->post(route('prazos.remarcar', $prazo), [
             'data_inicio' => '2026-11-05', 'dias' => 20, 'tipo_contagem' => 'dias_uteis', 'data_fim' => '2026-12-03',
-            'responsavel_id' => $this->advogado->id, 'motivo' => 'Suspensão do expediente',
+            'responsaveis' => [$this->advogado->id], 'motivo' => 'Suspensão do expediente',
         ])->assertSessionHasNoErrors();
 
         // O prazo não muda até a decisão; o administrador é avisado.
@@ -135,7 +135,7 @@ class PrazoAudienciaTelasTest extends TestCase
 
         $this->actingAs($this->administrador)->post(route('prazos.remarcar', $prazo), [
             'data_inicio' => '2026-11-05', 'dias' => 10, 'tipo_contagem' => 'dias_corridos',
-            'responsavel_id' => $this->administrador->id, 'motivo' => 'Prazo em dobro não se aplica',
+            'responsaveis' => [$this->administrador->id], 'motivo' => 'Prazo em dobro não se aplica',
         ])->assertSessionHasNoErrors();
 
         $prazo->refresh();

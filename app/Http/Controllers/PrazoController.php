@@ -65,6 +65,8 @@ class PrazoController extends Controller
             ...$this->contagem($dados, $processo->tribunal),
         ], $request->user());
 
+        $prazo->responsaveis()->sync(array_map('intval', $dados['responsaveis']));
+
         Etiqueta::sincronizar($prazo, $request);
 
         return redirect()->route('prazos.show', $prazo)->with('status', 'Prazo cadastrado.');
@@ -116,6 +118,7 @@ class PrazoController extends Controller
         try {
             if ($request->user()->can('aprovar-remarcacao')) {
                 $this->remarcacoes->remarcarDireto($prazo, $novos, $dados['motivo'], $request->user());
+                $prazo->responsaveis()->sync(array_map('intval', $dados['responsaveis']));
                 $mensagem = 'Prazo remarcado. A versão anterior ficou no histórico.';
             } else {
                 $this->remarcacoes->pedir($prazo, $novos, $dados['motivo'], $request->user());
@@ -153,7 +156,8 @@ class PrazoController extends Controller
             'dias' => ['required', 'integer', 'min:0', 'max:3650'],
             'tipo_contagem' => ['required', Rule::enum(TipoContagem::class)],
             'data_fim' => ['nullable', 'date', 'after_or_equal:data_inicio'],
-            'responsavel_id' => ['required', 'integer', Rule::exists('users', 'id')->where('ativo', true)],
+            'responsaveis' => ['required', 'array', 'min:1'],
+            'responsaveis.*' => ['integer', Rule::exists('users', 'id')->where('ativo', true)],
         ];
     }
 
@@ -167,7 +171,7 @@ class PrazoController extends Controller
             'data_inicio' => 'início',
             'tipo_contagem' => 'contagem',
             'data_fim' => 'fim',
-            'responsavel_id' => 'responsável',
+            'responsaveis' => 'responsáveis',
         ];
     }
 
@@ -188,7 +192,7 @@ class PrazoController extends Controller
             'data_fim' => filled($dados['data_fim'] ?? null)
                 ? Carbon::parse($dados['data_fim'])->toDateString()
                 : Prazos::calcularFim($inicio, (int) $dados['dias'], TipoContagem::from($dados['tipo_contagem']), $tribunal)->toDateString(),
-            'responsavel_id' => (int) $dados['responsavel_id'],
+            'responsavel_id' => (int) $dados['responsaveis'][0],
         ];
     }
 
