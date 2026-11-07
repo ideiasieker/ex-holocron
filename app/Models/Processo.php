@@ -66,6 +66,8 @@ class Processo extends Model
         'tipo',
         'numero_cnj',
         'titulo',
+        'convertido_em',
+        'convertido_por',
         'numero_externo',
         'tribunal',
         'orgao_julgador',

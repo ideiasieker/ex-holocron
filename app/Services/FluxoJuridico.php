@@ -109,6 +109,8 @@ class FluxoJuridico
         return DB::transaction(function () use ($atendimento, $cliente, $objeto, $areaId): Processo {
             $processo = Processo::create([
                 'atendimento_id' => $atendimento->id,
+                'convertido_em' => now(),
+                'convertido_por' => auth()->id(),
                 'tipo' => TipoProcesso::Extrajudicial,
                 'objeto' => $objeto ?? $atendimento->descricao,
                 'area_id' => $areaId,
