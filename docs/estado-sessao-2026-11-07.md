@@ -76,3 +76,4 @@ Nota: a sessão de sugestão de prazos commitou com `git add` amplo e incluiu as
 - **Gerador de procuração:** mesmo fluxo do contrato, com o modelo de procuração.
 - **Gerador de recibo:** modelo .docx com papel timbrado de fundo, campos do cliente, do processo e do lançamento com baixa, e assinatura em PNG sobreposta.
 - **Gerador de hipossuficiência:** declaração a partir do modelo a definir, com campos do cliente e do processo.
+- **Publicações duplicadas:** a mesma publicação aparece mais de uma vez em alguns casos. Investigar a origem (coleta por processo e importação) e impedir a duplicação.
