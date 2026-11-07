@@ -15,7 +15,6 @@ use App\Models\Processo;
 use App\Models\RegraRateio;
 use App\Models\TransferenciaCaixa;
 use App\Models\User;
-use App\Models\ValorRetido;
 use App\Support\Avisos;
 use Carbon\CarbonInterface;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -199,7 +198,7 @@ class Financeiro
     {
         $this->exigirAdministrador($administrador, 'paga honorários');
 
-        if (! in_array($linha->situacao, [SituacaoRateio::Previsto, SituacaoRateio::Liberado], true)) {
+        if (! in_array($linha->situacao, [SituacaoRateio::Previsto, SituacaoRateio::Liberado, SituacaoRateio::Retido], true)) {
             throw new LogicException("Honorário {$linha->situacao->rotulo()} não pode ser pago.");
         }
 
@@ -293,29 +292,15 @@ class Financeiro
         foreach ($regra->itens as $item) {
             $centavos = $partes[$item->id];
 
-            // Retém só se o atraso é do mesmo processo deste lançamento (D46).
-            $bloqueios = $item->beneficiario_tipo === TipoBeneficiario::Usuario
-                ? BloqueioHonorario::query()->queAlcancam($item->beneficiario_id, $lancamento->processo_id)->get()
-                : collect();
-
-            $linha = $lancamento->rateio()->create([
+            $lancamento->rateio()->create([
                 'regra_rateio_id' => $regra->id,
                 'beneficiario_tipo' => $item->beneficiario_tipo,
                 'beneficiario_id' => $item->beneficiario_id,
                 'percentual_aplicado' => $item->percentual,
                 'valor_aplicado' => number_format($centavos / 100, 2, '.', ''),
-                'situacao' => $bloqueios->isEmpty() ? SituacaoRateio::Previsto : SituacaoRateio::Retido,
+                'situacao' => SituacaoRateio::Previsto,
                 'congelado_em' => $agora,
             ]);
-
-            if ($bloqueios->isNotEmpty()) {
-                ValorRetido::create([
-                    'lancamento_rateio_id' => $linha->id,
-                    'usuario_id' => $item->beneficiario_id,
-                    'valor' => $linha->valor_aplicado,
-                    'processos_ids' => $bloqueios->pluck('processo_id')->filter()->unique()->values()->all(),
-                ]);
-            }
         }
     }
 

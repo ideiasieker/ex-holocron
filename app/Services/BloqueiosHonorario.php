@@ -7,11 +7,9 @@ use App\Enums\MotivoBloqueio;
 use App\Enums\SituacaoPrazo;
 use App\Enums\SituacaoRateio;
 use App\Enums\SituacaoTarefa;
-use App\Enums\TipoBeneficiario;
 use App\Models\BloqueioHonorario;
 use App\Models\EstadoPrazo;
 use App\Models\Lancamento;
-use App\Models\LancamentoRateio;
 use App\Models\Prazo;
 use App\Models\Tarefa;
 use App\Models\User;
@@ -132,56 +130,26 @@ class BloqueiosHonorario
                 'pendencia_ativa' => $pendencia,
             ]);
 
-            $this->reterPrevistos($usuario, $processoId);
         });
 
         $processos = $this->processosEmAtraso($usuario);
-        $retido = ValorRetido::query()->where('usuario_id', $usuario->id)->whereNull('liberado_em')->sum('valor');
 
         Avisos::paraAdministradores(
             'honorarios_bloqueados',
             'Honorários retidos por atraso',
-            "{$usuario->name} tem {$motivo->rotulo()}. Os honorários dele nesse processo ficam retidos até a liberação.",
+            "{$usuario->name} tem {$motivo->rotulo()}. Os honorários seguem para pagamento; a pendência é só informada.",
             ['usuario_id' => $usuario->id, 'processos' => $processos],
         );
 
         Avisos::paraUsuario(
             $usuario,
             'honorarios_retidos',
-            'Seus honorários estão retidos',
-            'Há pendências em atraso nos processos '.($processos === [] ? '(sem processo)' : implode(', ', $processos)).'. Valor retido até agora: '.Avisos::dinheiro($retido).'. Honorários de outros processos seguem normais.',
-            ['processos' => $processos, 'valor_retido' => (float) $retido],
+            'Há pendência em atraso',
+            'Pendências em atraso nos processos '.($processos === [] ? '(sem processo)' : implode(', ', $processos)).'. Os honorários seguem para pagamento.',
+            ['processos' => $processos],
         );
 
         return true;
-    }
-
-    /**
-     * Honorários do usuário naquele processo ou caso, ainda não pagos, passam
-     * a retidos (D46).
-     */
-    private function reterPrevistos(User $usuario, ?int $processoId): void
-    {
-        if ($processoId === null) {
-            return;
-        }
-
-        LancamentoRateio::query()
-            ->where('beneficiario_tipo', TipoBeneficiario::Usuario)
-            ->where('beneficiario_id', $usuario->id)
-            ->where('situacao', SituacaoRateio::Previsto)
-            ->whereHas('lancamento', fn (Builder $lancamento) => $this->noVinculo($lancamento, $processoId))
-            ->get()
-            ->each(function (LancamentoRateio $linha) use ($usuario, $processoId): void {
-                $linha->update(['situacao' => SituacaoRateio::Retido]);
-
-                ValorRetido::create([
-                    'lancamento_rateio_id' => $linha->id,
-                    'usuario_id' => $usuario->id,
-                    'valor' => $linha->valor_aplicado,
-                    'processos_ids' => $processoId !== null ? [$processoId] : [],
-                ]);
-            });
     }
 
     /**
