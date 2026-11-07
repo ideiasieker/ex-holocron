@@ -8,9 +8,6 @@
         <a data-escrever href="{{ route('mensagens.email.novo') }}" class="rounded-pill bg-acento px-4 py-2 font-semibold text-titulo hover:bg-acento-texto">+ Escrever</a>
     </div>
 
-    @if (session('status'))
-        <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-titulo" role="status">{{ session('status') }}</p>
-    @endif
 
     <div class="grid gap-4 lg:grid-cols-[13rem_minmax(18rem,24rem)_minmax(0,1fr)]">
         {{-- Pastas do e-mail. A Lixeira guarda o que foi arquivado ou excluído, com o motivo. --}}

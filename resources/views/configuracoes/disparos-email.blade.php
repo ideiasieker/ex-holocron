@@ -4,24 +4,21 @@
         $rotulosDestinatarios = ['cliente' => 'Cliente', 'usuario' => 'Usuário', 'responsavel' => 'Responsável', 'administrador' => 'Administrador'];
         $grupos = $itens->groupBy(fn ($item) => $item['definicao']['grupo']);
     @endphp
-<div x-data="{ aba: '{{ $grupos->keys()->first() ? Str::slug($grupos->keys()->first()) : 'modelos' }}' }">
+<div x-data="{ aba: sessionStorage.getItem('aba:'+location.pathname) || '{{ $grupos->keys()->first() ? Str::slug($grupos->keys()->first()) : 'modelos' }}', trocar(n) { this.aba = n; sessionStorage.setItem('aba:'+location.pathname, n) } }">
 
     <p class="mb-6 max-w-3xl text-base text-texto-secundario">
         Configure cada tipo de e-mail automático do Holocron: se está ligado, quem recebe, com quanto tempo de antecedência e o texto.
         Os textos aceitam estas variáveis: @foreach ($variaveis as $variavel => $descricao)<code class="rounded bg-areia-clara px-1">{{ $variavel }}</code> {{ $descricao }}; @endforeach
     </p>
 
-    @if (session('status'))
-        <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-titulo" role="status">{{ session('status') }}</p>
-    @endif
     @if ($errors->any())
         <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->first() }}</p>
     @endif
     <nav role="tablist" aria-label="Grupos de disparos" class="mb-6 flex flex-wrap gap-2 text-base">
         @foreach ($grupos as $grupo => $itensDoGrupo)
-            <button type="button" role="tab" @click="aba = '{{ Str::slug($grupo) }}'" :aria-selected="aba === '{{ Str::slug($grupo) }}'" :class="aba === '{{ Str::slug($grupo) }}' ? 'bg-ativo font-medium text-white' : 'bg-superficie hover:bg-acento-suave'" class="rounded-pill px-4 py-2">{{ $grupo }}</button>
+            <button type="button" role="tab" @click="trocar('{{ Str::slug($grupo) }}')" :aria-selected="aba === '{{ Str::slug($grupo) }}'" :class="aba === '{{ Str::slug($grupo) }}' ? 'bg-ativo font-medium text-white' : 'bg-superficie hover:bg-acento-suave'" class="rounded-pill px-4 py-2">{{ $grupo }}</button>
         @endforeach
-        <button type="button" role="tab" @click="aba = 'modelos'" :aria-selected="aba === 'modelos'" :class="aba === 'modelos' ? 'bg-ativo font-medium text-white' : 'bg-superficie hover:bg-acento-suave'" class="rounded-pill px-4 py-2">Modelos próprios</button>
+        <button type="button" role="tab" @click="trocar('modelos')" :aria-selected="aba === 'modelos'" :class="aba === 'modelos' ? 'bg-ativo font-medium text-white' : 'bg-superficie hover:bg-acento-suave'" class="rounded-pill px-4 py-2">Modelos próprios</button>
     </nav>
 
     @foreach ($grupos as $grupo => $itensDoGrupo)

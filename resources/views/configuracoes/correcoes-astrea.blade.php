@@ -1,8 +1,5 @@
 <x-layouts.app titulo="Correções do Astrea">
 
-    @if (session('status'))
-        <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-titulo" role="status">{{ session('status') }}</p>
-    @endif
     @if (session('ignorados'))
         <details class="mb-4 rounded-card bg-superficie p-4 text-base shadow-suave">
             <summary class="cursor-pointer font-semibold">Ignorados e motivo</summary>

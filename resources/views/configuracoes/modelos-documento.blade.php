@@ -8,9 +8,6 @@
         </p>
     @endif
 
-    @if (session('status'))
-        <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-titulo" role="status">{{ session('status') }}</p>
-    @endif
 
     <div class="grid gap-6 xl:grid-cols-3">
         <section class="rounded-card bg-superficie p-6 shadow-suave xl:col-span-2">

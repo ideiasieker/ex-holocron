@@ -6,19 +6,16 @@
 @endphp
 
 <x-layouts.app titulo="Financeiro">
-<div x-data="{ aba: 'pasta' }">
-    @if (session('status'))
-        <p class="mb-4 rounded-card bg-acento-suave px-4 py-3 text-base text-titulo" role="status">{{ session('status') }}</p>
-    @endif
+<div x-data="{ aba: sessionStorage.getItem('aba:'+location.pathname) || 'pasta', trocar(n) { this.aba = n; sessionStorage.setItem('aba:'+location.pathname, n) } }">
 
     <nav role="tablist" aria-label="Seções do financeiro" class="mb-6 flex flex-wrap gap-2 text-base">
-        <button type="button" role="tab" @click="aba = 'pasta'" :aria-selected="aba === 'pasta'" :class="aba === 'pasta' ? 'bg-ativo font-medium text-white' : 'bg-superficie hover:bg-acento-suave'" class="rounded-pill px-4 py-2">Pasta</button>
-        <button type="button" role="tab" @click="aba = 'cadastros'" :aria-selected="aba === 'cadastros'" :class="aba === 'cadastros' ? 'bg-ativo font-medium text-white' : 'bg-superficie hover:bg-acento-suave'" class="rounded-pill px-4 py-2">Cadastros</button>
-        <button type="button" role="tab" @click="aba = 'retencoes'" :aria-selected="aba === 'retencoes'" :class="aba === 'retencoes' ? 'bg-ativo font-medium text-white' : 'bg-superficie hover:bg-acento-suave'" class="rounded-pill px-4 py-2">Retenções</button>
+        <button type="button" role="tab" @click="trocar('pasta')" :aria-selected="aba === 'pasta'" :class="aba === 'pasta' ? 'bg-ativo font-medium text-white' : 'bg-superficie hover:bg-acento-suave'" class="rounded-pill px-4 py-2">Pasta</button>
+        <button type="button" role="tab" @click="trocar('cadastros')" :aria-selected="aba === 'cadastros'" :class="aba === 'cadastros' ? 'bg-ativo font-medium text-white' : 'bg-superficie hover:bg-acento-suave'" class="rounded-pill px-4 py-2">Cadastros</button>
+        <button type="button" role="tab" @click="trocar('retencoes')" :aria-selected="aba === 'retencoes'" :class="aba === 'retencoes' ? 'bg-ativo font-medium text-white' : 'bg-superficie hover:bg-acento-suave'" class="rounded-pill px-4 py-2">Retenções</button>
         @can('gerir-regras-rateio')
-            <button type="button" role="tab" @click="aba = 'rateio'" :aria-selected="aba === 'rateio'" :class="aba === 'rateio' ? 'bg-ativo font-medium text-white' : 'bg-superficie hover:bg-acento-suave'" class="rounded-pill px-4 py-2">Rateio</button>
+            <button type="button" role="tab" @click="trocar('rateio')" :aria-selected="aba === 'rateio'" :class="aba === 'rateio' ? 'bg-ativo font-medium text-white' : 'bg-superficie hover:bg-acento-suave'" class="rounded-pill px-4 py-2">Rateio</button>
         @endcan
-        <button type="button" role="tab" @click="aba = 'integracoes'" :aria-selected="aba === 'integracoes'" :class="aba === 'integracoes' ? 'bg-ativo font-medium text-white' : 'bg-superficie hover:bg-acento-suave'" class="rounded-pill px-4 py-2">Integrações</button>
+        <button type="button" role="tab" @click="trocar('integracoes')" :aria-selected="aba === 'integracoes'" :class="aba === 'integracoes' ? 'bg-ativo font-medium text-white' : 'bg-superficie hover:bg-acento-suave'" class="rounded-pill px-4 py-2">Integrações</button>
     </nav>
     <div x-show="aba === 'pasta'" x-cloak>
     <section class="max-w-2xl rounded-card bg-superficie p-6 shadow-suave">

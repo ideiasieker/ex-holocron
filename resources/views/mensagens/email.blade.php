@@ -1,9 +1,6 @@
 <x-layouts.app titulo="E-mail">
     <div class="mb-4 flex flex-wrap items-center gap-3 text-base">
         <a href="{{ route('mensagens.index', ['aba' => 'email']) }}" class="rounded-pill px-3 py-1 hover:bg-acento-suave">← E-mails</a>
-        @if (session('status'))
-            <span class="rounded-pill bg-acento-suave px-3 py-1 text-titulo" role="status">{{ session('status') }}</span>
-        @endif
     </div>
 
     <article class="rounded-card bg-superficie p-6 shadow-suave">
