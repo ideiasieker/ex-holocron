@@ -323,6 +323,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/processos/buscar', [ProcessoController::class, 'buscar'])->middleware('throttle:120,1')->name('processos.buscar');
         Route::get('/buscar-sugestoes/{modulo}', [SugestoesBuscaController::class, 'index'])->whereIn('modulo', ['tarefas', 'agenda', 'prazos-audiencias'])->middleware('throttle:120,1')->name('buscar.sugestoes');
         Route::get('/processos/consulta', [ConsultaProcessualController::class, 'index'])->middleware('throttle:60,1')->name('processos.consulta');
+        Route::post('/processos/consulta/lote', [ConsultaProcessualController::class, 'lote'])->middleware('throttle:10,1')->name('processos.consulta.lote.store');
+        Route::get('/processos/consulta/lote/{loteId}', [ConsultaProcessualController::class, 'loteAcompanhar'])->whereUuid('loteId')->name('processos.consulta.lote');
         Route::resource('processos', ProcessoController::class);
 
         Route::prefix('/processos/{processo}')->name('processos.')->controller(ProcessoFichaController::class)->scopeBindings()->group(function () {

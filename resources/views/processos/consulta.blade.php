@@ -25,6 +25,18 @@
         @endif
     </div>
 
+    <form method="POST" action="{{ route('processos.consulta.lote.store') }}" class="mb-6 grid gap-4 rounded-card bg-superficie p-4 shadow-suave print:hidden">
+        @csrf
+        <div>
+            <label for="numeros" class="{{ $rotulo }}">Lote por número CNJ (até 40, separados por vírgula ou quebra de linha)</label>
+            <textarea id="numeros" name="numeros" rows="3" class="{{ $campo }}" placeholder="0000000-00.0000.0.00.0000, 0000000-00.0000.0.00.0000">{{ old('numeros') }}</textarea>
+            @error('numeros') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
+        </div>
+        <div>
+            <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Consultar lote</button>
+        </div>
+    </form>
+
     <form method="GET" action="{{ route('processos.consulta') }}" class="mb-6 grid gap-4 rounded-card bg-superficie p-4 shadow-suave sm:grid-cols-6 print:hidden">
         @if ($principal)
             <input type="hidden" name="principal" value="{{ $principal->codigo_publico }}">

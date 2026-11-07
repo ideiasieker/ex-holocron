@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\ConsultarLoteCnj;
 use App\Models\Processo;
 use App\Services\ConsultaProcessual;
+use App\Support\NumeroCnj;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use RuntimeException;
@@ -20,6 +25,8 @@ class ConsultaProcessualController extends Controller
     private const DIAS_PADRAO = 180;
 
     private const DIAS_MAXIMO = 365;
+
+    private const LOTE_MAXIMO = 40;
 
     public function __construct(private ConsultaProcessual $consulta) {}
 
@@ -73,6 +80,53 @@ class ConsultaProcessualController extends Controller
             'resultado' => $resultado,
             'ufs' => ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'],
             'existentes' => $this->existentes($resultado),
+        ]);
+    }
+
+    public function lote(Request $request): RedirectResponse
+    {
+        $dados = $request->validate(['numeros' => ['required', 'string', 'max:2000']]);
+
+        $numeros = collect(preg_split('/[\s,;]+/', $dados['numeros'], -1, PREG_SPLIT_NO_EMPTY))
+            ->map(fn (string $numero): ?string => NumeroCnj::normalizar($numero))
+            ->filter()
+            ->unique()
+            ->values();
+
+        if ($numeros->isEmpty()) {
+            throw ValidationException::withMessages(['numeros' => 'Informe ao menos um número CNJ válido (20 dígitos).']);
+        }
+
+        if ($numeros->count() > self::LOTE_MAXIMO) {
+            throw ValidationException::withMessages(['numeros' => 'Limite de '.self::LOTE_MAXIMO.' números por consulta.']);
+        }
+
+        $loteId = (string) Str::uuid();
+        Cache::put(ConsultarLoteCnj::chave($loteId), ['concluido' => false, 'itens' => []], now()->addDay());
+        ConsultarLoteCnj::dispatch($loteId, $numeros->all());
+
+        return redirect()->route('processos.consulta.lote', $loteId);
+    }
+
+    public function loteAcompanhar(string $loteId): View
+    {
+        $estado = Cache::get(ConsultarLoteCnj::chave($loteId));
+
+        abort_if($estado === null, 404);
+
+        $itens = collect($estado['itens'])->values();
+        $existentes = Processo::query()
+            ->whereIn('numero_cnj', $itens->pluck('numero_cnj')->all())
+            ->get()
+            ->filter(fn (Processo $processo): bool => Gate::allows('ver-registro', $processo))
+            ->keyBy('numero_cnj')
+            ->all();
+
+        return view('processos.consulta-lote', [
+            'loteId' => $loteId,
+            'concluido' => (bool) $estado['concluido'],
+            'itens' => $itens,
+            'existentes' => $existentes,
         ]);
     }
 
