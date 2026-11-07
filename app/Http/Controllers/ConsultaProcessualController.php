@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Jobs\ConsultarLoteCnj;
+use App\Models\ConsultaProcessualRegistro;
 use App\Models\Processo;
 use App\Services\ConsultaProcessual;
 use App\Support\NumeroCnj;
@@ -10,16 +11,14 @@ use App\Support\TribunaisLoteOab;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
-use RuntimeException;
 
 /**
- * Consulta de processos nos tribunais, por OAB e/ou número CNJ. Só mostra o resultado: o
- * cadastro e o vínculo são feitos pelas telas de processo, com confirmação da pessoa.
+ * Consulta de processos nos tribunais, por OAB e/ou número CNJ. Toda consulta vira um registro em
+ * segundo plano, com o andamento na tela de acompanhamento. Só mostra o resultado: o cadastro é
+ * feito pelas telas de processo, com confirmação da pessoa.
  */
 class ConsultaProcessualController extends Controller
 {
@@ -28,6 +27,9 @@ class ConsultaProcessualController extends Controller
     private const DIAS_MAXIMO = 365;
 
     private const LOTE_MAXIMO = 40;
+
+    /** Chave do item da OAB dentro de `itens` (os números CNJ usam o próprio número). */
+    private const CHAVE_OAB = '__oab';
 
     public function __construct(private ConsultaProcessual $consulta) {}
 
@@ -51,94 +53,105 @@ class ConsultaProcessualController extends Controller
             $principal = null;
         }
 
-        $resultado = ['por_numero' => null, 'por_oab' => null, 'erro' => null];
-
-        try {
-            if (filled($dados['numero'] ?? null)) {
-                $digitos = preg_replace('/\D/', '', $dados['numero']);
-
-                if (strlen($digitos) !== 20) {
-                    throw ValidationException::withMessages(['numero' => 'O número CNJ tem 20 dígitos.']);
-                }
-
-                $resultado['por_numero'] = $this->consulta->porNumero($dados['numero']);
-            }
-
-            if (filled($dados['oab'] ?? null)) {
-                if (blank($dados['uf'] ?? null)) {
-                    throw ValidationException::withMessages(['uf' => 'Informe a UF da OAB.']);
-                }
-
-                [$inicio, $fim] = $this->periodo($dados);
-                if (filled($dados['tribunal'] ?? null) && ! TribunaisLoteOab::contem(mb_strtoupper($dados['tribunal']))) {
-                    throw ValidationException::withMessages(['tribunal' => 'Tribunal não aceita busca em lote por OAB.']);
-                }
-
-                $resultado['por_oab'] = $this->consulta->porOab(
-                    $dados['oab'],
-                    $dados['uf'],
-                    $inicio,
-                    $fim,
-                    filled($dados['tribunal'] ?? null) ? mb_strtoupper($dados['tribunal']) : null,
-                );
-            }
-        } catch (RuntimeException $erro) {
-            $resultado['erro'] = $erro->getMessage();
-        }
-
         return view('processos.consulta', [
             'dados' => $dados,
             'principal' => $principal,
-            'resultado' => $resultado,
             'tribunais' => TribunaisLoteOab::SIGLAS,
             'ufs' => ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'],
-            'existentes' => $this->existentes($resultado),
+            'consultas' => ConsultaProcessualRegistro::query()
+                ->where('user_id', $request->user()->id)
+                ->latest()
+                ->limit(20)
+                ->get(),
         ]);
     }
 
     public function lote(Request $request): RedirectResponse
     {
         $dados = $request->validate([
-            'numeros' => ['required', 'string', 'max:2000'],
+            'tipos' => ['required', 'array', 'min:1'],
+            'tipos.*' => ['in:cnj,oab'],
+            'numeros' => ['nullable', 'string', 'max:2000'],
+            'oab' => ['nullable', 'string', 'max:20'],
+            'uf' => ['nullable', 'string', 'size:2'],
+            'inicio' => ['nullable', 'date'],
+            'fim' => ['nullable', 'date'],
             'tribunal' => ['nullable', 'string', 'max:10'],
         ]);
 
+        $tipos = array_values(array_unique($dados['tipos']));
         $tribunal = filled($dados['tribunal'] ?? null) ? mb_strtoupper($dados['tribunal']) : null;
 
         if ($tribunal !== null && ! TribunaisLoteOab::contem($tribunal)) {
             throw ValidationException::withMessages(['tribunal' => 'Tribunal inválido para o filtro.']);
         }
 
-        $numeros = collect(preg_split('/[\s,;]+/', $dados['numeros'], -1, PREG_SPLIT_NO_EMPTY))
-            ->map(fn (string $numero): ?string => NumeroCnj::normalizar($numero))
-            ->filter()
-            ->unique()
-            ->values();
+        $itens = [];
+        $parametros = ['tribunal' => $tribunal];
 
-        if ($numeros->isEmpty()) {
-            throw ValidationException::withMessages(['numeros' => 'Informe ao menos um número CNJ válido (20 dígitos).']);
+        if (in_array('cnj', $tipos, true)) {
+            $numeros = collect(preg_split('/[\s,;]+/', (string) ($dados['numeros'] ?? ''), -1, PREG_SPLIT_NO_EMPTY))
+                ->map(fn (string $numero): ?string => NumeroCnj::normalizar($numero))
+                ->filter()
+                ->unique()
+                ->values();
+
+            if ($numeros->isEmpty()) {
+                throw ValidationException::withMessages(['numeros' => 'Informe ao menos um número CNJ válido (20 dígitos).']);
+            }
+
+            if ($numeros->count() > self::LOTE_MAXIMO) {
+                throw ValidationException::withMessages(['numeros' => 'Limite de '.self::LOTE_MAXIMO.' números por consulta.']);
+            }
+
+            foreach ($numeros as $numero) {
+                $itens[$numero] = ['numero_cnj' => $numero, 'status' => 'na_fila'];
+            }
         }
 
-        if ($numeros->count() > self::LOTE_MAXIMO) {
-            throw ValidationException::withMessages(['numeros' => 'Limite de '.self::LOTE_MAXIMO.' números por consulta.']);
+        if (in_array('oab', $tipos, true)) {
+            if (blank($dados['oab'] ?? null) || blank($dados['uf'] ?? null)) {
+                throw ValidationException::withMessages(['oab' => 'Informe a inscrição e a UF da OAB.']);
+            }
+
+            [$inicio, $fim] = $this->periodo($dados);
+            $parametros += [
+                'oab' => preg_replace('/\D/', '', $dados['oab']),
+                'uf' => mb_strtoupper($dados['uf']),
+                'inicio' => $inicio->toDateString(),
+                'fim' => $fim->toDateString(),
+            ];
+            $itens[self::CHAVE_OAB] = ['status' => 'na_fila', 'processos' => []];
         }
 
-        $loteId = (string) Str::uuid();
-        Cache::put(ConsultarLoteCnj::chave($loteId), ['concluido' => false, 'itens' => []], now()->addDay());
-        ConsultarLoteCnj::dispatch($loteId, $numeros->all(), $tribunal);
+        $registro = ConsultaProcessualRegistro::query()->create([
+            'user_id' => $request->user()->id,
+            'tipos' => $tipos,
+            'parametros' => $parametros,
+            'status' => 'pendente',
+            'itens' => $itens,
+        ]);
 
-        return redirect()->route('processos.consulta.lote', $loteId);
+        ConsultarLoteCnj::dispatch($registro->id);
+
+        return redirect()->route('processos.consulta.lote', $registro->codigo_publico);
     }
 
-    public function loteAcompanhar(string $loteId): View
+    public function loteAcompanhar(Request $request, string $loteId): View
     {
-        $estado = Cache::get(ConsultarLoteCnj::chave($loteId));
+        $registro = ConsultaProcessualRegistro::query()
+            ->where('codigo_publico', $loteId)
+            ->where('user_id', $request->user()->id)
+            ->firstOrFail();
 
-        abort_if($estado === null, 404);
+        $itens = collect($registro->itens);
+        $itensCnj = $itens->reject(fn (array $item, string $chave): bool => $chave === self::CHAVE_OAB)->values();
+        $oab = $itens->get(self::CHAVE_OAB);
+        $processosOab = collect($oab['processos'] ?? []);
 
-        $itens = collect($estado['itens'])->values();
+        $numeros = $itensCnj->pluck('numero_cnj')->merge($processosOab->pluck('numero_cnj'))->filter()->unique()->values()->all();
         $existentes = Processo::query()
-            ->whereIn('numero_cnj', $itens->pluck('numero_cnj')->all())
+            ->whereIn('numero_cnj', $numeros)
             ->get()
             ->filter(fn (Processo $processo): bool => Gate::allows('ver-registro', $processo))
             ->keyBy('numero_cnj')
@@ -146,9 +159,17 @@ class ConsultaProcessualController extends Controller
 
         return view('processos.consulta-lote', [
             'loteId' => $loteId,
-            'concluido' => (bool) $estado['concluido'],
-            'itens' => $itens,
+            'concluido' => in_array($registro->status, ['concluida', 'interrompida'], true),
+            'registro' => $registro,
+            'itens' => $itensCnj,
+            'oab' => $oab,
+            'processosOab' => $processosOab,
             'existentes' => $existentes,
+            'consultas' => ConsultaProcessualRegistro::query()
+                ->where('user_id', $request->user()->id)
+                ->latest()
+                ->limit(20)
+                ->get(),
         ]);
     }
 
@@ -166,31 +187,5 @@ class ConsultaProcessualController extends Controller
         }
 
         return [$inicio, $fim];
-    }
-
-    /**
-     * Processos que já estão no Holocron e que a pessoa pode ver, pelo número CNJ.
-     *
-     * @param  array{por_numero: ?array<string, mixed>, por_oab: ?iterable<int, array<string, mixed>>}  $resultado
-     * @return array<string, Processo>
-     */
-    private function existentes(array $resultado): array
-    {
-        $numeros = collect([$resultado['por_numero']['numero_cnj'] ?? null])
-            ->merge(collect($resultado['por_oab'] ?? [])->pluck('numero_cnj'))
-            ->filter()
-            ->unique()
-            ->values();
-
-        if ($numeros->isEmpty()) {
-            return [];
-        }
-
-        return Processo::query()
-            ->whereIn('numero_cnj', $numeros->all())
-            ->get()
-            ->filter(fn (Processo $processo): bool => Gate::allows('ver-registro', $processo))
-            ->keyBy('numero_cnj')
-            ->all();
     }
 }

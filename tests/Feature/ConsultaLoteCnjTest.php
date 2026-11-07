@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Jobs\ConsultarLoteCnj;
+use App\Models\ConsultaProcessualRegistro;
 use App\Models\Processo;
 use App\Models\User;
 use App\Services\ConsultaProcessual;
@@ -10,9 +11,7 @@ use App\Support\NumeroCnj;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Bus;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class ConsultaLoteCnjTest extends TestCase
@@ -26,33 +25,48 @@ class ConsultaLoteCnjTest extends TestCase
         return $sequencial.NumeroCnj::digitoVerificador($sequencial.'00'.$resto).$resto;
     }
 
-    private function administrador(): User
+    private function entrar(): User
     {
         $this->entrarComDoisFatores();
 
         return auth()->user();
     }
 
-    public function test_lote_enfileira_numeros_validos_sem_duplicar(): void
+    /**
+     * @param  array<int, string>  $numeros
+     */
+    private function registro(User $usuario, array $numeros, ?string $tribunal = null): ConsultaProcessualRegistro
+    {
+        return ConsultaProcessualRegistro::query()->create([
+            'user_id' => $usuario->id,
+            'tipos' => ['cnj'],
+            'parametros' => ['tribunal' => $tribunal],
+            'status' => 'pendente',
+            'itens' => collect($numeros)->mapWithKeys(fn (string $n): array => [$n => ['numero_cnj' => $n, 'status' => 'na_fila']])->all(),
+        ]);
+    }
+
+    public function test_lote_cria_registro_e_enfileira_sem_duplicar(): void
     {
         Bus::fake();
+        $this->entrar();
         $numero = $this->cnj('0805514');
 
-        $this->actingAs($this->administrador())
-            ->post(route('processos.consulta.lote.store'), ['numeros' => $numero.', '.$numero.' '.$this->cnj('0805525')])
+        $this->post(route('processos.consulta.lote.store'), ['tipos' => ['cnj'], 'numeros' => $numero.', '.$numero.' '.$this->cnj('0805525')])
             ->assertRedirect();
 
-        Bus::assertDispatched(ConsultarLoteCnj::class, fn (ConsultarLoteCnj $job): bool => count($job->numeros) === 2);
+        $registro = ConsultaProcessualRegistro::query()->sole();
+        $this->assertCount(2, $registro->itens);
+        Bus::assertDispatched(ConsultarLoteCnj::class, fn (ConsultarLoteCnj $job): bool => $job->registroId === $registro->id);
     }
 
     public function test_lote_recusa_mais_de_quarenta_numeros(): void
     {
         Bus::fake();
+        $this->entrar();
         $numeros = collect(range(1, 41))->map(fn (int $i): string => $this->cnj(str_pad((string) $i, 7, '0', STR_PAD_LEFT)))->implode(',');
 
-        $this->actingAs($this->administrador())
-            ->post(route('processos.consulta.lote.store'), ['numeros' => $numeros])
-            ->assertSessionHasErrors('numeros');
+        $this->post(route('processos.consulta.lote.store'), ['tipos' => ['cnj'], 'numeros' => $numeros])->assertSessionHasErrors('numeros');
 
         Bus::assertNotDispatched(ConsultarLoteCnj::class);
     }
@@ -60,18 +74,17 @@ class ConsultaLoteCnjTest extends TestCase
     public function test_lote_sem_numero_valido_pede_correcao(): void
     {
         Bus::fake();
+        $this->entrar();
 
-        $this->actingAs($this->administrador())
-            ->post(route('processos.consulta.lote.store'), ['numeros' => 'abc 123'])
-            ->assertSessionHasErrors('numeros');
+        $this->post(route('processos.consulta.lote.store'), ['tipos' => ['cnj'], 'numeros' => 'abc 123'])->assertSessionHasErrors('numeros');
 
         Bus::assertNotDispatched(ConsultarLoteCnj::class);
     }
 
-    public function test_job_registra_resultado_e_marca_concluido(): void
+    public function test_job_grava_resultado_no_registro_e_conclui(): void
     {
-        $numero = $this->cnj('0805514');
-        $digitos = preg_replace('/\D/', '', $numero);
+        $usuario = $this->entrar();
+        $digitos = preg_replace('/\D/', '', $this->cnj('0805514'));
         Http::fake(function (Request $requisicao) use ($digitos) {
             if (str_contains($requisicao->url(), 'datajud')) {
                 return Http::response(['hits' => ['hits' => [['_source' => [
@@ -90,41 +103,43 @@ class ConsultaLoteCnjTest extends TestCase
                 'tipoComunicacao' => 'Intimação',
             ]]]);
         });
+        $registro = $this->registro($usuario, [$digitos]);
 
-        $loteId = (string) Str::uuid();
-        Cache::put(ConsultarLoteCnj::chave($loteId), ['concluido' => false, 'itens' => []]);
+        (new ConsultarLoteCnj($registro->id))->handle(app(ConsultaProcessual::class));
 
-        (new ConsultarLoteCnj($loteId, [$digitos]))->handle(app(ConsultaProcessual::class));
-
-        $estado = Cache::get(ConsultarLoteCnj::chave($loteId));
-        $this->assertTrue($estado['concluido']);
-        $this->assertSame('pronto', $estado['itens'][$digitos]['status']);
-        $this->assertSame('TJRJ', $estado['itens'][$digitos]['resumo']['tribunal']);
+        $registro->refresh();
+        $this->assertSame('concluida', $registro->status);
+        $this->assertNotNull($registro->concluida_em);
+        $this->assertSame('pronto', $registro->itens[$digitos]['status']);
+        $this->assertSame('TJRJ', $registro->itens[$digitos]['resumo']['tribunal']);
     }
 
     public function test_acompanhamento_mostra_processo_ja_cadastrado_com_link(): void
     {
-        $administrador = $this->administrador();
-        $numero = $this->cnj('0805514');
-        $digitos = preg_replace('/\D/', '', $numero);
+        $usuario = $this->entrar();
+        $digitos = preg_replace('/\D/', '', $this->cnj('0805514'));
         $processo = Processo::factory()->create(['numero_cnj' => $digitos]);
+        $registro = $this->registro($usuario, [$digitos]);
+        $registro->update(['status' => 'concluida', 'itens' => [$digitos => ['numero_cnj' => $digitos, 'status' => 'pronto', 'resumo' => ['tribunal' => 'TJRJ']]]]);
 
-        $loteId = (string) Str::uuid();
-        Cache::put(ConsultarLoteCnj::chave($loteId), [
-            'concluido' => true,
-            'itens' => [$digitos => ['numero_cnj' => $digitos, 'status' => 'pronto', 'resumo' => ['tribunal' => 'TJRJ']]],
-        ]);
-
-        $this->actingAs($administrador)
-            ->get(route('processos.consulta.lote', $loteId))
+        $this->get(route('processos.consulta.lote', $registro->codigo_publico))
             ->assertOk()
             ->assertSee(route('processos.show', $processo));
     }
 
+    public function test_consulta_de_outro_usuario_retorna_404(): void
+    {
+        $outro = User::factory()->create();
+        $registro = $this->registro($outro, [preg_replace('/\D/', '', $this->cnj('0805514'))]);
+        $this->entrar();
+
+        $this->get(route('processos.consulta.lote', $registro->codigo_publico))->assertNotFound();
+    }
+
     public function test_lote_inexistente_retorna_404(): void
     {
-        $this->actingAs($this->administrador())
-            ->get(route('processos.consulta.lote', '00000000-0000-4000-8000-000000000000'))
-            ->assertNotFound();
+        $this->entrar();
+
+        $this->get(route('processos.consulta.lote', '00000000-0000-4000-8000-000000000000'))->assertNotFound();
     }
 }

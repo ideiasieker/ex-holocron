@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\DataJudBloqueado;
 use App\Support\NumeroCnj;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -25,7 +26,7 @@ class ConsultaProcessual
     /**
      * @return array{numero_cnj: string, numero_formatado: ?string, resumo: ?array<string, mixed>, capa: ?array<string, mixed>, erro_capa: ?string}
      */
-    public function porNumero(string $numeroCnj): array
+    public function porNumero(string $numeroCnj, bool $pararEm429 = false): array
     {
         $numero = NumeroCnj::normalizar($numeroCnj) ?? preg_replace('/\D/', '', $numeroCnj);
         $resumo = $this->agrupar($this->comunica->comunicacoesDoProcesso($numero))->first();
@@ -35,6 +36,12 @@ class ConsultaProcessual
 
         try {
             $capa = NumeroCnj::valido($numero) ? $this->dataJud->processo($numero) : null;
+        } catch (DataJudBloqueado $erro) {
+            if ($pararEm429) {
+                throw $erro;
+            }
+
+            $erroCapa = $erro->getMessage();
         } catch (RuntimeException $erro) {
             $erroCapa = $erro->getMessage();
         }

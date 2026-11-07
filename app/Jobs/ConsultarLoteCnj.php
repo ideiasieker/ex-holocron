@@ -2,19 +2,22 @@
 
 namespace App\Jobs;
 
+use App\Exceptions\DataJudBloqueado;
+use App\Models\ConsultaProcessualRegistro;
+use App\Services\ConsultaAgendadaDataJud;
 use App\Services\ConsultaProcessual;
 use App\Support\AliasDataJud;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Carbon;
 use RuntimeException;
 use Throwable;
 
 /**
- * Consulta um lote de números CNJ (DJEN e capa do DataJud) em segundo plano. O progresso fica no
- * cache, sob a chave do lote. Nada é gravado em processos: o cadastro continua sendo ação da pessoa.
+ * Consulta os números CNJ de um registro (DJEN e capa do DataJud) em segundo plano. O andamento de
+ * cada número é gravado no próprio registro. Nada é gravado em processos.
  */
 class ConsultarLoteCnj implements ShouldQueue
 {
@@ -24,53 +27,129 @@ class ConsultarLoteCnj implements ShouldQueue
 
     public int $timeout = 0;
 
-    /**
-     * @param  array<int, string>  $numeros
-     */
-    public function __construct(public string $loteId, public array $numeros, public ?string $tribunal = null) {}
-
-    public static function chave(string $loteId): string
-    {
-        return 'consulta-lote-cnj:'.$loteId;
-    }
+    public function __construct(public int $registroId) {}
 
     public function handle(ConsultaProcessual $consulta): void
     {
-        foreach ($this->numeros as $numero) {
-            if ($this->tribunal !== null && ! AliasDataJud::pertenceAoTribunal($numero, $this->tribunal)) {
-                $this->atualizar($numero, ['status' => 'fora_do_filtro']);
+        $registro = ConsultaProcessualRegistro::query()->find($this->registroId);
+
+        if ($registro === null) {
+            return;
+        }
+
+        $registro->update(['status' => 'consultando']);
+
+        if (in_array('oab', $registro->tipos ?? [], true)) {
+            $this->consultarOab($consulta, $registro);
+        }
+
+        $tribunal = $registro->parametros['tribunal'] ?? null;
+
+        $primeiraConsultaAoDataJud = true;
+
+        $numeros = array_values(array_filter(array_keys($registro->itens), fn (string $chave): bool => $chave !== '__oab'));
+
+        foreach ($numeros as $numero) {
+            if ($tribunal !== null && ! AliasDataJud::pertenceAoTribunal($numero, $tribunal)) {
+                $this->atualizarItem($numero, ['status' => 'fora_do_filtro']);
 
                 continue;
             }
 
-            $this->atualizar($numero, ['status' => 'consultando']);
+            if (! $primeiraConsultaAoDataJud) {
+                usleep(ConsultaAgendadaDataJud::PAUSA_ENTRE_CONSULTAS_US);
+            }
+
+            $primeiraConsultaAoDataJud = false;
+            $this->atualizarItem($numero, ['status' => 'consultando']);
 
             try {
-                $resultado = $consulta->porNumero($numero);
+                $resultado = $consulta->porNumero($numero, pararEm429: true);
 
-                $this->atualizar($numero, [
+                $this->atualizarItem($numero, [
                     'status' => 'pronto',
                     'resumo' => $this->resumir($resultado),
                     'erro_capa' => $resultado['erro_capa'],
                 ]);
+            } catch (DataJudBloqueado $erro) {
+                $this->atualizarItem($numero, ['status' => 'erro', 'erro' => $erro->getMessage()]);
+                $this->pausarRestantes($numero);
+                $registro->refresh()->update(['status' => 'interrompida', 'concluida_em' => now()]);
+
+                return;
             } catch (Throwable $erro) {
-                $this->atualizar($numero, ['status' => 'erro', 'erro' => $erro instanceof RuntimeException ? $erro->getMessage() : 'Erro inesperado na consulta.']);
+                $this->atualizarItem($numero, [
+                    'status' => 'erro',
+                    'erro' => $erro instanceof RuntimeException ? $erro->getMessage() : 'Erro inesperado na consulta.',
+                ]);
             }
         }
 
-        $estado = Cache::get(self::chave($this->loteId), []);
-        $estado['concluido'] = true;
-        Cache::put(self::chave($this->loteId), $estado, now()->addDay());
+        $registro->refresh()->update(['status' => 'concluida', 'concluida_em' => now()]);
+    }
+
+    /**
+     * Consulta as comunicações da OAB no DJEN (sem DataJud) e grava os processos encontrados no item da OAB.
+     */
+    private function consultarOab(ConsultaProcessual $consulta, ConsultaProcessualRegistro $registro): void
+    {
+        $this->atualizarItem('__oab', ['status' => 'consultando']);
+        $parametros = $registro->parametros;
+
+        try {
+            $processos = $consulta->porOab(
+                $parametros['oab'],
+                $parametros['uf'],
+                Carbon::parse($parametros['inicio'])->startOfDay(),
+                Carbon::parse($parametros['fim'])->startOfDay(),
+                $parametros['tribunal'] ?? null,
+            )->values()->all();
+
+            $this->atualizarItem('__oab', ['status' => 'pronto', 'processos' => $processos]);
+        } catch (Throwable $erro) {
+            $this->atualizarItem('__oab', ['status' => 'erro', 'erro' => $erro instanceof RuntimeException ? $erro->getMessage() : 'Erro inesperado na consulta da OAB.']);
+        }
+    }
+
+    /**
+     * Marca como pausados os números que ainda não foram consultados depois do que bateu no limite do DataJud.
+     */
+    private function pausarRestantes(string $numeroAtual): void
+    {
+        $registro = ConsultaProcessualRegistro::query()->find($this->registroId);
+
+        if ($registro === null) {
+            return;
+        }
+
+        $depois = false;
+        $itens = $registro->itens;
+
+        foreach (array_keys($itens) as $numero) {
+            if ($depois && ($itens[$numero]['status'] ?? null) === 'na_fila') {
+                $itens[$numero]['status'] = 'pausado';
+            }
+
+            $depois = $depois || $numero === $numeroAtual;
+        }
+
+        $registro->update(['itens' => $itens]);
     }
 
     /**
      * @param  array<string, mixed>  $dados
      */
-    private function atualizar(string $numero, array $dados): void
+    private function atualizarItem(string $numero, array $dados): void
     {
-        $estado = Cache::get(self::chave($this->loteId), ['concluido' => false, 'itens' => []]);
-        $estado['itens'][$numero] = array_merge($estado['itens'][$numero] ?? ['numero_cnj' => $numero], $dados);
-        Cache::put(self::chave($this->loteId), $estado, now()->addDay());
+        $registro = ConsultaProcessualRegistro::query()->find($this->registroId);
+
+        if ($registro === null) {
+            return;
+        }
+
+        $itens = $registro->itens;
+        $itens[$numero] = array_merge($itens[$numero] ?? ['numero_cnj' => $numero], $dados);
+        $registro->update(['itens' => $itens]);
     }
 
     /**

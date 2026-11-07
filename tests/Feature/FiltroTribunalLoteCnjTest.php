@@ -3,12 +3,12 @@
 namespace Tests\Feature;
 
 use App\Jobs\ConsultarLoteCnj;
+use App\Models\ConsultaProcessualRegistro;
+use App\Models\User;
 use App\Services\ConsultaProcessual;
 use App\Support\AliasDataJud;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class FiltroTribunalLoteCnjTest extends TestCase
@@ -27,13 +27,18 @@ class FiltroTribunalLoteCnjTest extends TestCase
     public function test_lote_com_filtro_nao_consulta_cnj_de_outro_tribunal(): void
     {
         Http::fake();
-        $loteId = (string) Str::uuid();
-        Cache::put(ConsultarLoteCnj::chave($loteId), ['concluido' => false, 'itens' => []]);
+        $usuario = User::factory()->create();
+        $registro = ConsultaProcessualRegistro::query()->create([
+            'user_id' => $usuario->id,
+            'tipos' => ['cnj'],
+            'parametros' => ['tribunal' => 'TJGO'],
+            'status' => 'pendente',
+            'itens' => ['08055148020238190068' => ['numero_cnj' => '08055148020238190068', 'status' => 'na_fila']],
+        ]);
 
-        (new ConsultarLoteCnj($loteId, ['08055148020238190068'], 'TJGO'))->handle(app(ConsultaProcessual::class));
+        (new ConsultarLoteCnj($registro->id))->handle(app(ConsultaProcessual::class));
 
-        $estado = Cache::get(ConsultarLoteCnj::chave($loteId));
-        $this->assertSame('fora_do_filtro', $estado['itens']['08055148020238190068']['status']);
+        $this->assertSame('fora_do_filtro', $registro->refresh()->itens['08055148020238190068']['status']);
         Http::assertNothingSent();
     }
 }

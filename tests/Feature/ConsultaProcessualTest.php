@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Processo;
 use App\Services\ConsultaProcessual;
 use App\Support\NumeroCnj;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -112,52 +111,6 @@ class ConsultaProcessualTest extends TestCase
         $this->assertNotNull($resultado['resumo']);
         $this->assertNull($resultado['capa']);
         $this->assertStringContainsString('DATAJUD_API_KEY', (string) $resultado['erro_capa']);
-    }
-
-    public function test_pagina_oferece_cadastro_como_recurso_quando_ha_processo_principal(): void
-    {
-        $this->entrarComDoisFatores();
-        $principal = Processo::factory()->create();
-        $cnj = $this->cnj('0005555', '20238190068');
-        $this->fakeTribunais([], [$this->comunicacao($cnj, '2026-09-01')]);
-
-        $this->get(route('processos.consulta', ['numero' => $cnj, 'principal' => $principal->codigo_publico]))
-            ->assertOk()
-            ->assertSee('Cadastrar como recurso')
-            ->assertSee('origem='.$principal->codigo_publico, false)
-            ->assertSee('vinculo=recurso', false)
-            ->assertSee('numero_cnj='.$cnj, false);
-    }
-
-    public function test_processo_ja_cadastrado_aparece_com_link_para_ele(): void
-    {
-        $this->entrarComDoisFatores();
-        $cnj = $this->cnj('0006666', '20238190068');
-        $existente = Processo::factory()->create(['numero_cnj' => $cnj]);
-        $this->fakeTribunais([], [$this->comunicacao($cnj, '2026-09-01')]);
-
-        $this->get(route('processos.consulta', ['numero' => $cnj]))
-            ->assertOk()
-            ->assertSee('Abrir no Holocron')
-            ->assertSee(route('processos.show', $existente));
-    }
-
-    public function test_numero_incompleto_nao_consulta_os_tribunais(): void
-    {
-        $this->entrarComDoisFatores();
-        $this->fakeTribunais([], []);
-
-        $this->get(route('processos.consulta', ['numero' => '123']))->assertSessionHasErrors('numero');
-        Http::assertNothingSent();
-    }
-
-    public function test_oab_sem_uf_pede_a_uf(): void
-    {
-        $this->entrarComDoisFatores();
-        $this->fakeTribunais([], []);
-
-        $this->get(route('processos.consulta', ['oab' => '12345']))->assertSessionHasErrors('uf');
-        Http::assertNothingSent();
     }
 
     public function test_cadastro_abre_preenchido_com_os_dados_da_consulta(): void
