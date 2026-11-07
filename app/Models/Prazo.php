@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use LogicException;
@@ -100,7 +101,8 @@ class Prazo extends Model
 
         $query->where(fn (Builder $visiveis) => $visiveis
             ->whereHas('processo', fn (Builder $processo) => $processo->visiveisPara($usuario))
-            ->orWhere('responsavel_id', $usuario->id));
+            ->orWhere('responsavel_id', $usuario->id)
+            ->orWhereHas('responsaveis', fn (Builder $responsaveis) => $responsaveis->whereKey($usuario->id)));
     }
 
     public function visivelPara(User $usuario): bool
@@ -180,5 +182,13 @@ class Prazo extends Model
     public function responsavel(): BelongsTo
     {
         return $this->belongsTo(User::class, 'responsavel_id');
+    }
+
+    /**
+     * @return BelongsToMany<User, $this>
+     */
+    public function responsaveis(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'prazo_responsaveis', 'prazo_id', 'user_id')->withTimestamps();
     }
 }

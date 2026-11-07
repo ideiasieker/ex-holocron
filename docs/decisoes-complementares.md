@@ -288,3 +288,8 @@ Registro completo do plano em `C:\Users\tomas\.claude\plans\cozy-brewing-valley.
 - **D77 — Mensagens.** Formulário de e-mail sempre visível, desativado sem alias. Campo Cco. Mensagens internas com foto, nome em negrito e última mensagem, inclusive no widget flutuante.
 - **D78 — Relatórios.** Só Advogado Principal e Administrador (padrão da matriz; o administrador ajusta os dados existentes em Permissões).
 - **D79 — Menu Configurações.** Mostra só o título principal de cada item; sem lista de abas no painel lateral.
+
+## Decisão de 07/11/2026 — prazo e tarefa com vários responsáveis
+- Altera a regra "prazo tem responsável único" (D08 e CLAUDE.md). Prazo e tarefa podem ter um ou mais responsáveis; qualquer usuário marcado é responsável e vê o prazo ou a tarefa.
+- Estrutura: tabela `prazo_responsaveis` (autorizada em 07/11/2026). A coluna `prazos.responsavel_id` continua por compatibilidade e sai numa publicação seguinte.
+- Pendente: telas (filtros e listas com múltipla escolha), notificações e recálculo para todos os responsáveis.
