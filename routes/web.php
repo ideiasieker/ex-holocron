@@ -44,6 +44,7 @@ use App\Http\Controllers\HonorarioExitoController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\MensagemController;
 use App\Http\Controllers\ModeloMensagemController;
+use App\Http\Controllers\NomesDuplicadosController;
 use App\Http\Controllers\NotificacaoController;
 use App\Http\Controllers\PerfilDadosController;
 use App\Http\Controllers\PerfilEmailsController;
@@ -210,6 +211,8 @@ Route::middleware('auth')->group(function () {
         });
 
     // Contatos e Clientes (Fase 3, bloco A). Módulo aberto: todos os perfis entram (D35).
+    Route::get('/configuracoes/nomes-duplicados', [NomesDuplicadosController::class, 'index'])->middleware('auth')->name('configuracoes.nomes_duplicados');
+
     Route::middleware('can:contatos.acessar')->group(function () {
         Route::get('/contatos/buscar', [ContatoController::class, 'buscar'])->middleware('throttle:120,1')->name('contatos.buscar');
         Route::resource('contatos', ContatoController::class);

@@ -39,6 +39,10 @@ class CadastroContatos
 
         $this->avisarDocumento($contato, novo: true);
 
+        if (app(NomesDuplicados::class)->contatoTemHomonimo($contato)) {
+            Avisos::paraAdministradores('nome_duplicado', 'Nome duplicado', "O contato {$contato->nome} tem outro cadastro com o mesmo nome. Confira.", ['contato_id' => $contato->id]);
+        }
+
         if ($contato->data_obito !== null) {
             $this->avisarObito($contato);
         }

@@ -11,7 +11,9 @@ use App\Enums\TipoProcesso;
 use App\Models\Contato;
 use App\Models\User;
 use App\Services\CadastroContatos;
+use App\Services\NomesDuplicados;
 use App\Services\Processos;
+use App\Support\Avisos;
 use App\Support\NumeroCnj;
 use App\Support\TribunaisLoteOab;
 use Illuminate\Http\RedirectResponse;
@@ -98,6 +100,10 @@ class ProcessoRapidoController extends Controller
             ],
             collect($dados['responsaveis'])->mapWithKeys(fn (int $id): array => [$id => ['papel' => null]])->all(),
         );
+
+        if (app(NomesDuplicados::class)->processoTemHomonimo($processo)) {
+            Avisos::paraAdministradores('nome_duplicado', 'Título duplicado', "O processo {$processo->titulo} tem outro cadastro com o mesmo título. Confira.", ['processo_id' => $processo->id]);
+        }
 
         if ($request->boolean('ir_para_ficha')) {
             return redirect()->route('processos.show', $processo)->with('status', 'Processo adicionado. Falta completar o cadastro (área).');
