@@ -450,7 +450,7 @@ Route::middleware('auth')->group(function () {
 
     // Aparência é pessoal: qualquer usuário personaliza as próprias cores.
     // Meus pagamentos: cada usuário vê a própria parte, mesmo sem acesso ao módulo Financeiro.
-    Route::middleware('auth')->get('/financeiro/meus-pagamentos', [FinanceiroController::class, 'meusPagamentos'])->name('financeiro.meus-pagamentos');
+    Route::middleware(['auth', 'can:meus_pagamentos.acessar'])->get('/financeiro/meus-pagamentos', [FinanceiroController::class, 'meusPagamentos'])->name('financeiro.meus-pagamentos');
 
     Route::middleware('auth')->controller(SistemaController::class)->group(function () {
         Route::get('/configuracoes/aparencia', 'aparencia')->name('configuracoes.aparencia');

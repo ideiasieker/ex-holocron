@@ -28,6 +28,7 @@ enum Modulo: string
     case Configuracoes = 'configuracoes';
     case Auditoria = 'auditoria';
     case Backup = 'backup';
+    case MeusPagamentos = 'meus_pagamentos';
 
     public function restrito(): bool
     {
@@ -64,6 +65,7 @@ enum Modulo: string
             self::Configuracoes => 'Configurações',
             self::Auditoria => 'Auditoria',
             self::Backup => 'Backup',
+            self::MeusPagamentos => 'Meus pagamentos',
         };
     }
 }
