@@ -64,6 +64,14 @@
                 <input type="hidden" name="responde_a" value="{{ $email->codigo_publico }}">
                 <input type="hidden" name="para" value="{{ $email->remetente }}">
                 <input type="hidden" name="assunto" value="{{ str_starts_with(strtolower((string) $email->assunto), 're:') ? $email->assunto : 'Re: '.$email->assunto }}">
+                <label class="block text-base">
+                    <span class="mb-1 block font-medium">Cópia (opcional)</span>
+                    <input name="copia" value="{{ old('copia') }}" placeholder="Separe os endereços por vírgula" class="w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
+                </label>
+                <label class="block text-base">
+                    <span class="mb-1 block font-medium">Cópia oculta (Cco, opcional)</span>
+                    <input name="copia_oculta" value="{{ old('copia_oculta') }}" placeholder="Separe os endereços por vírgula" class="w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
+                </label>
                 <textarea name="corpo" required rows="6" maxlength="20000" aria-label="Resposta" class="block w-full rounded-card bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto"></textarea>
                 <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Enviar resposta</button>
             </form>

@@ -52,6 +52,23 @@ class ResponderEmailTest extends TestCase
         $this->assertSame($original->conversa, $resposta->conversa);
     }
 
+    public function test_resposta_aceita_copia_e_copia_oculta(): void
+    {
+        Mail::fake();
+        $ana = User::factory()->semDoisFatores()->create(['perfil' => Perfil::Advogado]);
+        [$alias, $original] = $this->recebido($ana);
+
+        $this->actingAs($ana)->post(route('mensagens.email.enviar'), [
+            'alias_id' => $alias->id, 'para' => 'cliente@exemplo.com', 'assunto' => 'Re: Documentos',
+            'corpo' => 'Segue cópia.', 'responde_a' => $original->codigo_publico,
+            'copia' => 'socio@djuric.test', 'copia_oculta' => 'arquivo@djuric.test',
+        ])->assertRedirect();
+
+        $resposta = EmailSincronizado::query()->where('direcao', DirecaoEmail::Enviado)->sole();
+        $this->assertSame(['socio@djuric.test'], $resposta->copias);
+        $this->assertSame(['arquivo@djuric.test'], $resposta->copias_ocultas);
+    }
+
     public function test_so_responde_a_email_recebido_pelo_proprio_usuario(): void
     {
         Mail::fake();
