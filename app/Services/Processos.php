@@ -49,9 +49,9 @@ class Processos
      * @param  list<Contato>  $demaisClientes
      * @param  list<Contato>  $outrosEnvolvidos
      */
-    public function abrir(Contato $cliente, array $dados, array $responsaveis, ?Polo $poloCliente = null, array $demaisClientes = [], array $outrosEnvolvidos = []): Processo
+    public function abrir(Contato $cliente, array $dados, array $responsaveis, ?Qualificacao $qualificacaoCliente = null, array $demaisClientes = [], array $outrosEnvolvidos = [], ?Qualificacao $qualificacaoOutros = null): Processo
     {
-        return $this->fluxo->abrirProcesso($cliente, $dados, $responsaveis, $poloCliente, $demaisClientes, $outrosEnvolvidos);
+        return $this->fluxo->abrirProcesso($cliente, $dados, $responsaveis, $qualificacaoCliente, $demaisClientes, $outrosEnvolvidos, $qualificacaoOutros);
     }
 
     /**

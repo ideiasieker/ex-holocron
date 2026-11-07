@@ -69,7 +69,17 @@
                         tipo-novo="Cliente"
                         ajuda="O primeiro cliente é o principal. Pelo menos um cliente é obrigatório."
                     />
-                    <x-polo-do-cliente />
+                    @unless ($editando)
+                    <label class="mb-4 block text-base">
+                        <span class="mb-1 block font-medium">Qualificação do cliente</span>
+                        <select name="qualificacao_cliente_id" required class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
+                            <option value="">Escolha</option>
+                            @foreach ($qualificacoes->where('ativo', true)->where('representa_cliente', true) as $qualificacao)
+                                <option value="{{ $qualificacao->id }}" @selected((string) old('qualificacao_cliente_id') === (string) $qualificacao->id)>{{ $qualificacao->nome }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    @endunless
                     <x-campo-partes
                         nome="outros_envolvidos"
                         novos="outros_novos"
@@ -79,6 +89,17 @@
                         tipo-novo="Contato"
                         ajuda="Opcional. Pode ter nenhum, um ou vários."
                     />
+                    @if (! $editando)
+                    <label class="mb-4 block text-base">
+                        <span class="mb-1 block font-medium">Qualificação dos outros envolvidos</span>
+                        <select name="qualificacao_outros_id" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
+                            <option value="">Outros envolvidos (padrão)</option>
+                            @foreach ($qualificacoes->where('ativo', true)->where('representa_cliente', false) as $qualificacao)
+                                <option value="{{ $qualificacao->id }}" @selected((string) old('qualificacao_outros_id') === (string) $qualificacao->id)>{{ $qualificacao->nome }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    @endif
                     @can('contatos.criar')
                         <p class="-mt-2 mb-4 text-base text-texto-secundario">
                             Não achou? <a href="{{ route('contatos.create') }}" target="_blank" rel="noopener" class="text-titulo hover:underline">Cadastre o contato</a> em outra aba. As outras partes entram na ficha, depois de salvar.

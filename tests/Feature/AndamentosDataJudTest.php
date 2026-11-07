@@ -77,6 +77,6 @@ class AndamentosDataJudTest extends TestCase
         $this->actingAs($administrador)->get(route('processos.show', $this->processo))
             ->assertOk()
             ->assertDontSee('Atualizar pelo DataJud')
-            ->assertSee('atualizadas automaticamente, entre 18h e 6h');
+            ->assertDontSee('atualizadas automaticamente, entre 18h e 6h');
     }
 }

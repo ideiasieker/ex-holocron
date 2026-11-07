@@ -76,10 +76,6 @@
             @endif
 
             @if ($podeEditar)
-                @if ($monitoramento?->ativo)
-                    <p class="text-base text-texto-secundario">As movimentações do DataJud são atualizadas automaticamente, entre 18h e 6h, pelo menos duas vezes por semana.</p>
-                @endif
-
                 <form method="POST" action="{{ route('processos.andamentos.store', $processo) }}" class="grid gap-3 rounded-card bg-superficie p-6 shadow-suave sm:grid-cols-4">
                     @csrf
                     <div>
@@ -95,7 +91,6 @@
                     @endif
                     <div class="sm:col-span-4">
                         <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Registrar andamento</button>
-                        <span class="ml-2 text-base text-texto-secundario">Os andamentos automáticos do DataJud entram na Fase 4.</span>
                     </div>
                 </form>
             @endif

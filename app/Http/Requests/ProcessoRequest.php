@@ -54,7 +54,8 @@ class ProcessoRequest extends FormRequest
             'clientes_novos.*' => ['string', 'max:255'],
             'outros_novos' => [$editando ? 'prohibited' : 'nullable', 'array'],
             'outros_novos.*' => ['string', 'max:255'],
-            'polo_cliente' => [$editando ? 'prohibited' : 'nullable', Rule::in(['ativo', 'passivo'])],
+            'qualificacao_cliente_id' => [$editando ? 'prohibited' : 'nullable', Rule::exists('qualificacoes', 'id')->where('ativo', true)],
+            'qualificacao_outros_id' => [$editando ? 'prohibited' : 'nullable', Rule::exists('qualificacoes', 'id')->where('ativo', true)],
             'clientes' => [$editando ? 'prohibited' : 'nullable', 'array'],
             'clientes.*' => ['integer', Rule::exists('contatos', 'id')->whereNull('deleted_at')],
             'outros_envolvidos' => [$editando ? 'prohibited' : 'nullable', 'array'],
@@ -169,7 +170,7 @@ class ProcessoRequest extends FormRequest
      */
     public function dadosDoProcesso(): array
     {
-        $dados = $this->safe()->except(['cliente_id', 'polo_cliente', 'clientes', 'clientes_novos', 'outros_envolvidos', 'outros_novos', 'responsaveis', 'papeis', 'vinculo_origem_id', 'vinculo_tipo']);
+        $dados = $this->safe()->except(['cliente_id', 'qualificacao_cliente_id', 'qualificacao_outros_id', 'clientes', 'clientes_novos', 'outros_envolvidos', 'outros_novos', 'responsaveis', 'papeis', 'vinculo_origem_id', 'vinculo_tipo']);
 
         $dados['valor_causa'] = filled($dados['valor_causa'] ?? null) ? Dinheiro::paraDecimal($dados['valor_causa']) : null;
         $dados['valor_condenacao'] = filled($dados['valor_condenacao'] ?? null) ? Dinheiro::paraDecimal($dados['valor_condenacao']) : null;

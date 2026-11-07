@@ -6,7 +6,6 @@ use App\Enums\EtapaProcesso;
 use App\Enums\EventoCaso;
 use App\Enums\GatilhoWorkflow;
 use App\Enums\NivelAcesso;
-use App\Enums\Polo;
 use App\Enums\SituacaoProcesso;
 use App\Enums\TipoProcesso;
 use App\Models\Atendimento;
@@ -137,13 +136,13 @@ class FluxoJuridico
      * @param  list<Contato>  $demaisClientes  clientes além do principal
      * @param  list<Contato>  $outrosEnvolvidos
      */
-    public function abrirProcesso(Contato $cliente, array $dadosProcesso, array $responsaveis = [], ?Polo $poloCliente = null, array $demaisClientes = [], array $outrosEnvolvidos = []): Processo
+    public function abrirProcesso(Contato $cliente, array $dadosProcesso, array $responsaveis = [], ?Qualificacao $qualificacaoCliente = null, array $demaisClientes = [], array $outrosEnvolvidos = [], ?Qualificacao $qualificacaoOutros = null): Processo
     {
-        return DB::transaction(function () use ($cliente, $dadosProcesso, $responsaveis, $poloCliente, $demaisClientes, $outrosEnvolvidos): Processo {
+        return DB::transaction(function () use ($cliente, $dadosProcesso, $responsaveis, $qualificacaoCliente, $demaisClientes, $outrosEnvolvidos, $qualificacaoOutros): Processo {
             $processo = Processo::create($dadosProcesso);
 
             $processo->responsaveis()->sync($responsaveis);
-            $processo->vincularContato($cliente, $this->qualificacaoCliente(), $poloCliente, principal: true);
+            $processo->vincularContato($cliente, $qualificacaoCliente ?? $this->qualificacaoCliente(), principal: true);
 
             foreach ($demaisClientes as $demais) {
                 if ($demais->id !== $cliente->id) {
@@ -151,7 +150,7 @@ class FluxoJuridico
                 }
             }
 
-            $qualificacaoOutros = Qualificacao::query()->where('nome', 'Outros envolvidos')->where('ativo', true)->firstOrFail();
+            $qualificacaoOutros ??= Qualificacao::query()->where('nome', 'Outros envolvidos')->where('ativo', true)->firstOrFail();
 
             foreach ($outrosEnvolvidos as $outro) {
                 $processo->vincularContato($outro, $qualificacaoOutros, null);

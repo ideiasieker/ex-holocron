@@ -11,7 +11,6 @@ use App\Enums\MostrarEtiquetaEm;
 use App\Enums\NivelAcesso;
 use App\Enums\Perfil;
 use App\Enums\PerfilContato;
-use App\Enums\Polo;
 use App\Enums\SituacaoLancamento;
 use App\Enums\SituacaoProcesso;
 use App\Enums\SituacaoRateio;
@@ -237,9 +236,10 @@ class ProcessoController extends Controller
                 $principal,
                 $request->dadosDoProcesso(),
                 $request->responsaveis(),
-                Polo::tryFrom((string) $request->validated('polo_cliente')),
+                Qualificacao::find($request->validated('qualificacao_cliente_id')),
                 $clientes->all(),
                 $outros->all(),
+                Qualificacao::find($request->validated('qualificacao_outros_id')),
             );
 
             Etiqueta::sincronizar($processo, $request);
@@ -393,7 +393,6 @@ class ProcessoController extends Controller
             'importante' => $processo->marcadoComoImportantePor()->whereKey($usuario->id)->exists(),
             'favorito' => $processo->favoritadoPor()->whereKey($usuario->id)->exists(),
             'qualificacoes' => Qualificacao::withTrashed()->orderBy('nome')->get(),
-            'polos' => Polo::cases(),
             'lados' => LadoAdvogado::cases(),
             'tiposVinculo' => TipoVinculoProcesso::cases(),
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
@@ -458,6 +457,7 @@ class ProcessoController extends Controller
         }
 
         return [
+            'qualificacoes' => Qualificacao::query()->where('ativo', true)->orderBy('nome')->get(),
             'processo' => $processo,
             'cliente' => $cliente,
             'responsaveis' => $responsaveis,
