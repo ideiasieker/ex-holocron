@@ -17,6 +17,8 @@ const TIPO_ITEM = 'application/x-holocron-item';
 export default (config) => ({
     enviando: false,
     progresso: 0,
+    transferencias: [],
+    centralAberta: true,
     mensagem: '',
     alvo: null,
     nos: [],
@@ -175,16 +177,31 @@ export default (config) => ({
     },
 
     async enviarLista(arquivos, pasta) {
-        for (const arquivo of arquivos) {
-            if (! await this.enviarUm(arquivo, pasta)) {
+        // Central de transferências: uma linha por arquivo, enviados um de cada vez.
+        this.centralAberta = true;
+        const itens = arquivos.map((arquivo, indice) => ({ id: `${Date.now()}-${indice}`, nome: arquivo.name, pasta, estado: 'aguardando', progresso: 0, mensagem: '' }));
+        this.transferencias = [...itens, ...this.transferencias.filter((t) => t.estado === 'aguardando' || t.estado === 'enviando')];
+
+        for (const [indice, arquivo] of arquivos.entries()) {
+            const item = itens[indice];
+            item.estado = 'enviando';
+
+            if (! await this.enviarUm(arquivo, pasta, item)) {
+                item.estado = 'erro';
+                item.mensagem = this.mensagem;
+
                 return;
             }
+
+            item.estado = 'concluido';
+            item.progresso = 100;
         }
 
-        window.location.reload();
+        // Atualiza a lista depois de um instante, para a central mostrar o resultado.
+        setTimeout(() => window.location.reload(), 1500);
     },
 
-    async enviarUm(arquivo, pasta) {
+    async enviarUm(arquivo, pasta, item = null) {
         this.mensagem = '';
         this.progresso = 0;
 
@@ -223,6 +240,10 @@ export default (config) => ({
                 }
 
                 this.progresso = arquivo.size ? Math.round((fim / arquivo.size) * 100) : 100;
+
+                if (item) {
+                    item.progresso = this.progresso;
+                }
 
                 if (arquivo.size === 0) {
                     break;

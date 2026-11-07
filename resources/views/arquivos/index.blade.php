@@ -385,6 +385,39 @@
                     </aside>
                     </div>
 
+                    {{-- Central de transferências (canto inferior direito). Fechar não cancela envios em andamento. --}}
+                    <div x-show="transferencias.length > 0 && centralAberta" x-cloak role="region" aria-label="Central de transferências" aria-live="polite"
+                         class="fixed bottom-6 right-6 z-40 w-[380px] max-w-[calc(100vw-2rem)] rounded-card bg-superficie shadow-lg">
+                        <div class="flex items-center gap-2 border-b border-borda px-4 py-3">
+                            <span class="flex-1 font-semibold"
+                                  x-text="transferencias.some(t => t.estado === 'enviando' || t.estado === 'aguardando') ? 'Enviando ' + transferencias.filter(t => t.estado === 'enviando' || t.estado === 'aguardando').length + ' item(ns)' : (transferencias.some(t => t.estado === 'erro') ? 'Envio com erro' : 'Tudo enviado')"></span>
+                            <button type="button" @click="centralAberta = false" class="rounded-pill px-2 py-1 text-texto-secundario hover:bg-areia-clara" aria-label="Minimizar central de transferências">−</button>
+                            <button type="button" :disabled="transferencias.some(t => t.estado === 'enviando' || t.estado === 'aguardando')" @click="transferencias = []"
+                                    class="rounded-pill px-2 py-1 text-texto-secundario hover:bg-areia-clara disabled:opacity-40" aria-label="Fechar central de transferências">×</button>
+                        </div>
+                        <ul class="max-h-[280px] space-y-3 overflow-y-auto px-4 py-3 text-base">
+                            <template x-for="item in transferencias" :key="item.id">
+                                <li class="space-y-1">
+                                    <div class="flex items-center gap-2">
+                                        <span class="min-w-0 flex-1 truncate" x-text="item.nome"></span>
+                                        <span class="shrink-0 text-sm text-texto-secundario"
+                                              x-text="item.estado === 'concluido' ? 'Concluído' : (item.estado === 'erro' ? 'Erro' : (item.estado === 'enviando' ? item.progresso + '%' : 'Aguardando'))"></span>
+                                    </div>
+                                    <div class="h-1.5 w-full overflow-hidden rounded-pill bg-areia-clara" role="progressbar" :aria-valuenow="item.progresso" aria-valuemin="0" aria-valuemax="100">
+                                        <div class="h-full rounded-pill"
+                                             :class="item.estado === 'erro' ? 'bg-red-600' : (item.estado === 'concluido' ? 'bg-green-600' : 'bg-acento-forte')"
+                                             :style="`width: ${item.estado === 'aguardando' ? 0 : item.progresso}%`"></div>
+                                    </div>
+                                    <p x-show="item.estado === 'erro'" x-text="item.mensagem" class="text-sm text-red-700"></p>
+                                </li>
+                            </template>
+                        </ul>
+                    </div>
+                    <button type="button" x-show="transferencias.length > 0 && ! centralAberta" x-cloak @click="centralAberta = true"
+                            class="fixed bottom-6 right-6 z-40 rounded-pill bg-acento-forte px-4 py-2 text-base text-white shadow-lg" aria-label="Expandir central de transferências">
+                        Transferências (<span x-text="transferencias.filter(t => t.estado !== 'concluido').length"></span>)
+                    </button>
+
                     {{-- Barra de ações da seleção (flutuante). Baixar e Compartilhar valem para um item por vez. --}}
                     <div x-show="selecionados.length > 0" x-cloak role="region" aria-label="Ações da seleção"
                          class="fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 flex-wrap items-center gap-3 rounded-pill bg-acento-forte px-5 py-2 text-base text-white shadow-lg">
