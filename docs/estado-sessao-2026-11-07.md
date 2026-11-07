@@ -77,3 +77,35 @@ Nota: a sessão de sugestão de prazos commitou com `git add` amplo e incluiu as
 - **Gerador de recibo:** modelo .docx com papel timbrado de fundo, campos do cliente, do processo e do lançamento com baixa, e assinatura em PNG sobreposta.
 - **Gerador de hipossuficiência:** declaração a partir do modelo a definir, com campos do cliente e do processo.
 - **Publicações duplicadas:** a mesma publicação aparece mais de uma vez em alguns casos. Investigar a origem (coleta por processo e importação) e impedir a duplicação.
+
+## Atualização de fim de sessão (07/11/2026, noite)
+
+**Publicado no `develop` (último commit `3d93532`), com deploy automático no `dev`, que respondeu 200.**
+- Polo removido: coluna `processo_contato.polo`, enum, componentes e rota. Lado do cliente na audiência vem da qualificação (`Qualificacao::NOMES_PASSIVOS`).
+- Rateio: linha "Responsável do processo" (sem usuário fixo); parte sem responsável fica pendente e avisa o administrador; campo Papel removido.
+- Colunas removidas: tema e personalização (`preferencias_visuais.cores`, `escritorio_dados.*`) e `regras_rateio_itens.papel`.
+- Prazos (etapa 23): vários responsáveis no cadastro e na remarcação; histórico guarda a lista (`prazo_historico.responsaveis_ids`); remarcação pedida leva a lista; aviso de vencimento a todos.
+- Responsável do contato em lista (`contato_responsaveis`, com carga inicial do campo antigo).
+- Mensagens: Cco no envio (`emails_sincronizados.copias_ocultas`).
+- Consulta processual: resultado do lote aparece abaixo do formulário, na própria tela.
+- Menu Financeiro em ordem alfabética; topbar acima dos painéis de filtro; mensagens de status só pelo layout; abas de Financeiro e Disparos lembram a aba ativa.
+- Astrea: "criado por" de audiências vem de "Quem criou".
+- Testes: `PublicacaoSugestaoTest` corrigido (6 passam).
+
+**Pendente (ordem sugerida)**
+1. Consulta processual: modo de busca por tribunal/órgão no formulário, no estilo do Astrea. Depende da tela do Astrea (prints ou Chrome conectado).
+2. Etapa 22: confirmar no painel do `dev` que a migração que apaga `processo_contato.polo` rodou.
+3. Etapa 23: exibir a lista completa de responsáveis na ficha do contato (hoje mostra o de compatibilidade).
+4. Etapa 13: Cco nas respostas de e-mail.
+5. Etapa 9: Início, movimentação processual (uma linha por movimentação, texto completo, lightbox e leitura por usuário). Anotada pelo administrador.
+6. Etapas 8, 10, 11, 12: responsáveis da empresa; foto do contato; notificação lida sai do sino; relatório do Authenticator, cópia do código auditada e IP real.
+7. Etapas 15, 17, 6, 7, 21, 5 e 4: importações isoladas; Relatórios só para Advogado Principal e Administrador; situações do Astrea; documentos (D18, D39, D40); retenção a partir de 01/01/2027; agente de prazos; remoção de `atendimentos.processo_id` depois de migrar o botão antigo.
+8. Visual (etapa 18): conferência dos blocos e títulos no `dev`.
+9. Testes: `ModeloDocumentoTelaTest` falha desde antes destas mudanças (causa não identificada); `AgendaLightboxTest` é instável na suíte completa.
+10. Pedidos do administrador: comentários de tarefa com linha separadora; anexar arquivos do OneDrive em tarefas; cor no botão "Escolher arquivo".
+
+**Depende do administrador**
+- Modelo do recibo em .docx (etapa 19).
+- Respostas sobre WhatsApp Web (etapa 20): onde aparecem, textos e registro.
+- Alias e servidor de "E-mails do sistema" (Integrações).
+- Tela do Astrea para a consulta processual (prints, ou Chrome conectado).
