@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\ExigirDoisFatores;
+use App\Support\ProxiesConfiaveis;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,9 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // O app roda atrás do Traefik (EasyPanel) e da Cloudflare: confia nos
-        // cabeçalhos X-Forwarded-* para gerar URLs com https e o domínio certo.
-        $middleware->trustProxies(at: '*');
+        // O app roda atrás do Traefik (EasyPanel) e da Cloudflare. Só aceita X-Forwarded-*
+        // de proxies conhecidos; qualquer outra origem não consegue forjar o IP do cliente.
+        $middleware->trustProxies(at: ProxiesConfiaveis::lista());
 
         // 2FA obrigatório em todas as rotas web de usuário autenticado.
         $middleware->appendToGroup('web', ExigirDoisFatores::class);
