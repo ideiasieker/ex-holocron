@@ -71,8 +71,11 @@ class ConfiguracoesSistemaTest extends TestCase
         $this->assertTrue(Gate::forUser($estagiario)->allows('documentos.acessar'));
 
         $this->actingAs($this->admin)->get(route('configuracoes.permissoes'))->assertOk()->assertSee('Estagiário');
-        // Envia sem nada marcado: tudo negado, menos Configurações do administrador.
-        $this->actingAs($this->admin)->post(route('configuracoes.permissoes.salvar'), ['permitido' => []])->assertRedirect();
+        // O formulário envia o perfil e, para cada célula editável, 0 ou 1: aqui, documentos.acessar desligado para estagiário.
+        $this->actingAs($this->admin)->post(route('configuracoes.permissoes.salvar'), [
+            'perfil' => 'estagiario',
+            'permitido' => ['documentos' => ['acessar' => '0']],
+        ])->assertRedirect();
 
         app()->forgetInstance(Permissoes::class);
         $this->assertTrue(Gate::forUser($estagiario->fresh())->denies('documentos.acessar'));

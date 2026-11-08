@@ -30,7 +30,7 @@ class BancoHolocron
 
     /** Configurações e catálogos: exportados, mas não apagados pela limpeza. */
     public const CONFIGURACOES = [
-        'permissoes_perfil', 'usuario_perfis', 'usuario_areas', 'areas', 'classes_processuais', 'qualificacoes', 'tratamentos', 'categorias_lancamento',
+        'permissoes_perfil', 'permissoes_usuario', 'usuario_perfis', 'usuario_areas', 'areas', 'classes_processuais', 'qualificacoes', 'tratamentos', 'categorias_lancamento',
         'feriados', 'modelos_documento', 'escritorio_dados', 'palavras_seguranca', 'preferencias_visuais',
         'conexoes_google', 'conexoes_onedrive', 'configuracoes_email', 'disparos_configuracoes', 'disparos_modelos',
         'integracoes_coleta', 'caixas_email', 'enderecos_email',

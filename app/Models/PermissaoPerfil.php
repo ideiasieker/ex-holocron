@@ -3,14 +3,15 @@
 namespace App\Models;
 
 use App\Enums\AcaoPermissao;
-use App\Enums\Modulo;
 use App\Enums\Perfil;
 use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\RegistraExclusao;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Uma célula da matriz de permissões: o perfil pode (ou não) fazer a ação no módulo.
+ * Uma célula da matriz de permissões: o perfil pode (ou não) fazer a ação na chave.
+ * A chave é um módulo ("financeiro") ou um item do menu ("menu.configuracoes-usuarios").
  */
 class PermissaoPerfil extends Model
 {
@@ -30,9 +31,18 @@ class PermissaoPerfil extends Model
     {
         return [
             'perfil' => Perfil::class,
-            'modulo' => Modulo::class,
             'acao' => AcaoPermissao::class,
             'permitido' => 'boolean',
         ];
+    }
+
+    /**
+     * A chave é texto livre (módulo ou item do menu). Aceita o enum do módulo por compatibilidade.
+     */
+    protected function modulo(): Attribute
+    {
+        return Attribute::make(
+            set: fn (mixed $valor): string => $valor instanceof \BackedEnum ? (string) $valor->value : (string) $valor,
+        );
     }
 }

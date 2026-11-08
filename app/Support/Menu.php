@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Enums\Modulo;
 use App\Models\User;
+use App\Services\Permissoes;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -39,6 +40,10 @@ class Menu
                     continue;
                 }
 
+                if (! app(Permissoes::class)->podeItem($usuario, self::chaveDoItem($grupo, $item))) {
+                    continue;
+                }
+
                 $rota = $item['rota'] ?? null;
                 $temRota = $rota !== null && Route::has($rota);
 
@@ -65,6 +70,55 @@ class Menu
         }
 
         return $grupos;
+    }
+
+    /**
+     * Chave de permissão de um item do menu ("menu.<grupo>-<item>"), usada em permissoes_perfil e permissoes_usuario.
+     *
+     * @param  array<string, mixed>  $grupo
+     * @param  array<string, mixed>  $item
+     */
+    public static function chaveDoItem(array $grupo, array $item): string
+    {
+        return 'menu.'.Str::slug($grupo['rotulo'].' '.$item['rotulo']);
+    }
+
+    /**
+     * Todos os grupos e itens do menu, com a chave e o módulo de cada item, para a tela de permissões.
+     *
+     * @return list<array{chave: string, rotulo: string, icone: string, estado: string, itens: list<array{chave: string, rotulo: string, modulo: ?Modulo}>}>
+     */
+    public static function blocosDePermissao(): array
+    {
+        return array_map(fn (array $grupo): array => [
+            'chave' => $grupo['chave'],
+            'rotulo' => $grupo['rotulo'],
+            'icone' => $grupo['icone'],
+            'estado' => $grupo['estado'],
+            'itens' => array_map(fn (array $item): array => [
+                'chave' => self::chaveDoItem($grupo, $item),
+                'rotulo' => $item['rotulo'],
+                'modulo' => $item['modulo'] ?? null,
+            ], $grupo['itens']),
+        ], self::definicao());
+    }
+
+    /**
+     * Chave do item do menu que aponta para uma rota (com os mesmos parâmetros), ou nulo.
+     *
+     * @param  list<mixed>  $valores
+     */
+    public static function chaveDaRota(string $rota, array $valores): ?string
+    {
+        foreach (self::definicao() as $grupo) {
+            foreach ($grupo['itens'] as $item) {
+                if (($item['rota'] ?? null) === $rota && ($item['parametros'] ?? []) === $valores) {
+                    return self::chaveDoItem($grupo, $item);
+                }
+            }
+        }
+
+        return null;
     }
 
     /**

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\ExigirDoisFatores;
+use App\Http\Middleware\ExigirItemDoMenu;
 use App\Support\ProxiesConfiaveis;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -21,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // 2FA obrigatório em todas as rotas web de usuário autenticado.
         $middleware->appendToGroup('web', ExigirDoisFatores::class);
+        $middleware->appendToGroup('web', ExigirItemDoMenu::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

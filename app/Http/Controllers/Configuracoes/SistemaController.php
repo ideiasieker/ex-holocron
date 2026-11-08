@@ -3,23 +3,18 @@
 namespace App\Http\Controllers\Configuracoes;
 
 use App\Enums\AbrangenciaFeriado;
-use App\Enums\AcaoPermissao;
 use App\Enums\GatilhoWorkflow;
 use App\Enums\GrupoWorkflow;
-use App\Enums\Modulo;
-use App\Enums\Perfil;
 use App\Enums\TipoAcaoWorkflow;
 use App\Enums\TipoDiaSemExpediente;
 use App\Http\Controllers\Controller;
 use App\Models\Equipe;
 use App\Models\EscritorioDados;
 use App\Models\Feriado;
-use App\Models\PermissaoPerfil;
 use App\Models\PreferenciaVisual;
 use App\Models\User;
 use App\Models\WorkflowRegra;
 use App\Services\FluxosDeTarefas;
-use App\Services\Permissoes;
 use App\Support\CoresAgenda;
 use App\Support\PainelInicial;
 use Illuminate\Http\RedirectResponse;
@@ -35,52 +30,6 @@ use LogicException;
  */
 class SistemaController extends Controller
 {
-    // ---------------------------------------------------------------- Permissões (E2)
-
-    public function permissoes(Permissoes $permissoes): View
-    {
-        $matriz = [];
-
-        foreach (Perfil::cases() as $perfil) {
-            $usuario = new User(['perfil' => $perfil, 'ativo' => true]);
-
-            foreach (Modulo::cases() as $modulo) {
-                foreach (AcaoPermissao::cases() as $acao) {
-                    $matriz[$perfil->value][$modulo->value][$acao->value] = $permissoes->pode($usuario, $modulo, $acao);
-                }
-            }
-        }
-
-        return view('configuracoes.permissoes', ['matriz' => $matriz]);
-    }
-
-    public function salvarPermissoes(Request $request): RedirectResponse
-    {
-        $marcadas = $request->input('permitido', []);
-
-        foreach (Perfil::cases() as $perfil) {
-            foreach (Modulo::cases() as $modulo) {
-                foreach (AcaoPermissao::cases() as $acao) {
-                    $permitido = (bool) ($marcadas[$perfil->value][$modulo->value][$acao->value] ?? false);
-
-                    // O administrador nunca perde Configurações, para não se trancar fora.
-                    if ($perfil === Perfil::Administrador && $modulo === Modulo::Configuracoes) {
-                        $permitido = true;
-                    }
-
-                    $linha = PermissaoPerfil::query()->firstOrNew(['perfil' => $perfil->value, 'modulo' => $modulo->value, 'acao' => $acao->value]);
-
-                    if (! $linha->exists || $linha->permitido !== $permitido) {
-                        $linha->permitido = $permitido;
-                        $linha->save();
-                    }
-                }
-            }
-        }
-
-        return back()->with('status', 'Permissões salvas.');
-    }
-
     // ---------------------------------------------------------------- Feriados (E3)
 
     public function feriados(Request $request): View

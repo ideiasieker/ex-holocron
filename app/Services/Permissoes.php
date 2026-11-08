@@ -6,6 +6,7 @@ use App\Enums\AcaoPermissao;
 use App\Enums\Modulo;
 use App\Enums\Perfil;
 use App\Models\PermissaoPerfil;
+use App\Models\PermissaoUsuario;
 use App\Models\User;
 use App\Support\MatrizPermissoes;
 use Illuminate\Database\Eloquent\Model;
@@ -17,18 +18,25 @@ use Illuminate\Database\Eloquent\Model;
  * - ação: pode criar, editar ou excluir?
  * - registro: pode ver este registro específico?
  *
- * Os dois primeiros eixos vêm da tabela permissoes_perfil. Se faltar uma
- * linha, vale o padrão de MatrizPermissoes. O eixo registro é decidido pelo
- * próprio model, no método visivelPara(User), quando ele existir.
+ * A decisão sai de três camadas, nesta ordem: exceção do usuário (permissoes_usuario),
+ * matriz do perfil (permissoes_perfil) e padrão (MatrizPermissoes). Itens do menu
+ * têm chave própria ("menu.<item>") e a ação "acessar". O administrador não sofre exceções.
  */
 class Permissoes
 {
     /**
-     * Matriz já carregada nesta requisição, por perfil.
+     * Matriz de cada perfil já carregada nesta requisição.
      *
      * @var array<string, array<string, bool>>
      */
     private array $carregadas = [];
+
+    /**
+     * Exceções de cada usuário já carregadas nesta requisição.
+     *
+     * @var array<int, array<string, bool>>
+     */
+    private array $excecoes = [];
 
     public function pode(User $usuario, Modulo $modulo, AcaoPermissao $acao): bool
     {
@@ -40,10 +48,38 @@ class Permissoes
             return true;
         }
 
-        $matriz = $this->matriz($usuario->perfil);
+        $chave = $modulo->value.'.'.$acao->value;
+        $excecao = $this->excecoesDo($usuario)[$chave] ?? null;
 
-        return $matriz[$modulo->value.'.'.$acao->value]
+        if ($excecao !== null) {
+            return $excecao;
+        }
+
+        return $this->matriz($usuario->perfil)[$chave]
             ?? MatrizPermissoes::padrao($usuario->perfil, $modulo, $acao);
+    }
+
+    /**
+     * Item do menu visível para o usuário (ação "acessar" da chave). Itens sem linha valem como liberados.
+     */
+    public function podeItem(User $usuario, string $chaveDoItem): bool
+    {
+        if (! $usuario->ativo) {
+            return false;
+        }
+
+        if ($usuario->perfil === Perfil::Administrador) {
+            return true;
+        }
+
+        $chave = $chaveDoItem.'.'.AcaoPermissao::Acessar->value;
+        $excecao = $this->excecoesDo($usuario)[$chave] ?? null;
+
+        if ($excecao !== null) {
+            return $excecao;
+        }
+
+        return $this->matriz($usuario->perfil)[$chave] ?? true;
     }
 
     /**
@@ -71,13 +107,32 @@ class Permissoes
     /**
      * @return array<string, bool>
      */
+    private function excecoesDo(User $usuario): array
+    {
+        if (! $usuario->exists) {
+            return [];
+        }
+
+        return $this->excecoes[$usuario->id] ??= PermissaoUsuario::query()
+            ->where('usuario_id', $usuario->id)
+            ->whereNotNull('permitido')
+            ->get()
+            ->mapWithKeys(fn (PermissaoUsuario $linha): array => [
+                $linha->chave.'.'.$linha->acao->value => $linha->permitido,
+            ])
+            ->all();
+    }
+
+    /**
+     * @return array<string, bool>
+     */
     private function matriz(Perfil $perfil): array
     {
         return $this->carregadas[$perfil->value] ??= PermissaoPerfil::query()
             ->where('perfil', $perfil->value)
             ->get()
             ->mapWithKeys(fn (PermissaoPerfil $linha): array => [
-                $linha->modulo->value.'.'.$linha->acao->value => $linha->permitido,
+                $linha->modulo.'.'.$linha->acao->value => $linha->permitido,
             ])
             ->all();
     }

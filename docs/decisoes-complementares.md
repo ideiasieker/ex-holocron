@@ -329,3 +329,13 @@ Data: 08/11/2026.
 - Os resumos (07h e 18h) vão para o principal de comunicações mais os e-mails pessoais com cópia marcada. E-mail pessoal sem cópia não recebe resumo.
 - Não há envio por evento: avisos internos continuam só no sistema e entram nos resumos.
 - Cada usuário escolhe o principal no próprio perfil (`/perfil/emails`). A troca do e-mail de acesso continua só pelo administrador.
+
+## D61 — Permissões por item do menu e por usuário
+Data: 08/11/2026.
+
+- Cada item do menu tem uma linha em Configurações › Permissões, agrupada no mesmo bloco do menu (recolhível). A chave do item é `menu.<grupo>-<item>` e a ação é "acessar".
+- Módulos continuam valendo para criar, editar e excluir. Um módulo usado por vários itens aparece em todas as linhas, mas só é editado na primeira.
+- Três abas: **Perfis** (matriz por perfil), **Contas** (lista de usuários) e **Permissões do usuário** (exceções de uma conta).
+- Exceção por usuário: "Padrão" segue o perfil; "Liberar" e "Remover" valem só para aquela conta. Fica em `permissoes_usuario`.
+- Um item só aparece no menu e só abre pela URL se o módulo e o item estiverem liberados para o usuário (middleware `ExigirItemDoMenu`).
+- O administrador tem todas as permissões e não recebe exceções (regra mantida).

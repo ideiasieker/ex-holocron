@@ -29,6 +29,7 @@ use App\Http\Controllers\Configuracoes\ListaAuxiliarController;
 use App\Http\Controllers\Configuracoes\ModeloDocumentoController;
 use App\Http\Controllers\Configuracoes\OabMonitoradaController;
 use App\Http\Controllers\Configuracoes\OneDriveController;
+use App\Http\Controllers\Configuracoes\PermissoesController;
 use App\Http\Controllers\Configuracoes\SistemaController;
 use App\Http\Controllers\ConsultaProcessualController;
 use App\Http\Controllers\ContatoController;
@@ -383,8 +384,9 @@ Route::middleware('auth')->group(function () {
     // Configurações > Sistema > Listas: só quem edita Configurações (administrador, D35, D41).
     // Configurações › Integrações: página com as integrações.
     Route::middleware('can:configuracoes.editar')->prefix('/configuracoes')->name('configuracoes.')->controller(SistemaController::class)->group(function () {
-        Route::get('/permissoes', 'permissoes')->name('permissoes');
-        Route::post('/permissoes', 'salvarPermissoes')->name('permissoes.salvar');
+        Route::get('/permissoes', [PermissoesController::class, 'index'])->name('permissoes');
+        Route::post('/permissoes', [PermissoesController::class, 'salvarPerfis'])->name('permissoes.salvar');
+        Route::post('/permissoes/usuario/{usuario}', [PermissoesController::class, 'salvarUsuario'])->name('permissoes.usuario.salvar');
         Route::get('/feriados', 'feriados')->name('feriados');
         Route::post('/feriados', 'salvarFeriado')->name('feriados.salvar');
         Route::delete('/feriados/{feriado}', 'excluirFeriado')->name('feriados.excluir');
