@@ -204,20 +204,19 @@
                 <section class="rounded-card bg-superficie p-6 shadow-suave"
                          :class="{ 'ring-2': alvo === 'aqui' }"
                          @dragover="sobre($event, 'aqui')" @dragleave.self="alvo = null" @drop="soltar($event, @js($atual['id']), @js($atual['name']))">
+                    {{-- Barra de ferramentas (padrão do protótipo): painel, caminho e ações da pasta. --}}
                     <div class="mb-4 flex flex-wrap items-center gap-3">
                         <button type="button" @click="painelAberto = ! painelAberto" :aria-expanded="painelAberto ? 'true' : 'false'"
                             :title="painelAberto ? 'Ocultar painel de pastas' : 'Mostrar painel de pastas'"
-                            class="rounded-pill bg-areia-clara px-3 py-2 text-base  hover:bg-acento-suave">
-                            <span x-text="painelAberto ? '◂ Ocultar pastas' : '▸ Mostrar pastas'"></span>
+                            class="rounded-pill border border-borda px-3 py-1.5 text-base hover:bg-areia-clara">
+                            <span x-text="painelAberto ? 'Ocultar pastas' : 'Mostrar pastas'"></span>
                         </button>
-                        <div class="flex-1">
-                            <h2 class="font-semibold text-titulo">{{ $nomeDaEntidade ?? 'Pasta raiz' }}</h2>
-                            {{-- Caminho clicável; também recebe itens arrastados. --}}
+                        <div class="min-w-0 flex-1">
                             <p class="flex flex-wrap items-center gap-1 text-base text-texto-secundario">
                                 @foreach ($caminho as $parte)
-                                    @if (! $loop->first)<span>›</span>@endif
+                                    @if (! $loop->first)<span aria-hidden="true">›</span>@endif
                                     @if ($loop->last)
-                                        <span class="font-medium text-texto">{{ $parte['name'] }}</span>
+                                        <span class="font-semibold text-texto">{{ $parte['name'] }}</span>
                                     @else
                                         <a href="{{ route('arquivos.index', [...$contexto, 'pasta' => $parte['id']]) }}" class="rounded-pill px-1 hover:underline"
                                            :class="{ 'bg-acento-suave': alvo === @js($parte['id']) }"
@@ -225,9 +224,12 @@
                                     @endif
                                 @endforeach
                             </p>
+                            @if ($nomeDaEntidade)
+                                <p class="text-sm text-texto-secundario">{{ $nomeDaEntidade }}</p>
+                            @endif
                         </div>
                         @if ($veRaiz && ! $erro)
-                            <a href="{{ route('arquivos.compartilhar', [...$contexto, 'item' => $atual['id'], 'pasta' => $atual['id']]) }}" class="rounded-pill border border-borda px-4 py-1.5 text-base hover:bg-areia-clara">Compartilhar esta pasta</a>
+                            <a href="{{ route('arquivos.compartilhar', [...$contexto, 'item' => $atual['id'], 'pasta' => $atual['id']]) }}" class="rounded-pill border border-borda px-4 py-1.5 text-base hover:bg-areia-clara">Compartilhar</a>
                         @endif
                         @if ($podeEnviar && ! $erro)
                             <details class="relative">
@@ -239,13 +241,12 @@
                                     <button type="submit" class="rounded-pill bg-acento px-3 py-2 text-base font-semibold text-titulo">Criar</button>
                                 </form>
                             </details>
-                            <label class="inline-flex cursor-pointer items-center gap-2 rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">
+                            <label class="inline-flex cursor-pointer items-center gap-2 rounded-pill bg-acento px-4 py-1.5 text-base font-semibold text-white hover:bg-acento-texto">
                                 <input type="file" multiple class="sr-only" @change="enviar($event)" :disabled="enviando">
                                 Enviar arquivos
                             </label>
                         @endif
                     </div>
-
                     @if ($erro)
                         <p class="mb-4 text-base text-red-700">{{ $erro }}</p>
                     @endif
