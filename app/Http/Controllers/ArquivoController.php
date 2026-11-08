@@ -42,6 +42,14 @@ class ArquivoController extends Controller
         $usuario = $request->user();
         [$entidade, $tipo] = $this->entidade($request);
 
+        if ($entidade instanceof Contato) {
+            try {
+                $this->pastas->vincularAutomatico($entidade, $request->user()->id);
+            } catch (\Throwable) {
+                // Sem OneDrive ou sem resposta: a tela segue como antes.
+            }
+        }
+
         $dados = [
             'pronto' => $this->pastas->pronto(),
             'somenteLeitura' => $this->onedrive->somenteLeitura(),

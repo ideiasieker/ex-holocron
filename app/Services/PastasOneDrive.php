@@ -221,6 +221,67 @@ class PastasOneDrive
     }
 
     /**
+     * Vínculo automático: se o cliente tem código (ex.: N290) e existe no OneDrive uma pasta com esse código,
+     * ela vira a pasta atual do cliente. Se a pasta cadastrada não existe mais no OneDrive, ela deixa de ser
+     * a atual (fica como anterior, sem apagar nada). Não cria pasta nova.
+     */
+    public function vincularAutomatico(Contato $contato, ?int $autorId = null): ?PastaOneDrive
+    {
+        $codigo = mb_strtoupper(trim((string) $contato->codigo_pasta));
+
+        if ($codigo === '') {
+            return null;
+        }
+
+        $atual = $this->pastaDe($contato);
+
+        if ($atual !== null && $this->existeNoOneDrive($atual->item_id)) {
+            return null;
+        }
+
+        $candidatas = $this->pastasComCodigo()[$codigo] ?? [];
+
+        if ($candidatas === []) {
+            return null;
+        }
+
+        $escolhida = $candidatas[0];
+
+        if (PastaOneDrive::query()->where('item_id', $escolhida['id'])->where('referencia_type', $contato->getMorphClass())->where('referencia_id', $contato->getKey())->exists()) {
+            $existente = PastaOneDrive::query()->where('item_id', $escolhida['id'])->where('referencia_type', $contato->getMorphClass())->where('referencia_id', $contato->getKey())->first();
+            if ($existente->tipo !== PastaOneDrive::PRINCIPAL) {
+                PastaOneDrive::query()->where('referencia_type', $contato->getMorphClass())->where('referencia_id', $contato->getKey())->where('tipo', PastaOneDrive::PRINCIPAL)->update(['tipo' => PastaOneDrive::ANTERIOR]);
+                $existente->update(['tipo' => PastaOneDrive::PRINCIPAL]);
+            }
+
+            return $existente->fresh();
+        }
+
+        return DB::transaction(function () use ($contato, $atual, $escolhida, $autorId): PastaOneDrive {
+            if ($atual !== null) {
+                PastaOneDrive::query()->whereKey($atual->id)->update(['tipo' => PastaOneDrive::ANTERIOR]);
+            }
+
+            $item = $this->onedrive->dados($escolhida['id']);
+            $pasta = $this->gravar($contato, PastaOneDrive::PRINCIPAL, $item, $autorId);
+            $this->garantirSubpastasDoCliente($contato, $item, $autorId);
+
+            return $pasta;
+        });
+    }
+
+    private function existeNoOneDrive(string $itemId): bool
+    {
+        try {
+            $this->onedrive->dados($itemId);
+
+            return true;
+        } catch (OneDriveException) {
+            return false;
+        }
+    }
+
+    /**
      * Pastas de cliente que já existem nas áreas, para o vínculo dos antigos.
      *
      * @return list<array{id: string, nome: string, area: string}>
