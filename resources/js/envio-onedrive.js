@@ -18,7 +18,35 @@ export default (config) => ({
     enviando: false,
     progresso: 0,
     transferencias: [],
-    arrastandoArquivos: false,
+    menu: { aberto: false, x: 0, y: 0, item: null },
+    ordem: 'nome',
+
+    // Menu de contexto da linha (botão direito).
+    abrirMenu(evento, id, pasta) {
+        evento.preventDefault();
+        this.menu = { aberto: true, x: evento.clientX, y: evento.clientY, item: { id, pasta } };
+    },
+
+    // Ordena as linhas da lista; pastas ficam sempre antes dos arquivos.
+    ordenar(campo) {
+        this.ordem = campo;
+        const corpo = this.$el.querySelector('tbody');
+        if (! corpo) { return; }
+        const linhas = Array.from(corpo.querySelectorAll('tr[data-nome]'));
+        const chave = {
+            nome: (l) => l.dataset.nome,
+            tipo: (l) => l.dataset.tipo,
+            tamanho: (l) => Number(l.dataset.tamanho || 0),
+            modificado: (l) => l.dataset.modificado,
+        }[campo];
+        linhas.sort((a, b) => {
+            if (a.dataset.pasta !== b.dataset.pasta) { return b.dataset.pasta.localeCompare(a.dataset.pasta); }
+            const va = chave(a), vb = chave(b);
+            if (typeof va === 'number') { return va - vb; }
+            return String(va).localeCompare(String(vb), 'pt-BR', { numeric: true });
+        });
+        linhas.forEach((l) => corpo.appendChild(l));
+    },    arrastandoArquivos: false,
     centralAberta: true,
     mensagem: '',
     alvo: null,

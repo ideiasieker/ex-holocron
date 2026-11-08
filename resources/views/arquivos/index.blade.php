@@ -263,6 +263,15 @@
                         <input type="search" x-model="termoBusca" placeholder="Pesquisar nesta pasta" aria-label="Pesquisar nesta pasta"
                                class="w-full max-w-md rounded-pill border border-borda bg-superficie px-4 py-2 text-base outline-none focus:ring-2 focus:ring-[#0f6cbd]">
                         <span x-show="termoBusca.trim() !== ''" x-cloak class="text-sm text-texto-secundario">Filtrando os itens desta pasta</span>
+                        <label class="ml-auto flex items-center gap-2 text-base text-texto-secundario">
+                            Ordenar por
+                            <select x-model="ordem" @change="ordenar($event.target.value)" class="rounded-pill border border-borda bg-superficie px-3 py-1.5 text-base text-texto outline-none">
+                                <option value="nome">Nome</option>
+                                <option value="modificado">Modificado</option>
+                                <option value="tamanho">Tamanho</option>
+                                <option value="tipo">Tipo</option>
+                            </select>
+                        </label>
                     </div>
                     <div class="flex gap-4">
                     <div class="min-w-0 flex-1">
@@ -290,6 +299,12 @@
                                         };
                                     @endphp
                                     <tr class="group select-none hover:bg-areia-clara"
+                                        data-nome="{{ mb_strtolower($item['name']) }}"
+                                        data-pasta="{{ $pasta ? '1' : '0' }}"
+                                        data-tipo="{{ $pasta ? '' : strtolower(pathinfo($item['name'], PATHINFO_EXTENSION)) }}"
+                                        data-tamanho="{{ $item['size'] ?? 0 }}"
+                                        data-modificado="{{ $item['lastModifiedDateTime'] ?? '' }}"
+                                        @contextmenu="abrirMenu($event, @js($item['id']), @js($pasta))"
                                         x-show="termoBusca.trim() === '' || @js(mb_strtolower($item['name'])).includes(termoBusca.trim().toLowerCase())"
                                         @if ($arrastavel) draggable="true" @dragstart="arrastar($event, @js($item['id']), @js($item['name']))" @endif
                                         @if ($pasta) :class="{ 'bg-acento-suave': alvo === @js($item['id']) }" @dragover.stop="sobre($event, @js($item['id']))" @dragleave="alvo = null" @drop="soltar($event, @js($item['id']), @js($item['name']))" @endif>
@@ -434,6 +449,22 @@
                             class="fixed bottom-6 right-6 z-40 rounded-pill bg-acento-forte px-4 py-2 text-base text-white shadow-lg" aria-label="Expandir central de transferências">
                         Transferências (<span x-text="transferencias.filter(t => t.estado !== 'concluido').length"></span>)
                     </button>
+
+                    {{-- Menu de contexto (botão direito numa linha). Abrir, baixar, versões e compartilhar. --}}
+                    <div x-data="{ rotas: @js(['baixar' => route('arquivos.baixar', $contexto), 'versoes' => route('arquivos.versoes', $contexto), 'compartilhar' => route('arquivos.compartilhar', $contexto)]) }"
+                         x-show="menu.aberto" x-cloak @click.outside="menu.aberto = false" @keydown.escape.window="menu.aberto = false" @scroll.window="menu.aberto = false"
+                         :style="'left: ' + menu.x + 'px; top: ' + menu.y + 'px'"
+                         class="fixed z-50 w-56 rounded-card border border-borda bg-superficie p-1 text-base shadow-lg" role="menu">
+                        <template x-if="menu.item && ! menu.item.pasta">
+                            <a :href="rotas.baixar + (rotas.baixar.includes('?') ? '&' : '?') + 'item=' + menu.item.id" role="menuitem" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Baixar</a>
+                        </template>
+                        <template x-if="menu.item && ! menu.item.pasta">
+                            <a :href="rotas.versoes + (rotas.versoes.includes('?') ? '&' : '?') + 'item=' + menu.item.id" role="menuitem" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Versões</a>
+                        </template>
+                        <template x-if="menu.item">
+                            <a :href="rotas.compartilhar + (rotas.compartilhar.includes('?') ? '&' : '?') + 'item=' + menu.item.id + '&pasta=' + @js($atual['id'])" role="menuitem" class="block rounded-pill px-3 py-2 hover:bg-areia-clara">Compartilhar</a>
+                        </template>
+                    </div>
 
                     {{-- Barra de ações da seleção (flutuante). Baixar e Compartilhar valem para um item por vez. --}}
                     <div x-show="selecionados.length > 0" x-cloak role="region" aria-label="Ações da seleção"
