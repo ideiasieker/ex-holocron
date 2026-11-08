@@ -105,8 +105,13 @@
             {{-- Ainda sem pasta --}}
             <section class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-2 font-semibold text-titulo">{{ $nomeDaEntidade }}</h2>
-                <p class="mb-4 text-base text-texto-secundario">Ainda não tem pasta no OneDrive.</p>
-                @if ($podeEnviar)
+                @if ($pastasDaEntidade->isNotEmpty())
+                    {{-- Já existe cadastro de pasta, mas ela não foi encontrada no OneDrive. Não criar outra. --}}
+                    <p class="mb-4 text-base text-texto-secundario">A pasta cadastrada para este cliente não foi encontrada no OneDrive. Para não criar uma duplicada, o administrador deve associar a pasta correta.</p>
+                @else
+                    <p class="mb-4 text-base text-texto-secundario">Ainda não tem pasta no OneDrive.</p>
+                @endif
+                @if ($podeEnviar && $pastasDaEntidade->isEmpty())
                     <form method="POST" action="{{ route('arquivos.pasta', $contexto) }}" class="flex flex-wrap items-end gap-3">
                         @csrf
                         @if ($tipo === 'contato')
