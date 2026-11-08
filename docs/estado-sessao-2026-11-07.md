@@ -30,12 +30,7 @@ Nota: a sessão de sugestão de prazos commitou com `git add` amplo e incluiu as
 - Pendências antigas de capa (anteriores a 07/11) continuam resolvíveis pela tela, mas não são mais criadas.
 - Sem data de distribuição, o DJEN continua usando a janela padrão de 2 dias.
 
-**Agente de sugestão de prazos (contagem de prazos)**
-- Correção no código já publicada (`82ec272`): `app/Services/SugestorPrazo.php` chamava `prazos()` no lugar de `prazo()` (linha 78).
-- No dev, o erro `Call to undefined method App\Models\Publicacao::prazos()` persistiu por cache. Limpar no dev: `php artisan view:clear && php artisan config:clear && php artisan cache:clear && php artisan clear-compiled && composer dumpautoload`. Se persistir, capturar o stack trace completo.
-- Os 6 testes de `PublicacaoSugestaoTest` falham na suíte completa com "no such table: users" (SQLite em memória). Ver se a migração de feriados (`tribunal_para_feriados`) está incluída nas migrações de teste.
-- Verificação funcional no dev ainda não feita: sugestão lateral, sugestão em Tratar, "Usar sugestão" e "Confirmar e criar prazo".
-- Regras do agente: margem de segurança de -2 dias úteis; cache de feriados com TTL de 7 dias; faturamento do escritório (percentual com mínimo) ainda precisa ser confirmado antes de modelar.
+**Agente de sugestão de prazos**: removido (commit `7784039`, em develop). Não há mais serviço, controller, componentes, rotas nem testes do agente.
 
 **Etapas não iniciadas (6 a 18)**
 - 6: Astrea, situação Encerrado para inativos e etapa dos processos importados (regra decidida em 06/11).
@@ -71,7 +66,6 @@ Nota: a sessão de sugestão de prazos commitou com `git add` amplo e incluiu as
 - **Nota fiscal:** integração com emissão de nota fiscal fica para uma fase futura.
 
 ## Pendências acrescentadas em 07/11/2026
-- **Agente de sugestão de prazos:** validar no dev (sugestão lateral e em Tratar, criar prazo) e confirmar a correção `prazos()` para `prazo()`.
 - **Gerador de contrato:** cadastro sem processo, vínculo com atendimento e preenchimento pela proposta; geração do documento a partir do modelo.
 - **Gerador de procuração:** mesmo fluxo do contrato, com o modelo de procuração.
 - **Gerador de recibo:** modelo .docx com papel timbrado de fundo, campos do cliente, do processo e do lançamento com baixa, e assinatura em PNG sobreposta.
@@ -99,7 +93,7 @@ Nota: a sessão de sugestão de prazos commitou com `git add` amplo e incluiu as
 4. Etapa 13: Cco nas respostas de e-mail.
 5. Etapa 9: Início, movimentação processual (uma linha por movimentação, texto completo, lightbox e leitura por usuário). Anotada pelo administrador.
 6. Etapas 8, 10, 11, 12: responsáveis da empresa; foto do contato; notificação lida sai do sino; relatório do Authenticator, cópia do código auditada e IP real.
-7. Etapas 15, 17, 6, 7, 21, 5 e 4: importações isoladas; Relatórios só para Advogado Principal e Administrador; situações do Astrea; documentos (D18, D39, D40); retenção a partir de 01/01/2027; agente de prazos; remoção de `atendimentos.processo_id` depois de migrar o botão antigo.
+7. Etapas 15, 17, 6, 7, 21, 5 e 4: importações isoladas; Relatórios só para Advogado Principal e Administrador; situações do Astrea; documentos (D18, D39, D40); retenção a partir de 01/01/2027; remoção de `atendimentos.processo_id` depois de migrar o botão antigo.
 8. Visual (etapa 18): conferência dos blocos e títulos no `dev`.
 9. Testes: `ModeloDocumentoTelaTest` falha desde antes destas mudanças (causa não identificada); `AgendaLightboxTest` é instável na suíte completa.
 10. Pedidos do administrador: comentários de tarefa com linha separadora; anexar arquivos do OneDrive em tarefas; cor no botão "Escolher arquivo".

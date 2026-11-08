@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Coluna sem uso (sobra do agente de sugestão de prazos removido).
+     * Coluna sem uso.
      */
     public function up(): void
     {
