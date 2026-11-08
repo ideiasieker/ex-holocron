@@ -227,11 +227,11 @@
                             </p>
                         </div>
                         @if ($veRaiz && ! $erro)
-                            <a href="{{ route('arquivos.compartilhar', [...$contexto, 'item' => $atual['id'], 'pasta' => $atual['id']]) }}" class="rounded-pill bg-areia-clara px-4 py-2 text-base  hover:bg-acento-suave">Compartilhar esta pasta</a>
+                            <a href="{{ route('arquivos.compartilhar', [...$contexto, 'item' => $atual['id'], 'pasta' => $atual['id']]) }}" class="rounded-pill border border-borda px-4 py-1.5 text-base hover:bg-areia-clara">Compartilhar esta pasta</a>
                         @endif
                         @if ($podeEnviar && ! $erro)
                             <details class="relative">
-                                <summary class="cursor-pointer list-none rounded-pill bg-areia-clara px-4 py-2 text-base  hover:bg-acento-suave">+ Nova pasta</summary>
+                                <summary class="cursor-pointer list-none rounded-pill border border-borda px-4 py-1.5 text-base hover:bg-areia-clara">Nova pasta</summary>
                                 <form method="POST" action="{{ route('arquivos.nova-pasta', $contexto) }}" class="absolute right-0 z-10 mt-2 flex w-80 gap-2 rounded-card bg-superficie p-3 shadow-suave">
                                     @csrf
                                     <input type="hidden" name="pasta" value="{{ $atual['id'] }}">
