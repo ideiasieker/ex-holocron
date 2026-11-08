@@ -37,6 +37,42 @@ export default (config) => ({
         const arquivos = Array.from(evento.target.files ?? []).filter((arquivo) => arquivo.webkitRelativePath);
         evento.target.value = '';
 
+        this.abrirPrevia(arquivos, config.pasta);
+    },
+
+    // Caminho relativo do arquivo dentro da pasta enviada (do seletor ou do arrastar e soltar).
+    caminhoDe(arquivo) {
+        return arquivo.caminhoRelativo || arquivo.webkitRelativePath || arquivo.name;
+    },
+
+    // Lê uma pasta arrastada para a tela, recursivamente, guardando o caminho de cada arquivo.
+    async lerEntradas(entrada, prefixo = '') {
+        if (entrada.isFile) {
+            const arquivo = await new Promise((resolver, rejeitar) => entrada.file(resolver, rejeitar));
+            arquivo.caminhoRelativo = prefixo + arquivo.name;
+            return [arquivo];
+        }
+
+        const leitor = entrada.createReader();
+        const filhos = [];
+        let lote;
+
+        do {
+            lote = await new Promise((resolver, rejeitar) => leitor.readEntries(resolver, rejeitar));
+            filhos.push(...lote);
+        } while (lote.length > 0);
+
+        const arquivos = [];
+
+        for (const filho of filhos) {
+            arquivos.push(...await this.lerEntradas(filho, prefixo + entrada.name + '/'));
+        }
+
+        return arquivos;
+    },
+
+    // Mostra a árvore antes de enviar. Serve ao seletor de pasta e ao arrastar pasta para a tela.
+    abrirPrevia(arquivos, destino) {
         if (arquivos.length === 0) { return; }
 
         const caminhos = new Set();
@@ -44,13 +80,14 @@ export default (config) => ({
 
         arquivos.forEach((arquivo) => {
             bytes += arquivo.size;
-            const partes = arquivo.webkitRelativePath.split('/');
+            const partes = this.caminhoDe(arquivo).split('/');
             for (let i = 1; i < partes.length; i++) { caminhos.add(partes.slice(0, i).join('/')); }
         });
 
         this.preview = {
             arquivos,
             bytes,
+            destino,
             pastas: [...caminhos].sort().map((caminho) => {
                 const partes = caminho.split('/');
                 return { caminho, nome: partes[partes.length - 1], nivel: partes.length - 1 };
@@ -62,7 +99,7 @@ export default (config) => ({
 
     // Cria as pastas em ordem (pai antes do filho) e enfileira cada arquivo na sua pasta.
     async confirmarPasta() {
-        const { arquivos, pastas } = this.preview;
+        const { arquivos, pastas, destino } = this.preview;
         this.preview = null;
 
         const ids = {};
@@ -71,7 +108,7 @@ export default (config) => ({
             for (const pasta of pastas) {
                 const partes = pasta.caminho.split('/');
                 const paiCaminho = partes.slice(0, -1).join('/');
-                const paiId = paiCaminho === '' ? config.pasta : ids[paiCaminho];
+                const paiId = paiCaminho === '' ? destino : ids[paiCaminho];
                 ids[pasta.caminho] = await this.criarPastaRemota(paiId, pasta.nome);
             }
         } catch (erro) {
@@ -80,8 +117,8 @@ export default (config) => ({
         }
 
         const lista = arquivos.map((arquivo) => {
-            const partes = arquivo.webkitRelativePath.split('/');
-            return { arquivo, pasta: partes.length > 1 ? ids[partes.slice(0, -1).join('/')] : config.pasta };
+            const partes = this.caminhoDe(arquivo).split('/');
+            return { arquivo, pasta: partes.length > 1 ? ids[partes.slice(0, -1).join('/')] : destino };
         });
 
         this.enfileirar(lista);
@@ -329,6 +366,22 @@ export default (config) => ({
                 formulario.querySelector('[name=destino]').value = pastaId;
                 formulario.submit();
             }
+
+            return;
+        }
+
+        // Pasta arrastada para a tela: lê a árvore e mostra o modal (um item de pasta não é um arquivo).
+        // As entradas são lidas agora, porque o navegador descarta os itens depois do evento.
+        const entradas = Array.from(evento.dataTransfer.items ?? []).map((item) => item.webkitGetAsEntry?.()).filter(Boolean);
+
+        if (entradas.some((entrada) => entrada.isDirectory)) {
+            const arquivos = [];
+
+            for (const entrada of entradas) {
+                arquivos.push(...await this.lerEntradas(entrada));
+            }
+
+            this.abrirPrevia(arquivos, pastaId);
 
             return;
         }
