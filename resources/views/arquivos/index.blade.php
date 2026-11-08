@@ -17,6 +17,7 @@
     .gerenciador-arquivos nav[aria-label="Pastas"] { border-radius: 6px; }
     .gerenciador-arquivos nav[aria-label="Pastas"]::before { content: 'Bibliotecas'; display: block; font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--fluent-muted); font-weight: 600; margin: 4px 8px 8px; }
     .gerenciador-arquivos .shadow-suave { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .gerenciador-arquivos nav[aria-label="Pastas"] li.bg-acento-suave { background-color: var(--fluent-selecao) !important; box-shadow: inset 3px 0 0 var(--acento-arq); }
 </style>
 <div class="gerenciador-arquivos">
 @php
