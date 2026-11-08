@@ -16,9 +16,17 @@ use App\Models\User;
  *   associados (automático) e as pastas que o administrador liberou no
  *   cadastro deles. Pastas de processo restrito que o usuário não vê ficam
  *   escondidas para ele (núcleo D-66).
+ * - Uma entrada libera tudo dentro dela, exceto quando é pasta-pai de outras
+ *   entradas (contêiner, ex.: "N - Novos"): nesse caso só ela aparece e leva
+ *   às entradas, sem mostrar as irmãs.
  */
 class AcessoArquivos
 {
+    /**
+     * @var array<int, array{ancestrais: array<string, true>, liberam: array<string, true>}>
+     */
+    private array $mapas = [];
+
     public function __construct(private OneDrive $onedrive, private PastasOneDrive $pastas) {}
 
     public function veTudo(User $usuario): bool
@@ -94,12 +102,6 @@ class AcessoArquivos
     }
 
     /**
-     * Caminho que o usuário pode ver até o item: a raiz e, para quem não vê
-     * tudo, a partir da pasta de entrada. Null quando o item não é permitido.
-     *
-     * @return list<array{id: string, name: string}>|null
-     */
-    /**
      * Mensagem específica para o motivo de a pasta não abrir.
      */
     public function motivoSemAcesso(User $usuario, string $itemId): string
@@ -117,6 +119,13 @@ class AcessoArquivos
         return 'Você não tem acesso a esta pasta. O administrador libera no seu cadastro.';
     }
 
+    /**
+     * Caminho que o usuário pode ver até o item: a raiz e, para quem não vê
+     * tudo, a partir da primeira pasta de entrada do caminho. Null quando o
+     * item não é permitido.
+     *
+     * @return list<array{id: string, name: string}>|null
+     */
     public function caminho(User $usuario, string $itemId): ?array
     {
         $raiz = $this->raiz();
@@ -149,12 +158,33 @@ class AcessoArquivos
             return $caminho;
         }
 
+        $mapa = $this->mapaDeAcesso($usuario);
         $entradas = $this->pastasDoUsuario($usuario);
 
+        $inicio = null;
         foreach ($caminho as $posicao => $parte) {
             if (isset($entradas[$parte['id']])) {
-                return [$caminho[0], ...array_slice($caminho, $posicao)];
+                $inicio = $posicao;
+                break;
             }
+        }
+
+        if ($inicio === null) {
+            return null;
+        }
+
+        $dentroDeLiberada = false;
+        foreach ($caminho as $parte) {
+            if (isset($mapa['liberam'][$parte['id']])) {
+                $dentroDeLiberada = true;
+                break;
+            }
+        }
+
+        $ultimo = $caminho[count($caminho) - 1]['id'];
+
+        if ($dentroDeLiberada || isset($entradas[$ultimo])) {
+            return [$caminho[0], ...array_slice($caminho, $inicio)];
         }
 
         return null;
@@ -162,7 +192,8 @@ class AcessoArquivos
 
     /**
      * O que aparece dentro de uma pasta: na raiz, para quem não vê tudo, só
-     * as pastas de entrada; nas demais, os itens menos os processos ocultos.
+     * as pastas de entrada; dentro de uma pasta liberada, tudo (menos os
+     * processos ocultos); em pasta-pai, só as entradas e o caminho até elas.
      *
      * @return list<array<string, mixed>>
      */
@@ -179,7 +210,75 @@ class AcessoArquivos
         }
 
         $ocultas = $this->ocultas($usuario);
+        $filhos = array_values(array_filter($this->onedrive->filhos($pastaId), fn (array $item): bool => ! isset($ocultas[$item['id']])));
 
-        return array_values(array_filter($this->onedrive->filhos($pastaId), fn (array $item): bool => ! isset($ocultas[$item['id']])));
+        if ($this->veTudo($usuario) || $this->dentroDeLiberada($usuario, $pastaId)) {
+            return $filhos;
+        }
+
+        $mapa = $this->mapaDeAcesso($usuario);
+        $entradas = $this->pastasDoUsuario($usuario);
+
+        return array_values(array_filter($filhos, fn (array $item): bool => isset($entradas[$item['id']]) || isset($mapa['ancestrais'][$item['id']])));
+    }
+
+    private function dentroDeLiberada(User $usuario, string $pastaId): bool
+    {
+        $raiz = $this->raiz();
+
+        if ($raiz === null) {
+            return false;
+        }
+
+        $caminho = $this->onedrive->caminho($pastaId, $raiz) ?? [];
+        $liberam = $this->mapaDeAcesso($usuario)['liberam'];
+
+        foreach ($caminho as $parte) {
+            if (isset($liberam[$parte['id']])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Ancestrais (caminhos até as entradas) e pastas que liberam tudo dentro delas.
+     * Libera: as liberadas pelo administrador e as entradas que não contêm outra entrada.
+     *
+     * @return array{ancestrais: array<string, true>, liberam: array<string, true>}
+     */
+    private function mapaDeAcesso(User $usuario): array
+    {
+        if (isset($this->mapas[$usuario->id])) {
+            return $this->mapas[$usuario->id];
+        }
+
+        $raiz = $this->raiz();
+        $entradas = array_keys($this->pastasDoUsuario($usuario));
+        $ancestrais = [];
+        $contenedoras = [];
+
+        foreach ($entradas as $entrada) {
+            $caminho = $raiz === null ? [] : ($this->onedrive->caminho($entrada, $raiz) ?? []);
+
+            foreach ($caminho as $parte) {
+                $ancestrais[$parte['id']] = true;
+
+                if ($parte['id'] !== $entrada && in_array($parte['id'], $entradas, true)) {
+                    $contenedoras[$parte['id']] = true;
+                }
+            }
+        }
+
+        $liberam = array_fill_keys(PastaLiberada::query()->where('usuario_id', $usuario->id)->pluck('item_id')->all(), true);
+
+        foreach ($entradas as $entrada) {
+            if (! isset($contenedoras[$entrada])) {
+                $liberam[$entrada] = true;
+            }
+        }
+
+        return $this->mapas[$usuario->id] = ['ancestrais' => $ancestrais, 'liberam' => $liberam];
     }
 }
