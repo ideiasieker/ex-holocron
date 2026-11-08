@@ -412,26 +412,56 @@ export default (config) => ({
 
         item.estado = 'concluido';
         item.progresso = 100;
+        item.sessao = null;
+        item.sessaoDados = null;
+    },
+
+    // Próximo byte que o OneDrive ainda espera nesta sessão. Null quando a sessão já não existe (começa de novo).
+    // Falha de rede não é engolida: sobe para o item ir a erro e poder tentar de novo.
+    async proximoByte(url) {
+        const resposta = await fetch(url, { headers: { Accept: 'application/json' } });
+
+        if (! resposta.ok) { return null; }
+
+        const dados = await resposta.json();
+        const intervalo = (dados.nextExpectedRanges ?? [])[0];
+
+        return intervalo ? parseInt(intervalo.split('-')[0], 10) : null;
     },
 
     async enviarUm(arquivo, pasta, item = null, nomeEnvio = null) {
         this.mensagem = '';
         this.progresso = 0;
 
-        const resposta = await fetch(config.urlSessao, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': config.token },
-            body: JSON.stringify({ pasta, nome: nomeEnvio ?? arquivo.name, ...config.contexto }),
-        });
-        const sessao = await resposta.json();
+        // Retomada: se a tentativa anterior deixou uma sessão aberta, continua do byte que o OneDrive espera.
+        let sessao = null;
+        let retomadaDe = 0;
+        let retomando = false;
 
-        if (! resposta.ok) {
-            this.mensagem = sessao.erro ?? sessao.message ?? 'Não foi possível enviar.';
-
-            return false;
+        if (item && item.sessaoDados && ! nomeEnvio) {
+            retomadaDe = await this.proximoByte(item.sessaoDados.url);
+            if (retomadaDe !== null) { sessao = item.sessaoDados; retomando = true; }
         }
 
-        if (sessao.sobrescreve && ! nomeEnvio) {
+        if (sessao === null) {
+            const resposta = await fetch(config.urlSessao, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': config.token },
+                body: JSON.stringify({ pasta, nome: nomeEnvio ?? arquivo.name, ...config.contexto }),
+            });
+            sessao = await resposta.json();
+
+            if (! resposta.ok) {
+                this.mensagem = sessao.erro ?? sessao.message ?? 'Não foi possível enviar.';
+
+                return false;
+            }
+
+            retomadaDe = 0;
+            if (item) { item.sessaoDados = sessao; item.sessao = sessao.url; item.offset = 0; }
+        }
+
+        if (sessao.sobrescreve && ! nomeEnvio && ! retomando) {
             const decisao = await this.decidirConflito(arquivo, sessao);
 
             if (decisao.acao === 'cancelar') {
@@ -447,7 +477,7 @@ export default (config) => ({
         this.enviando = true;
 
         try {
-            for (let inicio = 0; inicio < arquivo.size || inicio === 0; inicio += PARTE) {
+            for (let inicio = retomadaDe; inicio < arquivo.size || inicio === 0; inicio += PARTE) {
                 // Pausado: espera até retomar. Cancelado: para aqui.
                 while (item && item.pausado && ! item.cancelado) { await new Promise((r) => setTimeout(r, 300)); }
                 if (item && item.cancelado) { return false; }
@@ -469,6 +499,7 @@ export default (config) => ({
 
                 if (item) {
                     item.progresso = this.progresso;
+                    item.offset = fim;
                 }
 
                 if (arquivo.size === 0) {
