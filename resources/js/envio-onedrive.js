@@ -175,7 +175,20 @@ export default (config) => ({
     alvo: null,
     nos: [],
 
+    // Estados de tela: conexão perdida (aviso) e navegação entre pastas (esqueleto da lista).
+    conexaoPerdida: false,
+    navegando: false,
+
     async init() {
+        window.addEventListener('offline', () => { this.conexaoPerdida = true; });
+        window.addEventListener('online', () => { this.conexaoPerdida = false; });
+        this.conexaoPerdida = ! navigator.onLine;
+        // Clique em pasta ou caminho: mostra o esqueleto até a próxima página chegar.
+        document.addEventListener('click', (evento) => {
+            const link = evento.target.closest?.('a[href]');
+            if (link && link.closest('.gerenciador-arquivos') && ! link.target && ! evento.defaultPrevented) { this.navegando = true; }
+        });
+
         // Aviso deixado antes do recarregamento da lista (envio concluído).
         try {
             const aviso = sessionStorage.getItem('arquivos.aviso');
@@ -381,7 +394,13 @@ export default (config) => ({
 
     async executarItem(item) {
         item.estado = 'enviando';
-        const ok = await this.enviarUm(item.arquivo, item.pasta, item);
+        let ok = false;
+        try {
+            ok = await this.enviarUm(item.arquivo, item.pasta, item);
+        } catch (erro) {
+            // Falha de rede (fetch sem resposta): o item fica em erro com opção de tentar de novo.
+            this.mensagem = 'Conexão interrompida. Tente novamente.';
+        }
 
         if (item.cancelado) { item.estado = 'cancelado'; return; }
 

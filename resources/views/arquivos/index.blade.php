@@ -274,6 +274,7 @@
 
                     <p x-show="enviando" x-cloak class="mb-2 text-base">Enviando… <span x-text="progresso"></span>%</p>
                     <p x-show="mensagem" x-cloak x-text="mensagem" class="mb-2 text-base text-red-700"></p>
+                    <p x-show="conexaoPerdida" x-cloak role="status" class="mb-2 rounded-card bg-areia-clara px-4 py-2 text-base text-texto">Conexão perdida. Os envios com erro podem ser tentados de novo quando a conexão voltar.</p>
 
                     {{-- Lista no estilo do OneDrive: nome com ícone por tipo, modificado, tamanho e um menu de ações por item. --}}
                     <div x-data="{ selecionados: [], detalheId: null, termoBusca: '', filtroTipo: '', semResultado: false, modo: 'lista', rotulos: {}, async carregarRotulos(ids, url) { for (let i = 0; i < ids.length; i += 20) { const lote = ids.slice(i, i + 20); const params = lote.map((id) => 'itens[]=' + encodeURIComponent(id)).join('&'); try { const r = await fetch(url + (url.includes('?') ? '&' : '?') + params, { headers: { Accept: 'application/json' } }); if (! r.ok) { throw new Error(); } const d = await r.json(); this.rotulos = { ...this.rotulos, ...d.rotulos }; } catch (e) { const falhas = {}; lote.forEach((id) => { falhas[id] = '—'; }); this.rotulos = { ...this.rotulos, ...falhas }; } } }, moverPara(destinoId, destinoNome) { if (! window.confirm('Mover ' + this.selecionados.length + (this.selecionados.length === 1 ? ' item' : ' itens') + ' para ' + destinoNome + '?')) { return; } const f = this.$refs.formMoverLote; f.querySelectorAll('.item-mover').forEach((e) => e.remove()); this.selecionados.forEach((id) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = 'itens[]'; i.value = id; i.className = 'item-mover'; f.appendChild(i); }); f.querySelector('[name=destino]').value = destinoId; f.submit(); }, arquivos: @js(collect($itens)->reject(fn ($i) => isset($i['folder']))->pluck('id')->values()), detalhes: @js(collect($itens)->mapWithKeys(fn ($i) => [$i['id'] => ['nome' => $i['name'], 'pasta' => isset($i['folder']), 'tamanho' => isset($i['folder']) ? null : $tamanho($i['size'] ?? null), 'modificado' => $quando($i), 'autor' => $i['lastModifiedBy']['user']['displayName'] ?? null, 'url' => $i['webUrl'] ?? null]])->all()) }"
@@ -312,7 +313,13 @@
                     </div>
                     <div class="flex gap-4">
                     <div class="min-w-0 flex-1">
-                    <div x-show="modo === 'lista'" class="overflow-x-auto rounded-card ring-1 ring-borda">
+                    <div x-show="navegando" x-cloak aria-busy="true" aria-label="Carregando pasta" class="animate-pulse space-y-3 rounded-card bg-superficie p-4 ring-1 ring-borda">
+                        <div class="h-4 w-1/3 rounded bg-areia-clara"></div>
+                        <div class="h-4 w-full rounded bg-areia-clara"></div>
+                        <div class="h-4 w-full rounded bg-areia-clara"></div>
+                        <div class="h-4 w-2/3 rounded bg-areia-clara"></div>
+                    </div>
+                    <div x-show="modo === 'lista' && ! navegando" class="overflow-x-auto rounded-card ring-1 ring-borda">
                         <table class="lista-cartoes w-full text-left text-base" x-init="carregarRotulos(@js(collect($itens)->pluck('id')->values()->all()), @js(route('arquivos.compartilhamento-lote', $contexto)))">
                             <thead class="bg-areia-clara text-texto-secundario">
                                 <tr>
