@@ -256,8 +256,14 @@
                     <p x-show="mensagem" x-cloak x-text="mensagem" class="mb-2 text-base text-red-700"></p>
 
                     {{-- Lista no estilo do OneDrive: nome com ícone por tipo, modificado, tamanho e um menu de ações por item. --}}
-                    <div x-data="{ selecionados: [], detalheId: null, moverPara(destinoId, destinoNome) { if (! window.confirm('Mover ' + this.selecionados.length + (this.selecionados.length === 1 ? ' item' : ' itens') + ' para ' + destinoNome + '?')) { return; } const f = this.$refs.formMoverLote; f.querySelectorAll('input[name="itens[]"]').forEach((e) => e.remove()); this.selecionados.forEach((id) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = 'itens[]'; i.value = id; f.appendChild(i); }); f.querySelector('[name=destino]').value = destinoId; f.submit(); }, arquivos: @js(collect($itens)->reject(fn ($i) => isset($i['folder']))->pluck('id')->values()), detalhes: @js(collect($itens)->mapWithKeys(fn ($i) => [$i['id'] => ['nome' => $i['name'], 'pasta' => isset($i['folder']), 'tamanho' => isset($i['folder']) ? null : $tamanho($i['size'] ?? null), 'modificado' => $quando($i), 'autor' => $i['lastModifiedBy']['user']['displayName'] ?? null, 'url' => $i['webUrl'] ?? null]])->all()) }"
+                    <div x-data="{ selecionados: [], detalheId: null, termoBusca: '', moverPara(destinoId, destinoNome) { if (! window.confirm('Mover ' + this.selecionados.length + (this.selecionados.length === 1 ? ' item' : ' itens') + ' para ' + destinoNome + '?')) { return; } const f = this.$refs.formMoverLote; f.querySelectorAll('input[name="itens[]"]').forEach((e) => e.remove()); this.selecionados.forEach((id) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = 'itens[]'; i.value = id; f.appendChild(i); }); f.querySelector('[name=destino]').value = destinoId; f.submit(); }, arquivos: @js(collect($itens)->reject(fn ($i) => isset($i['folder']))->pluck('id')->values()), detalhes: @js(collect($itens)->mapWithKeys(fn ($i) => [$i['id'] => ['nome' => $i['name'], 'pasta' => isset($i['folder']), 'tamanho' => isset($i['folder']) ? null : $tamanho($i['size'] ?? null), 'modificado' => $quando($i), 'autor' => $i['lastModifiedBy']['user']['displayName'] ?? null, 'url' => $i['webUrl'] ?? null]])->all()) }"
                          x-effect="detalheId = selecionados.length === 1 ? selecionados[0] : null">
+                    {{-- Pesquisa da página de Arquivos: filtra os itens desta pasta pelo nome. --}}
+                    <div class="mb-3 flex flex-wrap items-center gap-3">
+                        <input type="search" x-model="termoBusca" placeholder="Pesquisar nesta pasta" aria-label="Pesquisar nesta pasta"
+                               class="w-full max-w-md rounded-pill border border-borda bg-superficie px-4 py-2 text-base outline-none focus:ring-2 focus:ring-[#0f6cbd]">
+                        <span x-show="termoBusca.trim() !== ''" x-cloak class="text-sm text-texto-secundario">Filtrando os itens desta pasta</span>
+                    </div>
                     <div class="flex gap-4">
                     <div class="min-w-0 flex-1">
                     <div class="overflow-x-auto rounded-card ring-1 ring-borda">
@@ -284,6 +290,7 @@
                                         };
                                     @endphp
                                     <tr class="group select-none hover:bg-areia-clara"
+                                        x-show="termoBusca.trim() === '' || @js(mb_strtolower($item['name'])).includes(termoBusca.trim().toLowerCase())"
                                         @if ($arrastavel) draggable="true" @dragstart="arrastar($event, @js($item['id']), @js($item['name']))" @endif
                                         @if ($pasta) :class="{ 'bg-acento-suave': alvo === @js($item['id']) }" @dragover.stop="sobre($event, @js($item['id']))" @dragleave="alvo = null" @drop="soltar($event, @js($item['id']), @js($item['name']))" @endif>
                                         <td class="px-3 py-2">
