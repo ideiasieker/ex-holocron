@@ -507,3 +507,31 @@ Antes de trocar o Arquivos atual, checar no `dev`:
 4. Conflito de nome: substituir, manter ambos ou cancelar.
 5. Mover, copiar e renomear, sem excluir nada.
 6. Confirmar que a lixeira não aparece e que nenhuma ação exclui arquivo.
+
+## 12. Status de implementação (08/11/2026)
+
+Registro do que está no `develop` (último commit: `e7f16d2`). Ambiente de teste: `dev`.
+
+### Feito
+- **Quem vê o quê (4):** usuário sem permissão de administrador vê só as pastas em que é responsável ou que foram liberadas. Pasta-pai que contém outras entradas (ex.: "N - Novos") não libera as irmãs; aparece só como caminho até as entradas.
+- **Associação de pastas por código:** comando `arquivos:associar-pastas` (verifica sem gravar; `--aplicar` grava). Aplicado no `dev`: 295 clientes com código, todos certos, sem erros. A importação do Astrea chama a mesma regra ao final.
+- **Lista:** filtro por tipo, mensagem "nenhum item encontrado", coluna Compartilhamento (Privado, N pessoas, Link externo, carregada em lotes pelo `$batch` do Graph).
+- **Painel de detalhes (1.10):** pessoas com acesso e atividade (ações registradas no arquivo ou pasta, com o nome do item).
+- **Rodapé de armazenamento:** espaço usado da conta, dentro do painel de pastas.
+- **Envio:** central de transferências, conflito de nome, fila, retomada do ponto em que parou (sessão do OneDrive mantida entre tentativas), barra de progresso, aviso de conexão perdida, erro de rede marcado no item.
+- **Upload de pasta (1.16):** botão "Enviar pasta" e arrastar pasta para a tela abrem o modal com a árvore; as subpastas são criadas e a estrutura original é mantida.
+- **Esqueleto (1.20):** ao trocar de pasta.
+- **Layout:** modo grade e rodapé ficam dentro da coluna da lista, ao lado do painel.
+
+### Pendente
+- **Arquivo de 0 byte:** o envio em partes não aceita arquivo vazio (erro 400). Pasta arrastada já é tratada; arquivo vazio de verdade ainda não.
+- **Erro "Pasta ou arquivo não encontrado" (404):** ainda sem causa confirmada. A pasta de teste existe; a pasta "23.10" não foi criada no local esperado.
+- **Esqueleto na primeira abertura da página:** a lista vem do servidor; só cobre a troca de pasta.
+- **Permissões do Graph:** a coluna Compartilhamento e o painel de pessoas dependem de o Graph liberar a leitura de permissões no `dev`. Não testado com dados reais de compartilhamento.
+- **Testes:** `tests/Feature/OneDriveTest.php` (22 testes) passa. Não há teste automatizado para o envio no navegador, nem para retomada, modal de pasta e arrastar.
+
+### Decisões que continuam valendo
+- Sem exclusão e sem lixeira pelo Holocron.
+- Sem índice local: a listagem consulta o OneDrive.
+- Sem "Vinculado a" (CRM), sem Meus arquivos, Compartilhados, Recentes e Favoritos (decisões de 07/11/2026).
+- Busca por conteúdo fica fora desta etapa.
