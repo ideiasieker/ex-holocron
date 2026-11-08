@@ -256,14 +256,18 @@
                     <p x-show="mensagem" x-cloak x-text="mensagem" class="mb-2 text-base text-red-700"></p>
 
                     {{-- Lista no estilo do OneDrive: nome com ícone por tipo, modificado, tamanho e um menu de ações por item. --}}
-                    <div x-data="{ selecionados: [], detalheId: null, termoBusca: '', moverPara(destinoId, destinoNome) { if (! window.confirm('Mover ' + this.selecionados.length + (this.selecionados.length === 1 ? ' item' : ' itens') + ' para ' + destinoNome + '?')) { return; } const f = this.$refs.formMoverLote; f.querySelectorAll('.item-mover').forEach((e) => e.remove()); this.selecionados.forEach((id) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = 'itens[]'; i.value = id; i.className = 'item-mover'; f.appendChild(i); }); f.querySelector('[name=destino]').value = destinoId; f.submit(); }, arquivos: @js(collect($itens)->reject(fn ($i) => isset($i['folder']))->pluck('id')->values()), detalhes: @js(collect($itens)->mapWithKeys(fn ($i) => [$i['id'] => ['nome' => $i['name'], 'pasta' => isset($i['folder']), 'tamanho' => isset($i['folder']) ? null : $tamanho($i['size'] ?? null), 'modificado' => $quando($i), 'autor' => $i['lastModifiedBy']['user']['displayName'] ?? null, 'url' => $i['webUrl'] ?? null]])->all()) }"
+                    <div x-data="{ selecionados: [], detalheId: null, termoBusca: '', modo: 'lista', moverPara(destinoId, destinoNome) { if (! window.confirm('Mover ' + this.selecionados.length + (this.selecionados.length === 1 ? ' item' : ' itens') + ' para ' + destinoNome + '?')) { return; } const f = this.$refs.formMoverLote; f.querySelectorAll('.item-mover').forEach((e) => e.remove()); this.selecionados.forEach((id) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = 'itens[]'; i.value = id; i.className = 'item-mover'; f.appendChild(i); }); f.querySelector('[name=destino]').value = destinoId; f.submit(); }, arquivos: @js(collect($itens)->reject(fn ($i) => isset($i['folder']))->pluck('id')->values()), detalhes: @js(collect($itens)->mapWithKeys(fn ($i) => [$i['id'] => ['nome' => $i['name'], 'pasta' => isset($i['folder']), 'tamanho' => isset($i['folder']) ? null : $tamanho($i['size'] ?? null), 'modificado' => $quando($i), 'autor' => $i['lastModifiedBy']['user']['displayName'] ?? null, 'url' => $i['webUrl'] ?? null]])->all()) }"
                          x-effect="detalheId = selecionados.length === 1 ? selecionados[0] : null">
                     {{-- Pesquisa da página de Arquivos: filtra os itens desta pasta pelo nome. --}}
                     <div class="mb-3 flex flex-wrap items-center gap-3">
                         <input type="search" x-model="termoBusca" placeholder="Pesquisar nesta pasta" aria-label="Pesquisar nesta pasta"
                                class="w-full max-w-md rounded-pill border border-borda bg-superficie px-4 py-2 text-base outline-none focus:ring-2 focus:ring-[#0f6cbd]">
                         <span x-show="termoBusca.trim() !== ''" x-cloak class="text-sm text-texto-secundario">Filtrando os itens desta pasta</span>
-                        <label class="ml-auto flex items-center gap-2 text-base text-texto-secundario">
+                        <div class="ml-auto flex items-center gap-1 rounded-pill border border-borda p-1 text-base" role="group" aria-label="Modo de exibição">
+                            <button type="button" @click="modo = 'lista'" :aria-pressed="modo === 'lista' ? 'true' : 'false'" class="rounded-pill px-3 py-1" :class="modo === 'lista' ? 'bg-acento-forte text-white' : 'text-texto-secundario'">Lista</button>
+                            <button type="button" @click="modo = 'grade'" :aria-pressed="modo === 'grade' ? 'true' : 'false'" class="rounded-pill px-3 py-1" :class="modo === 'grade' ? 'bg-acento-forte text-white' : 'text-texto-secundario'">Grade</button>
+                        </div>
+                        <label class="flex items-center gap-2 text-base text-texto-secundario">
                             Ordenar por
                             <select x-model="ordem" @change="ordenar($event.target.value)" class="rounded-pill border border-borda bg-superficie px-3 py-1.5 text-base text-texto outline-none">
                                 <option value="nome">Nome</option>
@@ -275,7 +279,7 @@
                     </div>
                     <div class="flex gap-4">
                     <div class="min-w-0 flex-1">
-                    <div class="overflow-x-auto rounded-card ring-1 ring-borda">
+                    <div x-show="modo === 'lista'" class="overflow-x-auto rounded-card ring-1 ring-borda">
                         <table class="lista-cartoes w-full text-left text-base">
                             <thead class="bg-areia-clara text-texto-secundario">
                                 <tr>
@@ -449,6 +453,37 @@
                             class="fixed bottom-6 right-6 z-40 rounded-pill bg-acento-forte px-4 py-2 text-base text-white shadow-lg" aria-label="Expandir central de transferências">
                         Transferências (<span x-text="transferencias.filter(t => t.estado !== 'concluido').length"></span>)
                     </button>
+
+                    {{-- Modo grade: mesmos itens, mesma seleção, cartões com ícone e nome. --}}
+                    <div x-show="modo === 'grade'" x-cloak class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                        @foreach ($itens as $item)
+                            @php
+                                $pasta = isset($item['folder']);
+                                $extensao = strtolower(pathinfo($item['name'], PATHINFO_EXTENSION));
+                                $icone = match (true) {
+                                    $extensao === 'pdf' => 'pdf',
+                                    in_array($extensao, ['xls', 'xlsx', 'xlsm', 'csv', 'ods'], true) => 'planilha',
+                                    default => 'documento',
+                                };
+                            @endphp
+                            <div class="relative rounded-card border border-borda bg-superficie p-3 hover:bg-areia-clara"
+                                 :class="selecionados.includes(@js($item['id'])) ? 'ring-2 ring-[#0f6cbd]' : ''"
+                                 @contextmenu="abrirMenu($event, @js($item['id']), @js($pasta))">
+                                <input type="checkbox" value="{{ $item['id'] }}" x-model="selecionados" aria-label="Selecionar {{ $item['name'] }}" class="absolute left-2 top-2 accent-acento-forte">
+                                @if ($pasta)
+                                    <a href="{{ route('arquivos.index', [...$contexto, 'pasta' => $item['id']]) }}" class="flex flex-col items-center gap-2 pt-4 text-center">
+                                        <x-icone nome="pasta" class="size-12 text-titulo" />
+                                        <span class="w-full truncate font-medium">{{ $item['name'] }}</span>
+                                    </a>
+                                @else
+                                    <a href="{{ route('arquivos.abrir', [...$contexto, 'item' => $item['id']]) }}" class="flex flex-col items-center gap-2 pt-4 text-center">
+                                        <x-icone :nome="$icone" class="size-12 text-texto-secundario" />
+                                        <span class="w-full truncate font-medium">{{ $item['name'] }}</span>
+                                    </a>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
 
                     {{-- Menu de contexto (botão direito numa linha). Abrir, baixar, versões e compartilhar. --}}
                     <div x-data="{ rotas: @js(['baixar' => route('arquivos.baixar', $contexto), 'versoes' => route('arquivos.versoes', $contexto), 'compartilhar' => route('arquivos.compartilhar', $contexto)]) }"
