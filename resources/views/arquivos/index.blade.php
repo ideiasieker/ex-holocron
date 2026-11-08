@@ -206,16 +206,17 @@
                             </li>
                         </template>
                     </ul>
-                </nav>
 
-                @if ($armazenamento)
-                    <div x-show="painelAberto" x-cloak class="mt-2 rounded-card bg-superficie px-3 py-3 text-sm text-texto-secundario shadow-suave">
-                        <div class="h-1.5 w-full overflow-hidden rounded-pill bg-areia-clara" role="progressbar" aria-label="Espaço usado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $armazenamento['percentual'] }}">
-                            <div class="h-full bg-acento" style="width: {{ $armazenamento['percentual'] }}%"></div>
+                    {{-- Espaço usado da conta: dentro do painel de pastas, para não virar uma coluna extra da tela. --}}
+                    @if ($armazenamento)
+                        <div class="mt-3 border-t border-borda pt-3 text-sm text-texto-secundario">
+                            <div class="h-1.5 w-full overflow-hidden rounded-pill bg-areia-clara" role="progressbar" aria-label="Espaço usado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $armazenamento['percentual'] }}">
+                                <div class="h-full bg-acento" style="width: {{ $armazenamento['percentual'] }}%"></div>
+                            </div>
+                            <p class="mt-2">{{ $armazenamento['usado_texto'] }} de {{ $armazenamento['total_texto'] }} usados</p>
                         </div>
-                        <p class="mt-2">{{ $armazenamento['usado_texto'] }} de {{ $armazenamento['total_texto'] }} usados</p>
-                    </div>
-                @endif
+                    @endif
+                </nav>
 
                 {{-- Conteúdo da pasta --}}
                 <section class="rounded-card bg-superficie p-6 shadow-suave"
