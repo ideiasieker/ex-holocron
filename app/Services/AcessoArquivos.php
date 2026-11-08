@@ -55,6 +55,19 @@ class AcessoArquivos
             $pastas[$liberada->item_id] = $liberada->nome;
         }
 
+        // O mesmo cliente pode ter mais de um cadastro de pasta com o mesmo nome (duplicata do sistema).
+        // Mostra uma só por nome, a primeira encontrada; os cadastros não são apagados.
+        $vistos = [];
+        $pastas = array_filter($pastas, function (string $nome) use (&$vistos): bool {
+            $chave = mb_strtolower(trim($nome));
+            if (isset($vistos[$chave])) {
+                return false;
+            }
+            $vistos[$chave] = true;
+
+            return true;
+        });
+
         asort($pastas, SORT_NATURAL | SORT_FLAG_CASE);
 
         return $pastas;
