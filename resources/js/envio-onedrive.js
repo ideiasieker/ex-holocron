@@ -367,7 +367,8 @@ export default (config) => ({
     // Pausar e retomar, tentar de novo e cancelar, por item.
     pausar(item) { item.pausado = ! item.pausado; item.estado = item.pausado ? 'pausado' : 'enviando'; },
     cancelar(item) { item.cancelado = true; if (item.estado === 'aguardando' || item.estado === 'pausado' || item.estado === 'erro') { item.estado = 'cancelado'; } },
-    tentarDeNovo(item) { item.estado = 'aguardando'; item.mensagem = ''; item.progresso = 0; this.processarFila(); },
+    // Ao tentar de novo, a barra começa do ponto já enviado (a retomada continua dali).
+    tentarDeNovo(item) { item.estado = 'aguardando'; item.mensagem = ''; item.progresso = item.arquivo?.size && item.offset ? Math.round((item.offset / item.arquivo.size) * 100) : 0; this.processarFila(); },
 
     async processarFila() {
         if (this.processando) { return; }
