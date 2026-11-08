@@ -417,6 +417,37 @@
                             </tbody>
                         </table>
                     </div>
+
+                    {{-- Modo grade: mesmos itens, mesma seleção, cartões com ícone e nome. --}}
+                    <div x-show="modo === 'grade'" x-cloak class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                        @foreach ($itens as $item)
+                            @php
+                                $pasta = isset($item['folder']);
+                                $extensao = strtolower(pathinfo($item['name'], PATHINFO_EXTENSION));
+                                $icone = match (true) {
+                                    $extensao === 'pdf' => 'pdf',
+                                    in_array($extensao, ['xls', 'xlsx', 'xlsm', 'csv', 'ods'], true) => 'planilha',
+                                    default => 'documento',
+                                };
+                            @endphp
+                            <div class="relative rounded-card border border-borda bg-superficie p-3 hover:bg-areia-clara"
+                                 :class="selecionados.includes(@js($item['id'])) ? 'ring-2 ring-[#0f6cbd]' : ''"
+                                 @contextmenu="abrirMenu($event, @js($item['id']), @js($pasta))">
+                                <input type="checkbox" value="{{ $item['id'] }}" x-model="selecionados" aria-label="Selecionar {{ $item['name'] }}" class="absolute left-2 top-2 accent-acento-forte">
+                                @if ($pasta)
+                                    <a href="{{ route('arquivos.index', [...$contexto, 'pasta' => $item['id']]) }}" class="flex flex-col items-center gap-2 pt-4 text-center">
+                                        <x-icone nome="pasta" class="size-12 text-titulo" />
+                                        <span class="w-full truncate font-medium">{{ $item['name'] }}</span>
+                                    </a>
+                                @else
+                                    <a href="{{ route('arquivos.abrir', [...$contexto, 'item' => $item['id']]) }}" class="flex flex-col items-center gap-2 pt-4 text-center">
+                                        <x-icone :nome="$icone" class="size-12 text-texto-secundario" />
+                                        <span class="w-full truncate font-medium">{{ $item['name'] }}</span>
+                                    </a>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
                     </div>
 
                     {{-- Painel de detalhes (340px): aparece quando um único item está selecionado. --}}
@@ -591,36 +622,6 @@
                         Transferências (<span x-text="transferencias.filter(t => t.estado !== 'concluido').length"></span>)
                     </button>
 
-                    {{-- Modo grade: mesmos itens, mesma seleção, cartões com ícone e nome. --}}
-                    <div x-show="modo === 'grade'" x-cloak class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                        @foreach ($itens as $item)
-                            @php
-                                $pasta = isset($item['folder']);
-                                $extensao = strtolower(pathinfo($item['name'], PATHINFO_EXTENSION));
-                                $icone = match (true) {
-                                    $extensao === 'pdf' => 'pdf',
-                                    in_array($extensao, ['xls', 'xlsx', 'xlsm', 'csv', 'ods'], true) => 'planilha',
-                                    default => 'documento',
-                                };
-                            @endphp
-                            <div class="relative rounded-card border border-borda bg-superficie p-3 hover:bg-areia-clara"
-                                 :class="selecionados.includes(@js($item['id'])) ? 'ring-2 ring-[#0f6cbd]' : ''"
-                                 @contextmenu="abrirMenu($event, @js($item['id']), @js($pasta))">
-                                <input type="checkbox" value="{{ $item['id'] }}" x-model="selecionados" aria-label="Selecionar {{ $item['name'] }}" class="absolute left-2 top-2 accent-acento-forte">
-                                @if ($pasta)
-                                    <a href="{{ route('arquivos.index', [...$contexto, 'pasta' => $item['id']]) }}" class="flex flex-col items-center gap-2 pt-4 text-center">
-                                        <x-icone nome="pasta" class="size-12 text-titulo" />
-                                        <span class="w-full truncate font-medium">{{ $item['name'] }}</span>
-                                    </a>
-                                @else
-                                    <a href="{{ route('arquivos.abrir', [...$contexto, 'item' => $item['id']]) }}" class="flex flex-col items-center gap-2 pt-4 text-center">
-                                        <x-icone :nome="$icone" class="size-12 text-texto-secundario" />
-                                        <span class="w-full truncate font-medium">{{ $item['name'] }}</span>
-                                    </a>
-                                @endif
-                            </div>
-                        @endforeach
-                    </div>
 
                     {{-- Menu de contexto (botão direito numa linha). Abrir, baixar, versões e compartilhar. --}}
                     <div x-data="{ rotas: @js(['baixar' => route('arquivos.baixar', $contexto), 'versoes' => route('arquivos.versoes', $contexto), 'compartilhar' => route('arquivos.compartilhar', $contexto)]) }"
