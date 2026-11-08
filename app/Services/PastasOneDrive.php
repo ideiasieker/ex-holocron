@@ -286,6 +286,39 @@ class PastasOneDrive
         return ($this->pastasComCodigo()[$codigo] ?? []) === [] ? 'sem_pasta' : 'associar';
     }
 
+    /**
+     * Varre todos os clientes com código de pasta. Com $aplicar, associa os que precisam.
+     * Nunca apaga cadastros. Usado pelo comando arquivos:associar-pastas e pela importação do Astrea.
+     *
+     * @return array{contagem: array{ok: int, associar: int, sem_pasta: int, erro: int}, linhas: list<array{0: string, 1: string, 2: string}>}
+     */
+    public function vincularTodosPorCodigo(bool $aplicar): array
+    {
+        $contagem = ['ok' => 0, 'associar' => 0, 'sem_pasta' => 0, 'erro' => 0];
+        $linhas = [];
+
+        Contato::query()->whereNotNull('codigo_pasta')->where('codigo_pasta', '!=', '')->orderBy('id')->chunkById(200, function ($contatos) use ($aplicar, &$contagem, &$linhas): void {
+            foreach ($contatos as $contato) {
+                try {
+                    $situacao = $this->situacaoAssociacao($contato);
+
+                    if ($situacao === 'associar' && $aplicar) {
+                        $this->vincularAutomatico($contato);
+                        $situacao = 'associada';
+                    }
+
+                    $contagem[$situacao === 'associada' ? 'associar' : $situacao]++;
+                    $linhas[] = [$contato->codigo_pasta, $contato->nome, $situacao];
+                } catch (\Throwable $erro) {
+                    $contagem['erro']++;
+                    $linhas[] = [$contato->codigo_pasta, $contato->nome, 'erro: '.mb_substr($erro->getMessage(), 0, 60)];
+                }
+            }
+        });
+
+        return ['contagem' => $contagem, 'linhas' => $linhas];
+    }
+
     private function existeNoOneDrive(string $itemId): bool
     {
         try {

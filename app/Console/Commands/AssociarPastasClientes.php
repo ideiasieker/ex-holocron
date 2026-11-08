@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Contato;
 use App\Services\PastasOneDrive;
 use Illuminate\Console\Command;
 
@@ -19,27 +18,7 @@ class AssociarPastasClientes extends Command
     public function handle(PastasOneDrive $pastas): int
     {
         $aplicar = (bool) $this->option('aplicar');
-        $contagem = ['ok' => 0, 'associar' => 0, 'sem_pasta' => 0, 'erro' => 0];
-        $linhas = [];
-
-        Contato::query()->whereNotNull('codigo_pasta')->where('codigo_pasta', '!=', '')->orderBy('id')->chunkById(200, function ($contatos) use ($pastas, $aplicar, &$contagem, &$linhas): void {
-            foreach ($contatos as $contato) {
-                try {
-                    $situacao = $pastas->situacaoAssociacao($contato);
-
-                    if ($situacao === 'associar' && $aplicar) {
-                        $pastas->vincularAutomatico($contato);
-                        $situacao = 'associada';
-                    }
-
-                    $contagem[$situacao === 'associada' ? 'associar' : $situacao]++;
-                    $linhas[] = [$contato->codigo_pasta, $contato->nome, $situacao];
-                } catch (\Throwable $erro) {
-                    $contagem['erro']++;
-                    $linhas[] = [$contato->codigo_pasta, $contato->nome, 'erro: '.mb_substr($erro->getMessage(), 0, 60)];
-                }
-            }
-        });
+        ['contagem' => $contagem, 'linhas' => $linhas] = $pastas->vincularTodosPorCodigo($aplicar);
 
         $this->table(['Código', 'Cliente', 'Situação'], $linhas);
         $this->line('Resumo: '.json_encode($contagem, JSON_UNESCAPED_UNICODE).($aplicar ? ' (gravado)' : ' (nada gravado; use --aplicar)'));

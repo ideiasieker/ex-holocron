@@ -37,6 +37,7 @@ class VincularPastasAstreaTest extends TestCase
 
         $this->mock(PastasOneDrive::class, function ($mock) use ($cliente): void {
             $mock->shouldReceive('pronto')->andReturnTrue();
+            $mock->shouldReceive('vincularTodosPorCodigo')->andReturn(['contagem' => ['ok' => 0, 'associar' => 0, 'sem_pasta' => 0, 'erro' => 0], 'linhas' => []]);
             $mock->shouldReceive('pastasComCodigo')->andReturn(['N100' => [['id' => 'raiz-n100', 'nome' => 'N100 - LUCAS DIAS RODRIGUES', 'onde' => '']]]);
             $mock->shouldReceive('pastaDe')->andReturnNull();
             $mock->shouldReceive('associar')->once()->withArgs(fn ($alvo, $itemId, $atual): bool => $alvo->is($cliente) && $itemId === 'raiz-n100' && $atual === true);
@@ -58,6 +59,7 @@ class VincularPastasAstreaTest extends TestCase
 
         $this->mock(PastasOneDrive::class, function ($mock) use ($cliente): void {
             $mock->shouldReceive('pronto')->andReturnTrue();
+            $mock->shouldReceive('vincularTodosPorCodigo')->andReturn(['contagem' => ['ok' => 0, 'associar' => 0, 'sem_pasta' => 0, 'erro' => 0], 'linhas' => []]);
             $mock->shouldReceive('pastasComCodigo')->andReturn(['N100' => [['id' => 'raiz-n100', 'nome' => 'N100 - LUCAS DIAS RODRIGUES', 'onde' => '']]]);
             $mock->shouldReceive('pastaDe')->andReturnNull();
             $mock->shouldReceive('associar')->once()->withArgs(fn ($alvo, $itemId): bool => $alvo->is($cliente) && $itemId === 'raiz-n100');
@@ -73,6 +75,7 @@ class VincularPastasAstreaTest extends TestCase
 
         $this->mock(PastasOneDrive::class, function ($mock): void {
             $mock->shouldReceive('pronto')->andReturnTrue();
+            $mock->shouldReceive('vincularTodosPorCodigo')->andReturn(['contagem' => ['ok' => 0, 'associar' => 0, 'sem_pasta' => 0, 'erro' => 0], 'linhas' => []]);
             $mock->shouldReceive('pastasComCodigo')->andReturn(['N100' => [['id' => 'raiz-n100', 'nome' => 'N100 - LUCAS DIAS RODRIGUES', 'onde' => '']]]);
             $mock->shouldReceive('pastaDe')->andReturnNull();
             $mock->shouldNotReceive('associar');
@@ -88,6 +91,7 @@ class VincularPastasAstreaTest extends TestCase
 
         $this->mock(PastasOneDrive::class, function ($mock): void {
             $mock->shouldReceive('pronto')->andReturnTrue();
+            $mock->shouldReceive('vincularTodosPorCodigo')->andReturn(['contagem' => ['ok' => 0, 'associar' => 0, 'sem_pasta' => 0, 'erro' => 0], 'linhas' => []]);
             $mock->shouldReceive('pastasComCodigo')->andReturn(['N200' => [['id' => 'a', 'nome' => 'N200 - CLIENTE DUPLICADO', 'onde' => ''], ['id' => 'b', 'nome' => 'N200 - OUTRO', 'onde' => '']]]);
             $mock->shouldReceive('pastaDe')->andReturnNull();
             $mock->shouldNotReceive('associar');
@@ -107,6 +111,7 @@ class VincularPastasAstreaTest extends TestCase
 
         $this->mock(PastasOneDrive::class, function ($mock): void {
             $mock->shouldReceive('pronto')->andReturnTrue();
+            $mock->shouldReceive('vincularTodosPorCodigo')->andReturn(['contagem' => ['ok' => 0, 'associar' => 0, 'sem_pasta' => 0, 'erro' => 0], 'linhas' => []]);
             $mock->shouldReceive('pastasComCodigo')->andReturn(['N100' => [['id' => 'outra', 'nome' => 'N100 - LUCAS DIAS RODRIGUES', 'onde' => '']]]);
             $mock->shouldReceive('pastaDe')->andReturn(new PastaOneDrive);
             $mock->shouldNotReceive('associar');

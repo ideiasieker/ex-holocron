@@ -98,6 +98,13 @@ class VinculoPastasAstrea
             }
         }
 
+        // Depois da ligação por nome, a mesma regra por código de pasta (arquivos:associar-pastas) corrige
+        // as pastas quebradas e liga os clientes que têm código e ainda não têm pasta válida.
+        if (! $simular) {
+            $porCodigoResultado = $this->pastas->vincularTodosPorCodigo(true)['contagem'];
+            $resultado['ligados'] += $porCodigoResultado['associar'];
+        }
+
         return $resultado;
     }
 }
