@@ -126,12 +126,12 @@
                         $naoLida = $publicacaoDaLinha !== null && ! $tratada;
                     @endphp
                     <li @class([
-                        'grid min-w-0 grid-cols-[6.5rem_minmax(0,1fr)] gap-3 py-3 hover:bg-areia-clara',
+                        'min-w-0 py-3 hover:bg-areia-clara',
                         'font-semibold text-titulo' => $naoLida,
                         'text-texto-secundario' => $tratada,
                     ])>
-                        <div class="tabular-nums text-titulo">{{ $movimentacao['data']->format('d/m/Y') }}</div>
-                        <div class="min-w-0 break-words">
+                        <div class="font-semibold tabular-nums text-titulo">{{ $movimentacao['data']->format('d/m/Y') }}</div>
+                        <div class="mt-1 min-w-0 break-words">
                             @if ($movimentacao['pode_ver'])
                                 <a href="{{ route('processos.show', $movimentacao['processo']) }}" class="font-medium text-titulo hover:underline">{{ $numero }}</a>
                             @else
