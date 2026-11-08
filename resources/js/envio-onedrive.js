@@ -19,7 +19,14 @@ export default (config) => ({
     progresso: 0,
     transferencias: [],
     processando: false,
-    conflito: null,
+    avisos: [],
+
+    // Avisos (toasts) de rodapé: somem sozinhos em 5 segundos.
+    mostrarAviso(texto) {
+        const id = Date.now() + Math.random();
+        this.avisos.push({ id, texto });
+        setTimeout(() => { this.avisos = this.avisos.filter((a) => a.id !== id); }, 5000);
+    },    conflito: null,
     conflitoTodos: false,
     decisaoTodos: null,
 
@@ -97,6 +104,11 @@ export default (config) => ({
     nos: [],
 
     async init() {
+        // Aviso deixado antes do recarregamento da lista (envio concluído).
+        try {
+            const aviso = sessionStorage.getItem('arquivos.aviso');
+            if (aviso) { sessionStorage.removeItem('arquivos.aviso'); this.mostrarAviso(aviso); }
+        } catch (e) { /* sem sessionStorage: segue sem aviso */ }
         if (! config.urlPastas || ! config.caminho?.length) {
             return;
         }
@@ -284,8 +296,10 @@ export default (config) => ({
 
         // Atualiza a lista depois de um instante, se nada deu erro, para a central mostrar o resultado.
         if (! this.transferencias.some((t) => t.estado === 'erro')) {
-            setTimeout(() => window.location.reload(), 1500);
-        }
+            const concluidos = this.transferencias.filter((t) => t.estado === 'concluido');
+            const texto = concluidos.length === 1 ? 'Arquivo “' + concluidos[0].nome + '” carregado.' : concluidos.length + ' arquivos carregados.';
+            try { sessionStorage.setItem('arquivos.aviso', texto); } catch (e) { /* sem sessionStorage */ }
+            setTimeout(() => window.location.reload(), 1500);        }
     },
 
     async executarItem(item) {

@@ -444,6 +444,16 @@
                         </div>
                     </div>
 
+                    {{-- Avisos (toasts): somem sozinhos em 5 segundos. --}}
+                    <div class="pointer-events-none fixed inset-x-0 bottom-20 z-[60] flex flex-col items-center gap-2" aria-live="polite">
+                        <template x-for="aviso in avisos" :key="aviso.id">
+                            <div class="pointer-events-auto flex max-w-md items-center gap-3 rounded-card border-l-4 border-[#0f6cbd] bg-superficie px-4 py-3 text-base shadow-lg">
+                                <span class="flex-1" x-text="aviso.texto"></span>
+                                <button type="button" @click="avisos = avisos.filter((a) => a.id !== aviso.id)" class="rounded-pill px-2 text-texto-secundario hover:bg-areia-clara" aria-label="Fechar aviso">×</button>
+                            </div>
+                        </template>
+                    </div>
+
                     {{-- Área de soltar: aparece quando arquivos do computador são arrastados sobre a tela. --}}
                     <div x-show="arrastandoArquivos" x-cloak aria-hidden="true"
                          class="pointer-events-none fixed inset-4 z-50 flex items-center justify-center rounded-card border-2 border-dashed border-[#0f6cbd] bg-[#0f6cbd]/10 text-lg font-semibold text-[#0f6cbd]">
