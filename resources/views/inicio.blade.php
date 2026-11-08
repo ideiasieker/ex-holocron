@@ -127,19 +127,22 @@
                     @endphp
                     <li @class([
                         'min-w-0 py-3 hover:bg-areia-clara',
-                        'font-semibold text-titulo' => $naoLida,
+                        'text-titulo' => ! $tratada,
                         'text-texto-secundario' => $tratada,
                     ])>
-                        <div class="font-semibold tabular-nums text-titulo">{{ $movimentacao['data']->format('d/m/Y') }}</div>
-                        <div class="mt-1 min-w-0 break-words">
+                        {{-- Linha 1: data - número do processo (com link). Negrito só aqui, e só para publicação não lida. --}}
+                        <div @class(['min-w-0 break-words tabular-nums', 'font-semibold' => $naoLida])>
+                            <span>{{ $movimentacao['data']->format('d/m/Y') }}</span>
+                            <span aria-hidden="true">-</span>
                             @if ($movimentacao['pode_ver'])
                                 <a href="{{ route('processos.show', $movimentacao['processo']) }}" class="font-medium text-titulo hover:underline">{{ $numero }}</a>
                             @else
                                 <span class="text-titulo">{{ $numero }}</span>
                             @endif
-
-                            <div class="mt-1 break-words">{!! \App\Services\TextoDoAndamento::sanitizar((string) $movimentacao['texto']) !!}</div>
                         </div>
+
+                        {{-- Linha 2: conteúdo da publicação, sempre sem negrito (inclusive <b> e <strong> vindos do texto). --}}
+                        <div class="mt-1 min-w-0 break-words font-normal [&_b]:font-normal [&_strong]:font-normal">{!! \App\Services\TextoDoAndamento::sanitizar((string) $movimentacao['texto']) !!}</div>
                     </li>
                 @empty
                     <li class="py-3 text-texto-suave">Nenhuma movimentação registrada.</li>
