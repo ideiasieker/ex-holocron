@@ -268,6 +268,22 @@ class OneDrive
     }
 
     /**
+     * Espaço usado e total da conta do OneDrive (bytes), ou null quando o Graph não informa a cota.
+     *
+     * @return array{usado: int, total: int}|null
+     */
+    public function armazenamento(): ?array
+    {
+        $cota = $this->verificar($this->graph()->get(self::GRAPH.'/me/drive', ['$select' => 'quota']))['quota'] ?? null;
+
+        if (! is_array($cota) || ! isset($cota['total'])) {
+            return null;
+        }
+
+        return ['usado' => (int) ($cota['used'] ?? 0), 'total' => (int) $cota['total']];
+    }
+
+    /**
      * Quem tem acesso ao item (links e pessoas), menos o dono.
      *
      * @return list<array<string, mixed>>

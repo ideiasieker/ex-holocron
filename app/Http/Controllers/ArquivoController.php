@@ -7,6 +7,7 @@ use App\Exceptions\OneDriveException;
 use App\Models\Area;
 use App\Models\ConexaoOneDrive;
 use App\Models\Contato;
+use App\Models\LogAuditoria;
 use App\Models\PastaOneDrive;
 use App\Models\Processo;
 use App\Models\User;
@@ -52,6 +53,7 @@ class ArquivoController extends Controller
 
         $dados = [
             'pronto' => $this->pastas->pronto(),
+            'armazenamento' => $this->pastas->pronto() ? $this->armazenamentoDaConta() : null,
             'somenteLeitura' => $this->onedrive->somenteLeitura(),
             'veRaiz' => $this->veRaiz($usuario),
             'entidade' => $entidade,
@@ -615,6 +617,71 @@ class ArquivoController extends Controller
      * Confere o acesso à pasta ou ao item (D60). A raiz de quem não vê tudo
      * só se lista (leitura): não recebe envios, pastas nem itens movidos.
      */
+    /**
+     * Uso do espaço para o rodapé da barra lateral. Falha do Graph não derruba a tela: some o rodapé.
+     *
+     * @return array{percentual: float, usado_texto: string, total_texto: string}|null
+     */
+    private function armazenamentoDaConta(): ?array
+    {
+        try {
+            $cota = $this->onedrive->armazenamento();
+        } catch (OneDriveException) {
+            return null;
+        }
+
+        if ($cota === null || $cota['total'] <= 0) {
+            return null;
+        }
+
+        return [
+            'percentual' => min(100.0, round($cota['usado'] / $cota['total'] * 100, 1)),
+            'usado_texto' => $this->tamanhoLegivel($cota['usado']),
+            'total_texto' => $this->tamanhoLegivel($cota['total']),
+        ];
+    }
+
+    private function tamanhoLegivel(int $bytes): string
+    {
+        $tera = 1024 ** 4;
+        $giga = 1024 ** 3;
+
+        if ($bytes >= $tera) {
+            return str_replace('.', ',', number_format($bytes / $tera, 1, '.', '')).' TB';
+        }
+
+        return str_replace('.', ',', number_format($bytes / $giga, 1, '.', '')).' GB';
+    }
+
+    /**
+     * Dados do painel de detalhes: quem tem acesso ao item e as últimas ações registradas nele.
+     */
+    public function detalhes(Request $request): JsonResponse
+    {
+        $item = $this->itemPermitido($request);
+
+        $pessoas = array_map(fn (array $permissao): array => [
+            'nome' => $permissao['grantedToV2']['user']['displayName'] ?? $permissao['grantedTo']['user']['displayName'] ?? (isset($permissao['link']) ? 'Link de acesso' : 'Pessoa'),
+            'permissao' => in_array('write', $permissao['roles'] ?? [], true) ? 'Pode editar' : 'Pode visualizar',
+        ], $this->onedrive->compartilhamentos($item));
+
+        $atividade = LogAuditoria::query()
+            ->where('entidade', 'onedrive')
+            ->latest('criado_em')
+            ->limit(300)
+            ->get()
+            ->filter(fn (LogAuditoria $registro): bool => str_contains((string) json_encode([$registro->dados_antes, $registro->dados_depois]), $item))
+            ->take(10)
+            ->map(fn (LogAuditoria $registro): array => [
+                'acao' => $registro->acao instanceof \BackedEnum ? $registro->acao->value : (string) $registro->acao,
+                'quando' => $registro->criado_em?->timezone('America/Sao_Paulo')->format('d/m/Y H:i'),
+            ])
+            ->values()
+            ->all();
+
+        return response()->json(['pessoas' => $pessoas, 'atividade' => $atividade]);
+    }
+
     private function exigirPastaPermitida(Request $request, string $pasta, bool $leitura = false): void
     {
         [$entidade] = $this->entidade($request);

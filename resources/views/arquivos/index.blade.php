@@ -207,6 +207,15 @@
                     </ul>
                 </nav>
 
+                @if ($armazenamento)
+                    <div x-show="painelAberto" x-cloak class="mt-2 rounded-card bg-superficie px-3 py-3 text-sm text-texto-secundario shadow-suave">
+                        <div class="h-1.5 w-full overflow-hidden rounded-pill bg-areia-clara" role="progressbar" aria-label="Espaço usado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $armazenamento['percentual'] }}">
+                            <div class="h-full bg-acento" style="width: {{ $armazenamento['percentual'] }}%"></div>
+                        </div>
+                        <p class="mt-2">{{ $armazenamento['usado_texto'] }} de {{ $armazenamento['total_texto'] }} usados</p>
+                    </div>
+                @endif
+
                 {{-- Conteúdo da pasta --}}
                 <section class="rounded-card bg-superficie p-6 shadow-suave"
                          :class="{ 'ring-2': alvo === 'aqui' }"
@@ -421,6 +430,35 @@
                                 <dd x-text="detalheId && detalhes[detalheId] && detalhes[detalheId].autor ? detalhes[detalheId].autor : '—'"></dd>
                             </div>
                         </dl>
+                        <div x-data="{ url: @js(route('arquivos.detalhes', $contexto)), extra: null, carregando: false, erro: '', carregar(id) { if (! id) { this.extra = null; return; } this.carregando = true; this.erro = ''; fetch(this.url + (this.url.includes('?') ? '&' : '?') + 'item=' + id, { headers: { Accept: 'application/json' } }).then((r) => { if (! r.ok) { throw new Error(); } return r.json(); }).then((d) => { this.extra = d; }).catch(() => { this.erro = 'Não foi possível carregar as informações.'; }).finally(() => { this.carregando = false; }); } }"
+                             x-effect="carregar(detalheId)" class="space-y-4 border-t border-borda px-4 py-4 text-base">
+                            <div>
+                                <h3 class="text-sm font-semibold uppercase tracking-wide text-texto-secundario">Pessoas com acesso</h3>
+                                <p x-show="carregando" x-cloak class="mt-1 text-texto-secundario">Carregando…</p>
+                                <p x-show="erro" x-cloak x-text="erro" class="mt-1 text-red-700"></p>
+                                <ul class="mt-1 divide-y divide-borda" x-show="extra && extra.pessoas.length > 0">
+                                    <template x-for="pessoa in (extra ? extra.pessoas : [])" :key="pessoa.nome + pessoa.permissao">
+                                        <li class="flex items-center justify-between gap-2 py-1.5">
+                                            <span class="truncate" x-text="pessoa.nome"></span>
+                                            <span class="shrink-0 text-sm text-texto-secundario" x-text="pessoa.permissao"></span>
+                                        </li>
+                                    </template>
+                                </ul>
+                                <p x-show="extra && extra.pessoas.length === 0" x-cloak class="mt-1 text-texto-secundario">Só você tem acesso.</p>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-semibold uppercase tracking-wide text-texto-secundario">Atividade</h3>
+                                <ul class="mt-1 divide-y divide-borda" x-show="extra && extra.atividade.length > 0">
+                                    <template x-for="(evento, indice) in (extra ? extra.atividade : [])" :key="indice">
+                                        <li class="flex items-center justify-between gap-2 py-1.5">
+                                            <span class="capitalize" x-text="evento.acao"></span>
+                                            <span class="shrink-0 text-sm text-texto-secundario" x-text="evento.quando"></span>
+                                        </li>
+                                    </template>
+                                </ul>
+                                <p x-show="extra && extra.atividade.length === 0" x-cloak class="mt-1 text-texto-secundario">Nenhuma atividade registrada.</p>
+                            </div>
+                        </div>
                         <div class="flex flex-wrap gap-2 border-t border-borda px-4 py-3 text-base">
                             <template x-if="detalheId && detalhes[detalheId] && ! detalhes[detalheId].pasta">
                                 <a :href="(() => { const b = @js(route('arquivos.baixar', $contexto)); return b + (b.includes('?') ? '&' : '?') + 'item=' + detalheId; })()" class="rounded-pill bg-acento px-3 py-1 font-medium">Baixar</a>

@@ -230,6 +230,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/baixar', 'baixar')->name('baixar');
         Route::get('/versoes', 'versoes')->name('versoes');
+        Route::get('/detalhes', 'detalhes')->name('detalhes');
         Route::get('/abrir', 'abrir')->name('abrir');
         Route::get('/pastas', 'pastas')->name('pastas');
         Route::post('/mover', 'mover')->name('mover');
