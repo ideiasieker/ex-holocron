@@ -18,6 +18,7 @@ export default (config) => ({
     enviando: false,
     progresso: 0,
     transferencias: [],
+    processando: false,
     menu: { aberto: false, x: 0, y: 0, item: null },
     ordem: 'nome',
 
@@ -210,28 +211,53 @@ export default (config) => ({
     },
 
     async enviarLista(arquivos, pasta) {
-        // Central de transferências: uma linha por arquivo, enviados um de cada vez.
+        // Central de transferências: uma linha por arquivo; até dois envios ao mesmo tempo.
         this.centralAberta = true;
-        const itens = arquivos.map((arquivo, indice) => ({ id: `${Date.now()}-${indice}`, nome: arquivo.name, pasta, estado: 'aguardando', progresso: 0, mensagem: '' }));
-        this.transferencias = [...itens, ...this.transferencias.filter((t) => t.estado === 'aguardando' || t.estado === 'enviando')];
+        const itens = arquivos.map((arquivo, indice) => ({ id: `${Date.now()}-${indice}`, nome: arquivo.name, pasta, arquivo, estado: 'aguardando', progresso: 0, mensagem: '', pausado: false, cancelado: false }));
+        this.transferencias = [...this.transferencias.filter((t) => t.estado !== 'concluido' && t.estado !== 'cancelado'), ...itens];
+        this.processarFila();
+    },
 
-        for (const [indice, arquivo] of arquivos.entries()) {
-            const item = itens[indice];
-            item.estado = 'enviando';
+    // Pausar e retomar, tentar de novo e cancelar, por item.
+    pausar(item) { item.pausado = ! item.pausado; item.estado = item.pausado ? 'pausado' : 'enviando'; },
+    cancelar(item) { item.cancelado = true; if (item.estado === 'aguardando' || item.estado === 'pausado' || item.estado === 'erro') { item.estado = 'cancelado'; } },
+    tentarDeNovo(item) { item.estado = 'aguardando'; item.mensagem = ''; item.progresso = 0; this.processarFila(); },
 
-            if (! await this.enviarUm(arquivo, pasta, item)) {
-                item.estado = 'erro';
-                item.mensagem = this.mensagem;
+    async processarFila() {
+        if (this.processando) { return; }
+        this.processando = true;
 
-                return;
+        const trabalhador = async () => {
+            while (true) {
+                const item = this.transferencias.find((t) => t.estado === 'aguardando' && ! t.cancelado);
+                if (! item) { return; }
+                await this.executarItem(item);
             }
+        };
 
-            item.estado = 'concluido';
-            item.progresso = 100;
+        await Promise.all([trabalhador(), trabalhador()]);
+        this.processando = false;
+
+        // Atualiza a lista depois de um instante, se nada deu erro, para a central mostrar o resultado.
+        if (! this.transferencias.some((t) => t.estado === 'erro')) {
+            setTimeout(() => window.location.reload(), 1500);
+        }
+    },
+
+    async executarItem(item) {
+        item.estado = 'enviando';
+        const ok = await this.enviarUm(item.arquivo, item.pasta, item);
+
+        if (item.cancelado) { item.estado = 'cancelado'; return; }
+
+        if (! ok) {
+            item.estado = 'erro';
+            item.mensagem = this.mensagem;
+            return;
         }
 
-        // Atualiza a lista depois de um instante, para a central mostrar o resultado.
-        setTimeout(() => window.location.reload(), 1500);
+        item.estado = 'concluido';
+        item.progresso = 100;
     },
 
     async enviarUm(arquivo, pasta, item = null) {
@@ -259,6 +285,10 @@ export default (config) => ({
 
         try {
             for (let inicio = 0; inicio < arquivo.size || inicio === 0; inicio += PARTE) {
+                // Pausado: espera até retomar. Cancelado: para aqui.
+                while (item && item.pausado && ! item.cancelado) { await new Promise((r) => setTimeout(r, 300)); }
+                if (item && item.cancelado) { return false; }
+
                 const fim = Math.min(inicio + PARTE, arquivo.size);
                 const parte = await fetch(sessao.url, {
                     method: 'PUT',

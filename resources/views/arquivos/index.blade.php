@@ -428,7 +428,7 @@
                             <span class="flex-1 font-semibold"
                                   x-text="transferencias.some(t => t.estado === 'enviando' || t.estado === 'aguardando') ? 'Enviando ' + transferencias.filter(t => t.estado === 'enviando' || t.estado === 'aguardando').length + ' item(ns)' : (transferencias.some(t => t.estado === 'erro') ? 'Envio com erro' : 'Tudo enviado')"></span>
                             <button type="button" @click="centralAberta = false" class="rounded-pill px-2 py-1 text-texto-secundario hover:bg-areia-clara" aria-label="Minimizar central de transferências">−</button>
-                            <button type="button" :disabled="transferencias.some(t => t.estado === 'enviando' || t.estado === 'aguardando')" @click="transferencias = []"
+                            <button type="button" :disabled="transferencias.some(t => t.estado === 'enviando' || t.estado === 'aguardando' || t.estado === 'pausado')" @click="transferencias = []"
                                     class="rounded-pill px-2 py-1 text-texto-secundario hover:bg-areia-clara disabled:opacity-40" aria-label="Fechar central de transferências">×</button>
                         </div>
                         <ul class="max-h-[280px] space-y-3 overflow-y-auto px-4 py-3 text-base">
@@ -437,7 +437,10 @@
                                     <div class="flex items-center gap-2">
                                         <span class="min-w-0 flex-1 truncate" x-text="item.nome"></span>
                                         <span class="shrink-0 text-sm text-texto-secundario"
-                                              x-text="item.estado === 'concluido' ? 'Concluído' : (item.estado === 'erro' ? 'Erro' : (item.estado === 'enviando' ? item.progresso + '%' : 'Aguardando'))"></span>
+                                              x-text="item.estado === 'concluido' ? 'Concluído' : item.estado === 'erro' ? 'Erro' : item.estado === 'cancelado' ? 'Cancelado' : item.estado === 'pausado' ? 'Pausado' : item.estado === 'enviando' ? item.progresso + '%' : 'Aguardando'"></span>
+                                        <button type="button" x-show="item.estado === 'enviando' || item.estado === 'pausado'" @click="pausar(item)" x-text="item.estado === 'pausado' ? 'Retomar' : 'Pausar'" class="rounded-pill px-2 py-0.5 text-sm text-texto-secundario hover:bg-areia-clara"></button>
+                                        <button type="button" x-show="item.estado === 'erro'" @click="tentarDeNovo(item)" class="rounded-pill px-2 py-0.5 text-sm text-texto-secundario hover:bg-areia-clara">Tentar novamente</button>
+                                        <button type="button" x-show="['aguardando', 'enviando', 'pausado', 'erro'].includes(item.estado)" @click="cancelar(item)" class="rounded-pill px-2 py-0.5 text-sm text-texto-secundario hover:bg-areia-clara">Cancelar</button>
                                     </div>
                                     <div class="h-1.5 w-full overflow-hidden rounded-pill bg-areia-clara" role="progressbar" :aria-valuenow="item.progresso" aria-valuemin="0" aria-valuemax="100">
                                         <div class="h-full rounded-pill"
