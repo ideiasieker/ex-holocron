@@ -115,45 +115,36 @@
                 <h2 id="titulo-movimentacao" class="flex-1 text-base font-bold uppercase text-titulo">Movimentação processual</h2>
             </div>
 
-            <div class="max-h-[38rem] overflow-y-auto"><table class="lista-cartoes w-full text-base">
-                <thead>
-                    <tr class="text-left text-texto-secundario">
-                        <th scope="col" class="whitespace-nowrap pb-2 pr-2 font-medium">Data</th>
-                        <th scope="col" class="pb-2 font-medium">Processo</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-300">
-                    @forelse ($movimentacoes as $movimentacao)
-                        @php
-                            $numero = $movimentacao['processo']->numeroCnjFormatado() ?? 'Processo sem número';
+            {{-- Um item por linha: Data e Conteúdo, com linha separadora entre os itens. Sem largura fixa, para não rolar na horizontal. --}}
+            <ul class="max-h-[38rem] divide-y divide-borda overflow-x-hidden overflow-y-auto">
+                @forelse ($movimentacoes as $movimentacao)
+                    @php
+                        $numero = $movimentacao['processo']->numeroCnjFormatado() ?? 'Processo sem número';
                         // Publicação não lida e publicação tratada (ou descartada) têm cores diferentes. Andamentos seguem sem cor.
                         $publicacaoDaLinha = $movimentacao['publicacao'];
                         $tratada = $publicacaoDaLinha !== null && $publicacaoDaLinha->situacao !== \App\Enums\SituacaoPublicacao::NaoTratada;
                         $naoLida = $publicacaoDaLinha !== null && ! $tratada;
-                        @endphp
-                        <tr @class([
-                            'hover:bg-areia-clara' => true,
-                            'font-semibold text-titulo' => $naoLida,
-                            'text-texto-secundario' => $tratada,
-                        ])>
-                            <td class="whitespace-nowrap py-2 pr-2 tabular-nums text-titulo">{{ $movimentacao['data']->format('d/m/Y') }}</td>
-                            <td class="py-2">
-                                @if ($movimentacao['pode_ver'])
-                                    <a href="{{ route('processos.show', $movimentacao['processo']) }}" class="whitespace-nowrap font-medium text-titulo hover:underline">{{ $numero }}</a>
-                                @else
-                                    <span class="whitespace-nowrap text-titulo">{{ $numero }}</span>
-                                @endif
+                    @endphp
+                    <li @class([
+                        'grid min-w-0 grid-cols-[6.5rem_minmax(0,1fr)] gap-3 py-3 hover:bg-areia-clara',
+                        'font-semibold text-titulo' => $naoLida,
+                        'text-texto-secundario' => $tratada,
+                    ])>
+                        <div class="tabular-nums text-titulo">{{ $movimentacao['data']->format('d/m/Y') }}</div>
+                        <div class="min-w-0 break-words">
+                            @if ($movimentacao['pode_ver'])
+                                <a href="{{ route('processos.show', $movimentacao['processo']) }}" class="font-medium text-titulo hover:underline">{{ $numero }}</a>
+                            @else
+                                <span class="text-titulo">{{ $numero }}</span>
+                            @endif
 
-                                <div class="mt-1 text-base">{!! \App\Services\TextoDoAndamento::sanitizar((string) $movimentacao['texto']) !!}</div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="2" class="py-2 text-texto-suave">Nenhuma movimentação registrada.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table></div>
+                            <div class="mt-1 break-words">{!! \App\Services\TextoDoAndamento::sanitizar((string) $movimentacao['texto']) !!}</div>
+                        </div>
+                    </li>
+                @empty
+                    <li class="py-3 text-texto-suave">Nenhuma movimentação registrada.</li>
+                @endforelse
+            </ul>
         </section>
 
         {{-- Terceira coluna: gráfico de indicadores e lista de eventos da agenda, no mesmo período e usuário. --}}
