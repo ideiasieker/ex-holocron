@@ -284,6 +284,41 @@ class OneDrive
     }
 
     /**
+     * Resumo de compartilhamento de vários itens, em lotes de 20 pelo $batch do Graph.
+     *
+     * @param  list<string>  $itemIds
+     * @return array<string, array{links: int, pessoas: int}> só os itens que o Graph respondeu
+     */
+    public function compartilhamentoEmLote(array $itemIds): array
+    {
+        $resumos = [];
+        $drive = rawurlencode($this->conexao()->drive_id);
+
+        foreach (array_chunk(array_values(array_unique($itemIds)), 20) as $lote) {
+            $pedidos = [];
+
+            foreach ($lote as $posicao => $itemId) {
+                $pedidos[] = ['id' => (string) $posicao, 'method' => 'GET', 'url' => '/drives/'.$drive.'/items/'.rawurlencode($itemId).'/permissions'];
+            }
+
+            $respostas = $this->verificar($this->graph()->post(self::GRAPH.'/$batch', ['requests' => $pedidos]))['responses'] ?? [];
+
+            foreach ($respostas as $resposta) {
+                if (($resposta['status'] ?? 0) !== 200) {
+                    continue;
+                }
+
+                $permissoes = array_values(array_filter($resposta['body']['value'] ?? [], fn (array $permissao): bool => ! in_array('owner', $permissao['roles'] ?? [], true) && ! isset($permissao['inheritedFrom'])));
+                $links = count(array_filter($permissoes, fn (array $permissao): bool => isset($permissao['link'])));
+
+                $resumos[$lote[(int) $resposta['id']]] = ['links' => $links, 'pessoas' => count($permissoes) - $links];
+            }
+        }
+
+        return $resumos;
+    }
+
+    /**
      * Quem tem acesso ao item (links e pessoas), menos o dono.
      *
      * @return list<array<string, mixed>>

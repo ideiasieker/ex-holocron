@@ -231,6 +231,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/baixar', 'baixar')->name('baixar');
         Route::get('/versoes', 'versoes')->name('versoes');
         Route::get('/detalhes', 'detalhes')->name('detalhes');
+        Route::get('/compartilhamento-lote', 'compartilhamentoLote')->name('compartilhamento-lote');
         Route::get('/abrir', 'abrir')->name('abrir');
         Route::get('/pastas', 'pastas')->name('pastas');
         Route::post('/mover', 'mover')->name('mover');

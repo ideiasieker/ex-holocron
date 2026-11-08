@@ -639,6 +639,40 @@ class ArquivoController extends Controller
      * só se lista (leitura): não recebe envios, pastas nem itens movidos.
      */
     /**
+     * Rótulo de compartilhamento para a coluna da lista: Privado, N pessoas ou Link externo.
+     * Só responde por itens que o usuário pode ver.
+     */
+    public function compartilhamentoLote(Request $request): JsonResponse
+    {
+        $dados = $request->validate(['itens' => ['required', 'array', 'min:1', 'max:20'], 'itens.*' => ['required', 'string', 'max:200']]);
+
+        foreach ($dados['itens'] as $item) {
+            $this->exigirPastaPermitida($request, $item, leitura: true);
+        }
+
+        try {
+            $resumos = $this->onedrive->compartilhamentoEmLote($dados['itens']);
+        } catch (OneDriveException $erro) {
+            return response()->json(['erro' => $erro->getMessage()], 422);
+        }
+
+        $rotulos = [];
+
+        foreach ($dados['itens'] as $item) {
+            $resumo = $resumos[$item] ?? null;
+
+            $rotulos[$item] = match (true) {
+                $resumo === null => '—',
+                $resumo['links'] > 0 => 'Link externo',
+                $resumo['pessoas'] > 0 => $resumo['pessoas'].($resumo['pessoas'] === 1 ? ' pessoa' : ' pessoas'),
+                default => 'Privado',
+            };
+        }
+
+        return response()->json(['rotulos' => $rotulos]);
+    }
+
+    /**
      * Uso do espaço para o rodapé da barra lateral. Falha do Graph não derruba a tela: some o rodapé.
      *
      * @return array{percentual: float, usado_texto: string, total_texto: string}|null

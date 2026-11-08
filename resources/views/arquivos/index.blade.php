@@ -276,7 +276,7 @@
                     <p x-show="mensagem" x-cloak x-text="mensagem" class="mb-2 text-base text-red-700"></p>
 
                     {{-- Lista no estilo do OneDrive: nome com ícone por tipo, modificado, tamanho e um menu de ações por item. --}}
-                    <div x-data="{ selecionados: [], detalheId: null, termoBusca: '', filtroTipo: '', semResultado: false, modo: 'lista', moverPara(destinoId, destinoNome) { if (! window.confirm('Mover ' + this.selecionados.length + (this.selecionados.length === 1 ? ' item' : ' itens') + ' para ' + destinoNome + '?')) { return; } const f = this.$refs.formMoverLote; f.querySelectorAll('.item-mover').forEach((e) => e.remove()); this.selecionados.forEach((id) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = 'itens[]'; i.value = id; i.className = 'item-mover'; f.appendChild(i); }); f.querySelector('[name=destino]').value = destinoId; f.submit(); }, arquivos: @js(collect($itens)->reject(fn ($i) => isset($i['folder']))->pluck('id')->values()), detalhes: @js(collect($itens)->mapWithKeys(fn ($i) => [$i['id'] => ['nome' => $i['name'], 'pasta' => isset($i['folder']), 'tamanho' => isset($i['folder']) ? null : $tamanho($i['size'] ?? null), 'modificado' => $quando($i), 'autor' => $i['lastModifiedBy']['user']['displayName'] ?? null, 'url' => $i['webUrl'] ?? null]])->all()) }"
+                    <div x-data="{ selecionados: [], detalheId: null, termoBusca: '', filtroTipo: '', semResultado: false, modo: 'lista', rotulos: {}, async carregarRotulos(ids, url) { for (let i = 0; i < ids.length; i += 20) { const lote = ids.slice(i, i + 20); const params = lote.map((id) => 'itens[]=' + encodeURIComponent(id)).join('&'); try { const r = await fetch(url + (url.includes('?') ? '&' : '?') + params, { headers: { Accept: 'application/json' } }); if (! r.ok) { throw new Error(); } const d = await r.json(); this.rotulos = { ...this.rotulos, ...d.rotulos }; } catch (e) { const falhas = {}; lote.forEach((id) => { falhas[id] = '—'; }); this.rotulos = { ...this.rotulos, ...falhas }; } } }, moverPara(destinoId, destinoNome) { if (! window.confirm('Mover ' + this.selecionados.length + (this.selecionados.length === 1 ? ' item' : ' itens') + ' para ' + destinoNome + '?')) { return; } const f = this.$refs.formMoverLote; f.querySelectorAll('.item-mover').forEach((e) => e.remove()); this.selecionados.forEach((id) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = 'itens[]'; i.value = id; i.className = 'item-mover'; f.appendChild(i); }); f.querySelector('[name=destino]').value = destinoId; f.submit(); }, arquivos: @js(collect($itens)->reject(fn ($i) => isset($i['folder']))->pluck('id')->values()), detalhes: @js(collect($itens)->mapWithKeys(fn ($i) => [$i['id'] => ['nome' => $i['name'], 'pasta' => isset($i['folder']), 'tamanho' => isset($i['folder']) ? null : $tamanho($i['size'] ?? null), 'modificado' => $quando($i), 'autor' => $i['lastModifiedBy']['user']['displayName'] ?? null, 'url' => $i['webUrl'] ?? null]])->all()) }"
                          x-effect="detalheId = selecionados.length === 1 ? selecionados[0] : null">
                     <p x-show="semResultado" x-cloak class="mb-3 text-base text-texto-secundario">Nenhum item encontrado nesta pasta com esses filtros.</p>
 
@@ -313,13 +313,14 @@
                     <div class="flex gap-4">
                     <div class="min-w-0 flex-1">
                     <div x-show="modo === 'lista'" class="overflow-x-auto rounded-card ring-1 ring-borda">
-                        <table class="lista-cartoes w-full text-left text-base">
+                        <table class="lista-cartoes w-full text-left text-base" x-init="carregarRotulos(@js(collect($itens)->pluck('id')->values()->all()), @js(route('arquivos.compartilhamento-lote', $contexto)))">
                             <thead class="bg-areia-clara text-texto-secundario">
                                 <tr>
                                     <th scope="col" class="w-10 px-3 py-2"><span class="sr-only">Selecionar</span></th>
                                     <th scope="col" class="px-4 py-2 font-medium">Nome</th>
                                     <th scope="col" class="hidden px-4 py-2 font-medium md:table-cell">Modificado</th>
                                     <th scope="col" class="hidden px-4 py-2 font-medium sm:table-cell">Tamanho</th>
+                                    <th scope="col" class="hidden px-4 py-2 font-medium lg:table-cell">Compartilhamento</th>
                                     <th scope="col" class="w-12 px-4 py-2"><span class="sr-only">Ações</span></th>
                                 </tr>
                             </thead>
@@ -366,6 +367,7 @@
                                         <td class="hidden px-4 py-2 text-texto-secundario sm:table-cell">
                                             {{ $pasta ? (! $raizVirtual ? ($item['folder']['childCount'] ?? 0).' itens' : '') : $tamanho($item['size'] ?? null) }}
                                         </td>
+                                        <td class="hidden px-4 py-2 text-texto-secundario lg:table-cell" x-text="rotulos[@js($item['id'])] ?? '…'"></td>
                                         <td class="px-4 py-2 text-right">
                                             <details class="relative inline-block text-left">
                                                 <summary class="flex cursor-pointer list-none items-center justify-center rounded-pill px-2 py-1 text-texto-secundario hover:bg-superficie hover:text-titulo" aria-label="Ações de {{ $item['name'] }}">⋯</summary>
