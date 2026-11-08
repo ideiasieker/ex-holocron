@@ -709,6 +709,24 @@ class ArquivoController extends Controller
     }
 
     /**
+     * Texto da atividade no painel: o que foi feito e com qual item (ex.: Criou "24.10").
+     */
+    private function rotuloAtividade(LogAuditoria $registro): string
+    {
+        $acao = $registro->acao instanceof \BackedEnum ? $registro->acao->value : (string) $registro->acao;
+        $dados = $registro->dados_depois ?? [];
+        $nome = $dados['pasta_criada'] ?? $dados['arquivo'] ?? $dados['nome'] ?? null;
+
+        $rotulo = match ($acao) {
+            'criar' => 'Criou',
+            'editar' => 'Alterou',
+            default => ucfirst($acao),
+        };
+
+        return $nome ? $rotulo.' “'.$nome.'”' : $rotulo;
+    }
+
+    /**
      * Dados do painel de detalhes: quem tem acesso ao item e as últimas ações registradas nele.
      */
     public function detalhes(Request $request): JsonResponse
@@ -728,7 +746,7 @@ class ArquivoController extends Controller
             ->filter(fn (LogAuditoria $registro): bool => str_contains((string) json_encode([$registro->dados_antes, $registro->dados_depois]), $item))
             ->take(10)
             ->map(fn (LogAuditoria $registro): array => [
-                'acao' => $registro->acao instanceof \BackedEnum ? $registro->acao->value : (string) $registro->acao,
+                'acao' => $this->rotuloAtividade($registro),
                 'quando' => $registro->criado_em?->timezone('America/Sao_Paulo')->format('d/m/Y H:i'),
             ])
             ->values()

@@ -466,7 +466,7 @@
                                 <ul class="mt-1 divide-y divide-borda" x-show="extra && extra.atividade.length > 0">
                                     <template x-for="(evento, indice) in (extra ? extra.atividade : [])" :key="indice">
                                         <li class="flex items-center justify-between gap-2 py-1.5">
-                                            <span class="capitalize" x-text="evento.acao"></span>
+                                            <span class="min-w-0 truncate" x-text="evento.acao"></span>
                                             <span class="shrink-0 text-sm text-texto-secundario" x-text="evento.quando"></span>
                                         </li>
                                     </template>
