@@ -217,7 +217,10 @@ class ArquivoController extends Controller
     {
         $pasta = (string) $request->query('pasta');
         abort_if($pasta === '', 404);
-        $this->exigirPastaPermitida($request, $pasta, leitura: true);
+        // A raiz virtual (para quem não é administrador) só lista as pastas que a pessoa pode ver: não precisa de checagem extra.
+        if (! ($pasta === $this->acesso->raiz() && ! $this->acesso->veTudo($request->user()))) {
+            $this->exigirPastaPermitida($request, $pasta, leitura: true);
+        }
 
         try {
             $filhas = array_values(array_filter($this->acesso->itens($request->user(), $pasta), fn (array $item): bool => isset($item['folder'])));
