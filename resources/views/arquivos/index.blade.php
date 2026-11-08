@@ -21,6 +21,7 @@
 </style>
 <div class="gerenciador-arquivos">
 @php
+    $podeCompartilhar = auth()->user()->can('documentos.editar') || $veRaiz;
     $nomeDaEntidade = match (true) {
         $entidade instanceof \App\Models\Processo => 'Processo '.($entidade->numeroCnjFormatado() ?? 'extrajudicial').($entidade->codigo_pasta ? ' · '.$entidade->codigo_pasta : ''),
         $entidade instanceof \App\Models\Contato => $entidade->nome.($entidade->codigo_pasta ? ' · '.$entidade->codigo_pasta : ''),
@@ -229,7 +230,7 @@
                                 <p class="text-sm text-texto-secundario">{{ $nomeDaEntidade }}</p>
                             @endif
                         </div>
-                        @if ($veRaiz && ! $erro)
+                        @if ($podeCompartilhar && ! $raizVirtual && ! $erro)
                             <a href="{{ route('arquivos.compartilhar', [...$contexto, 'item' => $atual['id'], 'pasta' => $atual['id']]) }}" class="rounded-pill border border-borda px-4 py-1.5 text-base hover:bg-areia-clara">Compartilhar</a>
                         @endif
                         @if ($podeEnviar && ! $erro)
@@ -345,7 +346,7 @@
                                                         <a href="{{ route('arquivos.baixar', [...$contexto, 'item' => $item['id']]) }}" class="flex items-center gap-2 rounded-pill px-3 py-2 hover:bg-areia-clara"><x-icone nome="baixar" pequeno /> Baixar</a>
                                                         <a href="{{ route('arquivos.versoes', [...$contexto, 'item' => $item['id'], 'pasta' => $atual['id']]) }}" class="flex items-center gap-2 rounded-pill px-3 py-2 hover:bg-areia-clara"><x-icone nome="ver" pequeno /> Versões</a>
                                                     @endunless
-                                                    @if ($veRaiz)
+                                                    @if ($podeCompartilhar)
                                                         <a href="{{ route('arquivos.compartilhar', [...$contexto, 'item' => $item['id'], 'pasta' => $atual['id']]) }}" class="flex items-center gap-2 rounded-pill px-3 py-2 hover:bg-areia-clara"><x-icone nome="enviar" pequeno /> Compartilhar</a>
                                                     @endif
                                                     {{-- Renomear (a estrutura do escritório é protegida). Não existe excluir. --}}

@@ -474,8 +474,8 @@ class ArquivoController extends Controller
 
     private function exigirQuemCompartilha(User $usuario): void
     {
-        if (! $this->veRaiz($usuario)) {
-            throw new AuthorizationException('Só o administrador e o advogado principal compartilham pastas e arquivos.');
+        if (! $this->veRaiz($usuario) && ! $usuario->can('documentos.editar')) {
+            throw new AuthorizationException('Você não tem permissão para compartilhar pastas e arquivos.');
         }
     }
 
