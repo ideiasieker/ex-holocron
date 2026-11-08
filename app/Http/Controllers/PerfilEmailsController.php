@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\UsuarioEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -34,6 +35,41 @@ class PerfilEmailsController extends Controller
         ]);
 
         return back()->with('status', 'E-mail cadastrado.');
+    }
+
+    /**
+     * Marca um e-mail pessoal como principal de comunicações. Só pode existir um por usuário.
+     */
+    public function definirComunicacao(Request $request, UsuarioEmail $email): RedirectResponse
+    {
+        abort_unless($email->usuario_id === $request->user()->id, 404);
+
+        DB::transaction(function () use ($request, $email): void {
+            UsuarioEmail::query()
+                ->where('usuario_id', $request->user()->id)
+                ->where('tipo', UsuarioEmail::TIPO_COMUNICACAO)
+                ->whereKeyNot($email->id)
+                ->get()
+                ->each(fn (UsuarioEmail $anterior) => $anterior->update(['tipo' => UsuarioEmail::TIPO_PESSOAL]));
+
+            $email->update(['tipo' => UsuarioEmail::TIPO_COMUNICACAO]);
+        });
+
+        return back()->with('status', 'Principal de comunicações atualizado. Resumos e mensagens vão para '.$email->email.'.');
+    }
+
+    /**
+     * Volta a usar o e-mail de acesso como principal de comunicações.
+     */
+    public function limparComunicacao(Request $request): RedirectResponse
+    {
+        UsuarioEmail::query()
+            ->where('usuario_id', $request->user()->id)
+            ->where('tipo', UsuarioEmail::TIPO_COMUNICACAO)
+            ->get()
+            ->each(fn (UsuarioEmail $email) => $email->update(['tipo' => UsuarioEmail::TIPO_PESSOAL]));
+
+        return back()->with('status', 'Resumos e mensagens voltam para o e-mail de acesso.');
     }
 
     public function alternarCopia(Request $request, UsuarioEmail $email): RedirectResponse

@@ -98,6 +98,8 @@ Route::middleware('auth')->group(function () {
     Route::prefix('/perfil/emails')->name('perfil.emails.')->controller(PerfilEmailsController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::post('/', 'store')->name('store');
+        Route::post('/comunicacao/limpar', 'limparComunicacao')->name('comunicacao.limpar');
+        Route::post('/{email}/comunicacao', 'definirComunicacao')->whereNumber('email')->name('comunicacao');
         Route::post('/{email}/copia', 'alternarCopia')->whereNumber('email')->name('copia');
         Route::post('/{email}/excluir', 'excluir')->whereNumber('email')->name('excluir');
     });

@@ -321,3 +321,11 @@ Registro completo do plano em `C:\Users\tomas\.claude\plans\cozy-brewing-valley.
 - Concluído: etapa Concluído, situação Encerrado (inativo do Astrea, D70).
 - Arquivado: situação Arquivado.
 - "Suspenso" não existe no sistema e foi removido da situação do processo (nenhum processo usava).
+## D60 — E-mail de acesso e principal de comunicações
+Data: 08/11/2026.
+
+- `users.email` é o **e-mail de acesso**: login, recuperação de senha e 2FA. Não muda por esta regra.
+- O **principal de comunicações** é o e-mail marcado como `comunicacao` em `usuario_emails`. Só pode existir um por usuário. Sem ele, usa o e-mail de acesso.
+- Os resumos (07h e 18h) vão para o principal de comunicações mais os e-mails pessoais com cópia marcada. E-mail pessoal sem cópia não recebe resumo.
+- Não há envio por evento: avisos internos continuam só no sistema e entram nos resumos.
+- Cada usuário escolhe o principal no próprio perfil (`/perfil/emails`). A troca do e-mail de acesso continua só pelo administrador.

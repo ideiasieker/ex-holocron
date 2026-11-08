@@ -13,6 +13,7 @@ use App\Support\OrdenarLista;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -98,7 +99,14 @@ class UsuarioController extends Controller
             ['password.confirmed' => 'A confirmação não confere com a senha.'],
         )['password'] ?? null;
 
-        $usuario = User::create([...$dados, 'password' => $senha ?? Str::password(40), 'ativo' => true]);
+        $emailComunicacao = $this->emailDeComunicacao($dados);
+
+        $usuario = DB::transaction(function () use ($dados, $senha, $emailComunicacao): User {
+            $usuario = User::create([...$dados, 'password' => $senha ?? Str::password(40), 'ativo' => true]);
+            $usuario->definirEmailDeComunicacao($emailComunicacao);
+
+            return $usuario;
+        });
         app(FichaDoUsuario::class)->garantir($usuario);
 
         if ($senha !== null) {
@@ -128,11 +136,20 @@ class UsuarioController extends Controller
             ['password.confirmed' => 'A confirmação não confere com a senha.'],
         )['password'] ?? null;
 
-        $usuario->update([
-            ...$dados,
-            'ativo' => $request->boolean('ativo'),
-            ...($senha !== null ? ['password' => $senha] : []),
-        ]);
+        $emailComunicacao = $this->emailDeComunicacao($dados);
+
+        try {
+            DB::transaction(function () use ($usuario, $dados, $request, $senha, $emailComunicacao): void {
+                $usuario->update([
+                    ...$dados,
+                    'ativo' => $request->boolean('ativo'),
+                    ...($senha !== null ? ['password' => $senha] : []),
+                ]);
+                $usuario->definirEmailDeComunicacao($emailComunicacao);
+            });
+        } catch (\LogicException $erro) {
+            return back()->withInput()->withErrors(['email_comunicacao' => $erro->getMessage()]);
+        }
 
         if ($senha !== null) {
             app(Auditoria::class)->registrar(
@@ -169,6 +186,19 @@ class UsuarioController extends Controller
     }
 
     /**
+     * Tira o e-mail de comunicações dos dados do usuário (não é coluna de users).
+     *
+     * @param  array<string, mixed>  $dados
+     */
+    private function emailDeComunicacao(array &$dados): ?string
+    {
+        $email = $dados['email_comunicacao'] ?? null;
+        unset($dados['email_comunicacao']);
+
+        return $email;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function validar(Request $request, ?User $usuario = null): array
@@ -176,6 +206,7 @@ class UsuarioController extends Controller
         return $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($usuario?->id)],
+            'email_comunicacao' => ['nullable', 'email', 'max:255'],
             'perfil' => ['required', Rule::enum(Perfil::class)],
             'oab_numero' => ['nullable', 'string', 'max:20'],
             'oab_uf' => ['nullable', 'string', 'size:2'],

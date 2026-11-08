@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
+use LogicException;
 
 #[Fillable(['name', 'email', 'oab_numero', 'oab_uf', 'perfil', 'password', 'ativo', 'contato_id'])]
 #[Hidden(['password', 'remember_token', 'agenda_chave_hash', 'dois_fatores_segredo', 'dois_fatores_codigos_recuperacao', 'dois_fatores_ultimo_passo'])]
@@ -32,7 +34,7 @@ class User extends Authenticatable
     {
         static::saving(function (User $usuario): void {
             if ($usuario->perfil === null) {
-                throw new \LogicException('Escolha o perfil do usuário: não existe perfil padrão (D50).');
+                throw new LogicException('Escolha o perfil do usuário: não existe perfil padrão (D50).');
             }
         });
     }
@@ -112,6 +114,63 @@ class User extends Authenticatable
     public function emailsAdicionais(): HasMany
     {
         return $this->hasMany(UsuarioEmail::class, 'usuario_id');
+    }
+
+    /**
+     * E-mail principal de comunicações: o marcado como comunicação ou, se não houver, o de acesso.
+     */
+    public function emailDeComunicacao(): string
+    {
+        return $this->emailsAdicionais()->where('tipo', UsuarioEmail::TIPO_COMUNICACAO)->value('email') ?? $this->email;
+    }
+
+    /**
+     * Define o principal de comunicações (usado pelo administrador). Vazio ou igual ao de acesso volta ao padrão.
+     */
+    public function definirEmailDeComunicacao(?string $email): void
+    {
+        $email = $email === null || trim($email) === '' ? null : mb_strtolower(trim($email));
+
+        DB::transaction(function () use ($email): void {
+            $this->emailsAdicionais()->where('tipo', UsuarioEmail::TIPO_COMUNICACAO)->get()
+                ->each(fn (UsuarioEmail $anterior) => $anterior->update(['tipo' => UsuarioEmail::TIPO_PESSOAL]));
+
+            if ($email === null || $email === mb_strtolower((string) $this->email)) {
+                return;
+            }
+
+            $registro = $this->emailsAdicionais()->withTrashed()->where('email', $email)->first();
+
+            if ($registro?->trashed()) {
+                throw new LogicException('Este e-mail já foi removido do cadastro. Use outro endereço.');
+            }
+
+            if ($registro !== null) {
+                $registro->update(['tipo' => UsuarioEmail::TIPO_COMUNICACAO]);
+
+                return;
+            }
+
+            $this->emailsAdicionais()->create(['email' => $email, 'tipo' => UsuarioEmail::TIPO_COMUNICACAO, 'receber_copia' => false]);
+        });
+    }
+
+    /**
+     * Destinos dos resumos: o e-mail de comunicações e as cópias marcadas, sem repetição.
+     *
+     * @return list<string>
+     */
+    public function destinosDoResumo(): array
+    {
+        $copias = $this->emailsAdicionais()->where('receber_copia', true)->pluck('email');
+
+        return collect([$this->emailDeComunicacao()])
+            ->merge($copias)
+            ->map(fn ($email): string => mb_strtolower(trim((string) $email)))
+            ->filter(fn (string $email): bool => filter_var($email, FILTER_VALIDATE_EMAIL) !== false)
+            ->unique()
+            ->values()
+            ->all();
     }
 
     /**

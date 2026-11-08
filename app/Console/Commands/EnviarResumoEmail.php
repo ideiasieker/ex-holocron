@@ -48,7 +48,7 @@ class EnviarResumoEmail extends Command
         [$endereco, $nome] = $transacional->remetente();
         $enviados = 0;
 
-        User::query()->where('ativo', true)->with('emailsAdicionais')->get()
+        User::query()->where('ativo', true)->get()
             ->each(function (User $usuario) use ($periodo, $assunto, $transacional, $endereco, $nome, &$enviados): void {
                 $secoes = ResumoEmail::secoes($usuario, $periodo);
 
@@ -56,13 +56,8 @@ class EnviarResumoEmail extends Command
                     return;
                 }
 
-                // Todos os e-mails do cadastro do usuário: o principal e os adicionais, sem repetição.
-                $destinos = collect([$usuario->email])
-                    ->merge($usuario->emailsAdicionais->pluck('email'))
-                    ->filter(fn ($email): bool => is_string($email) && filter_var($email, FILTER_VALIDATE_EMAIL) !== false)
-                    ->unique()
-                    ->values()
-                    ->all();
+                // Principal de comunicações (ou o de acesso, se não houver) e as cópias marcadas. Uma vez por dia e período.
+                $destinos = $usuario->destinosDoResumo();
 
                 if ($destinos === []) {
                     return;

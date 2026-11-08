@@ -7,8 +7,20 @@
     @endif
 
     <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
-        <h2 class="mb-2 font-semibold text-titulo">Acesso</h2>
-        <p class="text-base">{{ auth()->user()->email }}</p>
+        <h2 class="mb-2 font-semibold text-titulo">E-mail de acesso</h2>
+        <p class="mb-3 text-base">{{ auth()->user()->email }}</p>
+        <p class="text-base text-texto-secundario">Usado para entrar no Holocron e recuperar a senha.</p>
+    </section>
+
+    <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
+        <h2 class="mb-2 font-semibold text-titulo">Principal de comunicações</h2>
+        <p class="mb-3 text-base">Resumos da manhã e do fim do dia vão para: <strong>{{ auth()->user()->emailDeComunicacao() }}</strong></p>
+        @if ($emails->contains('tipo', \App\Models\UsuarioEmail::TIPO_COMUNICACAO))
+            <form method="POST" action="{{ route('perfil.emails.comunicacao.limpar') }}">
+                @csrf
+                <button type="submit" class="rounded-pill px-3 py-1 text-base text-texto-secundario hover:bg-areia-clara">Usar o e-mail de acesso</button>
+            </form>
+        @endif
     </section>
 
     <section class="mb-6 rounded-card bg-superficie p-6 shadow-suave">
@@ -17,6 +29,14 @@
             @forelse ($emails as $item)
                 <li class="flex flex-wrap items-center gap-3 rounded-card bg-areia-clara p-3">
                     <span class="flex-1 font-medium">{{ $item->email }}</span>
+                    @if ($item->tipo === \App\Models\UsuarioEmail::TIPO_COMUNICACAO)
+                        <span class="rounded-pill bg-acento-suave px-3 py-1 text-base text-titulo">Principal de comunicações</span>
+                    @else
+                        <form method="POST" action="{{ route('perfil.emails.comunicacao', $item) }}">
+                            @csrf
+                            <button type="submit" class="rounded-pill px-3 py-1 text-base font-medium text-texto-secundario hover:bg-superficie">Usar como principal</button>
+                        </form>
+                    @endif
                     <form method="POST" action="{{ route('perfil.emails.copia', $item) }}">
                         @csrf
                         <button type="submit" class="rounded-pill px-3 py-1 text-base font-medium {{ $item->receber_copia ? 'bg-acento-suave text-titulo' : 'bg-superficie text-texto-secundario' }}">

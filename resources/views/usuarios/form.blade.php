@@ -9,7 +9,19 @@
         @csrf
         @if ($usuario) @method('PUT') @endif
         <div><label for="name" class="mb-1 block text-base font-medium">Nome</label><input id="name" name="name" value="{{ old('name', $usuario?->name) }}" required maxlength="255" class="{{ $campo }}"></div>
-        <div><label for="email" class="mb-1 block text-base font-medium">E-mail</label><input id="email" name="email" type="email" value="{{ old('email', $usuario?->email) }}" required maxlength="255" class="{{ $campo }}"></div>
+        @php
+            $comunicacaoAtual = $usuario && $usuario->emailDeComunicacao() !== $usuario->email ? $usuario->emailDeComunicacao() : '';
+        @endphp
+        <div>
+            <label for="email" class="mb-1 block text-base font-medium">E-mail de acesso</label>
+            <input id="email" name="email" type="email" value="{{ old('email', $usuario?->email) }}" required maxlength="255" class="{{ $campo }}">
+            <p class="mt-1 text-base text-texto-secundario">Para entrar no Holocron e recuperar a senha. Só o administrador altera.</p>
+        </div>
+        <div>
+            <label for="email_comunicacao" class="mb-1 block text-base font-medium">E-mail de comunicações</label>
+            <input id="email_comunicacao" name="email_comunicacao" type="email" value="{{ old('email_comunicacao', $comunicacaoAtual) }}" maxlength="255" class="{{ $campo }}">
+            <p class="mt-1 text-base text-texto-secundario">Recebe os resumos da manhã e do fim do dia. Em branco, usa o e-mail de acesso.</p>
+        </div>
         <div>
             <label for="perfil" class="mb-1 block text-base font-medium">Perfil</label>
             <select id="perfil" name="perfil" required class="{{ $campo }}">

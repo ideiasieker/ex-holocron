@@ -83,18 +83,64 @@ class ConfiguracaoEmailTransacionalTest extends TestCase
         Mail::assertSent(ResumoDiario::class, fn (ResumoDiario $m) => $m->hasTo('ana@gmail.test'));
     }
 
-    public function test_resumo_vai_para_o_email_principal_e_os_adicionais_sem_repetir(): void
+    public function test_resumo_vai_para_o_acesso_e_as_copias_marcadas_sem_repetir(): void
     {
         Mail::fake();
         ConfiguracaoEmail::query()->create([...$this->dados(), 'ativo' => true]);
         $ana = User::factory()->semDoisFatores()->create(['email' => 'ana@djuricadvocacia.test']);
         UsuarioEmail::query()->create(['usuario_id' => $ana->id, 'email' => 'ana@gmail.test', 'receber_copia' => false]);
-        UsuarioEmail::query()->create(['usuario_id' => $ana->id, 'email' => 'ana@djuricadvocacia.test', 'receber_copia' => false]);
+        UsuarioEmail::query()->create(['usuario_id' => $ana->id, 'email' => 'ana@copia.test', 'receber_copia' => true]);
         Audiencia::factory()->create(['data_hora' => now()->addDay()->setTime(10, 0)])->responsaveis()->attach($ana->id);
 
         $this->artisan('emails:resumo fim-do-dia')->assertSuccessful();
 
-        Mail::assertSent(ResumoDiario::class, fn (ResumoDiario $m) => $m->hasTo('ana@djuricadvocacia.test') && $m->hasTo('ana@gmail.test') && count($m->to) === 2);
+        Mail::assertSent(ResumoDiario::class, fn (ResumoDiario $m) => $m->hasTo('ana@djuricadvocacia.test') && $m->hasTo('ana@copia.test') && ! $m->hasTo('ana@gmail.test') && count($m->to) === 2);
+    }
+
+    public function test_principal_de_comunicacoes_substitui_o_acesso_nos_resumos(): void
+    {
+        Mail::fake();
+        ConfiguracaoEmail::query()->create([...$this->dados(), 'ativo' => true]);
+        $ana = User::factory()->semDoisFatores()->create(['email' => 'ana@acesso.test']);
+        UsuarioEmail::query()->create(['usuario_id' => $ana->id, 'email' => 'ana@comunicacao.test', 'tipo' => UsuarioEmail::TIPO_COMUNICACAO, 'receber_copia' => false]);
+        Audiencia::factory()->create(['data_hora' => now()->addDay()->setTime(10, 0)])->responsaveis()->attach($ana->id);
+
+        $this->artisan('emails:resumo fim-do-dia')->assertSuccessful();
+
+        Mail::assertSent(ResumoDiario::class, fn (ResumoDiario $m) => $m->hasTo('ana@comunicacao.test') && ! $m->hasTo('ana@acesso.test') && count($m->to) === 1);
+    }
+
+    public function test_usuario_define_um_unico_principal_de_comunicacoes(): void
+    {
+        $ana = User::factory()->semDoisFatores()->create();
+        $primeiro = UsuarioEmail::query()->create(['usuario_id' => $ana->id, 'email' => 'um@test.test', 'receber_copia' => false]);
+        $segundo = UsuarioEmail::query()->create(['usuario_id' => $ana->id, 'email' => 'dois@test.test', 'receber_copia' => false]);
+
+        $this->actingAs($ana)->post(route('perfil.emails.comunicacao', $primeiro))->assertRedirect();
+        $this->actingAs($ana)->post(route('perfil.emails.comunicacao', $segundo))->assertRedirect();
+
+        $this->assertSame(UsuarioEmail::TIPO_PESSOAL, $primeiro->fresh()->tipo);
+        $this->assertSame(UsuarioEmail::TIPO_COMUNICACAO, $segundo->fresh()->tipo);
+        $this->assertSame('dois@test.test', $ana->fresh()->emailDeComunicacao());
+    }
+
+    public function test_usuario_nao_marca_email_de_outro_usuario(): void
+    {
+        $ana = User::factory()->semDoisFatores()->create();
+        $outro = User::factory()->semDoisFatores()->create();
+        $email = UsuarioEmail::query()->create(['usuario_id' => $outro->id, 'email' => 'outro@test.test', 'receber_copia' => false]);
+
+        $this->actingAs($ana)->post(route('perfil.emails.comunicacao', $email))->assertNotFound();
+    }
+
+    public function test_limpar_principal_volta_ao_email_de_acesso(): void
+    {
+        $ana = User::factory()->semDoisFatores()->create(['email' => 'ana@acesso.test']);
+        UsuarioEmail::query()->create(['usuario_id' => $ana->id, 'email' => 'ana@comunicacao.test', 'tipo' => UsuarioEmail::TIPO_COMUNICACAO, 'receber_copia' => false]);
+
+        $this->actingAs($ana)->post(route('perfil.emails.comunicacao.limpar'))->assertRedirect();
+
+        $this->assertSame('ana@acesso.test', $ana->fresh()->emailDeComunicacao());
     }
 
     public function test_redefinicao_de_senha_usa_a_configuracao_da_tela(): void

@@ -16,6 +16,12 @@ class UsuarioEmail extends Model
 
     protected $table = 'usuario_emails';
 
+    /** Principal de comunicações: recebe resumos e mensagens do sistema. Só um por usuário. */
+    public const TIPO_COMUNICACAO = 'comunicacao';
+
+    /** E-mail pessoal, que pode receber cópia. */
+    public const TIPO_PESSOAL = 'pessoal';
+
     /**
      * @var list<string>
      */
