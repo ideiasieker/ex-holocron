@@ -144,7 +144,7 @@
                                     <span class="whitespace-nowrap text-titulo">{{ $numero }}</span>
                                 @endif
 
-                                <p class="mt-1 whitespace-pre-line text-base">{{ $movimentacao['texto'] }}</p>
+                                <div class="mt-1 text-base">{!! \App\Services\TextoDoAndamento::sanitizar((string) $movimentacao['texto']) !!}</div>
                             </td>
                         </tr>
                     @empty
