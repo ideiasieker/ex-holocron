@@ -30,6 +30,78 @@ export default (config) => ({
     conflitoTodos: false,
     decisaoTodos: null,
 
+    // Upload de pasta: antes de enviar, mostra a árvore que será criada (1.16 da especificação).
+    preview: null,
+
+    receberPasta(evento) {
+        const arquivos = Array.from(evento.target.files ?? []).filter((arquivo) => arquivo.webkitRelativePath);
+        evento.target.value = '';
+
+        if (arquivos.length === 0) { return; }
+
+        const caminhos = new Set();
+        let bytes = 0;
+
+        arquivos.forEach((arquivo) => {
+            bytes += arquivo.size;
+            const partes = arquivo.webkitRelativePath.split('/');
+            for (let i = 1; i < partes.length; i++) { caminhos.add(partes.slice(0, i).join('/')); }
+        });
+
+        this.preview = {
+            arquivos,
+            bytes,
+            pastas: [...caminhos].sort().map((caminho) => {
+                const partes = caminho.split('/');
+                return { caminho, nome: partes[partes.length - 1], nivel: partes.length - 1 };
+            }),
+        };
+    },
+
+    cancelarPasta() { this.preview = null; },
+
+    // Cria as pastas em ordem (pai antes do filho) e enfileira cada arquivo na sua pasta.
+    async confirmarPasta() {
+        const { arquivos, pastas } = this.preview;
+        this.preview = null;
+
+        const ids = {};
+
+        try {
+            for (const pasta of pastas) {
+                const partes = pasta.caminho.split('/');
+                const paiCaminho = partes.slice(0, -1).join('/');
+                const paiId = paiCaminho === '' ? config.pasta : ids[paiCaminho];
+                ids[pasta.caminho] = await this.criarPastaRemota(paiId, pasta.nome);
+            }
+        } catch (erro) {
+            this.mensagem = erro.message;
+            return;
+        }
+
+        const lista = arquivos.map((arquivo) => {
+            const partes = arquivo.webkitRelativePath.split('/');
+            return { arquivo, pasta: partes.length > 1 ? ids[partes.slice(0, -1).join('/')] : config.pasta };
+        });
+
+        this.enfileirar(lista);
+    },
+
+    async criarPastaRemota(paiId, nome) {
+        const resposta = await fetch(config.urlNovaPastaJson, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': config.token },
+            body: JSON.stringify({ pasta: paiId, nome, ...config.contexto }),
+        });
+        const dados = await resposta.json();
+
+        if (! resposta.ok) {
+            throw new Error(dados.erro ?? 'Não foi possível criar a pasta "' + nome + '".');
+        }
+
+        return dados.id;
+    },
+
     // Modal de conflito: espera a escolha do usuário e devolve a ação.
     decidirConflito(arquivo, sessao) {
         if (this.decisaoTodos) { return Promise.resolve({ acao: this.decisaoTodos }); }
@@ -266,10 +338,15 @@ export default (config) => ({
     },
 
     async enviarLista(arquivos, pasta) {
+        return this.enfileirar(arquivos.map((arquivo) => ({ arquivo, pasta })));
+    },
+
+    // Fila comum a todas as vias de envio: cada item leva o seu destino.
+    enfileirar(lista) {
         this.decisaoTodos = null;
         // Central de transferências: uma linha por arquivo; até dois envios ao mesmo tempo.
         this.centralAberta = true;
-        const itens = arquivos.map((arquivo, indice) => ({ id: `${Date.now()}-${indice}`, nome: arquivo.name, pasta, arquivo, estado: 'aguardando', progresso: 0, mensagem: '', pausado: false, cancelado: false }));
+        const itens = lista.map(({ arquivo, pasta }, indice) => ({ id: `${Date.now()}-${indice}`, nome: arquivo.name, pasta, arquivo, estado: 'aguardando', progresso: 0, mensagem: '', pausado: false, cancelado: false }));
         this.transferencias = [...this.transferencias.filter((t) => t.estado !== 'concluido' && t.estado !== 'cancelado'), ...itens];
         this.processarFila();
     },

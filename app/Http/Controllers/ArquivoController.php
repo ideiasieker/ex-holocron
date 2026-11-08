@@ -359,6 +359,27 @@ class ArquivoController extends Controller
     }
 
     /**
+     * Cria (ou reaproveita) uma subpasta e devolve o id: usado pelo upload de pasta, que
+     * precisa do id de cada nível para enviar os arquivos na estrutura original.
+     */
+    public function pastaJson(Request $request, Auditoria $auditoria): JsonResponse
+    {
+        Gate::authorize('documentos.criar');
+        $dados = $request->validate(['pasta' => ['required', 'string', 'max:200'], 'nome' => ['required', 'string', 'max:200']]);
+        $this->exigirPastaPermitida($request, $dados['pasta']);
+
+        try {
+            $nova = $this->onedrive->garantirPasta($dados['pasta'], PastasOneDrive::nomeDePasta($dados['nome']));
+        } catch (OneDriveException $erro) {
+            return response()->json(['erro' => $erro->getMessage()], 422);
+        }
+
+        $auditoria->registrar(acao: AcaoAuditoria::Criar, entidade: 'onedrive', dadosDepois: ['pasta_criada' => $nova['name'], 'em' => $dados['pasta']]);
+
+        return response()->json(['id' => $nova['id'], 'nome' => $nova['name']]);
+    }
+
+    /**
      * A estrutura não muda por aqui: raiz, PROCESSOS, pastas das áreas e as
      * pastas ligadas a clientes e processos (os vínculos dependem delas).
      */

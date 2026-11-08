@@ -238,6 +238,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/copiar-lote', 'copiarLote')->name('copiar-lote');
         Route::post('/renomear', 'renomear')->name('renomear');
         Route::post('/nova-pasta', 'novaPasta')->name('nova-pasta');
+        Route::post('/nova-pasta-json', 'pastaJson')->name('nova-pasta-json');
         Route::get('/compartilhar', 'compartilhar')->name('compartilhar');
         Route::post('/compartilhar', 'criarCompartilhamento')->middleware('throttle:30,1')->name('compartilhar.criar');
         Route::post('/compartilhar/desativar', 'desativarCompartilhamento')->name('compartilhar.desativar');

@@ -58,6 +58,7 @@
         'urlSessao' => route('arquivos.sessao'),
         'urlConcluido' => route('arquivos.concluido'),
         'urlPastas' => route('arquivos.pastas', $contexto),
+        'urlNovaPastaJson' => route('arquivos.nova-pasta-json', $contexto),
         'urlIndex' => route('arquivos.index', $contexto),
         'token' => csrf_token(),
         'pasta' => $atual['id'],
@@ -260,6 +261,10 @@
                             <label class="inline-flex cursor-pointer items-center gap-2 rounded-pill bg-acento px-4 py-1.5 text-base font-semibold text-white hover:bg-acento-texto">
                                 <input type="file" multiple class="sr-only" @change="enviar($event)" :disabled="enviando">
                                 Enviar arquivos
+                            </label>
+                            <label class="inline-flex cursor-pointer items-center gap-2 rounded-pill border border-borda px-4 py-1.5 text-base hover:bg-areia-clara">
+                                <input type="file" webkitdirectory multiple class="sr-only" @change="receberPasta($event)" :disabled="enviando">
+                                Enviar pasta
                             </label>
                         @endif
                     </div>
@@ -471,6 +476,28 @@
                             </template>
                         </div>
                     </aside>
+                    </div>
+
+                    {{-- Modal do upload de pasta: mostra a árvore que será criada antes de enviar (1.16). --}}
+                    <div x-show="preview" x-cloak role="dialog" aria-modal="true" aria-labelledby="titulo-pasta"
+                         class="fixed inset-0 z-[70] flex items-center justify-center bg-black/35 p-4">
+                        <div class="w-full max-w-xl rounded-card bg-superficie p-6 shadow-lg">
+                            <h2 id="titulo-pasta" class="text-lg font-semibold">Enviar pasta</h2>
+                            <p class="mt-1 text-base text-texto-secundario"><span x-text="preview ? preview.arquivos.length : 0"></span> arquivos · <span x-text="preview ? tamanho(preview.bytes) : ''"></span></p>
+                            <ul class="mt-4 max-h-72 overflow-y-auto text-base">
+                                <template x-for="pasta in (preview ? preview.pastas : [])" :key="pasta.caminho">
+                                    <li class="flex items-center gap-2 py-0.5" :style="'padding-left: ' + (pasta.nivel * 16) + 'px'">
+                                        <span aria-hidden="true">📁</span>
+                                        <span x-text="pasta.nome"></span>
+                                    </li>
+                                </template>
+                            </ul>
+                            <p class="mt-4 text-sm text-texto-secundario">As pastas serão criadas automaticamente e os arquivos enviados na estrutura original.</p>
+                            <div class="mt-6 flex justify-end gap-2">
+                                <button type="button" @click="cancelarPasta()" class="rounded-pill px-4 py-2 text-base text-texto-secundario hover:bg-areia-clara">Cancelar</button>
+                                <button type="button" @click="confirmarPasta()" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Carregar <span x-text="preview ? preview.arquivos.length : 0"></span> arquivos</button>
+                            </div>
+                        </div>
                     </div>
 
                     {{-- Modal de conflito: arquivo com o mesmo nome. Substituir, manter ambos ou cancelar. --}}
