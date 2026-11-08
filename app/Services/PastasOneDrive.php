@@ -270,6 +270,22 @@ class PastasOneDrive
         });
     }
 
+    /**
+     * Diagnóstico sem gravar: 'ok' (já tem pasta válida), 'associar' (há pasta com o código),
+     * 'sem_pasta' (não há pasta com o código no OneDrive).
+     */
+    public function situacaoAssociacao(Contato $contato): string
+    {
+        $codigo = mb_strtoupper(trim((string) $contato->codigo_pasta));
+        $atual = $this->pastaDe($contato);
+
+        if ($atual !== null && $this->existeNoOneDrive($atual->item_id)) {
+            return 'ok';
+        }
+
+        return ($this->pastasComCodigo()[$codigo] ?? []) === [] ? 'sem_pasta' : 'associar';
+    }
+
     private function existeNoOneDrive(string $itemId): bool
     {
         try {
