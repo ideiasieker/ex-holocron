@@ -415,6 +415,35 @@
                     </aside>
                     </div>
 
+                    {{-- Modal de conflito: arquivo com o mesmo nome. Substituir, manter ambos ou cancelar. --}}
+                    <div x-show="conflito" x-cloak role="dialog" aria-modal="true" aria-labelledby="titulo-conflito"
+                         class="fixed inset-0 z-[70] flex items-center justify-center bg-black/35 p-4">
+                        <div class="w-full max-w-xl rounded-card bg-superficie p-6 shadow-lg">
+                            <h2 id="titulo-conflito" class="text-lg font-semibold">Este arquivo já existe</h2>
+                            <p class="mt-1 break-all text-base text-texto-secundario" x-text="conflito ? conflito.nome : ''"></p>
+                            <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                                <div class="rounded-card border border-borda p-3 text-base">
+                                    <p class="font-semibold">Versão existente</p>
+                                    <p class="text-texto-secundario" x-text="conflito && conflito.existente && conflito.existente.modificado ? 'Modificado em ' + conflito.existente.modificado : 'Data não informada'"></p>
+                                    <p class="text-texto-secundario" x-text="conflito && conflito.existente ? tamanho(conflito.existente.tamanho) : '—'"></p>
+                                </div>
+                                <div class="rounded-card border border-[#0f6cbd] p-3 text-base">
+                                    <p class="font-semibold">Nova versão</p>
+                                    <p class="text-texto-secundario">Enviada agora</p>
+                                    <p class="text-texto-secundario" x-text="conflito ? conflito.tamanhoNovo : ''"></p>
+                                </div>
+                            </div>
+                            <label class="mt-4 flex items-center gap-2 text-base">
+                                <input type="checkbox" x-model="conflitoTodos" class="accent-acento-forte"> Aplicar a todos os conflitos restantes
+                            </label>
+                            <div class="mt-5 flex flex-wrap justify-end gap-2 text-base">
+                                <button type="button" @click="resolverConflito('cancelar')" class="rounded-pill px-4 py-2 text-texto-secundario hover:bg-areia-clara">Cancelar</button>
+                                <button type="button" @click="resolverConflito('ambos')" class="rounded-pill border border-borda px-4 py-2 hover:bg-areia-clara">Manter ambos</button>
+                                <button type="button" @click="resolverConflito('substituir')" class="rounded-pill bg-acento-forte px-4 py-2 text-white">Substituir</button>
+                            </div>
+                        </div>
+                    </div>
+
                     {{-- Área de soltar: aparece quando arquivos do computador são arrastados sobre a tela. --}}
                     <div x-show="arrastandoArquivos" x-cloak aria-hidden="true"
                          class="pointer-events-none fixed inset-4 z-50 flex items-center justify-center rounded-card border-2 border-dashed border-[#0f6cbd] bg-[#0f6cbd]/10 text-lg font-semibold text-[#0f6cbd]">

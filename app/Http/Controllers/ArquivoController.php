@@ -19,6 +19,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -150,6 +151,7 @@ class ArquivoController extends Controller
                 'url' => $this->onedrive->sessaoDeUpload($dados['pasta'], $nome),
                 'nome' => $nome,
                 'sobrescreve' => $existente !== null,
+                'existente' => $existente !== null ? ['tamanho' => (int) ($existente['size'] ?? 0), 'modificado' => isset($existente['lastModifiedDateTime']) ? Carbon::parse($existente['lastModifiedDateTime'])->timezone('America/Sao_Paulo')->format('d/m/Y H:i') : null] : null,
             ]);
         } catch (OneDriveException $erro) {
             return response()->json(['erro' => $erro->getMessage()], 422);

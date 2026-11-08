@@ -19,7 +19,50 @@ export default (config) => ({
     progresso: 0,
     transferencias: [],
     processando: false,
-    menu: { aberto: false, x: 0, y: 0, item: null },
+    conflito: null,
+    conflitoTodos: false,
+    decisaoTodos: null,
+
+    // Modal de conflito: espera a escolha do usuário e devolve a ação.
+    decidirConflito(arquivo, sessao) {
+        if (this.decisaoTodos) { return Promise.resolve({ acao: this.decisaoTodos }); }
+
+        return new Promise((resolver) => {
+            this.conflitoTodos = false;
+            this.conflito = { nome: arquivo.name, tamanhoNovo: this.tamanho(arquivo.size), existente: sessao.existente ?? null, resolver };
+        });
+    },
+
+    resolverConflito(acao) {
+        const atual = this.conflito;
+        if (! atual) { return; }
+        if (this.conflitoTodos) { this.decisaoTodos = acao; }
+        this.conflito = null;
+        atual.resolver({ acao });
+    },
+
+    tamanho(bytes) {
+        if (! bytes) { return '—'; }
+        return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+    },
+
+    // Nome livre para "Manter ambos": "nome (2).ext", "nome (3).ext"...
+    async nomeLivre(pasta, nome) {
+        const ponto = nome.lastIndexOf('.');
+        const base = ponto > 0 ? nome.slice(0, ponto) : nome;
+        const ext = ponto > 0 ? nome.slice(ponto) : '';
+        for (let n = 2; n < 50; n++) {
+            const candidato = base + ' (' + n + ')' + ext;
+            const resposta = await fetch(config.urlSessao, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': config.token },
+                body: JSON.stringify({ pasta, nome: candidato, ...config.contexto }),
+            });
+            const dados = await resposta.json();
+            if (resposta.ok && ! dados.sobrescreve) { return candidato; }
+        }
+        return nome;
+    },    menu: { aberto: false, x: 0, y: 0, item: null },
     ordem: 'nome',
 
     // Menu de contexto da linha (botão direito).
@@ -211,6 +254,7 @@ export default (config) => ({
     },
 
     async enviarLista(arquivos, pasta) {
+        this.decisaoTodos = null;
         // Central de transferências: uma linha por arquivo; até dois envios ao mesmo tempo.
         this.centralAberta = true;
         const itens = arquivos.map((arquivo, indice) => ({ id: `${Date.now()}-${indice}`, nome: arquivo.name, pasta, arquivo, estado: 'aguardando', progresso: 0, mensagem: '', pausado: false, cancelado: false }));
@@ -260,14 +304,14 @@ export default (config) => ({
         item.progresso = 100;
     },
 
-    async enviarUm(arquivo, pasta, item = null) {
+    async enviarUm(arquivo, pasta, item = null, nomeEnvio = null) {
         this.mensagem = '';
         this.progresso = 0;
 
         const resposta = await fetch(config.urlSessao, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': config.token },
-            body: JSON.stringify({ pasta, nome: arquivo.name, ...config.contexto }),
+            body: JSON.stringify({ pasta, nome: nomeEnvio ?? arquivo.name, ...config.contexto }),
         });
         const sessao = await resposta.json();
 
@@ -277,8 +321,17 @@ export default (config) => ({
             return false;
         }
 
-        if (sessao.sobrescreve && ! window.confirm(`Já existe "${sessao.nome}" nesta pasta. Sobrescrever? A versão atual fica guardada no OneDrive.`)) {
-            return true;
+        if (sessao.sobrescreve && ! nomeEnvio) {
+            const decisao = await this.decidirConflito(arquivo, sessao);
+
+            if (decisao.acao === 'cancelar') {
+                if (item) { item.cancelado = true; }
+                return false;
+            }
+
+            if (decisao.acao === 'ambos') {
+                return this.enviarUm(arquivo, pasta, item, await this.nomeLivre(pasta, arquivo.name));
+            }
         }
 
         this.enviando = true;
