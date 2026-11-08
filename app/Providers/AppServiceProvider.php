@@ -50,6 +50,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Atrás do Traefik e da Cloudflare, o pedido pode chegar sem o cabeçalho de protocolo confiável.
+        // Se o APP_URL é https, os links gerados também são https (evita conteúdo misto na topbar e nos formulários).
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
+
         $this->registrarMacrosDeMigracao();
         $this->registrarEnviosDeEmail();
         $this->registrarDiscoOneDrive();
