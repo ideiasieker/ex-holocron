@@ -22,7 +22,10 @@
     @if ($erro)
         <p class="rounded-card bg-superficie p-6 text-texto-secundario shadow-suave">{{ $erro }}</p>
     @else
-        {{-- Pré-visualização do OneDrive, dentro do Holocron. --}}
-        <iframe src="{{ $url }}" title="{{ $arquivo['name'] }}" class="h-[75vh] w-full rounded-card bg-superficie shadow-suave" allowfullscreen></iframe>
+        {{-- A Microsoft bloqueia o visualizador dentro de outra página (iframe), então ele abre numa aba própria, logada no Microsoft 365. --}}
+        <div class="flex flex-col items-start gap-4 rounded-card bg-superficie p-6 shadow-suave">
+            <p class="text-base text-texto-secundario">O visualizador do OneDrive abre numa nova aba, porque o navegador não carrega dentro do Holocron.</p>
+            <a href="{{ $url }}" target="_blank" rel="noopener" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="ver" pequeno class="inline align-[-0.15em]" /> Visualizar online</a>
+        </div>
     @endif
 </x-layouts.app>
