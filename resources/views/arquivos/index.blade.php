@@ -262,8 +262,10 @@
                     <p x-show="mensagem" x-cloak x-text="mensagem" class="mb-2 text-base text-red-700"></p>
 
                     {{-- Lista no estilo do OneDrive: nome com ícone por tipo, modificado, tamanho e um menu de ações por item. --}}
-                    <div x-data="{ selecionados: [], detalheId: null, termoBusca: '', modo: 'lista', moverPara(destinoId, destinoNome) { if (! window.confirm('Mover ' + this.selecionados.length + (this.selecionados.length === 1 ? ' item' : ' itens') + ' para ' + destinoNome + '?')) { return; } const f = this.$refs.formMoverLote; f.querySelectorAll('.item-mover').forEach((e) => e.remove()); this.selecionados.forEach((id) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = 'itens[]'; i.value = id; i.className = 'item-mover'; f.appendChild(i); }); f.querySelector('[name=destino]').value = destinoId; f.submit(); }, arquivos: @js(collect($itens)->reject(fn ($i) => isset($i['folder']))->pluck('id')->values()), detalhes: @js(collect($itens)->mapWithKeys(fn ($i) => [$i['id'] => ['nome' => $i['name'], 'pasta' => isset($i['folder']), 'tamanho' => isset($i['folder']) ? null : $tamanho($i['size'] ?? null), 'modificado' => $quando($i), 'autor' => $i['lastModifiedBy']['user']['displayName'] ?? null, 'url' => $i['webUrl'] ?? null]])->all()) }"
+                    <div x-data="{ selecionados: [], detalheId: null, termoBusca: '', filtroTipo: '', semResultado: false, modo: 'lista', moverPara(destinoId, destinoNome) { if (! window.confirm('Mover ' + this.selecionados.length + (this.selecionados.length === 1 ? ' item' : ' itens') + ' para ' + destinoNome + '?')) { return; } const f = this.$refs.formMoverLote; f.querySelectorAll('.item-mover').forEach((e) => e.remove()); this.selecionados.forEach((id) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = 'itens[]'; i.value = id; i.className = 'item-mover'; f.appendChild(i); }); f.querySelector('[name=destino]').value = destinoId; f.submit(); }, arquivos: @js(collect($itens)->reject(fn ($i) => isset($i['folder']))->pluck('id')->values()), detalhes: @js(collect($itens)->mapWithKeys(fn ($i) => [$i['id'] => ['nome' => $i['name'], 'pasta' => isset($i['folder']), 'tamanho' => isset($i['folder']) ? null : $tamanho($i['size'] ?? null), 'modificado' => $quando($i), 'autor' => $i['lastModifiedBy']['user']['displayName'] ?? null, 'url' => $i['webUrl'] ?? null]])->all()) }"
                          x-effect="detalheId = selecionados.length === 1 ? selecionados[0] : null">
+                    <p x-show="semResultado" x-cloak class="mb-3 text-base text-texto-secundario">Nenhum item encontrado nesta pasta com esses filtros.</p>
+
                     {{-- Pesquisa da página de Arquivos: filtra os itens desta pasta pelo nome. --}}
                     <div class="mb-3 flex flex-wrap items-center gap-3">
                         <input type="search" x-model="termoBusca" placeholder="Pesquisar nesta pasta" aria-label="Pesquisar nesta pasta"
@@ -273,6 +275,17 @@
                             <button type="button" @click="modo = 'lista'" :aria-pressed="modo === 'lista' ? 'true' : 'false'" class="rounded-pill px-3 py-1" :class="modo === 'lista' ? 'bg-acento-forte text-white' : 'text-texto-secundario'">Lista</button>
                             <button type="button" @click="modo = 'grade'" :aria-pressed="modo === 'grade' ? 'true' : 'false'" class="rounded-pill px-3 py-1" :class="modo === 'grade' ? 'bg-acento-forte text-white' : 'text-texto-secundario'">Grade</button>
                         </div>
+                        <label class="flex items-center gap-2 text-base text-texto-secundario">
+                            Tipo
+                            <select x-model="filtroTipo" class="rounded-pill border border-borda bg-superficie px-3 py-1.5 text-base text-texto outline-none">
+                                <option value="">Todos</option>
+                                <option value="pasta">Pastas</option>
+                                <option value="documento">Documentos</option>
+                                <option value="planilha">Planilhas</option>
+                                <option value="pdf">PDF</option>
+                                <option value="imagem">Imagens</option>
+                            </select>
+                        </label>
                         <label class="flex items-center gap-2 text-base text-texto-secundario">
                             Ordenar por
                             <select x-model="ordem" @change="ordenar($event.target.value)" class="rounded-pill border border-borda bg-superficie px-3 py-1.5 text-base text-texto outline-none">
@@ -296,7 +309,7 @@
                                     <th scope="col" class="w-12 px-4 py-2"><span class="sr-only">Ações</span></th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody x-effect="termoBusca; filtroTipo; $nextTick(() => semResultado = (termoBusca.trim() !== '' || filtroTipo !== '') && [...$el.querySelectorAll('tr[data-nome]')].every((r) => r.style.display === 'none'))">
                                 @forelse ($itens as $item)
                                     @php
                                         $pasta = isset($item['folder']);
@@ -310,12 +323,13 @@
                                     @endphp
                                     <tr class="group select-none hover:bg-areia-clara"
                                         data-nome="{{ mb_strtolower($item['name']) }}"
+                                        data-grupo="{{ $pasta ? 'pasta' : (in_array(strtolower(pathinfo($item['name'], PATHINFO_EXTENSION)), ['doc', 'docx', 'odt', 'txt', 'rtf'], true) ? 'documento' : (in_array(strtolower(pathinfo($item['name'], PATHINFO_EXTENSION)), ['xls', 'xlsx', 'xlsm', 'csv', 'ods'], true) ? 'planilha' : (strtolower(pathinfo($item['name'], PATHINFO_EXTENSION)) === 'pdf' ? 'pdf' : (in_array(strtolower(pathinfo($item['name'], PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic'], true) ? 'imagem' : 'outro')))) }}"
                                         data-pasta="{{ $pasta ? '1' : '0' }}"
                                         data-tipo="{{ $pasta ? '' : strtolower(pathinfo($item['name'], PATHINFO_EXTENSION)) }}"
                                         data-tamanho="{{ $item['size'] ?? 0 }}"
                                         data-modificado="{{ $item['lastModifiedDateTime'] ?? '' }}"
                                         @contextmenu="abrirMenu($event, @js($item['id']), @js($pasta))"
-                                        x-show="termoBusca.trim() === '' || @js(mb_strtolower($item['name'])).includes(termoBusca.trim().toLowerCase())"
+                                        x-show="(termoBusca.trim() === '' || @js(mb_strtolower($item['name'])).includes(termoBusca.trim().toLowerCase())) && (filtroTipo === '' || filtroTipo === '{{ $pasta ? 'pasta' : (in_array(strtolower(pathinfo($item['name'], PATHINFO_EXTENSION)), ['doc', 'docx', 'odt', 'txt', 'rtf'], true) ? 'documento' : (in_array(strtolower(pathinfo($item['name'], PATHINFO_EXTENSION)), ['xls', 'xlsx', 'xlsm', 'csv', 'ods'], true) ? 'planilha' : (strtolower(pathinfo($item['name'], PATHINFO_EXTENSION)) === 'pdf' ? 'pdf' : (in_array(strtolower(pathinfo($item['name'], PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic'], true) ? 'imagem' : 'outro')))) }}'))"
                                         @if ($arrastavel) draggable="true" @dragstart="arrastar($event, @js($item['id']), @js($item['name']))" @endif
                                         @if ($pasta) :class="{ 'bg-acento-suave': alvo === @js($item['id']) }" @dragover.stop="sobre($event, @js($item['id']))" @dragleave="alvo = null" @drop="soltar($event, @js($item['id']), @js($item['name']))" @endif>
                                         <td class="px-3 py-2">
