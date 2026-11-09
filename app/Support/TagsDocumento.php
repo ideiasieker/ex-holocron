@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Contrato;
 use App\Models\EscritorioDados;
+use App\Services\PalavrasSeguranca;
 
 /**
  * Catálogo de campos (tags) dos modelos de documento, com o valor de cada um para um contrato.
@@ -35,6 +36,11 @@ final class TagsDocumento
             'escritorio.banco' => 'Banco do escritório',
             'escritorio.pix' => 'Chave Pix do escritório',
             'data.hoje' => 'Data de hoje',
+            'contrato.palavra_seguranca' => 'Palavra de segurança do cliente (usada uma única vez)',
+            'atendimento.poderes' => 'Poderes para a procuração (texto do atendimento)',
+            'atendimento.clausulas' => 'Cláusulas do contrato (texto do atendimento)',
+            'advogado.nome' => 'Nome do responsável pelo atendimento',
+            'advogado.oab' => 'OAB do responsável pelo atendimento (número/UF)',
         ];
     }
 
@@ -43,9 +49,10 @@ final class TagsDocumento
      */
     public static function valores(Contrato $contrato): array
     {
-        $contrato->loadMissing(['contato', 'processos.contatos']);
+        $contrato->loadMissing(['contato', 'processos.contatos', 'atendimento.responsaveis']);
         $contato = $contrato->contato;
         $processo = $contrato->processos->first();
+        $responsavel = $contrato->atendimento?->responsaveis->first();
 
         return [
             'cliente.nome' => (string) $contato?->nome,
@@ -66,6 +73,11 @@ final class TagsDocumento
             'escritorio.banco' => (string) EscritorioDados::atual()->banco,
             'escritorio.pix' => (string) EscritorioDados::atual()->pix,
             'data.hoje' => now()->format('d/m/Y'),
+            'contrato.palavra_seguranca' => ($contato !== null ? PalavrasSeguranca::paraContato($contato)?->palavra : null) ?? '',
+            'atendimento.poderes' => (string) $contrato->atendimento?->poderes_procuracao,
+            'atendimento.clausulas' => (string) $contrato->atendimento?->clausulas_contrato,
+            'advogado.nome' => (string) $responsavel?->name,
+            'advogado.oab' => $responsavel?->oab_numero ? trim($responsavel->oab_numero.'/'.$responsavel->oab_uf, '/') : '',
         ];
     }
 

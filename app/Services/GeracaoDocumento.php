@@ -9,6 +9,7 @@ use App\Models\ModeloDocumento;
 use App\Models\PastaOneDrive;
 use App\Models\User;
 use App\Support\TagsDocumento;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -81,12 +82,12 @@ class GeracaoDocumento
     /**
      * "Contrato de Prestação de Serviços - Nome do Cliente - Pasta do Cliente" (ou "Procuração - ...").
      */
-    public function nomeBase(Contrato $contrato): string
+    public function nomeBase(Contrato $contrato, ?Carbon $data = null): string
     {
-        $tipo = $contrato->tipo === 'procuracao' ? 'Procuração' : 'Contrato de Prestação de Serviços';
-        $cliente = $contrato->contato;
+        $tipo = $contrato->tipo === 'procuracao' ? 'Procuração' : 'Contrato de Prestação de Serviços Advocatícios';
+        $pasta = $contrato->contato->codigo_pasta ?: 'sem pasta';
 
-        return $tipo.' - '.$cliente->nome.' - '.($cliente->codigo_pasta ?: 'sem pasta');
+        return $tipo.' - '.$pasta.' - '.($data ?? now())->format('d.m.Y');
     }
 
     /**
