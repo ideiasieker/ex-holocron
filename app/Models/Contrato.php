@@ -38,6 +38,16 @@ class Contrato extends Model
     /**
      * @return BelongsTo<Contato, $this>
      */
+    /**
+     * Atendimento que originou o contrato (quando foi gerado a partir dele).
+     *
+     * @return BelongsTo<Atendimento, $this>
+     */
+    public function atendimento(): BelongsTo
+    {
+        return $this->belongsTo(Atendimento::class);
+    }
+
     public function contato(): BelongsTo
     {
         return $this->belongsTo(Contato::class);
