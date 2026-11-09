@@ -20,14 +20,14 @@ class Area extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['nome', 'pasta_prefixo', 'pasta_nome', 'ativo'];
+    protected $fillable = ['nome', 'pasta_prefixo', 'pasta_nome', 'ativo', 'cria_pastas_documentos'];
 
     /**
      * @return array<string, mixed>
      */
     protected function casts(): array
     {
-        return ['ativo' => 'boolean'];
+        return ['ativo' => 'boolean', 'cria_pastas_documentos' => 'boolean'];
     }
 
     /**

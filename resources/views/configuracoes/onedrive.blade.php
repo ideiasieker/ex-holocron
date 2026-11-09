@@ -94,6 +94,7 @@
                     <span class="text-base font-medium">{{ $area->nome }}</span>
                     <input name="areas[{{ $area->id }}][pasta_prefixo]" value="{{ old('areas.'.$area->id.'.pasta_prefixo', $area->pasta_prefixo) }}" maxlength="10" placeholder="Prefixo (ex.: CR)" aria-label="Prefixo de {{ $area->nome }}" class="{{ $campo }} uppercase">
                     <input name="areas[{{ $area->id }}][pasta_nome]" value="{{ old('areas.'.$area->id.'.pasta_nome', $area->pasta_nome) }}" maxlength="120" placeholder="Pasta (ex.: CR - CRIMINAL)" aria-label="Pasta de {{ $area->nome }}" class="{{ $campo }} sm:col-span-2">
+                    <label class="flex items-center gap-2 text-base sm:col-span-3"><input type="checkbox" name="areas[{{ $area->id }}][cria_pastas_documentos]" value="1" ($area->cria_pastas_documentos) class="accent-acento-forte"> Criar as pastas de documentos do cliente (Documentos, Financeiro, Contratos e Tarefas)</label>
                 </div>
             @endforeach
             <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Salvar as pastas das áreas</button>

@@ -185,6 +185,7 @@ class OneDriveController extends Controller
             'areas' => ['array'],
             'areas.*.pasta_prefixo' => ['nullable', 'string', 'max:10', 'regex:/^[A-Za-z]+$/'],
             'areas.*.pasta_nome' => ['nullable', 'string', 'max:120', 'required_with:areas.*.pasta_prefixo'],
+            'areas.*.cria_pastas_documentos' => ['nullable', 'boolean'],
         ], [
             'areas.*.pasta_prefixo.regex' => 'O prefixo tem só letras, sem números (ex.: CR).',
             'areas.*.pasta_nome.required_with' => 'Informe o nome da pasta da área (ex.: CR - CRIMINAL).',
@@ -210,6 +211,7 @@ class OneDriveController extends Controller
             Area::query()->whereKey((int) $id)->update([
                 'pasta_prefixo' => filled($area['pasta_prefixo'] ?? null) ? mb_strtoupper($area['pasta_prefixo']) : null,
                 'pasta_nome' => filled($area['pasta_nome'] ?? null) ? trim($area['pasta_nome']) : null,
+                'cria_pastas_documentos' => ! empty($area['cria_pastas_documentos']),
             ]);
         }
 

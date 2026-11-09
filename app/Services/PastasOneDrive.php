@@ -485,6 +485,25 @@ class PastasOneDrive
      * @param  array<string, mixed>  $item
      */
     /**
+     * A pasta principal fica dentro da pasta de uma área. Só áreas com a opção ligada criam subpastas.
+     */
+    private function areaCriaPastasDocumentos(string $pastaPrincipalId): bool
+    {
+        $pai = $this->onedrive->dados($pastaPrincipalId)['parentReference']['id'] ?? null;
+
+        if ($pai === null) {
+            return false;
+        }
+
+        $nomePasta = mb_strtolower(trim((string) ($this->onedrive->dados($pai)['name'] ?? '')));
+
+        return Area::query()
+            ->where('cria_pastas_documentos', true)
+            ->whereRaw('LOWER(pasta_nome) = ?', [$nomePasta])
+            ->exists();
+    }
+
+    /**
      * Subpastas do cliente dentro da pasta principal: Documentos, Financeiro, Contratos e Tarefas.
      * Pode rodar mais de uma vez: só cria o que ainda falta.
      *
@@ -492,6 +511,11 @@ class PastasOneDrive
      */
     public function garantirSubpastasDoCliente(Contato $contato, array $principal, ?int $autorId = null): void
     {
+        // Só áreas marcadas criam as pastas de documentos (regra da área, pedido de 10/11/2026).
+        if (! $this->areaCriaPastasDocumentos($principal['id'])) {
+            return;
+        }
+
         $subpastas = [
             'Documentos' => PastaOneDrive::DOCUMENTOS,
             'Financeiro' => PastaOneDrive::FINANCEIRO,
@@ -507,7 +531,9 @@ class PastasOneDrive
                 ->exists();
 
             if (! $existe) {
-                $this->gravar($contato, $tipo, $this->onedrive->garantirPasta($principal['id'], $nome), $autorId);
+                // Confere no OneDrive antes de criar: se a pasta já existe lá, só vincula; não cria duplicada.
+                $item = $this->onedrive->filhoPorNome($principal['id'], $nome) ?? $this->onedrive->garantirPasta($principal['id'], $nome);
+                $this->gravar($contato, $tipo, $item, $autorId);
             }
         }
     }

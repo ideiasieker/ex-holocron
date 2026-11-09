@@ -143,7 +143,7 @@ class OneDriveTest extends TestCase
         $this->conectado();
         $criadas = [];
         $this->graphFalso($criadas);
-        $area = Area::factory()->create(['nome' => 'Criminal', 'pasta_prefixo' => 'CR', 'pasta_nome' => 'CR - CRIMINAL']);
+        $area = Area::factory()->create(['nome' => 'Criminal', 'pasta_prefixo' => 'CR', 'pasta_nome' => 'CR - CRIMINAL', 'cria_pastas_documentos' => true]);
 
         $joao = Contato::factory()->create(['nome' => 'João da Silva']);
         $maria = Contato::factory()->create(['nome' => 'Maria Souza']);
@@ -173,7 +173,7 @@ class OneDriveTest extends TestCase
         $this->conectado();
         $criadas = [];
         $this->graphFalso($criadas);
-        $area = Area::factory()->create(['nome' => 'Criminal', 'pasta_prefixo' => 'CR', 'pasta_nome' => 'CR - CRIMINAL']);
+        $area = Area::factory()->create(['nome' => 'Criminal', 'pasta_prefixo' => 'CR', 'pasta_nome' => 'CR - CRIMINAL', 'cria_pastas_documentos' => true]);
         $maria = Contato::factory()->create(['nome' => 'Maria Souza']);
 
         $pastas = app(PastasOneDrive::class);
@@ -409,7 +409,7 @@ class OneDriveTest extends TestCase
 
             return isset($itens[$partes[1] ?? '']) ? Http::response($itens[$partes[1]]) : Http::response(['error' => ['message' => 'not found']], 404);
         });
-        Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS']);
+        Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS', 'cria_pastas_documentos' => true]);
         $this->seed(QualificacoesSeeder::class);
         $cliente = Contato::factory()->create(['nome' => 'Fulano de Tal', 'perfil' => 'cliente']);
         $cliente2 = Processo::factory()->create(['codigo_pasta' => 'D185.2', 'created_at' => now()->subYear()]);
@@ -489,7 +489,7 @@ class OneDriveTest extends TestCase
         $this->conectado();
         $criadas = [];
         $this->graphFalso($criadas);
-        $area = Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS']);
+        $area = Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS', 'cria_pastas_documentos' => true]);
         $contato = Contato::factory()->create(['nome' => 'Ana Lima']);
 
         // Sem pasta: oferece criar.
@@ -545,7 +545,7 @@ class OneDriveTest extends TestCase
         $this->conectado();
         $criadas = [];
         $this->graphFalso($criadas);
-        $area = Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS']);
+        $area = Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS', 'cria_pastas_documentos' => true]);
         $contato = Contato::factory()->create(['nome' => 'Ana Lima']);
         $pasta = app(PastasOneDrive::class)->pastaDoCliente($contato, $area);
 
@@ -561,7 +561,7 @@ class OneDriveTest extends TestCase
         $this->conectado();
         $criadas = [];
         $this->graphFalso($criadas);
-        $area = Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS']);
+        $area = Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS', 'cria_pastas_documentos' => true]);
 
         $this->actingAs($this->administrador)->put(route('configuracoes.onedrive.sequencias'), ['proximos' => ['N' => 313]])->assertSessionHasNoErrors();
 
@@ -579,7 +579,7 @@ class OneDriveTest extends TestCase
         $this->conectado();
         $criadas = [];
         $this->graphFalso($criadas);
-        $area = Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS']);
+        $area = Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS', 'cria_pastas_documentos' => true]);
         $contato = Contato::factory()->create(['nome' => 'Ana Lima']);
         $pasta = app(PastasOneDrive::class)->pastaDoCliente($contato, $area);
         $documentos = app(PastasOneDrive::class)->pastaDe($contato, PastaOneDrive::DOCUMENTOS);
@@ -615,7 +615,7 @@ class OneDriveTest extends TestCase
             return null;
         });
 
-        $area = Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS']);
+        $area = Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS', 'cria_pastas_documentos' => true]);
         $contato = Contato::factory()->create(['nome' => 'Ana Lima']);
         $pasta = app(PastasOneDrive::class)->pastaDoCliente($contato, $area);
         $pastaDoArquivo = $pasta->item_id;
@@ -644,7 +644,7 @@ class OneDriveTest extends TestCase
         $this->conectado();
         $criadas = [];
         $this->graphFalso($criadas);
-        $area = Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS']);
+        $area = Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS', 'cria_pastas_documentos' => true]);
         $contato = Contato::factory()->create(['nome' => 'Ana Lima']);
         $pasta = app(PastasOneDrive::class)->pastaDoCliente($contato, $area);
         $contexto = ['contato' => $contato->codigo_publico];
@@ -663,7 +663,7 @@ class OneDriveTest extends TestCase
         $this->conectado();
         $criadas = [];
         $this->graphFalso($criadas);
-        $area = Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS']);
+        $area = Area::factory()->create(['pasta_prefixo' => 'N', 'pasta_nome' => 'N - NOVOS', 'cria_pastas_documentos' => true]);
         $contato = Contato::factory()->create(['nome' => 'Ana Lima']);
         $pasta = app(PastasOneDrive::class)->pastaDoCliente($contato, $area);
         $avulsa = app(OneDrive::class)->garantirPasta($pasta->item_id, 'Escaneados');
