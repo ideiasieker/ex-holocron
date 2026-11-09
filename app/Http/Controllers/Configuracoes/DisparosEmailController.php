@@ -55,6 +55,8 @@ class DisparosEmailController extends Controller
             'corpo' => ['nullable', 'string', 'max:60000'],
             'secoes' => ['nullable', 'array'],
             'secoes.*' => ['string', Rule::in(array_keys(Disparos::SECOES_RESUMO))],
+            'rotulos' => ['nullable', 'array'],
+            'rotulos.*' => ['nullable', 'string', 'max:80'],
         ]);
 
         if (isset($definicao['secoes_opcionais']) && $definicao['corpo'] !== '' && ! str_contains((string) ($dados['corpo'] ?? ''), '{resumo}')) {
@@ -64,6 +66,9 @@ class DisparosEmailController extends Controller
         DisparoConfiguracao::query()->updateOrCreate(['tipo' => $tipo], [
             'secoes' => isset($definicao['secoes_opcionais'])
                 ? array_values(array_intersect(array_unique($dados['secoes'] ?? []), $definicao['secoes_opcionais']))
+                : null,
+            'aparencia' => isset($definicao['secoes_opcionais'])
+                ? ['rotulos' => array_filter(array_intersect_key($dados['rotulos'] ?? [], array_flip($definicao['secoes_opcionais'])), fn ($rotulo): bool => filled($rotulo))]
                 : null,
             'ativo' => $request->boolean('ativo'),
             'destinatarios' => $definicao['editavel_destinatarios']

@@ -18,7 +18,7 @@ class DisparoConfiguracao extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['tipo', 'ativo', 'destinatarios', 'antecedencia_horas', 'assunto', 'corpo', 'secoes'];
+    protected $fillable = ['tipo', 'ativo', 'destinatarios', 'antecedencia_horas', 'assunto', 'corpo', 'secoes', 'aparencia'];
 
     /**
      * @return array<string, string>
@@ -30,6 +30,7 @@ class DisparoConfiguracao extends Model
             'destinatarios' => 'array',
             'antecedencia_horas' => 'integer',
             'secoes' => 'array',
+            'aparencia' => 'array',
         ];
     }
 }

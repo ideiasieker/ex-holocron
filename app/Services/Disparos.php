@@ -147,6 +147,12 @@ class Disparos
             'secoes' => $padrao['secoes_padrao'] ?? null
                 ? ($salva?->secoes !== null ? array_values(array_intersect($salva->secoes, $padrao['secoes_opcionais'])) : $padrao['secoes_padrao'])
                 : null,
+            'rotulos' => isset($padrao['secoes_opcionais'])
+                ? array_intersect_key(
+                    array_merge(self::SECOES_RESUMO, array_filter($salva?->aparencia['rotulos'] ?? [], fn ($rotulo): bool => is_string($rotulo) && $rotulo !== '')),
+                    array_flip($padrao['secoes_opcionais']),
+                )
+                : [],
         ];
     }
 

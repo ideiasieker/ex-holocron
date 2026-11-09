@@ -52,7 +52,7 @@ class EnviarResumoEmail extends Command
 
         User::query()->where('ativo', true)->get()
             ->each(function (User $usuario) use ($periodo, $assunto, $modelo, $configuracao, $transacional, $endereco, $nome, &$enviados): void {
-                $secoes = ResumoEmail::secoes($usuario, $periodo, $configuracao['secoes']);
+                $secoes = ResumoEmail::secoes($usuario, $periodo, $configuracao['secoes'], $configuracao['rotulos']);
 
                 if ($secoes === []) {
                     return;

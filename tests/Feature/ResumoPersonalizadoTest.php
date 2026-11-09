@@ -75,6 +75,22 @@ class ResumoPersonalizadoTest extends TestCase
         });
     }
 
+    public function test_titulo_personalizado_fica_salvo_e_vale_na_configuracao(): void
+    {
+        $admin = User::factory()->administrador()->semDoisFatores()->create();
+
+        $this->actingAs($admin)->post(route('configuracoes.disparos.salvar', Disparos::RESUMO_MANHA), [
+            'assunto' => 'Resumo da manhã',
+            'secoes' => ['tarefas'],
+            'rotulos' => ['tarefas' => 'Para hoje', 'publicacoes' => ''],
+            'corpo' => '{resumo}',
+        ])->assertRedirect();
+
+        $config = Disparos::configuracao(Disparos::RESUMO_MANHA);
+        $this->assertSame('Para hoje', $config['rotulos']['tarefas']);
+        $this->assertSame('Publicações do dia', $config['rotulos']['publicacoes']);
+    }
+
     public function test_html_das_secoes_escapa_os_itens(): void
     {
         $html = ResumoEmail::htmlDasSecoes([['titulo' => 'Tarefas', 'itens' => ['<b>x</b> & y']]]);

@@ -71,7 +71,10 @@
                         <legend class="mb-1 font-medium">Seções que entram no resumo</legend>
                         <div class="flex flex-wrap gap-4">
                             @foreach ($definicao['secoes_opcionais'] as $secao)
-                                <label class="flex items-center gap-2"><input type="checkbox" name="secoes[]" value="{{ $secao }}" @checked(in_array($secao, old('secoes', $config['secoes'] ?? []), true)) class="accent-acento-forte"> {{ \App\Services\Disparos::SECOES_RESUMO[$secao] }}</label>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <label class="flex items-center gap-2"><input type="checkbox" name="secoes[]" value="{{ $secao }}" @checked(in_array($secao, old('secoes', $config['secoes'] ?? []), true)) class="accent-acento-forte"> {{ \App\Services\Disparos::SECOES_RESUMO[$secao] }}</label>
+                                    <input name="rotulos[{{ $secao }}]" maxlength="80" value="{{ old('rotulos.'.$secao, $config['rotulos'][$secao] ?? '') }}" placeholder="{{ \App\Services\Disparos::SECOES_RESUMO[$secao] }}" aria-label="Título da seção {{ \App\Services\Disparos::SECOES_RESUMO[$secao] }}" class="{{ $campo }} w-64">
+                                </div>
                             @endforeach
                         </div>
                         <p class="mt-1 text-texto-secundario">Seções sem itens no dia não aparecem. Se nenhuma seção tiver itens, o resumo não é enviado.</p>

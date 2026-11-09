@@ -27,7 +27,7 @@ final class ResumoEmail
      *
      * @return list<array{titulo: string, itens: list<string>}>
      */
-    public static function secoes(User $usuario, string $periodo, ?array $escolhidas = null): array
+    public static function secoes(User $usuario, string $periodo, ?array $escolhidas = null, array $rotulos = []): array
     {
         $secoes = [];
 
@@ -39,6 +39,10 @@ final class ResumoEmail
         } else {
             $secoes['tarefas'] = ['titulo' => 'Tarefas designadas', 'itens' => self::tarefasPendentes($usuario)];
             $secoes['publicacoes'] = ['titulo' => 'Publicações do dia', 'itens' => self::publicacoesDoDia()];
+        }
+
+        foreach ($secoes as $chave => $secao) {
+            $secoes[$chave]['titulo'] = $rotulos[$chave] ?? $secao['titulo'];
         }
 
         if ($escolhidas !== null) {
