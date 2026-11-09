@@ -410,6 +410,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/novo', 'create')->name('create');
             Route::post('/', 'store')->name('store');
             Route::post('/{contrato}/assinatura', 'assinar')->whereNumber('contrato')->name('assinar');
+            Route::post('/{contrato}/assinado', 'enviarAssinado')->whereNumber('contrato')->name('assinado.enviar');
             Route::post('/{contrato}/gerar', 'gerar')->whereNumber('contrato')->name('gerar');
             Route::post('/{contrato}/processos', 'vincularProcesso')->whereNumber('contrato')->name('processos.vincular');
         });

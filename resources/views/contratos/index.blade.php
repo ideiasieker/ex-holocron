@@ -59,6 +59,13 @@
                                         <input type="date" name="data_assinatura" required value="{{ now()->toDateString() }}" class="rounded-pill bg-areia-clara px-3 py-1 text-base outline-none">
                                         <button type="submit" class="rounded-pill bg-acento px-3 py-1 text-base font-semibold text-titulo">Registrar assinatura</button>
                                     </form>
+                                    <form method="POST" action="{{ route('contratos.assinado.enviar', $contrato) }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2">
+                                        @csrf
+                                        <label class="text-base">Via assinada (PDF)
+                                            <input type="file" name="arquivo" accept="application/pdf" required class="text-base">
+                                        </label>
+                                        <button type="submit" class="rounded-pill bg-acento px-3 py-1 text-base font-semibold text-titulo">Enviar via assinada</button>
+                                    </form>
                                 @endcan
                             @endif
                         </td>

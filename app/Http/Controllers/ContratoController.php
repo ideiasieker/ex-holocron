@@ -10,6 +10,7 @@ use App\Models\ModeloDocumento;
 use App\Models\Processo;
 use App\Services\Contratos;
 use App\Services\GeracaoDocumento;
+use App\Services\OneDrive;
 use App\Support\Exportacao;
 use App\Support\NumeroCnj;
 use App\Support\OrdenarLista;
@@ -160,5 +161,33 @@ class ContratoController extends Controller
         $this->contratos->registrarAssinatura($contrato, Carbon::parse($dados['data_assinatura']), $request->user());
 
         return redirect()->route('contratos.index')->with('status', 'Assinatura registrada e lançamentos gerados no Financeiro.');
+    }
+
+    /**
+     * Via assinada (PDF) do contrato ou da procuração: guarda na pasta Contratos com o nome "- Assinado" ou
+     * "- Assinada" e registra a assinatura, o que gera os lançamentos (D-assinatura do contrato).
+     */
+    public function enviarAssinado(Request $request, Contrato $contrato, GeracaoDocumento $geracao, OneDrive $onedrive): RedirectResponse
+    {
+        Gate::authorize('financeiro.criar');
+
+        $dados = $request->validate([
+            'arquivo' => ['required', 'file', 'mimes:pdf', 'max:20480'],
+            'data_assinatura' => ['nullable', 'date'],
+        ], ['arquivo.mimes' => 'Envie a via assinada em PDF.', 'arquivo.max' => 'O PDF pode ter no máximo 20 MB.']);
+
+        if ($contrato->documento_assinado_item_id !== null) {
+            return back()->withErrors(['arquivo' => 'Esta via já foi enviada assinada.']);
+        }
+
+        $data = Carbon::parse($dados['data_assinatura'] ?? now()->toDateString());
+        $sufixo = $contrato->tipo === 'procuracao' ? ' - Assinada' : ' - Assinado';
+        $pasta = $geracao->pastaDeContratos($contrato->contato, $request->user());
+        $item = $onedrive->enviarArquivo($pasta, $geracao->nomeBase($contrato, $data).$sufixo.'.pdf', (string) file_get_contents($dados['arquivo']->getRealPath()));
+
+        $contrato->update(['documento_assinado_item_id' => $item['id'], 'documento_assinado_nome' => $item['name'] ?? null]);
+        $this->contratos->registrarAssinatura($contrato, $data, $request->user());
+
+        return redirect()->route('contratos.index')->with('status', 'Via assinada guardada no OneDrive e assinatura registrada.');
     }
 }
