@@ -82,7 +82,7 @@ class Atendimentos
     }
 
     /**
-     * Nova versão da proposta. Depois do aceite não há novas versões (D-86).
+     * Proposta única do atendimento: cria na primeira vez e depois atualiza a mesma. Depois do aceite não muda (D-86, revista).
      *
      * @param  array<string, mixed>  $dados
      */
@@ -93,16 +93,23 @@ class Atendimentos
             Atendimento::query()->whereKey($atendimento->id)->lockForUpdate()->first();
 
             if ($atendimento->propostas()->withTrashed()->whereNotNull('aceita_em')->exists()) {
-                throw new LogicException('A proposta deste atendimento já foi aceita. Não há novas versões.');
+                throw new LogicException('A proposta deste atendimento já foi aceita. Ela não pode mais ser alterada.');
             }
 
-            $versao = (int) $atendimento->propostas()->withTrashed()->max('versao') + 1;
+            // Proposta única por atendimento: a primeira vez cria, depois atualiza a mesma (sem novas versões).
+            $proposta = $atendimento->propostas()->first();
 
-            return $atendimento->propostas()->create([
-                ...$dados,
-                'versao' => $versao,
-                'autor_id' => $autor->id,
-            ]);
+            if ($proposta === null) {
+                return $atendimento->propostas()->create([
+                    ...$dados,
+                    'versao' => 1,
+                    'autor_id' => $autor->id,
+                ]);
+            }
+
+            $proposta->update([...$dados, 'autor_id' => $autor->id]);
+
+            return $proposta;
         });
     }
 
@@ -135,7 +142,7 @@ class Atendimentos
 
             $atendimento->registros()->create([
                 'autor_id' => $autor->id,
-                'texto' => "Versão {$proposta->versao} da proposta enviada por ".($canal === 'whatsapp' ? 'WhatsApp' : 'e-mail')." ({$partes}).",
+                'texto' => 'Proposta enviada por '.($canal === 'whatsapp' ? 'WhatsApp' : 'e-mail')." ({$partes}).",
             ]);
         });
 
@@ -167,7 +174,7 @@ class Atendimentos
 
             $atendimento->registros()->create([
                 'autor_id' => $autor->id,
-                'texto' => "Versão {$proposta->versao} da proposta aceita. Processo aberto na etapa Fazer, com a tarefa Inicial.",
+                'texto' => 'Proposta aceita. Processo aberto na etapa Fazer, com a tarefa Inicial.',
             ]);
 
             return $processos;

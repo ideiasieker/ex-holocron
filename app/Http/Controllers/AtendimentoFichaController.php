@@ -52,7 +52,7 @@ class AtendimentoFichaController extends Controller
             return back()->withErrors(['valor' => $erro->getMessage()], 'proposta');
         }
 
-        return $this->voltar($atendimento, 'proposta', "Versão {$proposta->versao} da proposta registrada.");
+        return $this->voltar($atendimento, 'proposta', 'Proposta salva.');
     }
 
     /**

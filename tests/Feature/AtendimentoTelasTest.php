@@ -178,12 +178,13 @@ class AtendimentoTelasTest extends TestCase
         ])->assertRedirect();
 
         $versoes = $atendimento->propostas()->get();
-        $this->assertSame([1, 2], $versoes->pluck('versao')->all());
-        $this->assertSame('1500.00', $versoes[0]->valor);
-        $this->assertSame('2000.50', $versoes[1]->valor);
+        $this->assertCount(1, $versoes, 'Proposta única: a segunda gravação atualiza a mesma.');
+        $this->assertSame([1], $versoes->pluck('versao')->all());
+
+        $this->assertSame('2000.50', $versoes[0]->valor);
 
         // Envio por WhatsApp: registra e abre o wa.me com o texto pronto (D-83).
-        $resposta = $this->actingAs($this->advogado)->post(route('atendimentos.propostas.enviar', [$atendimento, $versoes[1]]), [
+        $resposta = $this->actingAs($this->advogado)->post(route('atendimentos.propostas.enviar', [$atendimento, $versoes[0]]), [
             'canal' => 'whatsapp', 'campos' => ['honorarios', 'documentos'],
         ]);
         $link = $resposta->headers->get('Location');
@@ -191,12 +192,12 @@ class AtendimentoTelasTest extends TestCase
         $this->assertStringContainsString(rawurlencode('R$ 2.000,50'), $link);
         $this->assertStringContainsString(rawurlencode('- RG'), $link);
         $this->assertStringNotContainsString(rawurlencode('Entrada e 4 parcelas.'), $link);
-        $this->assertSame('whatsapp', $versoes[1]->fresh()->canal_envio);
-        $this->assertNotNull($versoes[1]->fresh()->enviada_em);
-        $this->assertStringContainsString('Versão 2 da proposta enviada por WhatsApp', $atendimento->registros()->first()->texto);
+        $this->assertSame('whatsapp', $versoes[0]->fresh()->canal_envio);
+        $this->assertNotNull($versoes[0]->fresh()->enviada_em);
+        $this->assertStringContainsString('Proposta enviada por WhatsApp', $atendimento->registros()->first()->texto);
 
         // Aceite: processo na etapa Fazer com a tarefa Inicial e resultado "processo aberto" (D-87).
-        $this->actingAs($this->advogado)->post(route('atendimentos.propostas.aceitar', [$atendimento, $versoes[1]]))->assertRedirect();
+        $this->actingAs($this->advogado)->post(route('atendimentos.propostas.aceitar', [$atendimento, $versoes[0]]))->assertRedirect();
 
         $processo = Processo::query()->sole();
         $this->assertSame(EtapaProcesso::Fazer, $processo->etapa);
@@ -209,7 +210,7 @@ class AtendimentoTelasTest extends TestCase
             'tipo_honorario' => 'inicial', 'valor' => '100',
         ])->assertSessionHasErrors('valor', null, 'proposta');
         $this->assertSame(1, Processo::query()->count());
-        $this->assertSame(2, AtendimentoProposta::query()->count());
+        $this->assertSame(1, AtendimentoProposta::query()->count());
     }
 
     public function test_envio_sem_email_mostra_erro(): void
