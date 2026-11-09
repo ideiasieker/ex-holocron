@@ -47,7 +47,9 @@ class Lancamento extends Model
         'idempotency_key',
         'grupo_parcelamento',
         'valor_pago',
+        'meio_pagamento_id',
         'forma_pagamento_id',
+        'valor_recebido',
         'parcela',
         'total_parcelas',
         'criado_por',
@@ -68,6 +70,7 @@ class Lancamento extends Model
             'origem' => OrigemLancamento::class,
             'honorario' => 'boolean',
             'valor' => 'decimal:2',
+            'valor_recebido' => 'decimal:2',
             'valor_pago' => 'decimal:2',
             'data_competencia' => 'date',
             'data_vencimento' => 'date',
@@ -119,6 +122,14 @@ class Lancamento extends Model
     public function regraRateio(): BelongsTo
     {
         return $this->belongsTo(RegraRateio::class);
+    }
+
+    /**
+     * @return BelongsTo<MeioPagamento, $this>
+     */
+    public function meioPagamento(): BelongsTo
+    {
+        return $this->belongsTo(MeioPagamento::class, 'meio_pagamento_id');
     }
 
     /**

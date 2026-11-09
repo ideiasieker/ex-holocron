@@ -18,6 +18,7 @@ use App\Models\EscritorioDados;
 use App\Models\FormaPagamento;
 use App\Models\Lancamento;
 use App\Models\LancamentoRateio;
+use App\Models\MeioPagamento;
 use App\Models\RegraRateio;
 use App\Models\User;
 use App\Services\AcertoMensalHonorarios;
@@ -85,7 +86,7 @@ class FinanceiroController extends Controller
         }
 
         $lancamentos = Lancamento::query()
-            ->with(['processo:id,codigo_publico,numero_cnj,objeto', 'contato:id,codigo_publico,nome', 'formaPagamento:id,nome'])
+            ->with(['processo:id,codigo_publico,numero_cnj,objeto', 'contato:id,codigo_publico,nome', 'meioPagamento:id,nome'])
             ->when(! $semPeriodo, fn ($consulta) => $consulta->whereBetween('data_competencia', [$periodo['de']->copy()->startOfDay(), $periodo['ate']->copy()->endOfDay()]))
             ->when($filtros['tipo'] ?? null, fn ($consulta, $tipo) => $consulta->where('tipo', $tipo))
             ->when(filled($filtros['situacao'] ?? null), fn ($consulta) => $this->porSituacaoDePagamento($consulta, $filtros['situacao']))
@@ -148,7 +149,8 @@ class FinanceiroController extends Controller
 
         return view('financeiro.lancamento-form', [
             'areas' => Area::query()->orderBy('nome')->get(['id', 'nome']),
-            'formasPagamento' => FormaPagamento::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
+            'formasPagamento' => MeioPagamento::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
+            'formasCobranca' => FormaPagamento::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
             'caixas' => Caixa::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
             'estagiarios' => User::query()->where('perfil', Perfil::Estagiario)->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'categorias' => CategoriaLancamento::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome', 'eh_salario']),
@@ -171,7 +173,9 @@ class FinanceiroController extends Controller
             'data_vencimento' => ['nullable', 'date'],
             'processo_id' => ['nullable', 'integer', 'exists:processos,id'],
             'contato_id' => ['required', 'integer', 'exists:contatos,id'],
+            'meio_pagamento_id' => ['nullable', 'integer', 'exists:meios_pagamento,id'],
             'forma_pagamento_id' => ['nullable', 'integer', 'exists:formas_pagamento,id'],
+            'valor_recebido' => ['nullable', 'string', 'max:20'],
             'area_id' => ['nullable', 'integer', 'exists:areas,id'],
             'caixa_id' => ['nullable', 'integer', 'exists:caixas,id'],
             'regra_rateio_id' => ['nullable', 'integer', 'exists:regras_rateio,id'],
@@ -185,11 +189,25 @@ class FinanceiroController extends Controller
             throw ValidationException::withMessages(['valor' => 'Informe um valor maior que zero.']);
         }
 
+        // Valor recebido: o que entrou de fato, sem taxas bancárias e de crédito. A diferença não é cobrada do cliente.
+        $valorRecebido = filled($dados['valor_recebido'] ?? null) ? Dinheiro::paraDecimal($dados['valor_recebido']) : null;
+
+        if ($valorRecebido !== null && ((float) $valorRecebido <= 0 || (float) $valorRecebido > (float) $valor)) {
+            throw ValidationException::withMessages(['valor_recebido' => 'O valor recebido precisa ser maior que zero e não pode passar do valor cobrado.']);
+        }
+
+        $dados['valor_recebido'] = $valorRecebido;
+
         if (! Gate::allows('administrar-financeiro')) {
             unset($dados['regra_rateio_id']);
         }
 
         $parcelas = (int) ($dados['parcelas'] ?? 1);
+
+        if ($parcelas > 1 && $valorRecebido !== null) {
+            throw ValidationException::withMessages(['valor_recebido' => 'Informe o valor recebido em cada parcela depois, no pagamento. Num lançamento parcelado, não é possível informar aqui.']);
+        }
+
         unset($dados['parcelas'], $dados['valor']);
         $dados['honorario'] = $request->boolean('honorario') && $dados['tipo'] === TipoLancamento::Receita->value;
         $dados = array_filter($dados, fn ($campo): bool => $campo !== null && $campo !== '');
@@ -292,7 +310,7 @@ class FinanceiroController extends Controller
         $dados = $request->validate([
             'data_pagamento' => ['nullable', 'date', 'before_or_equal:today'],
             'valor' => ['nullable', 'string', 'max:20'],
-            'forma_pagamento_id' => ['nullable', 'integer', 'exists:formas_pagamento,id'],
+            'meio_pagamento_id' => ['nullable', 'integer', 'exists:meios_pagamento,id'],
         ]);
 
         $valor = filled($dados['valor'] ?? null) ? Dinheiro::paraDecimal($dados['valor']) : null;
@@ -302,7 +320,7 @@ class FinanceiroController extends Controller
             $request->user(),
             isset($dados['data_pagamento']) ? Carbon::parse($dados['data_pagamento']) : null,
             $valor !== null ? (float) $valor : null,
-            $dados['forma_pagamento_id'] ?? null,
+            $dados['meio_pagamento_id'] ?? null,
         ), 'Baixa registrada.');
     }
 

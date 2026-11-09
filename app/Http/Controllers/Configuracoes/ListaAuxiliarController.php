@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Configuracoes;
 
+use App\Enums\FormaCobranca;
 use App\Enums\MostrarEtiquetaEm;
 use App\Enums\TipoEtiqueta;
 use App\Http\Controllers\Controller;
@@ -119,6 +120,10 @@ class ListaAuxiliarController extends Controller
 
         if ($lista === 'categorias-lancamento') {
             $regras['nome'] = ['required', 'string', 'max:80'];
+        }
+
+        if ($lista === 'formas-pagamento') {
+            $regras['tipo'] = ['required', Rule::enum(FormaCobranca::class)];
         }
 
         if ($lista === 'etiquetas') {

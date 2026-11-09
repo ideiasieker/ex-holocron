@@ -348,3 +348,17 @@ Data: 09/11/2026.
 - Aceitas: png, jpg, gif e webp, até 2 MB. Só o administrador envia.
 - Cada envio fica na auditoria (criação, com o caminho do arquivo).
 - Precisa do link de `storage` (`php artisan storage:link`) em cada ambiente, para o endereço público funcionar.
+
+## D63 — Meio e forma de pagamento; valor recebido (Fase 3 do fluxo de atendimento)
+Data: 09/11/2026.
+
+- **Meio de pagamento** é como o cliente pagou (cartão de crédito, cartão de débito, Pix, transferência bancária, retenção em conta, boleto bancário, dinheiro, cheque). Tabela `meios_pagamento` (antiga `formas_pagamento`, renomeada), coluna `lancamentos.meio_pagamento_id`.
+- **Forma de pagamento** é como o honorário foi combinado: inicial; inicial + parcelamento; inicial + % de êxito; sem inicial + % de êxito; à vista; sem cobrança (pro bono). Tabela `formas_pagamento` (nova), com o tipo da cobrança, coluna `lancamentos.forma_pagamento_id`. Ambas se editam em Configurações › Financeiro.
+- Pro bono não gera lançamento de honorário. Forma com êxito usa o percentual do processo (D-êxito).
+- **Valor cobrado** (`lancamentos.valor`) é o que o responsável lança. **Valor recebido** (`lancamentos.valor_recebido`) é o que entrou de fato, já sem taxas bancárias e de crédito. A diferença não é cobrada do cliente. Em branco, vale o cobrado. Não se informa num lançamento parcelado.
+
+## D64 — Rateio de honorário sobre o valor recebido
+Data: 09/11/2026.
+
+- A base do rateio dos honorários é o valor recebido, quando informado; sem ele, o valor cobrado. Os descontos de retenção continuam sendo abatidos antes (D52).
+- O rateio é congelado no lançamento (D07). Um lançamento que já tem rateio não é recalculado quando o valor recebido muda depois.

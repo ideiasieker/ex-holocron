@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\FormaCobranca;
 use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\NormalizaBusca;
 use App\Models\Concerns\RegistraExclusao;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Forma de pagamento de um lançamento, cadastrada em Configurações › Listas.
+ * Forma de pagamento do honorário (inicial, parcelamento, êxito, à vista, pro bono), em Configurações › Financeiro.
  */
 class FormaPagamento extends Model
 {
@@ -20,14 +21,14 @@ class FormaPagamento extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['nome', 'ativo'];
+    protected $fillable = ['nome', 'tipo', 'ativo'];
 
     /**
      * @return array<string, mixed>
      */
     protected function casts(): array
     {
-        return ['ativo' => 'boolean'];
+        return ['ativo' => 'boolean', 'tipo' => FormaCobranca::class];
     }
 
     /**

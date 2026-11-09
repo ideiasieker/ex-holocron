@@ -8,6 +8,7 @@ use App\Models\CategoriaLancamento;
 use App\Models\EstadoPrazo;
 use App\Models\Etiqueta;
 use App\Models\FormaPagamento;
+use App\Models\MeioPagamento;
 use App\Models\Qualificacao;
 use App\Models\TipoEmail;
 use App\Models\TipoEndereco;
@@ -33,6 +34,7 @@ class ListasAuxiliares
         'caixas' => ['model' => Caixa::class, 'rotulo' => 'Caixas', 'singular' => 'caixa'],
         'categorias-lancamento' => ['model' => CategoriaLancamento::class, 'rotulo' => 'Categorias de lançamento', 'singular' => 'categoria'],
         'tipos-telefone' => ['model' => TipoTelefone::class, 'rotulo' => 'Tipos de telefone', 'singular' => 'tipo de telefone'],
+        'meios-pagamento' => ['model' => MeioPagamento::class, 'rotulo' => 'Meios de pagamento', 'singular' => 'meio de pagamento'],
         'formas-pagamento' => ['model' => FormaPagamento::class, 'rotulo' => 'Formas de pagamento', 'singular' => 'forma de pagamento'],
         'tipos-email' => ['model' => TipoEmail::class, 'rotulo' => 'Tipos de e-mail', 'singular' => 'tipo de e-mail'],
         'tipos-endereco' => ['model' => TipoEndereco::class, 'rotulo' => 'Tipos de endereço', 'singular' => 'tipo de endereço'],
@@ -57,7 +59,7 @@ class ListasAuxiliares
     /**
      * Listas que ficam em Configurações › Financeiro (caixas tem tela própria ali).
      */
-    public const NO_FINANCEIRO = ['caixas', 'categorias-lancamento', 'formas-pagamento'];
+    public const NO_FINANCEIRO = ['caixas', 'categorias-lancamento', 'meios-pagamento', 'formas-pagamento'];
 
     /**
      * Listas que aparecem na tela de Configurações › Listas do sistema.

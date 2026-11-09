@@ -20,6 +20,18 @@
                 </label>
             @endif
 
+            @if ($lista === 'formas-pagamento')
+                <label class="block text-base">
+                    <span class="mb-1 block font-medium">Tipo da cobrança</span>
+                    <select name="tipo" required class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
+                        <option value="">Escolha</option>
+                        @foreach (\App\Enums\FormaCobranca::cases() as $tipoCobranca)
+                            <option value="{{ $tipoCobranca->value }}" @selected(old('tipo') === $tipoCobranca->value)>{{ $tipoCobranca->rotulo() }}</option>
+                        @endforeach
+                    </select>
+                </label>
+            @endif
+
             @if ($lista === 'etiquetas')
                 <div>
                     <label for="cor-nova" class="mb-1 block text-base font-medium">Cor</label>
@@ -76,6 +88,17 @@
                         <label class="mb-1 block text-base font-medium" for="nome-{{ $item->id }}">Nome</label>
                         <input id="nome-{{ $item->id }}" name="nome" required maxlength="80" value="{{ $item->nome }}" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
                     </div>
+
+                    @if ($lista === 'formas-pagamento')
+                        <label class="block text-base">
+                            <span class="mb-1 block font-medium">Tipo da cobrança</span>
+                            <select name="tipo" required class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
+                                @foreach (\App\Enums\FormaCobranca::cases() as $tipoCobranca)
+                                    <option value="{{ $tipoCobranca->value }}" @selected($item->tipo?->value === $tipoCobranca->value)>{{ $tipoCobranca->rotulo() }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                    @endif
 
                     @if ($lista === 'qualificacoes')
                         @include('configuracoes.partials.campos-qualificacao', ['qualificacao' => $item])

@@ -51,11 +51,22 @@
         </div>
 
             <div>
-                <label for="forma_pagamento_id" class="mb-1 block text-base font-medium">Forma de pagamento</label>
+                <label for="meio_pagamento_id" class="mb-1 block text-base font-medium">Meio de pagamento</label>
+                <select id="meio_pagamento_id" name="meio_pagamento_id" class="{{ $campo }}">
+                    <option value="">—</option>
+                    @foreach ($formasPagamento ?? [] as $forma)<option value="{{ $forma->id }}" @selected((int) old('meio_pagamento_id') === $forma->id)>{{ $forma->nome }}</option>@endforeach
+                </select>
+            </div>
+            <div>
+                <label for="forma_pagamento_id" class="mb-1 block text-base font-medium">Forma de pagamento (combinada com o cliente)</label>
                 <select id="forma_pagamento_id" name="forma_pagamento_id" class="{{ $campo }}">
                     <option value="">—</option>
-                    @foreach ($formasPagamento ?? [] as $forma)<option value="{{ $forma->id }}" @selected((int) old('forma_pagamento_id') === $forma->id)>{{ $forma->nome }}</option>@endforeach
+                    @foreach ($formasCobranca ?? [] as $forma)<option value="{{ $forma->id }}" @selected((int) old('forma_pagamento_id') === $forma->id)>{{ $forma->nome }}</option>@endforeach
                 </select>
+            </div>
+            <div>
+                <label for="valor_recebido" class="mb-1 block text-base font-medium">Valor recebido (sem taxas bancárias ou de crédito)</label>
+                <input id="valor_recebido" name="valor_recebido" value="{{ old('valor_recebido') }}" placeholder="Em branco = mesmo valor cobrado" class="{{ $campo }}">
             </div>
         <x-seletor-contato nome="contato_id" rotulo="Cliente ou contato" />
         <x-seletor-contato nome="processo_id" rotulo="Processo" :url="route('processos.buscar')" vazio="Nenhum processo encontrado." />

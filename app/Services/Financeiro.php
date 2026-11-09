@@ -161,7 +161,7 @@ class Financeiro
      * Baixa do pagamento. Sem valor, quita o saldo inteiro. Com valor, registra uma baixa parcial:
      * o lançamento só fica pago quando o valor pago chega ao total.
      */
-    public function registrarPagamento(Lancamento $lancamento, User $administrador, ?CarbonInterface $data = null, ?float $valor = null, ?int $formaPagamentoId = null): Lancamento
+    public function registrarPagamento(Lancamento $lancamento, User $administrador, ?CarbonInterface $data = null, ?float $valor = null, ?int $meioPagamentoId = null): Lancamento
     {
         $this->exigirAdministrador($administrador, 'aprova e dá baixa em pagamentos (D-114)');
 
@@ -183,7 +183,7 @@ class Financeiro
             'valor_pago' => $pago,
             'situacao' => $quitado ? SituacaoLancamento::Pago : $lancamento->situacao,
             'data_pagamento' => ($data ?? today())->toDateString(),
-            'forma_pagamento_id' => $formaPagamentoId ?? $lancamento->forma_pagamento_id,
+            'meio_pagamento_id' => $meioPagamentoId ?? $lancamento->meio_pagamento_id,
             'pagamento_aprovado_por' => $administrador->id,
             'pagamento_aprovado_em' => now(),
         ]);
@@ -278,9 +278,11 @@ class Financeiro
             return;
         }
 
-        // Base do rateio: o valor líquido, já descontadas as retenções do lançamento (retenção é superior ao rateio).
+        // Base do rateio: o valor recebido (já sem taxas bancárias e de crédito; a taxa não é cobrada do cliente).
+        // Sem valor recebido informado, vale o valor cobrado. Descontam-se também as retenções (retenção é superior ao rateio).
+        $base = (float) ($lancamento->valor_recebido ?? $lancamento->valor);
         $retido = (float) TransferenciaCaixa::query()->where('lancamento_retencao_id', $lancamento->id)->sum('valor');
-        $totalCentavos = (int) round(((float) $lancamento->valor - $retido) * 100);
+        $totalCentavos = (int) round(($base - $retido) * 100);
         $agora = now();
 
         $partes = $regra->itens->mapWithKeys(fn ($item): array => [

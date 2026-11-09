@@ -114,7 +114,7 @@
                         </td>
                         <td class="px-4 py-3">{{ $lancamento->contato?->nome ?? '—' }}</td>
                         <td class="px-4 py-3">{{ $lancamento->processo?->numeroCnjFormatado() ?? $lancamento->processo?->codigo_pasta ?? '—' }}</td>
-                        <td class="px-4 py-3">{{ $lancamento->formaPagamento?->nome ?? '—' }}</td>
+                        <td class="px-4 py-3">{{ $lancamento->meioPagamento?->nome ?? '—' }}</td>
                         <td class="whitespace-nowrap px-4 py-3">{{ $lancamento->situacao->rotulo() }}</td>
                         <td class="whitespace-nowrap px-4 py-3 text-right tabular-nums">{{ $ehEntrada ? '' : '− ' }}{{ $real($lancamento->valor) }}</td>
                         <td class="whitespace-nowrap px-4 py-3 text-right tabular-nums">{{ $real($lancamento->valor_pago) }}</td>

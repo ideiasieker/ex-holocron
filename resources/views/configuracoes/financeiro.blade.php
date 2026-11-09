@@ -50,7 +50,8 @@
     {{-- Caixas: incluir, editar, excluir (com motivo) e restaurar. --}}
     {{-- Formas de pagamento e categorias de lançamento: cadastro próprio, igual ao das listas do sistema. --}}
     @foreach ([
-        'formas-pagamento' => ['Formas de pagamento', 'Formas usadas nos lançamentos: cartão de crédito, cartão de débito, Pix, dinheiro, cheque e outras.'],
+        'meios-pagamento' => ['Meios de pagamento', 'Cartão de crédito, cartão de débito, Pix, transferência bancária, retenção em conta, boleto bancário, dinheiro, cheque e outros.'],
+        'formas-pagamento' => ['Formas de pagamento', 'Como o honorário foi combinado: inicial, inicial + parcelamento, inicial + % de êxito, sem inicial + % de êxito, à vista e pro bono.'],
         'categorias-lancamento' => ['Categorias de lançamento', 'Categorias dos lançamentos. Marque as de salário para o acerto dos estagiários e da equipe.'],
     ] as $chaveLista => [$tituloLista, $descricaoLista])
         <section class="mt-8 max-w-4xl rounded-card bg-superficie p-6 shadow-suave" aria-labelledby="titulo-{{ $chaveLista }}">

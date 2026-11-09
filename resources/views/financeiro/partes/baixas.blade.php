@@ -21,10 +21,10 @@
                         <input name="data_pagamento" type="date" value="{{ today()->format('Y-m-d') }}" class="rounded-pill bg-areia-clara px-3 py-1 outline-none">
                     </label>
                     <label class="flex flex-col">Forma
-                        <select name="forma_pagamento_id" class="rounded-pill bg-areia-clara px-3 py-1 outline-none">
+                        <select name="meio_pagamento_id" class="rounded-pill bg-areia-clara px-3 py-1 outline-none">
                             <option value="">—</option>
                             @foreach ($formas as $forma)
-                                <option value="{{ $forma->id }}" @selected((int) $lancamento->forma_pagamento_id === $forma->id)>{{ $forma->nome }}</option>
+                                <option value="{{ $forma->id }}" @selected((int) $lancamento->meio_pagamento_id === $forma->id)>{{ $forma->nome }}</option>
                             @endforeach
                         </select>
                     </label>
