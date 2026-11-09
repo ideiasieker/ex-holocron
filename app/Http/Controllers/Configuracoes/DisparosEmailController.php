@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers\Configuracoes;
 
+use App\Enums\AcaoAuditoria;
 use App\Http\Controllers\Controller;
 use App\Models\DisparoConfiguracao;
 use App\Models\DisparoModelo;
+use App\Services\Auditoria;
 use App\Services\Disparos;
 use App\Support\HtmlEmail;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -121,6 +125,25 @@ class DisparosEmailController extends Controller
             'assunto' => $dados['assunto'],
             'corpo' => HtmlEmail::sanitizar($dados['corpo']),
         ];
+    }
+
+    /**
+     * Imagem do editor de disparos (D62): fica no disco público, com nome aleatório.
+     */
+    public function enviarImagem(Request $request): JsonResponse
+    {
+        $this->exigirAdministrador($request);
+
+        $dados = $request->validate([
+            'imagem' => ['required', 'file', 'mimes:png,jpg,jpeg,gif,webp', 'max:2048'],
+        ], ['imagem.max' => 'A imagem pode ter no máximo 2 MB.', 'imagem.mimes' => 'Envie uma imagem png, jpg, gif ou webp.']);
+
+        $extensao = mb_strtolower($dados['imagem']->extension());
+        $caminho = $dados['imagem']->storeAs('disparos/imagens', Str::uuid().'.'.$extensao, 'public');
+
+        app(Auditoria::class)->registrar(acao: AcaoAuditoria::Criar, entidade: 'disparo_imagem', dadosDepois: ['arquivo' => $caminho]);
+
+        return response()->json(['url' => asset('storage/'.$caminho)]);
     }
 
     private function exigirAdministrador(Request $request): void

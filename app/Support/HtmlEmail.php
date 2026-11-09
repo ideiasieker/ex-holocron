@@ -13,9 +13,16 @@ use DOMXPath;
  */
 final class HtmlEmail
 {
-    private const TAGS_PERMITIDAS = ['p', 'br', 'h1', 'h2', 'h3', 'strong', 'em', 'b', 'i', 'ul', 'ol', 'li', 'hr', 'a', 'img', 'blockquote'];
+    private const TAGS_PERMITIDAS = ['p', 'br', 'h1', 'h2', 'h3', 'strong', 'em', 'b', 'i', 'u', 's', 'ul', 'ol', 'li', 'hr', 'a', 'img', 'blockquote', 'span', 'table', 'thead', 'tbody', 'tr', 'td', 'th'];
 
-    private const ATRIBUTOS_PERMITIDOS = ['a' => ['href'], 'img' => ['src', 'alt']];
+    private const ATRIBUTOS_PERMITIDOS = ['a' => ['href'], 'img' => ['src', 'alt'], 'td' => ['colspan', 'rowspan'], 'th' => ['colspan', 'rowspan']];
+
+    /** Propriedades de estilo aceitas (alinhamento, cor, tamanho), com o formato de cada uma. */
+    private const ESTILOS_PERMITIDOS = [
+        'text-align' => '/^(left|center|right|justify)$/',
+        'color' => '/^(#[0-9a-f]{3}|#[0-9a-f]{6}|[a-z]{3,20})$/',
+        'font-size' => '/^\d{1,2}(px|pt|em|rem)$/',
+    ];
 
     public static function sanitizar(string $html): string
     {
@@ -74,13 +81,46 @@ final class HtmlEmail
         }
     }
 
+    /**
+     * Mantém só as declarações de estilo permitidas e com valor válido.
+     */
+    private static function filtrarEstilo(string $estilo): string
+    {
+        $mantidos = [];
+
+        foreach (explode(';', $estilo) as $declaracao) {
+            if (! str_contains($declaracao, ':')) {
+                continue;
+            }
+
+            [$propriedade, $valor] = array_map(fn (string $parte): string => mb_strtolower(trim($parte)), explode(':', $declaracao, 2));
+            $formato = self::ESTILOS_PERMITIDOS[$propriedade] ?? null;
+
+            if ($formato !== null && preg_match($formato, $valor) === 1) {
+                $mantidos[] = $propriedade.': '.$valor;
+            }
+        }
+
+        return implode('; ', $mantidos);
+    }
+
     private static function limparAtributos(DOMElement $elemento, string $tag): void
     {
         $permitidos = self::ATRIBUTOS_PERMITIDOS[$tag] ?? [];
 
         foreach (iterator_to_array($elemento->attributes) as $atributo) {
-            if (! in_array($atributo->name, $permitidos, true)) {
+            if ($atributo->name !== 'style' && ! in_array($atributo->name, $permitidos, true)) {
                 $elemento->removeAttribute($atributo->name);
+            }
+        }
+
+        if ($elemento->hasAttribute('style')) {
+            $estilo = self::filtrarEstilo($elemento->getAttribute('style'));
+
+            if ($estilo === '') {
+                $elemento->removeAttribute('style');
+            } else {
+                $elemento->setAttribute('style', $estilo);
             }
         }
 

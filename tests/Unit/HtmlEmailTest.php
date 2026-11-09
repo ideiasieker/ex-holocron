@@ -45,6 +45,28 @@ class HtmlEmailTest extends TestCase
         $this->assertStringNotContainsString('<b>Ana</b>', $html);
     }
 
+    public function test_mantem_alinhamento_cor_tamanho_e_tabela(): void
+    {
+        $html = '<p style="text-align: center">Centro</p><span style="color: #a0522d; font-size: 20px">Cor</span>'
+            .'<table><tbody><tr><th colspan="2">Cabeçalho</th></tr><tr><td>Célula</td></tr></tbody></table>';
+
+        $limpo = HtmlEmail::sanitizar($html);
+
+        $this->assertStringContainsString('text-align: center', $limpo);
+        $this->assertStringContainsString('color: #a0522d; font-size: 20px', $limpo);
+        $this->assertStringContainsString('<table>', $limpo);
+        $this->assertStringContainsString('colspan="2"', $limpo);
+    }
+
+    public function test_remove_estilo_fora_da_lista_e_valor_invalido(): void
+    {
+        $limpo = HtmlEmail::sanitizar('<p style="position: fixed; background: url(x); text-align: left">Texto</p>');
+
+        $this->assertStringNotContainsString('position', $limpo);
+        $this->assertStringNotContainsString('background', $limpo);
+        $this->assertStringContainsString('text-align: left', $limpo);
+    }
+
     public function test_texto_antigo_sem_tags_vira_texto_escapado(): void
     {
         $html = Disparos::renderizarHtml("Olá, {nome}\nAté logo", ['nome' => 'Ana']);

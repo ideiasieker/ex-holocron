@@ -339,3 +339,12 @@ Data: 08/11/2026.
 - Exceção por usuário: "Padrão" segue o perfil; "Liberar" e "Remover" valem só para aquela conta. Fica em `permissoes_usuario`.
 - Um item só aparece no menu e só abre pela URL se o módulo e o item estiverem liberados para o usuário (middleware `ExigirItemDoMenu`).
 - O administrador tem todas as permissões e não recebe exceções (regra mantida).
+
+## D62 — Imagens dos disparos de e-mail (exceção ao D02, só para imagens)
+Data: 09/11/2026.
+
+- O D02 continua valendo para os arquivos do escritório (OneDrive). Esta decisão só vale para as imagens do editor de disparos de e-mail (logomarcas e imagens do texto).
+- As imagens são gravadas no disco `public`, na pasta `disparos/imagens/`, com nome aleatório (UUID). O endereço é público, e quem tiver o link consegue abrir a imagem. Foi a escolha do administrador (09/11/2026).
+- Aceitas: png, jpg, gif e webp, até 2 MB. Só o administrador envia.
+- Cada envio fica na auditoria (criação, com o caminho do arquivo).
+- Precisa do link de `storage` (`php artisan storage:link`) em cada ambiente, para o endereço público funcionar.

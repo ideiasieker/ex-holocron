@@ -502,6 +502,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/modelos', 'criarModelo')->name('modelos.criar');
             Route::post('/modelos/{modelo}/salvar', 'salvarModelo')->name('modelos.salvar');
             Route::post('/modelos/{modelo}/excluir', 'excluirModelo')->name('modelos.excluir');
+            Route::post('/imagens', 'enviarImagem')->name('imagens.enviar');
             Route::post('/{tipo}', 'salvar')->name('salvar');
         });
 
