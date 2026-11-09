@@ -167,8 +167,8 @@
                         <td class="whitespace-nowrap px-4 py-3">
                             <div class="flex items-center gap-2">
                                 @can('financeiro.criar')
-                                    <a href="{{ route('contratos.create', array_filter(['tipo' => 'contrato', 'contato_id' => $principal?->id])) }}" class="{{ $botaoAcao }}">Gerar contrato</a>
-                                    <a href="{{ route('contratos.create', array_filter(['tipo' => 'procuracao', 'contato_id' => $principal?->id])) }}" class="{{ $botaoAcao }}">Gerar procuração</a>
+                                    <a href="{{ route('contratos.create', array_filter(['tipo' => 'contrato', 'atendimento' => $atendimento->id, 'contato_id' => $principal?->id])) }}" class="{{ $botaoAcao }}">Gerar contrato</a>
+                                    <a href="{{ route('contratos.create', array_filter(['tipo' => 'procuracao', 'atendimento' => $atendimento->id, 'contato_id' => $principal?->id])) }}" class="{{ $botaoAcao }}">Gerar procuração</a>
                                 @endcan
                                 @can('processos.criar')
                                     <form method="POST" action="{{ route('atendimentos.processo.store', $atendimento) }}" class="inline">
