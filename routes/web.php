@@ -31,6 +31,7 @@ use App\Http\Controllers\Configuracoes\OabMonitoradaController;
 use App\Http\Controllers\Configuracoes\OneDriveController;
 use App\Http\Controllers\Configuracoes\PermissoesController;
 use App\Http\Controllers\Configuracoes\SistemaController;
+use App\Http\Controllers\Configuracoes\TestemunhasController;
 use App\Http\Controllers\ConsultaProcessualController;
 use App\Http\Controllers\ContatoController;
 use App\Http\Controllers\ContatoFotoController;
@@ -442,6 +443,14 @@ Route::middleware('auth')->group(function () {
         ->controller(EscritorioConfiguracaoController::class)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::post('/', 'salvar')->name('salvar');
+        });
+
+    // Configurações › Escritório › Testemunhas: testemunhas, assinaturas PNG e as duas padrão (Fase 5).
+    Route::middleware('can:configuracoes.editar')->prefix('/configuracoes/escritorio/testemunhas')->name('configuracoes.testemunhas.')
+        ->group(function () {
+            Route::get('/', [TestemunhasController::class, 'index'])->name('index');
+            Route::post('/padrao', [TestemunhasController::class, 'salvarPadrao'])->name('padrao');
+            Route::post('/{usuario}', [TestemunhasController::class, 'salvarUsuario'])->name('usuario');
         });
 
     Route::middleware('can:configuracoes.editar')->prefix('/configuracoes/importacao-astrea')->name('configuracoes.importacao-astrea.')

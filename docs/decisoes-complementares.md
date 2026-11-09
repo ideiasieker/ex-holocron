@@ -362,3 +362,11 @@ Data: 09/11/2026.
 
 - A base do rateio dos honorários é o valor recebido, quando informado; sem ele, o valor cobrado. Os descontos de retenção continuam sendo abatidos antes (D52).
 - O rateio é congelado no lançamento (D07). Um lançamento que já tem rateio não é recalculado quando o valor recebido muda depois.
+
+## D65 — Assinaturas das testemunhas e do advogado (Fase 5)
+Data: 09/11/2026.
+
+- As assinaturas (PNG) ficam no disco privado do servidor (`storage/app/private/assinaturas/`), sem endereço público. É exceção ao D02 só para essas imagens, como o D62 para as imagens dos disparos. Escolha do administrador, por ser o caminho mais seguro: o OneDrive expõe o arquivo a quem tiver acesso à pasta.
+- Cada usuário tem a marca "pode ser testemunha" e a sua assinatura. Duas testemunhas padrão ficam em Configurações › Escritório › Testemunhas; na geração, o responsável pode trocar.
+- No contrato e na procuração, a assinatura entra no .docx como imagem, onde o modelo tem as etiquetas `${assinatura.advogado}`, `${assinatura.testemunha1}` e `${assinatura.testemunha2}`. Quem não tem assinatura cadastrada fica só com o texto.
+- O PDF sai da conversão do OneDrive. Experimento B (carimbo sobre o PDF) fica para comparação, com nova biblioteca só depois de aprovação.

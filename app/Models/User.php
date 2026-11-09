@@ -50,6 +50,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'ativo' => 'boolean',
+            'testemunha' => 'boolean',
             'dois_fatores_segredo' => 'encrypted',
             'dois_fatores_codigos_recuperacao' => 'array',
             'dois_fatores_confirmado_em' => 'datetime',

@@ -51,6 +51,7 @@ class GeracaoDocumento
             $this->onedrive->baixar($modelo->item_onedrive_id),
             TagsDocumento::valores($contrato),
             TagsDocumento::linhasDePagamento($contrato),
+            TagsDocumento::imagensDoContrato($contrato),
         );
 
         $nome = $this->nomeDisponivel($pastaContratos, $this->nomeBase($contrato));

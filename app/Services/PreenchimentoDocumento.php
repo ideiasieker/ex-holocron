@@ -15,7 +15,7 @@ class PreenchimentoDocumento
      * @param  array<string, string>  $valores  tag => valor
      * @param  list<array<string, string>>  $linhas  linhas da tabela de pagamento (chave = nome do campo da linha)
      */
-    public function preencher(string $modelo, array $valores, array $linhas = []): string
+    public function preencher(string $modelo, array $valores, array $linhas = [], array $imagens = []): string
     {
         $entrada = $this->arquivoTemporario($modelo);
         $saida = storage_path('app/tmp/'.uniqid('documento_', true).'.docx');
@@ -28,6 +28,13 @@ class PreenchimentoDocumento
             }
 
             $variaveis = $processador->getVariables();
+
+            // Assinaturas (PNG): entram só onde o modelo tem a etiqueta, na largura fixa de 5 cm.
+            foreach ($imagens as $etiqueta => $caminho) {
+                if (in_array($etiqueta, $variaveis, true) && is_file($caminho)) {
+                    $processador->setImageValue($etiqueta, ['path' => $caminho, 'width' => 170, 'height' => 60, 'ratio' => true]);
+                }
+            }
             $primeiraLinha = $linhas[0] ?? [];
 
             if ($linhas !== [] && $primeiraLinha !== [] && in_array(array_key_first($primeiraLinha), $variaveis, true)) {

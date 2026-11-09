@@ -14,14 +14,14 @@ class EscritorioDados extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['nome', 'endereco', 'telefone', 'email', 'oab', 'advogado_responsavel', 'banco', 'pix', 'cores_agenda', 'datas_pagamento'];
+    protected $fillable = ['nome', 'endereco', 'telefone', 'email', 'oab', 'advogado_responsavel', 'banco', 'pix', 'cores_agenda', 'datas_pagamento', 'testemunhas_padrao'];
 
     /**
      * @return array<string, mixed>
      */
     protected function casts(): array
     {
-        return ['cores_agenda' => 'array', 'datas_pagamento' => 'array'];
+        return ['cores_agenda' => 'array', 'datas_pagamento' => 'array', 'testemunhas_padrao' => 'array'];
     }
 
     public static function atual(): self

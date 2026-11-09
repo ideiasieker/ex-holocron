@@ -5,7 +5,9 @@ namespace App\Support;
 use App\Models\Contato;
 use App\Models\Contrato;
 use App\Models\EscritorioDados;
+use App\Models\User;
 use App\Services\PalavrasSeguranca;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Catálogo de campos (tags) dos modelos de documento, com o valor de cada um para um contrato.
@@ -42,6 +44,10 @@ final class TagsDocumento
             'atendimento.clausulas' => 'Cláusulas do contrato (texto do atendimento)',
             'advogado.nome' => 'Nome do responsável pelo atendimento',
             'advogado.oab' => 'OAB do responsável pelo atendimento (número/UF)',
+            'testemunha1.nome' => 'Nome da 1ª testemunha padrão',
+            'testemunha1.cpf' => 'CPF da 1ª testemunha padrão',
+            'testemunha2.nome' => 'Nome da 2ª testemunha padrão',
+            'testemunha2.cpf' => 'CPF da 2ª testemunha padrão',
         ];
     }
 
@@ -54,6 +60,7 @@ final class TagsDocumento
         $contato = $contrato->contato;
         $processo = $contrato->processos->first();
         $responsavel = $contrato->atendimento?->responsaveis->first();
+        $testemunhas = self::testemunhasPadrao();
 
         return [
             'cliente.nome' => (string) $contato?->nome,
@@ -79,6 +86,10 @@ final class TagsDocumento
             'atendimento.clausulas' => (string) $contrato->atendimento?->clausulas_contrato,
             'advogado.nome' => (string) $responsavel?->name,
             'advogado.oab' => $responsavel?->oab_numero ? trim($responsavel->oab_numero.'/'.$responsavel->oab_uf, '/') : '',
+            'testemunha1.nome' => (string) ($testemunhas[0]->name ?? ''),
+            'testemunha1.cpf' => (string) ($testemunhas[0]->contato?->cpfCnpjFormatado() ?? ''),
+            'testemunha2.nome' => (string) ($testemunhas[1]->name ?? ''),
+            'testemunha2.cpf' => (string) ($testemunhas[1]->contato?->cpfCnpjFormatado() ?? ''),
         ];
     }
 
@@ -127,6 +138,49 @@ final class TagsDocumento
         }
 
         return $grupos;
+    }
+
+    /**
+     * Duas testemunhas padrão do escritório, na ordem em que foram escolhidas.
+     *
+     * @return list<User>
+     */
+    public static function testemunhasPadrao(): array
+    {
+        $ids = EscritorioDados::atual()->testemunhas_padrao ?? [];
+
+        return User::query()->whereIn('id', $ids)->get()
+            ->sortBy(fn (User $usuario): int => array_search($usuario->id, $ids, true))
+            ->values()->all();
+    }
+
+    /**
+     * Imagens de assinatura (PNG, disco privado) para as etiquetas do modelo: advogado responsável e as duas testemunhas.
+     * Quem não tem assinatura cadastrada fica sem imagem (o modelo mostra só o texto).
+     *
+     * @return array<string, string> etiqueta => caminho absoluto do arquivo
+     */
+    public static function imagensDoContrato(Contrato $contrato): array
+    {
+        $contrato->loadMissing('atendimento.responsaveis');
+        $imagens = [];
+
+        $responsavel = $contrato->atendimento?->responsaveis->first(fn ($usuario): bool => filled($usuario->assinatura_caminho));
+        $testemunhas = self::testemunhasPadrao();
+
+        $pares = [
+            'assinatura.advogado' => $responsavel,
+            'assinatura.testemunha1' => $testemunhas[0] ?? null,
+            'assinatura.testemunha2' => $testemunhas[1] ?? null,
+        ];
+
+        foreach ($pares as $etiqueta => $usuario) {
+            if ($usuario !== null && filled($usuario->assinatura_caminho)) {
+                $imagens[$etiqueta] = Storage::disk('local')->path($usuario->assinatura_caminho);
+            }
+        }
+
+        return $imagens;
     }
 
     /**
