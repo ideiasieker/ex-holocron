@@ -35,6 +35,7 @@ use App\Http\Controllers\ConsultaProcessualController;
 use App\Http\Controllers\ContatoController;
 use App\Http\Controllers\ContatoFotoController;
 use App\Http\Controllers\ContratoController;
+use App\Http\Controllers\DeclaracaoController;
 use App\Http\Controllers\DocumentoController;
 use App\Http\Controllers\EmConstrucaoController;
 use App\Http\Controllers\EventoController;
@@ -402,6 +403,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/processos/{processo}/exito', [HonorarioExitoController::class, 'edit'])->name('processos.exito');
         Route::put('/processos/{processo}/exito', [HonorarioExitoController::class, 'update'])->name('processos.exito.update');
     });
+
+    // Declarações avulsas do cliente (hipossuficiência e residência): sem contrato e sem lançamento.
+    Route::post('/contatos/{contato}/declaracoes/{modelo}', [DeclaracaoController::class, 'gerar'])
+        ->middleware(['auth', 'can:documentos.criar'])->whereNumber('modelo')->name('contatos.declaracoes.gerar');
 
     // Contratos e procurações: cadastro e registro da assinatura (gera lançamentos no Financeiro).
     Route::middleware(['auth', 'can:financeiro.acessar'])->prefix('/contratos')->name('contratos.')

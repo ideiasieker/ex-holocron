@@ -32,7 +32,7 @@ class ModeloDocumentoController extends Controller
     {
         $dados = $request->validate([
             'nome' => ['required', 'string', 'max:120'],
-            'tipo' => ['required', 'in:contrato,procuracao'],
+            'tipo' => ['required', 'in:contrato,procuracao,hipossuficiencia,residencia'],
             'arquivo' => ['required', 'file', 'mimes:docx', 'max:4096'],
         ]);
 

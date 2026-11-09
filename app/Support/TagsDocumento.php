@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Contato;
 use App\Models\Contrato;
 use App\Models\EscritorioDados;
 use App\Services\PalavrasSeguranca;
@@ -109,5 +110,28 @@ final class TagsDocumento
     private static function dinheiro(?string $valor): string
     {
         return 'R$ '.number_format((float) $valor, 2, ',', '.');
+    }
+
+    /**
+     * Valores para documentos avulsos do cliente (declarações): só dados do cliente e do escritório, sem contrato.
+     *
+     * @return array<string, string>
+     */
+    public static function valoresDoCliente(Contato $contato): array
+    {
+        $escritorio = EscritorioDados::atual();
+
+        return [
+            'cliente.nome' => (string) $contato->nome,
+            'cliente.documento' => (string) $contato->cpfCnpjFormatado(),
+            'cliente.pasta' => (string) $contato->codigo_pasta,
+            'escritorio.nome' => (string) $escritorio->nome,
+            'escritorio.endereco' => (string) $escritorio->endereco,
+            'escritorio.telefone' => (string) $escritorio->telefone,
+            'escritorio.email' => (string) $escritorio->email,
+            'escritorio.oab' => (string) $escritorio->oab,
+            'escritorio.advogado_responsavel' => (string) $escritorio->advogado_responsavel,
+            'data.hoje' => now()->format('d/m/Y'),
+        ];
     }
 }

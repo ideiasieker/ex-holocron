@@ -18,7 +18,7 @@ class DocumentoGerado extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['contrato_id', 'modelo_id', 'nome', 'docx_item_id', 'pdf_item_id', 'web_url', 'gerado_por'];
+    protected $fillable = ['contrato_id', 'contato_id', 'modelo_id', 'nome', 'docx_item_id', 'pdf_item_id', 'web_url', 'gerado_por'];
 
     /**
      * @return BelongsTo<Contrato, $this>
@@ -26,5 +26,13 @@ class DocumentoGerado extends Model
     public function contrato(): BelongsTo
     {
         return $this->belongsTo(Contrato::class);
+    }
+
+    /**
+     * Cliente do documento avulso (declarações), quando não há contrato.
+     */
+    public function contato(): BelongsTo
+    {
+        return $this->belongsTo(AppModelsContato::class);
     }
 }

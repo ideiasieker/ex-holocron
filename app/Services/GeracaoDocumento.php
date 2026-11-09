@@ -105,4 +105,55 @@ class GeracaoDocumento
 
         return $nome;
     }
+
+    /**
+     * Declaração avulsa do cliente (hipossuficiência ou residência): sem contrato e sem lançamento.
+     * Fica na pasta Documentos do cliente, em .docx e .pdf, com o nome "Declaração ... - PASTA - DD.MM.AAAA".
+     */
+    public function gerarDeclaracao(Contato $cliente, ModeloDocumento $modelo, User $autor): DocumentoGerado
+    {
+        $pasta = $this->pastaDeSubpasta($cliente, PastaOneDrive::DOCUMENTOS, $autor);
+        $rotulo = $modelo->tipo === 'residencia' ? 'Declaração de Residência' : 'Declaração de Hipossuficiência';
+        $pastaCodigo = $cliente->codigo_pasta ?: 'sem pasta';
+        $base = $rotulo.' - '.$pastaCodigo.' - '.now()->format('d.m.Y');
+
+        $docx = $this->preenchimento->preencher(
+            $this->onedrive->baixar($modelo->item_onedrive_id),
+            TagsDocumento::valoresDoCliente($cliente),
+            [],
+        );
+
+        $nome = $this->nomeDisponivel($pasta, $base);
+
+        return DB::transaction(function () use ($cliente, $modelo, $autor, $pasta, $docx, $nome): DocumentoGerado {
+            $itemDocx = $this->onedrive->enviarArquivo($pasta, $nome.'.docx', $docx);
+            $itemPdf = $this->onedrive->enviarArquivo($pasta, $nome.'.pdf', $this->onedrive->pdfDe($itemDocx['id']));
+
+            return DocumentoGerado::query()->create([
+                'contato_id' => $cliente->id,
+                'modelo_id' => $modelo->id,
+                'nome' => $nome,
+                'docx_item_id' => $itemDocx['id'],
+                'pdf_item_id' => $itemPdf['id'],
+                'web_url' => $itemDocx['webUrl'] ?? null,
+                'gerado_por' => $autor->id,
+            ]);
+        });
+    }
+
+    /**
+     * Pasta de uma subpasta do cliente (Contratos, Documentos...). Se faltar, cria as que faltam a partir da principal.
+     */
+    public function pastaDeSubpasta(Contato $contato, string $tipo, User $autor): string
+    {
+        $pasta = $this->pastas->pastaDe($contato, $tipo);
+
+        if ($pasta === null && ($principal = $this->pastas->pastaDe($contato)) !== null) {
+            $this->pastas->garantirSubpastasDoCliente($contato, ['id' => $principal->item_id], $autor->id);
+            $pasta = $this->pastas->pastaDe($contato, $tipo);
+        }
+
+        return $pasta?->item_id
+            ?? throw new LogicException('A pasta deste cliente não foi encontrada no OneDrive.');
+    }
 }

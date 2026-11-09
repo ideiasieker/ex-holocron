@@ -264,6 +264,23 @@
                 @can('documentos.acessar')
                     <a href="{{ route('arquivos.index', ['contato' => $contato->codigo_publico]) }}" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="pasta" pequeno class="inline align-[-0.15em]" /> Abrir a pasta do cliente</a>
                 @endcan
+                @can('documentos.criar')
+                    @php($declaracoes = \App\Models\ModeloDocumento::query()->where('ativo', true)->whereIn('tipo', ['hipossuficiencia', 'residencia'])->orderBy('nome')->get())
+                    @if ($declaracoes->isNotEmpty())
+                        <div class="mt-6 border-t border-borda pt-4">
+                            <h3 class="mb-2 font-semibold text-titulo">Declarações do cliente</h3>
+                            <p class="mb-3 text-base text-texto-secundario">Geradas com os dados do cliente e guardadas na pasta Documentos. Não geram cobrança.</p>
+                            <div class="flex flex-wrap gap-2">
+                                @foreach ($declaracoes as $declaracao)
+                                    <form method="POST" action="{{ route('contatos.declaracoes.gerar', [$contato, $declaracao]) }}">
+                                        @csrf
+                                        <button type="submit" class="rounded-pill bg-areia-clara px-4 py-2 text-base text-titulo hover:bg-acento-suave">{{ $declaracao->nome }}</button>
+                                    </form>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+                @endcan
             </div>
         </section>
 
