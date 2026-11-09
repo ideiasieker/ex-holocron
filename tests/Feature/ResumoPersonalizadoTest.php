@@ -93,8 +93,11 @@ class ResumoPersonalizadoTest extends TestCase
 
     public function test_formato_do_item_troca_as_etiquetas_e_apaga_as_vazias(): void
     {
-        $this->assertSame('10:00 · Reunião', ResumoEmail::formatar('{hora} · {titulo}', ['hora' => '10:00', 'titulo' => 'Reunião']));
-        $this->assertSame('Reunião', ResumoEmail::formatar('{titulo} {local}', ['titulo' => 'Reunião']));
+        $this->assertSame('10:00 · Reunião', ResumoEmail::formatar('{agenda.hora} · {agenda.titulo}', ['hora' => '10:00', 'titulo' => 'Reunião'], 'agenda'));
+        // Etiqueta antiga (sem seção) é convertida para a seção do item.
+        $this->assertSame('10:00 · Reunião', ResumoEmail::formatar('{hora} · {titulo}', ['hora' => '10:00', 'titulo' => 'Reunião'], 'agenda'));
+        // Etiqueta de outra seção some, e a que não tem valor também.
+        $this->assertSame('Reunião', ResumoEmail::formatar('{agenda.titulo} {audiencias.local}', ['titulo' => 'Reunião'], 'agenda'));
     }
 
     public function test_administrador_salva_o_formato_dos_itens(): void

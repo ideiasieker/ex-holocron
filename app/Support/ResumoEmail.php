@@ -31,21 +31,21 @@ final class ResumoEmail
      */
     public const ETIQUETAS = [
         'agenda' => [
-            '{hora}' => 'Horário do evento (HH:MM)',
-            '{titulo}' => 'Título do evento',
-            '{data}' => 'Data do evento (dd/mm/aaaa)',
+            '{agenda.hora}' => 'Horário do evento (HH:MM)',
+            '{agenda.titulo}' => 'Título do evento',
+            '{agenda.data}' => 'Data do evento (dd/mm/aaaa)',
         ],
         'audiencias' => [
-            '{hora}' => 'Horário da audiência (HH:MM)',
-            '{tipo}' => 'Tipo da audiência (ex.: conciliação, instrução)',
-            '{local}' => 'Local da audiência (ou "sem local")',
-            '{data}' => 'Data da audiência (dd/mm/aaaa)',
+            '{audiencias.hora}' => 'Horário da audiência (HH:MM)',
+            '{audiencias.tipo}' => 'Tipo da audiência (ex.: conciliação, instrução)',
+            '{audiencias.local}' => 'Local da audiência (ou "sem local")',
+            '{audiencias.data}' => 'Data da audiência (dd/mm/aaaa)',
         ],
         'tarefas' => [
-            '{titulo}' => 'Título da tarefa designada',
+            '{tarefas.titulo}' => 'Título da tarefa designada',
         ],
         'publicacoes' => [
-            '{texto}' => 'Texto da publicação, completo',
+            '{publicacoes.texto}' => 'Texto da publicação, completo',
         ],
     ];
 
@@ -55,10 +55,10 @@ final class ResumoEmail
      * @var array<string, string>
      */
     public const FORMATOS_PADRAO = [
-        'agenda' => '{hora} · {titulo}',
-        'audiencias' => '{hora} · {tipo} · {local}',
-        'tarefas' => '{titulo}',
-        'publicacoes' => '{texto}',
+        'agenda' => '{agenda.hora} · {agenda.titulo}',
+        'audiencias' => '{audiencias.hora} · {audiencias.tipo} · {audiencias.local}',
+        'tarefas' => '{tarefas.titulo}',
+        'publicacoes' => '{publicacoes.texto}',
     ];
 
     /**
@@ -91,7 +91,7 @@ final class ResumoEmail
         $resultado = [];
 
         foreach ($secoes as $chave => $secao) {
-            $itens = array_map(fn (array $valores): string => self::formatar($formatos[$chave], $valores), $secao['dados']);
+            $itens = array_map(fn (array $valores): string => self::formatar($formatos[$chave], $valores, $chave), $secao['dados']);
 
             if ($itens === []) {
                 continue;
@@ -104,19 +104,27 @@ final class ResumoEmail
     }
 
     /**
-     * Troca as etiquetas de um formato pelos valores do item. Etiqueta sem valor vira vazio.
+     * Troca as etiquetas da seção pelos valores do item. Etiqueta sem valor vira vazio, e etiqueta de
+     * outra seção é apagada. Etiquetas antigas ({hora}) são convertidas para a seção atual ({agenda.hora}).
      *
      * @param  array<string, string>  $valores
      */
-    public static function formatar(string $formato, array $valores): string
+    public static function formatar(string $formato, array $valores, string $secao): string
     {
         $trocas = [];
 
-        foreach (array_keys(array_merge(...array_values(self::ETIQUETAS))) as $etiqueta) {
-            $trocas[$etiqueta] = (string) ($valores[trim($etiqueta, '{}')] ?? '');
+        foreach (array_keys(self::ETIQUETAS[$secao] ?? []) as $etiqueta) {
+            $trocas[$etiqueta] = (string) ($valores[substr(trim($etiqueta, '{}'), strlen($secao) + 1)] ?? '');
         }
 
-        return trim(preg_replace('/\s{2,}/', ' ', strtr($formato, $trocas)) ?? '');
+        foreach (array_keys(self::ETIQUETAS[$secao] ?? []) as $etiqueta) {
+            $antiga = '{'.substr(trim($etiqueta, '{}'), strlen($secao) + 1).'}';
+            $formato = str_replace($antiga, $etiqueta, $formato);
+        }
+
+        $semOutras = preg_replace('/\{[a-z]+\.[a-z]+\}/', '', strtr($formato, $trocas)) ?? '';
+
+        return trim(preg_replace('/\s{2,}/', ' ', $semOutras) ?? '');
     }
 
     /**
