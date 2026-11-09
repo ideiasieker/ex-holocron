@@ -44,13 +44,15 @@ class EnviarResumoEmail extends Command
             return self::SUCCESS;
         }
 
-        $assunto = Disparos::configuracao($tipo)['assunto'];
+        $configuracao = Disparos::configuracao($tipo);
+        $assunto = $configuracao['assunto'];
+        $modelo = trim((string) $configuracao['corpo']) !== '' ? (string) $configuracao['corpo'] : Disparos::CORPO_RESUMO;
         [$endereco, $nome] = $transacional->remetente();
         $enviados = 0;
 
         User::query()->where('ativo', true)->get()
-            ->each(function (User $usuario) use ($periodo, $assunto, $transacional, $endereco, $nome, &$enviados): void {
-                $secoes = ResumoEmail::secoes($usuario, $periodo);
+            ->each(function (User $usuario) use ($periodo, $assunto, $modelo, $configuracao, $transacional, $endereco, $nome, &$enviados): void {
+                $secoes = ResumoEmail::secoes($usuario, $periodo, $configuracao['secoes']);
 
                 if ($secoes === []) {
                     return;
@@ -64,7 +66,8 @@ class EnviarResumoEmail extends Command
                 }
 
                 try {
-                    Mail::mailer($transacional->preparar())->to($destinos)->send(new ResumoDiario($assunto, $secoes, $endereco, $nome));
+                    $corpoHtml = Disparos::renderizarHtml($modelo, ['nome' => $usuario->name, 'data' => now()->format('d/m/Y')], ['resumo' => ResumoEmail::htmlDasSecoes($secoes)]);
+                    Mail::mailer($transacional->preparar())->to($destinos)->send(new ResumoDiario($assunto, $secoes, $endereco, $nome, $corpoHtml));
                     ResumoEmail::marcarTarefasEnviadas($usuario);
                     $enviados++;
                 } catch (Throwable $erro) {

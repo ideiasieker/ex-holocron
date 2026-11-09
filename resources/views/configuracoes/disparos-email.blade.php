@@ -66,13 +66,23 @@
                     <input name="assunto" required maxlength="255" value="{{ old('assunto', $config['assunto']) }}" class="{{ $campo }}">
                 </label>
 
+                @if (isset($definicao['secoes_opcionais']))
+                    <fieldset class="text-base">
+                        <legend class="mb-1 font-medium">Seções que entram no resumo</legend>
+                        <div class="flex flex-wrap gap-4">
+                            @foreach ($definicao['secoes_opcionais'] as $secao)
+                                <label class="flex items-center gap-2"><input type="checkbox" name="secoes[]" value="{{ $secao }}" @checked(in_array($secao, old('secoes', $config['secoes'] ?? []), true)) class="accent-acento-forte"> {{ \App\Services\Disparos::SECOES_RESUMO[$secao] }}</label>
+                            @endforeach
+                        </div>
+                        <p class="mt-1 text-texto-secundario">Seções sem itens no dia não aparecem. Se nenhuma seção tiver itens, o resumo não é enviado.</p>
+                    </fieldset>
+                @endif
+
                 @if ($definicao['corpo'] !== '')
                     <label class="block text-base">
                         <span class="mb-1 block font-medium">Texto</span>
-                        <x-editor-email name="corpo" :value="old('corpo', $config['corpo'])" :variaveis="$variaveis" />
+                        <x-editor-email name="corpo" :value="old('corpo', $config['corpo'])" :variaveis="isset($definicao['secoes_opcionais']) ? \App\Services\Disparos::VARIAVEIS_RESUMO : $variaveis" />
                     </label>
-                @else
-                    <p class="text-base text-texto-secundario">O corpo deste e-mail é montado automaticamente com as tarefas, audiências e publicações do dia.</p>
                 @endif
 
                 <button type="submit" class="rounded-pill bg-acento px-5 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="salvar" pequeno class="inline align-[-0.15em]" /> Salvar</button>

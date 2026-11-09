@@ -1,0 +1,85 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Mail\ResumoDiario;
+use App\Models\Audiencia;
+use App\Models\ConfiguracaoEmail;
+use App\Models\DisparoConfiguracao;
+use App\Models\User;
+use App\Services\Disparos;
+use App\Support\ResumoEmail;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
+use Tests\TestCase;
+
+class ResumoPersonalizadoTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function configurarEnvio(): void
+    {
+        ConfiguracaoEmail::query()->create([
+            'servidor' => 'smtp.hostinger.com', 'porta' => 465, 'criptografia' => 'ssl', 'usuario' => 'avisos@djuricadvocacia.com.br',
+            'senha' => 'senha-forte-de-teste', 'remetente_endereco' => 'avisos@djuricadvocacia.com.br', 'remetente_nome' => 'Holocron Djuric', 'ativo' => true,
+        ]);
+    }
+
+    public function test_administrador_escolhe_as_secoes_e_o_texto_do_resumo(): void
+    {
+        $admin = User::factory()->administrador()->semDoisFatores()->create();
+
+        $this->actingAs($admin)->post(route('configuracoes.disparos.salvar', Disparos::RESUMO_MANHA), [
+            'assunto' => 'Resumo da manhã',
+            'secoes' => ['tarefas'],
+            'corpo' => '<p>Bom dia, {nome}.</p>{resumo}',
+        ])->assertRedirect();
+
+        $salvo = DisparoConfiguracao::query()->where('tipo', Disparos::RESUMO_MANHA)->first();
+        $this->assertSame(['tarefas'], $salvo->secoes);
+        $this->assertSame(['tarefas'], Disparos::configuracao(Disparos::RESUMO_MANHA)['secoes']);
+    }
+
+    public function test_resumo_sem_marcador_resumo_nao_e_salvo(): void
+    {
+        $admin = User::factory()->administrador()->semDoisFatores()->create();
+
+        $this->actingAs($admin)->post(route('configuracoes.disparos.salvar', Disparos::RESUMO_FIM_DO_DIA), [
+            'assunto' => 'Resumo de amanhã',
+            'secoes' => ['agenda'],
+            'corpo' => '<p>Sem as seções.</p>',
+        ])->assertSessionHasErrors('corpo');
+
+        $this->assertNull(DisparoConfiguracao::query()->where('tipo', Disparos::RESUMO_FIM_DO_DIA)->first());
+    }
+
+    public function test_seção_desmarcada_nao_entra_no_resumo_enviado(): void
+    {
+        Mail::fake();
+        $this->configurarEnvio();
+        DisparoConfiguracao::query()->create([
+            'tipo' => Disparos::RESUMO_FIM_DO_DIA, 'ativo' => true, 'destinatarios' => ['usuario'], 'assunto' => 'Resumo de amanhã',
+            'corpo' => '<p>Olá, {nome}.</p>{resumo}', 'secoes' => ['audiencias'],
+        ]);
+        $ana = User::factory()->semDoisFatores()->create(['name' => 'Ana <b>Lima</b>', 'email' => 'ana@acesso.test']);
+        $ana->emailsAdicionais()->create(['email' => 'ana@copia.test', 'receber_copia' => true]);
+        Audiencia::factory()->create(['data_hora' => now()->addDay()->setTime(10, 0)])->responsaveis()->attach($ana->id);
+
+        $this->artisan('emails:resumo fim-do-dia')->assertSuccessful();
+
+        Mail::assertSent(ResumoDiario::class, function (ResumoDiario $mensagem): bool {
+            return $mensagem->secoes !== []
+                && array_column($mensagem->secoes, 'titulo') === ['Audiências de amanhã']
+                && str_contains((string) $mensagem->corpoHtml, 'Olá, Ana &lt;b&gt;Lima&lt;/b&gt;.')
+                && ! str_contains((string) $mensagem->corpoHtml, 'Agenda de amanhã');
+        });
+    }
+
+    public function test_html_das_secoes_escapa_os_itens(): void
+    {
+        $html = ResumoEmail::htmlDasSecoes([['titulo' => 'Tarefas', 'itens' => ['<b>x</b> & y']]]);
+
+        $this->assertStringContainsString('<li>&lt;b&gt;x&lt;/b&gt; &amp; y</li>', $html);
+        $this->assertStringNotContainsString('<b>x</b>', $html);
+    }
+}

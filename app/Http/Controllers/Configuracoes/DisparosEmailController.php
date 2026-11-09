@@ -53,9 +53,18 @@ class DisparosEmailController extends Controller
             'antecedencia_horas' => ['nullable', 'integer', 'min:1', 'max:168'],
             'assunto' => ['required', 'string', 'max:255'],
             'corpo' => ['nullable', 'string', 'max:60000'],
+            'secoes' => ['nullable', 'array'],
+            'secoes.*' => ['string', Rule::in(array_keys(Disparos::SECOES_RESUMO))],
         ]);
 
+        if (isset($definicao['secoes_opcionais']) && $definicao['corpo'] !== '' && ! str_contains((string) ($dados['corpo'] ?? ''), '{resumo}')) {
+            return back()->withInput()->withErrors(['corpo' => 'Inclua {resumo} no texto: é ali que entram as seções escolhidas.']);
+        }
+
         DisparoConfiguracao::query()->updateOrCreate(['tipo' => $tipo], [
+            'secoes' => isset($definicao['secoes_opcionais'])
+                ? array_values(array_intersect(array_unique($dados['secoes'] ?? []), $definicao['secoes_opcionais']))
+                : null,
             'ativo' => $request->boolean('ativo'),
             'destinatarios' => $definicao['editavel_destinatarios']
                 ? array_values(array_intersect(array_unique($dados['destinatarios'] ?? []), ['responsavel', 'administrador']))

@@ -37,6 +37,24 @@ class Disparos
 
     public const PREFIXO_MODELO = 'modelo:';
 
+    /** Texto padrão dos resumos: saudação e o bloco com as seções escolhidas. */
+    public const CORPO_RESUMO = '<p>Olá, {nome}.</p>{resumo}';
+
+    /** Variáveis dos textos de resumo (o bloco {resumo} é HTML já pronto). */
+    public const VARIAVEIS_RESUMO = [
+        '{nome}' => 'Nome do usuário',
+        '{data}' => 'Data do envio',
+        '{resumo}' => 'Seções escolhidas, com os itens do dia (obrigatório)',
+    ];
+
+    /** Nome de cada seção de resumo que pode ser escolhida. */
+    public const SECOES_RESUMO = [
+        'agenda' => 'Agenda de amanhã',
+        'audiencias' => 'Audiências de amanhã',
+        'tarefas' => 'Tarefas designadas',
+        'publicacoes' => 'Publicações do dia',
+    ];
+
     /**
      * @return array<string, array{rotulo: string, descricao: string, grupo: string, editavel_destinatarios: bool, destinatarios: list<string>, antecedencia_horas: ?int, ativo_padrao: bool, assunto: string, corpo: string}>
      */
@@ -67,7 +85,9 @@ class Disparos
                 'antecedencia_horas' => null,
                 'ativo_padrao' => true,
                 'assunto' => 'Resumo da manhã',
-                'corpo' => '',
+                'corpo' => self::CORPO_RESUMO,
+                'secoes_opcionais' => ['tarefas', 'publicacoes'],
+                'secoes_padrao' => ['tarefas', 'publicacoes'],
             ],
             self::RESUMO_FIM_DO_DIA => [
                 'rotulo' => 'Resumo do fim do dia (18h)',
@@ -78,7 +98,9 @@ class Disparos
                 'antecedencia_horas' => null,
                 'ativo_padrao' => true,
                 'assunto' => 'Resumo de amanhã',
-                'corpo' => '',
+                'corpo' => self::CORPO_RESUMO,
+                'secoes_opcionais' => ['agenda', 'audiencias', 'tarefas'],
+                'secoes_padrao' => ['agenda', 'audiencias', 'tarefas'],
             ],
             self::AVISO_FALHA_LEMBRETE => [
                 'rotulo' => 'Aviso de lembrete não enviado',
@@ -122,6 +144,9 @@ class Disparos
             'antecedencia_horas' => $salva?->antecedencia_horas ?? $padrao['antecedencia_horas'],
             'assunto' => $salva?->assunto ?? $padrao['assunto'],
             'corpo' => $salva?->corpo ?? $padrao['corpo'],
+            'secoes' => $padrao['secoes_padrao'] ?? null
+                ? ($salva?->secoes !== null ? array_values(array_intersect($salva->secoes, $padrao['secoes_opcionais'])) : $padrao['secoes_padrao'])
+                : null,
         ];
     }
 
@@ -161,7 +186,7 @@ class Disparos
      *
      * @param  array<string, mixed>  $valores
      */
-    public static function renderizarHtml(string $modelo, array $valores): string
+    public static function renderizarHtml(string $modelo, array $valores, array $html = []): string
     {
         if ($modelo === strip_tags($modelo)) {
             return nl2br(e(self::renderizar($modelo, $valores)));
@@ -171,6 +196,11 @@ class Disparos
 
         foreach (array_keys(self::VARIAVEIS) as $variavel) {
             $trocas[$variavel] = e((string) ($valores[trim($variavel, '{}')] ?? ''));
+        }
+
+        // Blocos de HTML já prontos (ex.: as seções do resumo) entram sem escape.
+        foreach ($html as $chave => $bloco) {
+            $trocas['{'.$chave.'}'] = $bloco;
         }
 
         return strtr($modelo, $trocas);

@@ -27,21 +27,43 @@ final class ResumoEmail
      *
      * @return list<array{titulo: string, itens: list<string>}>
      */
-    public static function secoes(User $usuario, string $periodo): array
+    public static function secoes(User $usuario, string $periodo, ?array $escolhidas = null): array
     {
         $secoes = [];
 
         if ($periodo === self::FIM_DO_DIA) {
             $amanha = now()->addDay()->startOfDay();
-            $secoes[] = ['titulo' => 'Agenda de amanhã', 'itens' => self::eventosDo($usuario, $amanha)];
-            $secoes[] = ['titulo' => 'Audiências de amanhã', 'itens' => self::audienciasDo($usuario, $amanha)];
-            $secoes[] = ['titulo' => 'Tarefas designadas', 'itens' => self::tarefasPendentes($usuario)];
+            $secoes['agenda'] = ['titulo' => 'Agenda de amanhã', 'itens' => self::eventosDo($usuario, $amanha)];
+            $secoes['audiencias'] = ['titulo' => 'Audiências de amanhã', 'itens' => self::audienciasDo($usuario, $amanha)];
+            $secoes['tarefas'] = ['titulo' => 'Tarefas designadas', 'itens' => self::tarefasPendentes($usuario)];
         } else {
-            $secoes[] = ['titulo' => 'Tarefas designadas', 'itens' => self::tarefasPendentes($usuario)];
-            $secoes[] = ['titulo' => 'Publicações do dia', 'itens' => self::publicacoesDoDia()];
+            $secoes['tarefas'] = ['titulo' => 'Tarefas designadas', 'itens' => self::tarefasPendentes($usuario)];
+            $secoes['publicacoes'] = ['titulo' => 'Publicações do dia', 'itens' => self::publicacoesDoDia()];
+        }
+
+        if ($escolhidas !== null) {
+            $secoes = array_intersect_key($secoes, array_flip($escolhidas));
         }
 
         return array_values(array_filter($secoes, fn (array $secao): bool => $secao['itens'] !== []));
+    }
+
+    /**
+     * Bloco HTML das seções (títulos e itens escapados), para o marcador {resumo} do texto.
+     *
+     * @param  list<array{titulo: string, itens: list<string>}>  $secoes
+     */
+    public static function htmlDasSecoes(array $secoes): string
+    {
+        if ($secoes === []) {
+            return '<p>Nada pendente para este resumo.</p>';
+        }
+
+        return collect($secoes)->map(function (array $secao): string {
+            $itens = collect($secao['itens'])->map(fn (string $item): string => '<li>'.e($item).'</li>')->implode('');
+
+            return '<h3>'.e($secao['titulo']).'</h3><ul>'.$itens.'</ul>';
+        })->implode('');
     }
 
     /**
