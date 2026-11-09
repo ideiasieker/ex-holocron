@@ -79,7 +79,8 @@
                                     <label class="flex flex-wrap items-center gap-2 text-texto-secundario">Formato de cada item:
                                         <input name="formatos[{{ $secao }}]" maxlength="300" value="{{ old('formatos.'.$secao, $config['formatos'][$secao] ?? '') }}" placeholder="{{ \App\Support\ResumoEmail::FORMATOS_PADRAO[$secao] }}" aria-label="Formato dos itens de {{ \App\Services\Disparos::SECOES_RESUMO[$secao] }}" class="{{ $campo }} w-96">
                                     </label>
-                                    <p class="text-texto-secundario">Etiquetas: @foreach (\App\Support\ResumoEmail::ETIQUETAS[$secao] as $etiqueta => $finalidade)<code class="rounded bg-areia-clara px-1">{{ $etiqueta }}</code> {{ $finalidade }}@if (! $loop->last) · @endif @endforeach</p>
+                                    <label class="flex items-center gap-2 text-texto-secundario"><input type="checkbox" name="separadores[{{ $secao }}]" value="1" @checked(old('separadores.'.$secao, $config['separadores'][$secao] ?? false)) class="accent-acento-forte"> Linha separadora entre os itens</label>
+                                    <p class="text-texto-secundario">Etiquetas:@foreach (\App\Support\ResumoEmail::ETIQUETAS[$secao] as $etiqueta => $finalidade)<code class="rounded bg-areia-clara px-1">{{ $etiqueta }}</code> {{ $finalidade }}@if (! $loop->last) · @endif @endforeach</p>
                                 </div>
                             @endforeach
                         </div>

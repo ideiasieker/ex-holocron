@@ -151,6 +151,9 @@ class Disparos
             'formatos' => isset($padrao['secoes_opcionais'])
                 ? array_merge(ResumoEmail::FORMATOS_PADRAO, array_filter($salva?->aparencia['formatos'] ?? [], fn ($formato): bool => is_string($formato) && trim($formato) !== ''))
                 : [],
+            'separadores' => isset($padrao['secoes_opcionais'])
+                ? array_map(fn ($marcado): bool => (bool) $marcado, $salva?->aparencia['separadores'] ?? [])
+                : [],
             'rotulos' => isset($padrao['secoes_opcionais'])
                 ? array_intersect_key(
                     array_merge(self::SECOES_RESUMO, array_filter($salva?->aparencia['rotulos'] ?? [], fn ($rotulo): bool => is_string($rotulo) && $rotulo !== '')),

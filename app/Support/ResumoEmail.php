@@ -69,7 +69,7 @@ final class ResumoEmail
      * @param  array<string, string>  $formatos  Formato personalizado do item, por seção
      * @return list<array{titulo: string, itens: list<string>}>
      */
-    public static function secoes(User $usuario, string $periodo, ?array $escolhidas = null, array $rotulos = [], array $formatos = []): array
+    public static function secoes(User $usuario, string $periodo, ?array $escolhidas = null, array $rotulos = [], array $formatos = [], array $separadores = []): array
     {
         $formatos = array_merge(self::FORMATOS_PADRAO, $formatos);
         $secoes = [];
@@ -97,7 +97,7 @@ final class ResumoEmail
                 continue;
             }
 
-            $resultado[] = ['titulo' => $rotulos[$chave] ?? $secao['titulo'], 'itens' => $itens];
+            $resultado[] = ['titulo' => $rotulos[$chave] ?? $secao['titulo'], 'itens' => $itens, 'separador' => (bool) ($separadores[$chave] ?? false)];
         }
 
         return $resultado;
@@ -139,6 +139,12 @@ final class ResumoEmail
         }
 
         return collect($secoes)->map(function (array $secao): string {
+            if ($secao['separador'] ?? false) {
+                $itens = collect($secao['itens'])->map(fn (string $item): string => '<p style="margin: 0 0 8px">'.e($item).'</p>')->implode('<hr style="border: 0; border-top: 1px solid #e5e5df; margin: 8px 0">');
+
+                return '<h3>'.e($secao['titulo']).'</h3>'.$itens;
+            }
+
             $itens = collect($secao['itens'])->map(fn (string $item): string => '<li>'.e($item).'</li>')->implode('');
 
             return '<h3>'.e($secao['titulo']).'</h3><ul>'.$itens.'</ul>';

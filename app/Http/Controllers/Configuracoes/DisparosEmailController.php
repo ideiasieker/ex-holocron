@@ -59,6 +59,8 @@ class DisparosEmailController extends Controller
             'rotulos.*' => ['nullable', 'string', 'max:80'],
             'formatos' => ['nullable', 'array'],
             'formatos.*' => ['nullable', 'string', 'max:300'],
+            'separadores' => ['nullable', 'array'],
+            'separadores.*' => ['nullable', 'boolean'],
         ]);
 
         if (isset($definicao['secoes_opcionais']) && $definicao['corpo'] !== '' && ! str_contains((string) ($dados['corpo'] ?? ''), '{resumo}')) {
@@ -73,6 +75,7 @@ class DisparosEmailController extends Controller
                 ? [
                     'rotulos' => array_filter(array_intersect_key($dados['rotulos'] ?? [], array_flip($definicao['secoes_opcionais'])), fn ($rotulo): bool => filled($rotulo)),
                     'formatos' => array_filter(array_intersect_key($dados['formatos'] ?? [], array_flip($definicao['secoes_opcionais'])), fn ($formato): bool => filled($formato)),
+                    'separadores' => array_map(fn ($marcado): bool => (bool) $marcado, array_intersect_key($dados['separadores'] ?? [], array_flip($definicao['secoes_opcionais']))),
                 ]
                 : null,
             'ativo' => $request->boolean('ativo'),

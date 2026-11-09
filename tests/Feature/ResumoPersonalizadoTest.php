@@ -115,6 +115,24 @@ class ResumoPersonalizadoTest extends TestCase
         $this->assertSame(ResumoEmail::FORMATOS_PADRAO['audiencias'], Disparos::configuracao(Disparos::RESUMO_FIM_DO_DIA)['formatos']['audiencias']);
     }
 
+    public function test_linha_separadora_entre_os_itens_fica_salva_e_aparece_no_html(): void
+    {
+        $admin = User::factory()->administrador()->semDoisFatores()->create();
+
+        $this->actingAs($admin)->post(route('configuracoes.disparos.salvar', Disparos::RESUMO_FIM_DO_DIA), [
+            'assunto' => 'Resumo de amanhã',
+            'secoes' => ['agenda'],
+            'separadores' => ['agenda' => '1'],
+            'corpo' => '{resumo}',
+        ])->assertRedirect();
+
+        $this->assertTrue(Disparos::configuracao(Disparos::RESUMO_FIM_DO_DIA)['separadores']['agenda']);
+
+        $html = ResumoEmail::htmlDasSecoes([['titulo' => 'Agenda', 'itens' => ['10:00 · Evento 1', '14:00 · Evento 2'], 'separador' => true]]);
+        $this->assertSame(1, substr_count($html, '<hr'));
+        $this->assertStringContainsString('Evento 1</p><hr', $html);
+    }
+
     public function test_html_das_secoes_escapa_os_itens(): void
     {
         $html = ResumoEmail::htmlDasSecoes([['titulo' => 'Tarefas', 'itens' => ['<b>x</b> & y']]]);
