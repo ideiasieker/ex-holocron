@@ -15,8 +15,8 @@
             <ul class="space-y-2 text-base">
                 @forelse ($modelos as $modelo)
                     <li class="flex flex-wrap items-center gap-3 rounded-card bg-areia-clara p-3">
-                        <span class="flex-1 font-medium text-titulo">{{ $modelo->nome }}</span>
-                        <span class="text-texto-secundario">{{ $modelo->tipo === 'procuracao' ? 'Procuração' : 'Contrato' }}</span>
+                        <a href="{{ route('configuracoes.modelos-documento.mostrar', $modelo) }}" class="flex-1 font-medium text-titulo hover:underline">{{ $modelo->nome }}</a>
+                        <span class="text-texto-secundario">{{ match ($modelo->tipo) { 'procuracao' => 'Procuração', 'hipossuficiencia' => 'Hipossuficiência', 'residencia' => 'Residência', default => 'Contrato' } }}</span>
                         <span class="text-base text-texto-secundario">{{ $modelo->nome_arquivo }}</span>
                         <form method="POST" action="{{ route('configuracoes.modelos-documento.alternar', $modelo) }}">
                             @csrf

@@ -426,6 +426,9 @@ Route::middleware('auth')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::post('/', 'store')->name('store');
             Route::post('/{modelo}/alternar', 'alternar')->whereNumber('modelo')->name('alternar');
+            Route::get('/{modelo}', 'mostrar')->whereNumber('modelo')->name('mostrar');
+            Route::get('/{modelo}/baixar', 'baixar')->whereNumber('modelo')->name('baixar');
+            Route::post('/{modelo}/arquivo', 'substituirArquivo')->whereNumber('modelo')->name('substituir');
         });
 
     // Revisão da importação do Astrea (só administrador; o controller confere).

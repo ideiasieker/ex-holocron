@@ -113,6 +113,23 @@ final class TagsDocumento
     }
 
     /**
+     * Catálogo de tags agrupado por módulo (o prefixo antes do ponto), para a tela de cada modelo.
+     *
+     * @return array<string, array<string, string>> módulo => [tag => descrição]
+     */
+    public static function catalogoPorModulo(): array
+    {
+        $grupos = [];
+
+        foreach (self::catalogo() as $tag => $descricao) {
+            $modulo = explode('.', $tag)[0];
+            $grupos[$modulo][$tag] = $descricao;
+        }
+
+        return $grupos;
+    }
+
+    /**
      * Valores para documentos avulsos do cliente (declarações): só dados do cliente e do escritório, sem contrato.
      *
      * @return array<string, string>
