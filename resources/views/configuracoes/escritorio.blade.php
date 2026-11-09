@@ -5,6 +5,8 @@
         <p class="mb-4 rounded-card bg-red-50 px-4 py-3 text-base text-red-700" role="alert">{{ $errors->first() }}</p>
     @endif
 
+    <p class="mb-4 text-base"><a href="{{ route('configuracoes.testemunhas.index') }}" class="font-medium text-titulo hover:underline">Testemunhas e assinaturas →</a></p>
+
     <form method="POST" action="{{ route('configuracoes.escritorio.salvar') }}" class="max-w-3xl space-y-4 rounded-card bg-superficie p-6 shadow-suave">
         @csrf
         <p class="text-base text-texto-secundario">Estes dados entram nos modelos de documento como campos do grupo Escritório (por exemplo, ${escritorio.nome}).</p>
