@@ -23,6 +23,7 @@ class GeracaoDocumento
         private OneDrive $onedrive,
         private PreenchimentoDocumento $preenchimento,
         private PastasOneDrive $pastas,
+        private CarimboAssinaturas $carimbo,
     ) {}
 
     /**
@@ -51,14 +52,14 @@ class GeracaoDocumento
             $this->onedrive->baixar($modelo->item_onedrive_id),
             TagsDocumento::valores($contrato),
             TagsDocumento::linhasDePagamento($contrato),
-            TagsDocumento::imagensDoContrato($contrato),
+            $this->imagensDoPreenchimento($contrato),
         );
 
         $nome = $this->nomeDisponivel($pastaContratos, $this->nomeBase($contrato));
 
         return DB::transaction(function () use ($contrato, $modelo, $autor, $pastaContratos, $docx, $nome): DocumentoGerado {
             $itemDocx = $this->onedrive->enviarArquivo($pastaContratos, $nome.'.docx', $docx);
-            $pdf = $this->onedrive->pdfDe($itemDocx['id']);
+            $pdf = $this->pdfComAssinaturas($this->onedrive->pdfDe($itemDocx['id']), $contrato);
             $itemPdf = $this->onedrive->enviarArquivo($pastaContratos, $nome.'.pdf', $pdf);
 
             $documento = DocumentoGerado::query()->create([
@@ -143,6 +144,68 @@ class GeracaoDocumento
     }
 
     /**
+     * Prévia para conferir antes de gerar: preenche o modelo e grava o .docx e o .pdf com o prefixo "PRÉVIA",
+     * na pasta Contratos. Não registra documento gerado; a confirmação renomeia os mesmos arquivos.
+     *
+     * @return array{nome: string, docx_item_id: string, pdf_item_id: string, pdf_web_url: ?string, pasta: string}
+     */
+    public function gerarPrevia(Contrato $contrato, ModeloDocumento $modelo, User $autor): array
+    {
+        $contrato->loadMissing('contato');
+        $pasta = $this->pastaDeContratos($contrato->contato, $autor);
+
+        $docx = $this->preenchimento->preencher(
+            $this->onedrive->baixar($modelo->item_onedrive_id),
+            TagsDocumento::valores($contrato),
+            TagsDocumento::linhasDePagamento($contrato),
+            $this->imagensDoPreenchimento($contrato),
+        );
+
+        $nome = $this->nomeDisponivel($pasta, 'PRÉVIA - '.$this->nomeBase($contrato));
+        $itemDocx = $this->onedrive->enviarArquivo($pasta, $nome.'.docx', $docx);
+        $itemPdf = $this->onedrive->enviarArquivo($pasta, $nome.'.pdf', $this->pdfComAssinaturas($this->onedrive->pdfDe($itemDocx['id']), $contrato));
+
+        return [
+            'nome' => $nome,
+            'docx_item_id' => $itemDocx['id'],
+            'pdf_item_id' => $itemPdf['id'],
+            'pdf_web_url' => $itemPdf['webUrl'] ?? null,
+            'pasta' => $pasta,
+        ];
+    }
+
+    /**
+     * Confirma a prévia: os mesmos arquivos ganham o nome final (sem o prefixo "PRÉVIA") e viram documento gerado.
+     *
+     * @param  array{nome: string, docx_item_id: string, pdf_item_id: string, pdf_web_url: ?string, pasta: string}  $previa
+     */
+    public function confirmarPrevia(Contrato $contrato, ModeloDocumento $modelo, array $previa, User $autor): DocumentoGerado
+    {
+        $contrato->loadMissing('contato');
+        $nome = $this->nomeDisponivel($previa['pasta'], $this->nomeBase($contrato));
+        $itemDocx = $this->onedrive->renomear($previa['docx_item_id'], $nome.'.docx');
+        $itemPdf = $this->onedrive->renomear($previa['pdf_item_id'], $nome.'.pdf');
+
+        return DB::transaction(function () use ($contrato, $modelo, $autor, $previa, $nome, $itemDocx): DocumentoGerado {
+            $documento = DocumentoGerado::query()->create([
+                'contrato_id' => $contrato->id,
+                'modelo_id' => $modelo->id,
+                'nome' => $nome,
+                'docx_item_id' => $previa['docx_item_id'],
+                'pdf_item_id' => $previa['pdf_item_id'],
+                'web_url' => $itemDocx['webUrl'] ?? null,
+                'gerado_por' => $autor->id,
+            ]);
+
+            if ($contrato->contato !== null) {
+                PalavrasSeguranca::paraContato($contrato->contato);
+            }
+
+            return $documento;
+        });
+    }
+
+    /**
      * Pasta de uma subpasta do cliente (Contratos, Documentos...). Se faltar, cria as que faltam a partir da principal.
      */
     public function pastaDeSubpasta(Contato $contato, string $tipo, User $autor): string
@@ -156,5 +219,36 @@ class GeracaoDocumento
 
         return $pasta?->item_id
             ?? throw new LogicException('A pasta deste cliente não foi encontrada no OneDrive.');
+    }
+
+    /**
+     * Assinaturas no .docx (experimento A), só quando o modo é "docx".
+     *
+     * @return array<string, string>
+     */
+    private function imagensDoPreenchimento(Contrato $contrato): array
+    {
+        return config('assinaturas.modo') === 'docx' ? TagsDocumento::imagensDoContrato($contrato) : [];
+    }
+
+    /**
+     * Carimba as assinaturas sobre o PDF (experimento B), só quando o modo é "pdf".
+     */
+    private function pdfComAssinaturas(string $pdf, Contrato $contrato): string
+    {
+        if (config('assinaturas.modo') !== 'pdf') {
+            return $pdf;
+        }
+
+        $imagens = TagsDocumento::imagensDoContrato($contrato);
+        $carimbos = [];
+
+        foreach (config('assinaturas.carimbos', []) as $etiqueta => $posicao) {
+            if (isset($imagens[$etiqueta])) {
+                $carimbos[$etiqueta] = [...$posicao, 'caminho' => $imagens[$etiqueta]];
+            }
+        }
+
+        return $this->carimbo->aplicar($pdf, $carimbos);
     }
 }

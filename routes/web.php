@@ -418,6 +418,8 @@ Route::middleware('auth')->group(function () {
             Route::post('/{contrato}/assinatura', 'assinar')->whereNumber('contrato')->name('assinar');
             Route::post('/{contrato}/assinado', 'enviarAssinado')->whereNumber('contrato')->name('assinado.enviar');
             Route::post('/{contrato}/gerar', 'gerar')->whereNumber('contrato')->name('gerar');
+            Route::post('/{contrato}/previa', 'previa')->whereNumber('contrato')->name('previa');
+            Route::post('/{contrato}/previa/confirmar', 'confirmarPrevia')->whereNumber('contrato')->name('previa.confirmar');
             Route::post('/{contrato}/processos', 'vincularProcesso')->whereNumber('contrato')->name('processos.vincular');
         });
 

@@ -151,6 +151,53 @@ class ContratoController extends Controller
     }
 
     /**
+     * Prévia para conferir: gera o .docx e o .pdf com o timbre e a paginação do modelo, sem registrar o documento.
+     */
+    public function previa(Request $request, Contrato $contrato, GeracaoDocumento $geracao): RedirectResponse
+    {
+        Gate::authorize('financeiro.criar');
+
+        $dados = $request->validate(['modelo_id' => ['required', 'integer', 'exists:modelos_documento,id']]);
+        $modelo = ModeloDocumento::query()->where('ativo', true)->where('tipo', $contrato->tipo)->findOrFail($dados['modelo_id']);
+
+        try {
+            $previa = $geracao->gerarPrevia($contrato, $modelo, $request->user());
+        } catch (LogicException|OneDriveException $erro) {
+            return back()->withErrors(['modelo_id' => $erro->getMessage()]);
+        }
+
+        $request->session()->put("previa.contrato.{$contrato->id}", [...$previa, 'modelo_id' => $modelo->id]);
+
+        return back()->with('status', 'Prévia gerada. Confira o PDF e confirme para gerar o documento final.');
+    }
+
+    /**
+     * Confirma a última prévia deste contrato: o arquivo recebe o nome final e vira documento gerado.
+     */
+    public function confirmarPrevia(Request $request, Contrato $contrato, GeracaoDocumento $geracao): RedirectResponse
+    {
+        Gate::authorize('financeiro.criar');
+
+        $previa = $request->session()->get("previa.contrato.{$contrato->id}");
+
+        if ($previa === null) {
+            return back()->withErrors(['modelo_id' => 'Não há prévia para confirmar. Gere a prévia de novo.']);
+        }
+
+        $modelo = ModeloDocumento::query()->findOrFail($previa['modelo_id']);
+
+        try {
+            $documento = $geracao->confirmarPrevia($contrato, $modelo, $previa, $request->user());
+        } catch (LogicException|OneDriveException $erro) {
+            return back()->withErrors(['modelo_id' => $erro->getMessage()]);
+        }
+
+        $request->session()->forget("previa.contrato.{$contrato->id}");
+
+        return back()->with('status', "Documento gerado: {$documento->nome} (.docx e .pdf na pasta Contratos).");
+    }
+
+    /**
      * Registra a assinatura do cliente e gera a inicial e as parcelas no Financeiro.
      */
     public function assinar(Request $request, Contrato $contrato): RedirectResponse

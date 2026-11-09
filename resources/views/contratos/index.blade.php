@@ -44,6 +44,29 @@
                                     </select>
                                     <button type="submit" class="rounded-pill bg-areia-clara px-3 py-1 text-base font-medium text-titulo hover:bg-acento-suave">Gerar documento</button>
                                 </form>
+                                <form method="POST" action="{{ route('contratos.previa', $contrato) }}" class="mb-2 flex flex-wrap items-center gap-2">
+                                    @csrf
+                                    <select name="modelo_id" required class="rounded-pill bg-areia-clara px-3 py-1 text-base outline-none">
+                                        <option value="">Modelo</option>
+                                        @foreach ($modelos->where('tipo', $contrato->tipo) as $modelo)
+                                            <option value="{{ $modelo->id }}">{{ $modelo->nome }}</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="submit" class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-titulo hover:bg-acento">Gerar prévia para conferir</button>
+                                </form>
+                                @php($previa = session("previa.contrato.{$contrato->id}"))
+                                @if ($previa)
+                                    <div class="mb-2 flex flex-wrap items-center gap-2 text-base">
+                                        <span>Prévia: {{ $previa['nome'] }}</span>
+                                        @if (! empty($previa['pdf_web_url']))
+                                            <a href="{{ $previa['pdf_web_url'] }}" target="_blank" rel="noopener" class="font-medium text-titulo underline">Abrir o PDF em nova aba</a>
+                                        @endif
+                                        <form method="POST" action="{{ route('contratos.previa.confirmar', $contrato) }}">
+                                            @csrf
+                                            <button type="submit" class="rounded-pill bg-acento px-3 py-1 text-base font-semibold text-titulo hover:bg-acento-texto">Confirmar e gerar documento final</button>
+                                        </form>
+                                    </div>
+                                @endif
                             @endcan
                             @can('financeiro.criar')
                                 <form method="POST" action="{{ route('contratos.processos.vincular', $contrato) }}" class="mb-2 flex flex-wrap items-center gap-2">
