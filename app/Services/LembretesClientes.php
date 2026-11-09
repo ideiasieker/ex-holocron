@@ -131,6 +131,7 @@ class LembretesClientes
                 $compromisso['link'],
                 $endereco,
                 $nome,
+                Disparos::renderizarHtml($configuracao['corpo'], $variaveis),
             ));
         } catch (Throwable $erro) {
             Log::warning('Falha ao enviar lembrete a cliente', ['tipo' => $compromisso['tipo'], 'registro_id' => $compromisso['registro_id'], 'erro' => $erro->getMessage()]);

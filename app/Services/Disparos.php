@@ -155,4 +155,24 @@ class Disparos
 
         return trim(preg_replace('/ {2,}/', ' ', strtr($modelo, $trocas)));
     }
+
+    /**
+     * Corpo em HTML com as variáveis trocadas. Os valores são escapados; texto antigo (sem tags) vira parágrafos.
+     *
+     * @param  array<string, mixed>  $valores
+     */
+    public static function renderizarHtml(string $modelo, array $valores): string
+    {
+        if ($modelo === strip_tags($modelo)) {
+            return nl2br(e(self::renderizar($modelo, $valores)));
+        }
+
+        $trocas = [];
+
+        foreach (array_keys(self::VARIAVEIS) as $variavel) {
+            $trocas[$variavel] = e((string) ($valores[trim($variavel, '{}')] ?? ''));
+        }
+
+        return strtr($modelo, $trocas);
+    }
 }

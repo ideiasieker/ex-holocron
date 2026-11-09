@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DisparoConfiguracao;
 use App\Models\DisparoModelo;
 use App\Services\Disparos;
+use App\Support\HtmlEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -47,7 +48,7 @@ class DisparosEmailController extends Controller
             'destinatarios.*' => ['string', Rule::in(['cliente', 'usuario', 'responsavel', 'administrador'])],
             'antecedencia_horas' => ['nullable', 'integer', 'min:1', 'max:168'],
             'assunto' => ['required', 'string', 'max:255'],
-            'corpo' => ['nullable', 'string', 'max:5000'],
+            'corpo' => ['nullable', 'string', 'max:60000'],
         ]);
 
         DisparoConfiguracao::query()->updateOrCreate(['tipo' => $tipo], [
@@ -59,7 +60,7 @@ class DisparosEmailController extends Controller
                 ? (int) ($dados['antecedencia_horas'] ?? $definicao['antecedencia_horas'])
                 : null,
             'assunto' => $dados['assunto'],
-            'corpo' => $definicao['corpo'] !== '' ? (string) ($dados['corpo'] ?? '') : $definicao['corpo'],
+            'corpo' => $definicao['corpo'] !== '' ? HtmlEmail::sanitizar((string) ($dados['corpo'] ?? '')) : $definicao['corpo'],
         ]);
 
         return back()->with('status', 'Configuração de "'.$definicao['rotulo'].'" salva.');
@@ -108,7 +109,7 @@ class DisparosEmailController extends Controller
             'ativo' => ['nullable', 'boolean'],
             'antecedencia_horas' => ['required', 'integer', 'min:1', 'max:720'],
             'assunto' => ['required', 'string', 'max:255'],
-            'corpo' => ['required', 'string', 'max:5000'],
+            'corpo' => ['required', 'string', 'max:60000'],
         ]);
 
         return [
@@ -118,7 +119,7 @@ class DisparosEmailController extends Controller
             'antecedencia_horas' => (int) $dados['antecedencia_horas'],
             'destinatarios' => ['cliente'],
             'assunto' => $dados['assunto'],
-            'corpo' => $dados['corpo'],
+            'corpo' => HtmlEmail::sanitizar($dados['corpo']),
         ];
     }
 

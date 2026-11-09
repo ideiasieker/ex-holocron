@@ -9,7 +9,6 @@ use App\Models\User;
 use App\Notifications\Aviso;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Str;
 
 /**
  * Resumos por e-mail (cópia para os e-mails pessoais), uma mensagem por período:
@@ -73,7 +72,7 @@ final class ResumoEmail
             ->whereDate('inicio', $dia)
             ->orderBy('inicio')
             ->get()
-            ->map(fn (Evento $e): string => $e->inicio->format('H:i').' · '.Str::limit((string) $e->titulo, 100))
+            ->map(fn (Evento $e): string => $e->inicio->format('H:i').' · '.(string) $e->titulo)
             ->all();
     }
 
@@ -118,7 +117,7 @@ final class ResumoEmail
             ->orderBy('id')
             ->limit(50)
             ->get()
-            ->map(fn (Publicacao $p): string => Str::limit(ConteudoPublicacao::texto((string) $p->conteudo), 140))
+            ->map(fn (Publicacao $p): string => ConteudoPublicacao::texto((string) $p->conteudo))
             ->all();
     }
 }

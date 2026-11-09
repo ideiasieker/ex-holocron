@@ -16,7 +16,10 @@ class CopiaNotificacao extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public function __construct(public string $titulo, public string $mensagem, public ?string $link = null, public ?string $remetenteEndereco = null, public ?string $remetenteNome = null) {}
+    /**
+     * @param  ?string  $corpoHtml  Corpo em HTML (já com variáveis trocadas e escapadas). Sem ele, vai o texto puro.
+     */
+    public function __construct(public string $titulo, public string $mensagem, public ?string $link = null, public ?string $remetenteEndereco = null, public ?string $remetenteNome = null, public ?string $corpoHtml = null) {}
 
     public function envelope(): Envelope
     {
@@ -28,6 +31,10 @@ class CopiaNotificacao extends Mailable
 
     public function content(): Content
     {
+        if ($this->corpoHtml !== null) {
+            return new Content(view: 'emails.copia-notificacao-html', text: 'emails.copia-notificacao');
+        }
+
         return new Content(text: 'emails.copia-notificacao');
     }
 }

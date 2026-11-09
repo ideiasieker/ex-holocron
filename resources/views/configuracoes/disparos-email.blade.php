@@ -69,7 +69,7 @@
                 @if ($definicao['corpo'] !== '')
                     <label class="block text-base">
                         <span class="mb-1 block font-medium">Texto</span>
-                        <textarea name="corpo" rows="5" maxlength="5000" class="{{ $campo }} rounded-card">{{ old('corpo', $config['corpo']) }}</textarea>
+                        <x-editor-email name="corpo" :value="old('corpo', $config['corpo'])" :variaveis="$variaveis" />
                     </label>
                 @else
                     <p class="text-base text-texto-secundario">O corpo deste e-mail é montado automaticamente com as tarefas, audiências e publicações do dia.</p>
@@ -103,7 +103,7 @@
             <label class="block text-base"><span class="mb-1 block font-medium">Assunto</span>
                 <input name="assunto" required maxlength="255" value="{{ old('assunto', $modelo->assunto) }}" class="{{ $campo }}"></label>
             <label class="block text-base"><span class="mb-1 block font-medium">Texto</span>
-                <textarea name="corpo" required rows="5" maxlength="5000" class="{{ $campo }} rounded-card">{{ old('corpo', $modelo->corpo) }}</textarea></label>
+                <x-editor-email name="corpo" :value="old('corpo', $modelo->corpo)" :variaveis="$variaveis" /></label>
             <div class="flex flex-wrap gap-3">
                 <button type="submit" class="rounded-pill bg-acento px-5 py-2 text-base font-semibold text-titulo hover:bg-acento-texto"><x-icone nome="salvar" pequeno class="inline align-[-0.15em]" /> Salvar</button>
             </div>
@@ -136,7 +136,7 @@
         <label class="block text-base"><span class="mb-1 block font-medium">Assunto</span>
             <input name="assunto" required maxlength="255" value="{{ old('assunto') }}" class="{{ $campo }}"></label>
         <label class="block text-base"><span class="mb-1 block font-medium">Texto</span>
-            <textarea name="corpo" required rows="5" maxlength="5000" class="{{ $campo }} rounded-card">{{ old('corpo') }}</textarea></label>
+            <x-editor-email name="corpo" :value="old('corpo')" :variaveis="$variaveis" /></label>
         <button type="submit" class="rounded-pill bg-acento px-5 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Criar modelo</button>
     </form>
     </div>
