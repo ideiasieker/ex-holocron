@@ -15,6 +15,8 @@ use Illuminate\Support\Carbon;
  * - fim do dia (18h): agenda e audiências de amanhã, e tarefas designadas ainda não enviadas;
  * - manhã (07h): tarefas designadas ainda não enviadas (criadas depois das 18h) e as publicações do dia.
  * Mensagens internas, menções e demais notificações não geram e-mail.
+ *
+ * Cada item é montado com os dados da seção (etiquetas como {hora} e {titulo}) e o formato escolhido.
  */
 final class ResumoEmail
 {
@@ -23,33 +25,98 @@ final class ResumoEmail
     public const MANHA = 'manha';
 
     /**
-     * Seções do resumo para o usuário, cada uma com um título e os itens.
+     * Etiquetas disponíveis em cada seção, com a finalidade de cada uma.
      *
+     * @var array<string, array<string, string>>
+     */
+    public const ETIQUETAS = [
+        'agenda' => [
+            '{hora}' => 'Horário do evento (HH:MM)',
+            '{titulo}' => 'Título do evento',
+            '{data}' => 'Data do evento (dd/mm/aaaa)',
+        ],
+        'audiencias' => [
+            '{hora}' => 'Horário da audiência (HH:MM)',
+            '{tipo}' => 'Tipo da audiência (ex.: conciliação, instrução)',
+            '{local}' => 'Local da audiência (ou "sem local")',
+            '{data}' => 'Data da audiência (dd/mm/aaaa)',
+        ],
+        'tarefas' => [
+            '{titulo}' => 'Título da tarefa designada',
+        ],
+        'publicacoes' => [
+            '{texto}' => 'Texto da publicação, completo',
+        ],
+    ];
+
+    /**
+     * Formato padrão de cada item, por seção.
+     *
+     * @var array<string, string>
+     */
+    public const FORMATOS_PADRAO = [
+        'agenda' => '{hora} · {titulo}',
+        'audiencias' => '{hora} · {tipo} · {local}',
+        'tarefas' => '{titulo}',
+        'publicacoes' => '{texto}',
+    ];
+
+    /**
+     * Seções do resumo para o usuário, cada uma com um título e os itens (já formatados).
+     *
+     * @param  ?list<string>  $escolhidas
+     * @param  array<string, string>  $rotulos  Título personalizado por seção
+     * @param  array<string, string>  $formatos  Formato personalizado do item, por seção
      * @return list<array{titulo: string, itens: list<string>}>
      */
-    public static function secoes(User $usuario, string $periodo, ?array $escolhidas = null, array $rotulos = []): array
+    public static function secoes(User $usuario, string $periodo, ?array $escolhidas = null, array $rotulos = [], array $formatos = []): array
     {
+        $formatos = array_merge(self::FORMATOS_PADRAO, $formatos);
         $secoes = [];
 
         if ($periodo === self::FIM_DO_DIA) {
             $amanha = now()->addDay()->startOfDay();
-            $secoes['agenda'] = ['titulo' => 'Agenda de amanhã', 'itens' => self::eventosDo($usuario, $amanha)];
-            $secoes['audiencias'] = ['titulo' => 'Audiências de amanhã', 'itens' => self::audienciasDo($usuario, $amanha)];
-            $secoes['tarefas'] = ['titulo' => 'Tarefas designadas', 'itens' => self::tarefasPendentes($usuario)];
+            $secoes['agenda'] = ['titulo' => 'Agenda de amanhã', 'dados' => self::eventosDo($usuario, $amanha)];
+            $secoes['audiencias'] = ['titulo' => 'Audiências de amanhã', 'dados' => self::audienciasDo($usuario, $amanha)];
+            $secoes['tarefas'] = ['titulo' => 'Tarefas designadas', 'dados' => self::tarefasPendentes($usuario)];
         } else {
-            $secoes['tarefas'] = ['titulo' => 'Tarefas designadas', 'itens' => self::tarefasPendentes($usuario)];
-            $secoes['publicacoes'] = ['titulo' => 'Publicações do dia', 'itens' => self::publicacoesDoDia()];
-        }
-
-        foreach ($secoes as $chave => $secao) {
-            $secoes[$chave]['titulo'] = $rotulos[$chave] ?? $secao['titulo'];
+            $secoes['tarefas'] = ['titulo' => 'Tarefas designadas', 'dados' => self::tarefasPendentes($usuario)];
+            $secoes['publicacoes'] = ['titulo' => 'Publicações do dia', 'dados' => self::publicacoesDoDia()];
         }
 
         if ($escolhidas !== null) {
             $secoes = array_intersect_key($secoes, array_flip($escolhidas));
         }
 
-        return array_values(array_filter($secoes, fn (array $secao): bool => $secao['itens'] !== []));
+        $resultado = [];
+
+        foreach ($secoes as $chave => $secao) {
+            $itens = array_map(fn (array $valores): string => self::formatar($formatos[$chave], $valores), $secao['dados']);
+
+            if ($itens === []) {
+                continue;
+            }
+
+            $resultado[] = ['titulo' => $rotulos[$chave] ?? $secao['titulo'], 'itens' => $itens];
+        }
+
+        return $resultado;
+    }
+
+    /**
+     * Troca as etiquetas de um formato pelos valores do item. Etiqueta sem valor vira vazio.
+     *
+     * @param  array<string, string>  $valores
+     */
+    public static function formatar(string $formato, array $valores): string
+    {
+        $trocas = [];
+
+        foreach (array_keys(array_merge(...array_values(self::ETIQUETAS))) as $etiqueta) {
+            $trocas[$etiqueta] = (string) ($valores[trim($etiqueta, '{}')] ?? '');
+        }
+
+        return trim(preg_replace('/\s{2,}/', ' ', strtr($formato, $trocas)) ?? '');
     }
 
     /**
@@ -89,7 +156,7 @@ final class ResumoEmail
     }
 
     /**
-     * @return list<string>
+     * @return list<array<string, string>>
      */
     private static function eventosDo(User $usuario, Carbon $dia): array
     {
@@ -98,12 +165,16 @@ final class ResumoEmail
             ->whereDate('inicio', $dia)
             ->orderBy('inicio')
             ->get()
-            ->map(fn (Evento $e): string => $e->inicio->format('H:i').' · '.(string) $e->titulo)
+            ->map(fn (Evento $e): array => [
+                'hora' => $e->inicio->format('H:i'),
+                'titulo' => (string) $e->titulo,
+                'data' => $e->inicio->format('d/m/Y'),
+            ])
             ->all();
     }
 
     /**
-     * @return list<string>
+     * @return list<array<string, string>>
      */
     private static function audienciasDo(User $usuario, Carbon $dia): array
     {
@@ -112,12 +183,17 @@ final class ResumoEmail
             ->whereDate('data_hora', $dia)
             ->orderBy('data_hora')
             ->get()
-            ->map(fn (Audiencia $a): string => $a->data_hora->format('H:i').' · '.$a->tipo->rotulo().' · '.($a->local ?: 'sem local'))
+            ->map(fn (Audiencia $a): array => [
+                'hora' => $a->data_hora->format('H:i'),
+                'tipo' => $a->tipo->rotulo(),
+                'local' => $a->local ?: 'sem local',
+                'data' => $a->data_hora->format('d/m/Y'),
+            ])
             ->all();
     }
 
     /**
-     * @return list<string>
+     * @return list<array<string, string>>
      */
     private static function tarefasPendentes(User $usuario): array
     {
@@ -129,12 +205,12 @@ final class ResumoEmail
             ->where('data->tipo', 'tarefa_designada')
             ->orderBy('created_at')
             ->get()
-            ->map(fn (DatabaseNotification $n): string => (string) ($n->data['titulo'] ?? 'Tarefa designada'))
+            ->map(fn (DatabaseNotification $n): array => ['titulo' => (string) ($n->data['titulo'] ?? 'Tarefa designada')])
             ->all();
     }
 
     /**
-     * @return list<string>
+     * @return list<array<string, string>>
      */
     private static function publicacoesDoDia(): array
     {
@@ -143,7 +219,7 @@ final class ResumoEmail
             ->orderBy('id')
             ->limit(50)
             ->get()
-            ->map(fn (Publicacao $p): string => ConteudoPublicacao::texto((string) $p->conteudo))
+            ->map(fn (Publicacao $p): array => ['texto' => ConteudoPublicacao::texto((string) $p->conteudo)])
             ->all();
     }
 }

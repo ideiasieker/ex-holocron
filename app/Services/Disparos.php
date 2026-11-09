@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\DisparoConfiguracao;
 use App\Models\DisparoModelo;
+use App\Support\ResumoEmail;
 
 /**
  * Catálogo dos e-mails automáticos e leitura da configuração de cada tipo.
@@ -147,6 +148,9 @@ class Disparos
             'secoes' => $padrao['secoes_padrao'] ?? null
                 ? ($salva?->secoes !== null ? array_values(array_intersect($salva->secoes, $padrao['secoes_opcionais'])) : $padrao['secoes_padrao'])
                 : null,
+            'formatos' => isset($padrao['secoes_opcionais'])
+                ? array_merge(ResumoEmail::FORMATOS_PADRAO, array_filter($salva?->aparencia['formatos'] ?? [], fn ($formato): bool => is_string($formato) && trim($formato) !== ''))
+                : [],
             'rotulos' => isset($padrao['secoes_opcionais'])
                 ? array_intersect_key(
                     array_merge(self::SECOES_RESUMO, array_filter($salva?->aparencia['rotulos'] ?? [], fn ($rotulo): bool => is_string($rotulo) && $rotulo !== '')),

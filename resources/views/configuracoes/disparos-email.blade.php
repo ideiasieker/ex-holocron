@@ -75,6 +75,12 @@
                                     <label class="flex items-center gap-2"><input type="checkbox" name="secoes[]" value="{{ $secao }}" @checked(in_array($secao, old('secoes', $config['secoes'] ?? []), true)) class="accent-acento-forte"> {{ \App\Services\Disparos::SECOES_RESUMO[$secao] }}</label>
                                     <input name="rotulos[{{ $secao }}]" maxlength="80" value="{{ old('rotulos.'.$secao, $config['rotulos'][$secao] ?? '') }}" placeholder="{{ \App\Services\Disparos::SECOES_RESUMO[$secao] }}" aria-label="Título da seção {{ \App\Services\Disparos::SECOES_RESUMO[$secao] }}" class="{{ $campo }} w-64">
                                 </div>
+                                <div class="ml-7 mt-1 flex flex-col gap-1 text-base">
+                                    <label class="flex flex-wrap items-center gap-2 text-texto-secundario">Formato de cada item:
+                                        <input name="formatos[{{ $secao }}]" maxlength="300" value="{{ old('formatos.'.$secao, $config['formatos'][$secao] ?? '') }}" placeholder="{{ \App\Support\ResumoEmail::FORMATOS_PADRAO[$secao] }}" aria-label="Formato dos itens de {{ \App\Services\Disparos::SECOES_RESUMO[$secao] }}" class="{{ $campo }} w-96">
+                                    </label>
+                                    <p class="text-texto-secundario">Etiquetas: @foreach (\App\Support\ResumoEmail::ETIQUETAS[$secao] as $etiqueta => $finalidade)<code class="rounded bg-areia-clara px-1">{{ $etiqueta }}</code> {{ $finalidade }}@if (! $loop->last) · @endif @endforeach</p>
+                                </div>
                             @endforeach
                         </div>
                         <p class="mt-1 text-texto-secundario">Seções sem itens no dia não aparecem. Se nenhuma seção tiver itens, o resumo não é enviado.</p>

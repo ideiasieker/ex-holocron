@@ -91,6 +91,27 @@ class ResumoPersonalizadoTest extends TestCase
         $this->assertSame('Publicações do dia', $config['rotulos']['publicacoes']);
     }
 
+    public function test_formato_do_item_troca_as_etiquetas_e_apaga_as_vazias(): void
+    {
+        $this->assertSame('10:00 · Reunião', ResumoEmail::formatar('{hora} · {titulo}', ['hora' => '10:00', 'titulo' => 'Reunião']));
+        $this->assertSame('Reunião', ResumoEmail::formatar('{titulo} {local}', ['titulo' => 'Reunião']));
+    }
+
+    public function test_administrador_salva_o_formato_dos_itens(): void
+    {
+        $admin = User::factory()->administrador()->semDoisFatores()->create();
+
+        $this->actingAs($admin)->post(route('configuracoes.disparos.salvar', Disparos::RESUMO_FIM_DO_DIA), [
+            'assunto' => 'Resumo de amanhã',
+            'secoes' => ['agenda'],
+            'formatos' => ['agenda' => '{titulo} às {hora}'],
+            'corpo' => '{resumo}',
+        ])->assertRedirect();
+
+        $this->assertSame('{titulo} às {hora}', Disparos::configuracao(Disparos::RESUMO_FIM_DO_DIA)['formatos']['agenda']);
+        $this->assertSame(ResumoEmail::FORMATOS_PADRAO['audiencias'], Disparos::configuracao(Disparos::RESUMO_FIM_DO_DIA)['formatos']['audiencias']);
+    }
+
     public function test_html_das_secoes_escapa_os_itens(): void
     {
         $html = ResumoEmail::htmlDasSecoes([['titulo' => 'Tarefas', 'itens' => ['<b>x</b> & y']]]);
