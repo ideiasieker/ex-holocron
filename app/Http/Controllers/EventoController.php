@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\EventoCaso;
+use App\Enums\ModalidadeAtendimento;
 use App\Enums\SituacaoEvento;
 use App\Models\Atendimento;
 use App\Models\Contato;
@@ -10,6 +11,7 @@ use App\Models\Etiqueta;
 use App\Models\Evento;
 use App\Models\Processo;
 use App\Models\User;
+use App\Services\Atendimentos;
 use App\Services\LinhaDoTempo;
 use App\Support\AvisosAgenda;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -59,6 +61,16 @@ class EventoController extends Controller
         $evento = DB::transaction(function () use ($dados, $responsaveis, $request): Evento {
             $evento = Evento::create([...$dados, 'criado_por' => $request->user()->id]);
             $evento->responsaveis()->sync($responsaveis);
+
+            // Atendimento nasce com o evento (D-23a revista): fica vazio até o dia, quando o responsável preenche.
+            if ($request->input('vinculo_tipo') === 'novo_atendimento') {
+                $atendimento = app(Atendimentos::class)->criar([
+                    'descricao' => $evento->titulo,
+                    'modalidade' => filled($evento->link_meet) ? ModalidadeAtendimento::Virtual : ModalidadeAtendimento::Presencial,
+                ], [(int) $evento->contato_id], (int) $evento->contato_id, $responsaveis);
+                $evento->update(['atendimento_id' => $atendimento->id]);
+            }
+
             AvisosAgenda::agenda($evento, true, $request->user());
             Etiqueta::sincronizar($evento, $request);
 
@@ -144,8 +156,10 @@ class EventoController extends Controller
      */
     private function validar(Request $request): array
     {
-        $tipo = in_array($request->input('vinculo_tipo'), array_keys(self::VINCULOS), true) ? $request->input('vinculo_tipo') : 'nenhum';
-        $request->merge(['vinculo_tipo' => $tipo, 'vinculo_id' => $tipo === 'nenhum' ? null : $request->input('vinculo_'.$tipo)]);
+        $tipo = in_array($request->input('vinculo_tipo'), [...array_keys(self::VINCULOS), 'novo_atendimento'], true) ? $request->input('vinculo_tipo') : 'nenhum';
+        // "Novo atendimento" não aponta para registro existente: o atendimento é criado junto com o evento.
+        $semRegistro = in_array($tipo, ['nenhum', 'novo_atendimento'], true);
+        $request->merge(['vinculo_tipo' => $tipo, 'vinculo_id' => $semRegistro ? null : $request->input('vinculo_'.$tipo)]);
         $diaInteiro = $request->boolean('dia_inteiro');
 
         $dados = $request->validate([
@@ -156,13 +170,13 @@ class EventoController extends Controller
             'fim' => ['nullable', 'date', 'after_or_equal:inicio'],
             'local' => ['nullable', 'string', 'max:255'],
             'link_meet' => ['nullable', 'url:https', 'max:255'],
-            'contato_id' => ['nullable', Rule::exists('contatos', 'id')->whereNull('deleted_at')],
-            'vinculo_tipo' => ['required', 'in:nenhum,processo,atendimento'],
+            'contato_id' => ['required_if:vinculo_tipo,novo_atendimento', Rule::exists('contatos', 'id')->whereNull('deleted_at')],
+            'vinculo_tipo' => ['required', 'in:nenhum,processo,atendimento,novo_atendimento'],
             'vinculo_id' => [
                 'nullable',
-                'required_unless:vinculo_tipo,nenhum',
+                'required_unless:vinculo_tipo,nenhum,novo_atendimento',
                 'integer',
-                $tipo === 'nenhum' ? null : Rule::exists((new (self::VINCULOS[$tipo]))->getTable(), 'id')->whereNull('deleted_at'),
+                $semRegistro ? null : Rule::exists((new (self::VINCULOS[$tipo]))->getTable(), 'id')->whereNull('deleted_at'),
             ],
             'responsaveis' => ['required', 'array', 'min:1'],
             'responsaveis.*' => ['integer', Rule::exists('users', 'id')->where('ativo', true)],
@@ -173,7 +187,7 @@ class EventoController extends Controller
             'link_meet.url' => 'O link precisa começar com https://.',
         ], ['titulo' => 'título', 'descricao' => 'descrição', 'inicio' => 'início']);
 
-        if ($tipo !== 'nenhum') {
+        if (! $semRegistro) {
             $registro = (self::VINCULOS[$tipo])::query()->findOrFail($dados['vinculo_id']);
 
             if (method_exists($registro, 'visivelPara') && ! $registro->visivelPara($request->user())) {

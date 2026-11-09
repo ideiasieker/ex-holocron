@@ -86,6 +86,7 @@
                 <h2 class="mb-4 font-semibold text-titulo">Vínculo</h2>
                 <div class="mb-4 flex flex-wrap gap-4 text-base">
                     <label class="flex items-center gap-2"><input type="radio" name="vinculo_tipo" value="nenhum" x-model="vinculo" class="accent-acento-forte"> Sem vínculo</label>
+                    <label class="flex items-center gap-2"><input type="radio" name="vinculo_tipo" value="novo_atendimento" x-model="vinculo" class="accent-acento-forte"> Novo atendimento (com o contato escolhido acima)</label>
                     @foreach ($tiposVinculo as $tipo => $config)
                         <label class="flex items-center gap-2"><input type="radio" name="vinculo_tipo" value="{{ $tipo }}" x-model="vinculo" class="accent-acento-forte"> {{ $config['rotulo'] }}</label>
                     @endforeach
