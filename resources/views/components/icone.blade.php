@@ -239,5 +239,84 @@
         @case('whatsapp-marca')
             <path fill="currentColor" stroke="none" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
             @break
+        {{-- Editor de e-mail (disparos): formatação, alinhamento, tabela, link e imagem. --}}
+        @case('ed-negrito')
+            <path d="M7 4h6a4 4 0 0 1 0 8H7zM7 12h7a4 4 0 0 1 0 8H7z" />
+            @break
+        @case('ed-italico')
+            <path d="M14 4h6M4 20h6M15 4 9 20" />
+            @break
+        @case('ed-sublinhado')
+            <path d="M7 4v7a5 5 0 0 0 10 0V4M5 21h14" />
+            @break
+        @case('ed-riscado')
+            <path d="M16 6.5C15.5 5 14 4 12 4c-2.5 0-4 1.3-4 3 0 4 8 2.5 8 7 0 1.7-1.5 3-4 3-2.5 0-4.5-1.2-5-3M4 12h16" />
+            @break
+        @case('ed-titulo')
+            <path d="M5 5v14M19 5v14M5 12h14" />
+            @break
+        @case('ed-titulo-1')
+            <path d="M4 6v12M12 6v12M4 12h8M16 9l2-1v10" />
+            @break
+        @case('ed-titulo-2')
+            <path d="M4 6v12M12 6v12M4 12h8M15 9.5a2 2 0 1 1 3.4 1.4L15 16h4" />
+            @break
+        @case('ed-titulo-3')
+            <path d="M4 6v12M12 6v12M4 12h8M15 9.5a2 2 0 1 1 3 1.7 2 2 0 0 1-3 1.8 2 2 0 0 1 3 1.7 2 2 0 0 1-3.2 1.3" />
+            @break
+        @case('ed-lista')
+            <path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01" />
+            @break
+        @case('ed-numerada')
+            <path d="M10 6h11M10 12h11M10 18h11M4 4v4M3 8h2M3 14.5a1.5 1.5 0 0 1 3 0c0 1-3 2-3 3.5h3M3 19.5h2" />
+            @break
+        @case('ed-esquerda')
+            <path d="M3 6h18M3 10h12M3 14h18M3 18h12" />
+            @break
+        @case('ed-centro')
+            <path d="M3 6h18M6 10h12M3 14h18M6 18h12" />
+            @break
+        @case('ed-direita')
+            <path d="M3 6h18M9 10h12M3 14h18M9 18h12" />
+            @break
+        @case('ed-justificado')
+            <path d="M3 6h18M3 10h18M3 14h18M3 18h18" />
+            @break
+        @case('ed-separador')
+            <path d="M3 12h18M7 8l-3 4 3 4M17 8l3 4-3 4" />
+            @break
+        @case('ed-cor')
+            <path d="M12 3 5.5 14.5a6.5 6.5 0 0 0 13 0zM9 15h6" />
+            @break
+        @case('ed-tamanho')
+            <path d="M4 19 9 5l5 14M6.5 14h5M16 11h5M18.5 11v8" />
+            @break
+        @case('ed-tabela')
+            <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M3 15h18M9 4v16M15 4v16" />
+            @break
+        @case('ed-linha')
+            <path d="M3 9h18M3 15h18M12 4v16" />
+            @break
+        @case('ed-coluna')
+            <path d="M9 3v18M15 3v18M4 3h16" />
+            @break
+        @case('ed-apagar-tabela')
+            <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M9 4v16M15 4v16M9 14l6 6M15 14l-6 6" />
+            @break
+        @case('ed-link')
+            <path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" />
+            @break
+        @case('ed-imagem')
+            <rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="2" /><path d="M21 16l-5-5-8 9" />
+            @break
+        @case('ed-visualizar')
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />
+            @break
+        @case('ed-desfazer')
+            <path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" />
+            @break
+        @case('ed-refazer')
+            <path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3" />
+            @break
     @endswitch
 </svg>
