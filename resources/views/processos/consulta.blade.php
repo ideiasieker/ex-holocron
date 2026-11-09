@@ -21,13 +21,8 @@
         <form method="POST" action="{{ route('processos.consulta.individual.store') }}" class="grid gap-4 sm:grid-cols-3">
             @csrf
             <div>
-                <label for="tribunal_individual" class="{{ $rotulo }}">Tribunal ou órgão</label>
-                <select id="tribunal_individual" name="tribunal" required class="{{ $campo }}">
-                    <option value="">Escolha</option>
-                    @foreach ($tribunais as $tribunal)
-                        <option value="{{ $tribunal }}" @selected(old('tribunal') === $tribunal)>{{ $tribunal }}</option>
-                    @endforeach
-                </select>
+                <x-combobox name="tribunal" id="tribunal_individual" label="Tribunal ou órgão" placeholder="Digite o tribunal" :obrigatorio="true"
+                    :opcoes="collect($tribunais)->map(fn ($tribunal) => ['value' => $tribunal, 'label' => $tribunal])->values()->all()" :valor="old('tribunal', '')" />
                 @error('tribunal') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
             </div>
             <div class="sm:col-span-2">
@@ -67,13 +62,8 @@
                 @error('oab') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
             </div>
             <div>
-                <label for="uf" class="{{ $rotulo }}">UF</label>
-                <select id="uf" name="uf" class="{{ $campo }}">
-                    <option value="">—</option>
-                    @foreach ($ufs as $uf)
-                        <option value="{{ $uf }}" @selected(old('uf') === $uf)>{{ $uf }}</option>
-                    @endforeach
-                </select>
+                <x-combobox name="uf" id="uf" label="UF" placeholder="Digite a UF" vazio="—"
+                    :opcoes="collect($ufs)->map(fn ($uf) => ['value' => $uf, 'label' => $uf])->values()->all()" :valor="old('uf', '')" />
                 @error('uf') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
             </div>
             <div>
@@ -89,13 +79,8 @@
         </div>
 
         <div>
-            <label for="tribunal_lote" class="{{ $rotulo }}">Filtrar por tribunal (opcional)</label>
-            <select id="tribunal_lote" name="tribunal" class="{{ $campo }}">
-                <option value="">Todos os tribunais</option>
-                @foreach ($tribunais as $tribunal)
-                    <option value="{{ $tribunal }}" @selected(old('tribunal') === $tribunal)>{{ $tribunal }}</option>
-                @endforeach
-            </select>
+            <x-combobox name="tribunal" id="tribunal_lote" label="Filtrar por tribunal (opcional)" placeholder="Digite o tribunal" vazio="Todos os tribunais"
+                :opcoes="collect($tribunais)->map(fn ($tribunal) => ['value' => $tribunal, 'label' => $tribunal])->values()->all()" :valor="old('tribunal', '')" />
             @error('tribunal') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
         </div>
         <div>

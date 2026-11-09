@@ -21,6 +21,7 @@ import dataDividida from './data-dividida';
 import iniciarTabelasCartoes from './tabelas-cartoes';
 import buscaSugestoes from './busca-sugestoes';
 import editorEmail from './editor-email';
+import combobox from './combobox';
 
 window.Alpine = Alpine;
 
@@ -64,6 +65,7 @@ Alpine.data('exploradorModelos', exploradorModelos);
 Alpine.data('dataDividida', dataDividida);
 Alpine.data('buscaSugestoes', buscaSugestoes);
 Alpine.data('editorEmail', editorEmail);
+Alpine.data('combobox', combobox);
 registrarLightbox(Alpine);
 iniciarTabelasCartoes();
 Alpine.start();
