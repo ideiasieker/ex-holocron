@@ -86,10 +86,10 @@ final class TagsDocumento
             'atendimento.clausulas' => (string) $contrato->atendimento?->clausulas_contrato,
             'advogado.nome' => (string) $responsavel?->name,
             'advogado.oab' => $responsavel?->oab_numero ? trim($responsavel->oab_numero.'/'.$responsavel->oab_uf, '/') : '',
-            'testemunha1.nome' => (string) ($testemunhas[0]->name ?? ''),
-            'testemunha1.cpf' => (string) ($testemunhas[0]->contato?->cpfCnpjFormatado() ?? ''),
-            'testemunha2.nome' => (string) ($testemunhas[1]->name ?? ''),
-            'testemunha2.cpf' => (string) ($testemunhas[1]->contato?->cpfCnpjFormatado() ?? ''),
+            'testemunha1.nome' => (string) ($testemunhas[0] ?? null)?->name,
+            'testemunha1.cpf' => (string) ($testemunhas[0] ?? null)?->contato?->cpfCnpjFormatado(),
+            'testemunha2.nome' => (string) ($testemunhas[1] ?? null)?->name,
+            'testemunha2.cpf' => (string) ($testemunhas[1] ?? null)?->contato?->cpfCnpjFormatado(),
         ];
     }
 
