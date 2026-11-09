@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Contato;
 use App\Models\Contrato;
 use App\Models\DocumentoGerado;
 use App\Models\ModeloDocumento;
@@ -23,11 +24,27 @@ class GeracaoDocumento
         private PastasOneDrive $pastas,
     ) {}
 
+    /**
+     * Pasta "Contratos" do cliente. Se faltar, cria as subpastas do cliente a partir da pasta principal
+     * (só cria o que falta, D58) e tenta de novo antes de desistir.
+     */
+    public function pastaDeContratos(Contato $contato, User $autor): string
+    {
+        $pasta = $this->pastas->pastaDe($contato, PastaOneDrive::CONTRATOS);
+
+        if ($pasta === null && ($principal = $this->pastas->pastaDe($contato)) !== null) {
+            $this->pastas->garantirSubpastasDoCliente($contato, ['id' => $principal->item_id], $autor->id);
+            $pasta = $this->pastas->pastaDe($contato, PastaOneDrive::CONTRATOS);
+        }
+
+        return $pasta?->item_id
+            ?? throw new LogicException('A pasta "Contratos" deste cliente não foi encontrada no OneDrive.');
+    }
+
     public function gerar(Contrato $contrato, ModeloDocumento $modelo, User $autor): DocumentoGerado
     {
         $contrato->loadMissing('contato');
-        $pastaContratos = $this->pastas->pastaDe($contrato->contato, PastaOneDrive::CONTRATOS)?->item_id
-            ?? throw new LogicException('A pasta "Contratos" deste cliente não foi encontrada no OneDrive.');
+        $pastaContratos = $this->pastaDeContratos($contrato->contato, $autor);
 
         $docx = $this->preenchimento->preencher(
             $this->onedrive->baixar($modelo->item_onedrive_id),
