@@ -18,7 +18,8 @@ class ConsultaCombinaboxTest extends TestCase
             ->assertOk()
             ->assertSee('role="combobox"', false)
             ->assertSee('name="tribunal"', false)
-            ->assertSee('name="uf"', false)
+            ->assertSee('Processo individual', false)
+            ->assertSee('OAB (lote)', false)
             ->assertDontSee('<select id="tribunal_individual"', false)
             ->assertDontSee('<select id="uf"', false);
     }

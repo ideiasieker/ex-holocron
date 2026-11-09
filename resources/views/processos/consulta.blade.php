@@ -1,6 +1,9 @@
 @php
     $rotulo = 'mb-1 block text-base font-medium';
     $campo = 'w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none';
+    $opcoesTribunais = collect($tribunais)->map(fn ($tribunal) => ['value' => $tribunal, 'label' => $tribunal])->values()->all();
+    $opcoesUfs = collect($ufs)->map(fn ($uf) => ['value' => $uf, 'label' => $uf])->values()->all();
+    $modoInicial = in_array('oab', old('tipos', []), true) ? 'oab' : (old('tipos') ? 'cnj' : 'individual');
 @endphp
 
 
@@ -16,73 +19,80 @@
         @endif
     </div>
 
-    <section class="mb-6 rounded-card bg-superficie p-4 shadow-suave print:hidden">
-        <h2 class="mb-3 font-semibold text-titulo">Busca individual</h2>
-        <form method="POST" action="{{ route('processos.consulta.individual.store') }}" class="grid gap-4 sm:grid-cols-3">
-            @csrf
-            <div>
-                <x-combobox name="tribunal" id="tribunal_individual" label="Tribunal ou órgão" placeholder="Digite o tribunal" :obrigatorio="true"
-                    :opcoes="collect($tribunais)->map(fn ($tribunal) => ['value' => $tribunal, 'label' => $tribunal])->values()->all()" :valor="old('tribunal', '')" />
-                @error('tribunal') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
-            </div>
-            <div class="sm:col-span-2">
-                <label for="numero_individual" class="{{ $rotulo }}">Número CNJ</label>
-                <input id="numero_individual" name="numero" required value="{{ old('numero') }}" placeholder="0000000-00.0000.0.00.0000" class="{{ $campo }}">
-                @error('numero') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
-            </div>
-            <div class="sm:col-span-3">
-                <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Consultar processo</button>
-            </div>
-        </form>
-    </section>
-    <form method="POST" action="{{ route('processos.consulta.lote.store') }}" class="mb-6 grid gap-4 rounded-card bg-superficie p-4 shadow-suave print:hidden"
-          x-data="{ tipos: @js(old('tipos', ['cnj'])) }">
+    {{-- Um bloco com os três tipos de busca. Cada tipo mostra só os seus campos e envia para o seu endereço. --}}
+    <form method="POST" class="mb-6 grid gap-4 rounded-card bg-superficie p-4 shadow-suave print:hidden"
+          x-data="{ modo: @js($modoInicial) }"
+          x-bind:action="{ individual: @js(route('processos.consulta.individual.store')), cnj: @js(route('processos.consulta.lote.store')), oab: @js(route('processos.consulta.lote.store')) }[modo]">
         @csrf
         @if ($principal)
             <input type="hidden" name="principal" value="{{ $principal->codigo_publico }}">
         @endif
 
-        <fieldset class="flex flex-wrap gap-6">
-            <legend class="{{ $rotulo }}">Tipos de consulta</legend>
-            <label class="flex items-center gap-2 text-base"><input type="checkbox" name="tipos[]" value="cnj" x-model="tipos"> Número CNJ</label>
-            <label class="flex items-center gap-2 text-base"><input type="checkbox" name="tipos[]" value="oab" x-model="tipos"> OAB</label>
-            @error('tipos') <p class="w-full text-base text-red-700">{{ $message }}</p> @enderror
-        </fieldset>
+        <h2 class="font-semibold text-titulo">Nova consulta</h2>
 
-        <div x-show="tipos.includes('cnj')" x-cloak>
-            <label for="numeros" class="{{ $rotulo }}">Número CNJ (até 40, separados por vírgula ou quebra de linha)</label>
-            <textarea id="numeros" name="numeros" rows="3" class="{{ $campo }}" placeholder="0000000-00.0000.0.00.0000, 0000000-00.0000.0.00.0000">{{ old('numeros') }}</textarea>
-            @error('numeros') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
+        <div role="radiogroup" aria-label="Tipo de consulta" class="flex flex-wrap gap-2">
+            @foreach (['individual' => 'Processo individual (tribunal e número)', 'cnj' => 'Números CNJ (lote)', 'oab' => 'OAB (lote)'] as $valor => $rotuloModo)
+                <label class="cursor-pointer rounded-pill px-4 py-2 text-base" :class="modo === '{{ $valor }}' ? 'bg-ativo font-medium text-white' : 'bg-areia-clara text-texto hover:bg-acento-suave'">
+                    <input type="radio" value="{{ $valor }}" x-model="modo" class="sr-only">
+                    {{ $rotuloModo }}
+                </label>
+            @endforeach
         </div>
 
-        <div class="grid gap-4 sm:grid-cols-4" x-show="tipos.includes('oab')" x-cloak>
-            <div class="sm:col-span-2">
-                <label for="oab" class="{{ $rotulo }}">Número da OAB</label>
-                <input id="oab" name="oab" value="{{ old('oab') }}" inputmode="numeric" maxlength="20" class="{{ $campo }}">
-                @error('oab') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
+        <template x-if="modo === 'individual'">
+            <div class="grid gap-4 sm:grid-cols-3">
+                <div>
+                    <x-combobox name="tribunal" id="tribunal_individual" label="Tribunal ou órgão" placeholder="Digite o tribunal" :obrigatorio="true"
+                        :opcoes="$opcoesTribunais" :valor="old('tribunal', '')" />
+                    @error('tribunal') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="numero_individual" class="{{ $rotulo }}">Número CNJ</label>
+                    <input id="numero_individual" name="numero" required value="{{ old('numero') }}" placeholder="0000000-00.0000.0.00.0000" class="{{ $campo }}">
+                    @error('numero') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
+                </div>
             </div>
-            <div>
-                <x-combobox name="uf" id="uf" label="UF" placeholder="Digite a UF" vazio="—"
-                    :opcoes="collect($ufs)->map(fn ($uf) => ['value' => $uf, 'label' => $uf])->values()->all()" :valor="old('uf', '')" />
-                @error('uf') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
-            </div>
-            <div>
-                <label for="inicio" class="{{ $rotulo }}">De</label>
-                <input id="inicio" type="date" name="inicio" value="{{ old('inicio', now('America/Sao_Paulo')->subDays(180)->toDateString()) }}" class="{{ $campo }}">
-                @error('inicio') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
-            </div>
-            <div>
-                <label for="fim" class="{{ $rotulo }}">Até</label>
-                <input id="fim" type="date" name="fim" value="{{ old('fim', now('America/Sao_Paulo')->toDateString()) }}" class="{{ $campo }}">
-                @error('fim') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
-            </div>
-        </div>
+        </template>
 
-        <div>
-            <x-combobox name="tribunal" id="tribunal_lote" label="Filtrar por tribunal (opcional)" placeholder="Digite o tribunal" vazio="Todos os tribunais"
-                :opcoes="collect($tribunais)->map(fn ($tribunal) => ['value' => $tribunal, 'label' => $tribunal])->values()->all()" :valor="old('tribunal', '')" />
-            @error('tribunal') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
-        </div>
+        <template x-if="modo === 'cnj'">
+            <div>
+                <input type="hidden" name="tipos[]" value="cnj">
+                <label for="numeros" class="{{ $rotulo }}">Número CNJ (até 40, separados por vírgula ou quebra de linha)</label>
+                <textarea id="numeros" name="numeros" rows="3" class="{{ $campo }}" placeholder="0000000-00.0000.0.00.0000, 0000000-00.0000.0.00.0000">{{ old('numeros') }}</textarea>
+                @error('numeros') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
+                @error('tipos') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
+            </div>
+        </template>
+
+        <template x-if="modo === 'oab'">
+            <div class="grid gap-4 sm:grid-cols-4">
+                <input type="hidden" name="tipos[]" value="oab">
+                <div class="sm:col-span-2">
+                    <label for="oab" class="{{ $rotulo }}">Número da OAB</label>
+                    <input id="oab" name="oab" value="{{ old('oab') }}" inputmode="numeric" maxlength="20" class="{{ $campo }}">
+                    @error('oab') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <x-combobox name="uf" id="uf" label="UF" placeholder="Digite a UF" vazio="—" :opcoes="$opcoesUfs" :valor="old('uf', '')" />
+                    @error('uf') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label for="inicio" class="{{ $rotulo }}">De</label>
+                    <input id="inicio" type="date" name="inicio" value="{{ old('inicio', now('America/Sao_Paulo')->subDays(180)->toDateString()) }}" class="{{ $campo }}">
+                    @error('inicio') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label for="fim" class="{{ $rotulo }}">Até</label>
+                    <input id="fim" type="date" name="fim" value="{{ old('fim', now('America/Sao_Paulo')->toDateString()) }}" class="{{ $campo }}">
+                    @error('fim') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
+                </div>
+                <div class="sm:col-span-4">
+                    <x-combobox name="tribunal" id="tribunal_lote" label="Filtrar por tribunal (opcional)" placeholder="Digite o tribunal" vazio="Todos os tribunais" :opcoes="$opcoesTribunais" :valor="old('tribunal', '')" />
+                    @error('tribunal') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
+                </div>
+            </div>
+        </template>
+
         <div>
             <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">Consultar</button>
         </div>
