@@ -3,6 +3,8 @@
     $campo = 'block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto';
     $areaTexto = 'block w-full rounded-card bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto';
     $rotulo = 'mb-1 block text-base font-medium';
+    $bloco = 'rounded-card bg-superficie p-6 shadow-suave';
+    $tituloBloco = 'mb-4 font-semibold text-titulo';
     $valor = fn (string $nome) => old($nome, $atendimento->{$nome} instanceof \BackedEnum ? $atendimento->{$nome}->value : $atendimento->{$nome});
 @endphp
 
@@ -35,11 +37,11 @@
         <div class="grid gap-6 lg:grid-cols-2">
             {{-- Contatos: vários, com um principal para comunicações (D-78). --}}
             <section
-                class="rounded-card bg-superficie p-6 shadow-suave"
+                class="{{ $bloco }}"
                 x-data="participantesAtendimento(@js(route('contatos.buscar')), @js($contatosIniciais), @js($principal))"
                 @click.outside="aberto = false"
             >
-                <h2 class="mb-1 font-semibold text-titulo">Contatos</h2>
+                <h2 class="{{ $tituloBloco }}">Contatos</h2>
                 <p class="mb-4 text-base text-texto-secundario">O principal recebe as comunicações e entra como cliente no caso aberto pelo aceite da proposta.</p>
 
                 <ul class="mb-3 space-y-2">
@@ -91,8 +93,8 @@
                 @endcan
             </section>
 
-            <section class="rounded-card bg-superficie p-6 shadow-suave">
-                <h2 class="mb-4 font-semibold text-titulo">Quando e como</h2>
+            <section class="{{ $bloco }}">
+                <h2 class="{{ $tituloBloco }}">Quando e como</h2>
 
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div>
@@ -148,14 +150,14 @@
             </section>
         </div>
 
-        <section class="rounded-card bg-superficie p-6 shadow-suave">
-            <label for="descricao" class="mb-1 block font-semibold text-titulo">O que foi conversado</label>
+        <section class="{{ $bloco }}">
+            <label for="descricao" class="{{ $tituloBloco }} block">O que foi conversado</label>
             <textarea id="descricao" name="descricao" rows="8" required maxlength="20000" class="{{ $areaTexto }}">{{ $valor('descricao') }}</textarea>
         </section>
 
         <div class="grid gap-6 lg:grid-cols-2">
-            <section class="rounded-card bg-superficie p-6 shadow-suave">
-                <h2 class="mb-4 font-semibold text-titulo">Resultado <span class="text-base font-normal text-texto-secundario">(opcional)</span></h2>
+            <section class="{{ $bloco }}">
+                <h2 class="{{ $tituloBloco }}">Resultado <span class="text-base font-normal text-texto-secundario">(opcional)</span></h2>
                 <label for="resultado" class="{{ $rotulo }}">Resultado</label>
                 <select id="resultado" name="resultado" class="{{ $campo }} mb-4">
                     <option value="">—</option>
@@ -167,8 +169,8 @@
                 <textarea id="resultado_detalhe" name="resultado_detalhe" rows="3" maxlength="5000" class="{{ $areaTexto }}">{{ $valor('resultado_detalhe') }}</textarea>
             </section>
 
-            <section class="rounded-card bg-superficie p-6 shadow-suave">
-                <h2 class="mb-4 font-semibold text-titulo">Para o contrato e a procuração</h2>
+            <section class="{{ $bloco }}">
+                <h2 class="{{ $tituloBloco }}">Para o contrato e a procuração</h2>
                 <label for="poderes_procuracao" class="{{ $rotulo }}">Poderes para a procuração</label>
                 <textarea id="poderes_procuracao" name="poderes_procuracao" rows="3" maxlength="10000" class="{{ $areaTexto }} mb-4">{{ $valor('poderes_procuracao') }}</textarea>
                 <label for="clausulas_contrato" class="{{ $rotulo }}">Cláusulas do contrato</label>
@@ -176,90 +178,13 @@
             </section>
         </div>
 
-        <x-etiquetas em="atendimento" :selecionadas="$atendimento->exists ? $atendimento->etiquetas->pluck('id')->all() : []" />
+        <section class="{{ $bloco }}">
+            <x-etiquetas em="atendimento" :selecionadas="$atendimento->exists ? $atendimento->etiquetas->pluck('id')->all() : []" />
+        </section>
 
-        @if (! $editando)
-            {{-- Documentos pedidos e registro: preenchidos aqui e gravados junto com o atendimento. --}}
-            <section class="rounded-card bg-superficie p-4 shadow-suave" x-data="{ documentos: [''] }">
-                <h2 class="mb-2 font-semibold text-titulo">Documentos pedidos</h2>
-                <template x-for="(documento, indice) in documentos" :key="indice">
-                    <div class="mb-2 flex gap-2">
-                        <input name="documentos[]" x-model="documentos[indice]" maxlength="255" placeholder="Nome do documento" class="block min-w-0 flex-1 rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
-                        <button type="button" x-show="documentos.length > 1" @click="documentos.splice(indice, 1)" class="rounded-pill px-3 py-1 text-base text-texto-secundario hover:bg-areia-clara">Remover</button>
-                    </div>
-                </template>
-                <button type="button" @click="documentos.push('')" class="rounded-pill px-3 py-1 text-base text-titulo hover:bg-acento-suave">+ Adicionar documento</button>
-            </section>
-
-            <section class="rounded-card bg-superficie p-4 shadow-suave">
-                <h2 class="mb-2 font-semibold text-titulo">Registro</h2>
-                <textarea name="registro" rows="3" maxlength="10000" placeholder="Anotações do atendimento" class="block w-full rounded-card bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">{{ old('registro') }}</textarea>
-            </section>
-
-            {{-- Proposta: mesmos campos da ficha. Só é gravada se o valor for preenchido. --}}
-            <section class="rounded-card bg-superficie p-4 shadow-suave">
-                <h2 class="mb-3 font-semibold text-titulo">Proposta</h2>
-                <div class="grid gap-3 md:grid-cols-2">
-                    <label class="block text-base">
-                        <span class="mb-1 block font-medium">Tipo de honorário</span>
-                        <select name="proposta_tipo_honorario" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none">
-                            <option value="">Escolha</option>
-                            @foreach (\App\Enums\TipoHonorario::cases() as $tipoHonorario)
-                                <option value="{{ $tipoHonorario->value }}" @selected(old('proposta_tipo_honorario') === $tipoHonorario->value)>{{ $tipoHonorario->rotulo() }}</option>
-                            @endforeach
-                        </select>
-                    </label>
-                    <label class="block text-base">
-                        <span class="mb-1 block font-medium">Valor (R$)</span>
-                        <input name="proposta_valor" value="{{ old('proposta_valor') }}" placeholder="1.500,00" maxlength="20" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
-                    </label>
-                    <label class="block text-base">
-                        <span class="mb-1 block font-medium">Forma de pagamento</span>
-                        <select name="proposta_forma_pagamento_id" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
-                            <option value="">Escolha</option>
-                            @foreach ($formasPagamento ?? [] as $forma)
-                                <option value="{{ $forma->id }}" @selected(old('proposta_forma_pagamento_id') == $forma->id)>{{ $forma->nome }}</option>
-                            @endforeach
-                        </select>
-                    </label>
-                    <label class="block text-base md:col-span-2">
-                        <span class="mb-1 block font-medium">Condições</span>
-                        <textarea name="proposta_condicoes" rows="2" maxlength="5000" class="block w-full rounded-card bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">{{ old('proposta_condicoes') }}</textarea>
-                    </label>
-                </div>
-            </section>
-
-            {{-- Tarefa: só é criada se a descrição for preenchida. --}}
-            <section class="rounded-card bg-superficie p-4 shadow-suave">
-                <h2 class="mb-3 font-semibold text-titulo">Tarefa</h2>
-                <div class="grid gap-3 md:grid-cols-2">
-                    <label class="block text-base md:col-span-2">
-                        <span class="mb-1 block font-medium">Descrição</span>
-                        <input name="tarefa_descricao" value="{{ old('tarefa_descricao') }}" maxlength="255" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
-                    </label>
-                    <label class="block text-base">
-                        <span class="mb-1 block font-medium">Data</span>
-                        <input type="date" name="tarefa_data" value="{{ old('tarefa_data') }}" min="{{ today()->toDateString() }}" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
-                    </label>
-                    <div class="block text-base">
-                        <span class="mb-1 block font-medium">Responsáveis</span>
-                        <div class="flex max-h-40 flex-wrap gap-x-4 gap-y-1 overflow-y-auto">
-                            @foreach ($usuarios as $usuario)
-                                <label class="flex items-center gap-1"><input type="checkbox" name="tarefa_responsaveis[]" value="{{ $usuario->id }}" @checked(in_array((string) $usuario->id, array_map('strval', (array) old('tarefa_responsaveis', [])), true)) class="accent-acento-forte"> {{ $usuario->name }}</label>
-                            @endforeach
-                        </div>
-                    </div>
-                    <label class="block text-base md:col-span-2">
-                        <span class="mb-1 block font-medium">Detalhes</span>
-                        <textarea name="tarefa_detalhes" rows="2" maxlength="5000" class="block w-full rounded-card bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">{{ old('tarefa_detalhes') }}</textarea>
-                    </label>
-                </div>
-            </section>
-        @endif
-        <div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-3">
             <button type="submit" class="rounded-pill bg-acento px-6 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">{{ $editando ? 'Salvar' : 'Registrar atendimento' }}</button>
             <a href="{{ $editando ? route('atendimentos.show', $atendimento) : route('atendimentos.index') }}" class="rounded-pill px-4 py-2 text-base hover:bg-acento-suave"><x-icone nome="cancelar" pequeno class="inline align-[-0.15em]" /> Cancelar</a>
-            <p class="text-base text-texto-secundario">A proposta e as tarefas ficam na ficha, depois de salvar.</p>
         </div>
     </form>
 </x-layouts.app>
