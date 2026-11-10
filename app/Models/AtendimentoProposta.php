@@ -24,6 +24,8 @@ class AtendimentoProposta extends Model
         'tipo_honorario',
         'valor',
         'forma_pagamento',
+        'forma_pagamento_id',
+        'percentual_exito',
         'condicoes',
         'autor_id',
         'enviada_em',
@@ -39,6 +41,7 @@ class AtendimentoProposta extends Model
         return [
             'tipo_honorario' => TipoHonorario::class,
             'valor' => 'decimal:2',
+            'percentual_exito' => 'decimal:2',
             'enviada_em' => 'datetime',
             'aceita_em' => 'datetime',
         ];
@@ -58,5 +61,15 @@ class AtendimentoProposta extends Model
     public function atendimento(): BelongsTo
     {
         return $this->belongsTo(Atendimento::class);
+    }
+
+    /**
+     * Forma de pagamento combinada (inicial, parcelamento, êxito, à vista, pro bono).
+     *
+     * @return BelongsTo<FormaPagamento, $this>
+     */
+    public function formaPagamento(): BelongsTo
+    {
+        return $this->belongsTo(FormaPagamento::class, 'forma_pagamento_id');
     }
 }

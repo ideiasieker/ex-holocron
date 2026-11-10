@@ -5,7 +5,7 @@ return [
      * Onde a assinatura entra: "docx" (imagem no .docx, antes da conversão, experimento A) ou
      * "pdf" (carimbo sobre o PDF gerado, experimento B). Só um por vez, para não duplicar.
      */
-    'modo' => env('ASSINATURAS_MODO', 'docx'),
+    'modo' => env('ASSINATURAS_MODO', 'pdf'),
 
     /*
      * Posição do carimbo no PDF, em milímetros a partir do canto superior esquerdo da última página (A4).
