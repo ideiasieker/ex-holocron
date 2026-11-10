@@ -241,6 +241,7 @@ class AtendimentoController extends Controller
             'contatos.telefones',
             'contatos.emails',
             'responsaveis',
+            'contratos',
             'area',
             'propostas.autor',
             'documentos',
@@ -300,23 +301,6 @@ class AtendimentoController extends Controller
         }
 
         return null;
-    }
-
-    /**
-     * Converte o atendimento em processo: abre o cadastro de processo já preenchido. O vínculo é gravado ao salvar.
-     */
-    public function converter(Atendimento $atendimento): RedirectResponse
-    {
-        Gate::authorize('processos.criar');
-
-        if ($atendimento->estaConvertido()) {
-            return redirect()->route('processos.show', $atendimento->processo);
-        }
-
-        return redirect()->route('processos.create', array_filter([
-            'atendimento' => $atendimento->codigo_publico,
-            'contato' => $atendimento->contatos()->orderBy('atendimento_contato.id')->first()?->codigo_publico,
-        ]));
     }
 
     public function edit(Atendimento $atendimento): View|RedirectResponse

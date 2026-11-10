@@ -2,12 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Enums\EtapaProcesso;
-use App\Enums\TipoProcesso;
 use App\Models\Area;
 use App\Models\Atendimento;
 use App\Models\Contato;
-use App\Models\Processo;
 use App\Models\User;
 use Database\Seeders\QualificacoesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -37,7 +34,7 @@ class AtendimentoListaBotoesTest extends TestCase
         return $atendimento;
     }
 
-    public function test_tela_mostra_os_filtros_pedidos_e_os_botoes_e_nao_mostra_o_texto_removido(): void
+    public function test_tela_mostra_os_filtros_pedidos_e_nao_mostra_os_botoes_removidos(): void
     {
         $this->atendimentoComContato(['area_id' => Area::factory()->create()->id]);
 
@@ -45,44 +42,13 @@ class AtendimentoListaBotoesTest extends TestCase
             ->assertOk()
             ->assertDontSee('A proposta aceita abre o caso')
             ->assertSee('Novo atendimento')
-            ->assertSee('Gerar contrato')
-            ->assertSee('Gerar procuração')
-            ->assertSee('Transformar em processo (Fazer)')
+            ->assertDontSee('Gerar contrato')
+            ->assertDontSee('Gerar procuração')
+            ->assertDontSee('Transformar em processo (Fazer)')
             ->assertSee('Responsável')
             ->assertSee('Resultado')
             ->assertDontSee('Modalidade')
             ->assertDontSee('Gravação');
-    }
-
-    public function test_transforma_atendimento_em_processo_na_etapa_fazer(): void
-    {
-        $area = Area::factory()->create();
-        $atendimento = $this->atendimentoComContato(['area_id' => $area->id]);
-
-        $this->actingAs($this->administrador)
-            ->post(route('atendimentos.processo.store', $atendimento))
-            ->assertSessionDoesntHaveErrors();
-
-        $processo = Processo::query()->sole();
-
-        $this->assertSame(EtapaProcesso::Fazer, $processo->etapa);
-        $this->assertSame(TipoProcesso::Extrajudicial, $processo->tipo);
-        $this->assertNull($processo->numero_cnj);
-        $this->assertSame($area->id, $processo->area_id);
-        $this->assertSame($atendimento->descricao, $processo->objeto);
-        $this->assertDatabaseHas('processo_contato', ['processo_id' => $processo->id, 'principal' => true]);
-        $this->assertDatabaseHas('processo_usuario', ['processo_id' => $processo->id, 'usuario_id' => $this->administrador->id]);
-    }
-
-    public function test_sem_area_nao_transforma_e_mostra_erro(): void
-    {
-        $atendimento = $this->atendimentoComContato(['area_id' => null]);
-
-        $this->actingAs($this->administrador)
-            ->post(route('atendimentos.processo.store', $atendimento))
-            ->assertSessionHasErrors('atendimento');
-
-        $this->assertDatabaseCount('processos', 0);
     }
 
     public function test_ordena_pela_coluna_escolhida_em_ordem_crescente_e_decrescente(): void

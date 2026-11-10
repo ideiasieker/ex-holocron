@@ -304,7 +304,6 @@ Route::middleware('auth')->group(function () {
     Route::middleware('can:atendimento.acessar')->group(function () {
         Route::get('/atendimentos/buscar', [AtendimentoController::class, 'buscar'])->middleware('throttle:120,1')->name('atendimentos.buscar');
         Route::resource('atendimentos', AtendimentoController::class);
-        Route::get('/atendimentos/{atendimento}/converter', [AtendimentoController::class, 'converter'])->name('atendimentos.converter');
 
         Route::prefix('/atendimentos/{atendimento}')->name('atendimentos.')->controller(AtendimentoFichaController::class)->scopeBindings()->group(function () {
             Route::post('/propostas', 'novaProposta')->name('propostas.store');
@@ -317,7 +316,6 @@ Route::middleware('auth')->group(function () {
             Route::delete('/documentos/{documento}', 'removerDocumento')->name('documentos.destroy');
             Route::post('/registros', 'adicionarRegistro')->name('registros.store');
             Route::post('/tarefas', 'criarTarefa')->name('tarefas.store');
-            Route::post('/processo', 'criarProcesso')->name('processo.store');
         });
     });
 

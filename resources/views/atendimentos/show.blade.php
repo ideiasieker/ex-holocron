@@ -10,9 +10,9 @@
     $propostas = $atendimento->propostas->sortByDesc('versao');
 
     $abas = [
-        'informacoes' => 'Informações',
-        'proposta' => 'Proposta'.($propostas->isNotEmpty() ? ' (v'.$ultima->versao.')' : ''),
-        'documentos' => 'Documentos pedidos ('.$atendimento->documentos->count().')',
+        'informacoes' => 'Resumo e resultado',
+        'proposta' => 'Proposta financeira',
+        'documentos' => 'Documentos e contratos',
         'registros' => 'Registros ('.$atendimento->registros->count().')',
         'tarefas' => 'Tarefas ('.$atendimento->tarefas->count().')',
     ];
@@ -84,10 +84,15 @@
         </section>
     @endif
 
-    <div>
+    <div x-data="{ aba: '{{ $abaInicial }}' }">
+        <nav class="mb-6 flex flex-wrap gap-2" aria-label="Seções do atendimento">
+            @foreach ($abas as $chave => $rotuloAba)
+                <button type="button" @click="aba = '{{ $chave }}'" :class="aba === '{{ $chave }}' ? 'bg-ativo font-medium text-white' : 'bg-superficie text-texto hover:bg-acento-suave'" class="rounded-pill px-4 py-2 text-base">{{ $rotuloAba }}</button>
+            @endforeach
+        </nav>
 
         {{-- Informações --}}
-        <div class="grid gap-6 lg:grid-cols-2">
+        <div x-show="aba === 'informacoes'" x-cloak class="grid gap-6 lg:grid-cols-2">
             <section class="rounded-card bg-superficie p-6 shadow-suave">
                 <h2 class="mb-4 font-semibold text-titulo">Contatos</h2>
                 <ul class="space-y-3">
@@ -156,7 +161,7 @@
         </div>
 
         {{-- Proposta versionada (D-83, D-86, D-87) --}}
-        <div class="space-y-4">
+        <div x-show="aba === 'proposta'" x-cloak class="space-y-4">
             @if ($errors->has('canal') || $errors->has('aceite') || $errors->envio->any())
                 <p class="rounded-pill bg-red-50 px-4 py-3 text-base text-red-700">{{ $errors->first('canal') ?: $errors->first('aceite') ?: $errors->envio->first() }}</p>
             @endif
@@ -333,7 +338,8 @@
         </div>
 
         {{-- Documentos solicitados (especificação 8.1) --}}
-        <div class="space-y-4">
+        <div x-show="aba === 'documentos'" x-cloak class="space-y-4">
+<section class="rounded-card bg-superficie p-6 shadow-suave">                <div class="mb-3 flex flex-wrap items-center justify-between gap-2">                    <h3 class="font-semibold text-titulo">Contratos e procurações</h3>                    @can('financeiro.criar')                        <a href="{{ route('contratos.create', ['atendimento' => $atendimento->id]) }}" class="rounded-pill bg-acento px-3 py-1 text-base font-semibold text-titulo hover:bg-acento-texto">Gerar no Gerador</a>                    @endcan                </div>                @forelse ($atendimento->contratos as $contrato)                    <p class="py-1 text-base">{{ $contrato->tipo === 'procuracao' ? 'Procuração' : 'Contrato' }} · {{ $contrato->situacao === 'assinado' ? 'Assinado' : 'Aguardando assinatura' }}</p>                @empty                    <p class="text-base text-texto-secundario">Nenhum contrato ou procuração gerado para este atendimento.</p>                @endforelse            </section>
             <section class="rounded-card bg-superficie p-6 shadow-suave">
                 <ul class="space-y-2">
                     @forelse ($atendimento->documentos as $documento)
@@ -378,7 +384,7 @@
         </div>
 
         {{-- Registros adicionais, com data e autor (D-84) --}}
-        <div class="space-y-4">
+        <div x-show="aba === 'registros'" x-cloak class="space-y-4">
             @can('atendimento.editar')
                 <form method="POST" action="{{ route('atendimentos.registros.store', $atendimento) }}" class="rounded-card bg-superficie p-6 shadow-suave">
                     @csrf
@@ -400,7 +406,7 @@
         </div>
 
         {{-- Tarefas do atendimento --}}
-        <div class="space-y-4">
+        <div x-show="aba === 'tarefas'" x-cloak class="space-y-4">
             @forelse ($atendimento->tarefas as $tarefa)
                 <a data-lightbox href="{{ route('tarefas.show', $tarefa) }}" class="flex flex-wrap items-center gap-4 rounded-card bg-superficie p-4 shadow-suave hover:bg-acento-suave">
                     <div class="min-w-64 flex-1">
