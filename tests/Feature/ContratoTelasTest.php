@@ -23,7 +23,7 @@ class ContratoTelasTest extends TestCase
         $this->actingAs($admin)->post(route('contratos.store'), [
             'contato_id' => $contato->id, 'tipo' => 'contrato', 'valor_inicial' => 1000,
             'valor_parcela' => 500, 'quantidade_parcelas' => 2, 'processos' => [$processo->id],
-        ])->assertRedirect(route('contratos.index'));
+        ])->assertRedirect(route('contratos.create', ['contrato' => Contrato::query()->sole()->id]));
 
         $contrato = Contrato::query()->sole();
         $this->actingAs($admin)->post(route('contratos.assinar', $contrato), ['data_assinatura' => '2026-11-05'])->assertRedirect();

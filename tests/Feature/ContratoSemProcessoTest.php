@@ -59,7 +59,7 @@ class ContratoSemProcessoTest extends TestCase
         $this->actingAs($this->admin)
             ->get(route('contratos.create', ['atendimento' => $atendimento->id]))
             ->assertOk()
-            ->assertSee('value="3000.00"', false);
+            ->assertSee("valorInicial: '3000.00'", false);
     }
 
     public function test_vincular_processo_atualiza_so_os_lancamentos_pendentes(): void

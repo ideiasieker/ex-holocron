@@ -68,7 +68,27 @@ class ContratoController extends Controller
             : null;
         $proposta = $atendimento?->propostas->first();
 
+        $contratoPendente = filled($request->query('contrato'))
+            ? Contrato::query()->with('contato:id,nome,codigo_pasta')->find($request->query('contrato'))
+            : null;
+
+        // Dados de cada atendimento para preencher o formulário na hora, sem recarregar a página.
+        $atendimentosMapa = Atendimento::query()->latest('id')->limit(300)
+            ->with(['contatos:id,nome', 'propostas' => fn ($propostas) => $propostas->latest('versao')->limit(1)->with('formaPagamento:id,nome')])
+            ->get()
+            ->mapWithKeys(fn (Atendimento $atendimentoItem): array => [$atendimentoItem->id => [
+                'contato_id' => $atendimentoItem->contatos->firstWhere('pivot.principal', true)?->id ?? $atendimentoItem->contatos->first()?->id,
+                'valor' => $atendimentoItem->propostas->first()?->valor,
+                'forma' => $atendimentoItem->propostas->first()?->formaPagamento?->nome ?? $atendimentoItem->propostas->first()?->forma_pagamento,
+                'poderes' => $atendimentoItem->poderes_procuracao,
+                'clausulas' => $atendimentoItem->clausulas_contrato,
+            ]])
+            ->all();
+
         return view('contratos.form', [
+            'contratoPendente' => $contratoPendente,
+            'atendimentosMapa' => $atendimentosMapa,
+            'modelos' => ModeloDocumento::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome', 'tipo']),
             'contatos' => Contato::query()->orderBy('nome')->limit(500)->get(['id', 'nome']),
             'atendimentos' => Atendimento::query()->latest('id')->limit(300)->get(['id', 'descricao']),
             'processos' => Processo::query()->visiveisPara($request->user())->with('contatos:id,nome')->latest('id')->limit(300)->get(),
@@ -91,8 +111,10 @@ class ContratoController extends Controller
             'valor_inicial' => ['nullable', 'numeric', 'min:0'],
             'valor_parcela' => ['nullable', 'numeric', 'min:0'],
             'quantidade_parcelas' => ['nullable', 'integer', 'min:0', 'max:60'],
+            'dia_vencimento' => ['nullable', 'integer', 'between:1,28'],
             'processos' => ['nullable', 'array'],
             'processos.*' => ['integer', 'exists:processos,id'],
+            'modelo_id' => ['nullable', 'integer', 'exists:modelos_documento,id'],
         ]);
 
         $contrato = Contrato::query()->create([
@@ -103,10 +125,26 @@ class ContratoController extends Controller
             'valor_inicial' => $dados['valor_inicial'] ?? null,
             'valor_parcela' => $dados['valor_parcela'] ?? null,
             'quantidade_parcelas' => $dados['quantidade_parcelas'] ?? 0,
+            'dia_vencimento' => $dados['dia_vencimento'] ?? null,
         ]);
         $contrato->processos()->sync($dados['processos'] ?? []);
 
-        return redirect()->route('contratos.index')->with('status', 'Contrato cadastrado. Registre a assinatura quando o documento assinado voltar.');
+        // Fluxo único: se um modelo foi escolhido, a prévia já é gerada aqui, sem trocar de tela.
+        if (filled($dados['modelo_id'] ?? null)) {
+            $modelo = ModeloDocumento::query()->where('ativo', true)->where('tipo', $contrato->tipo)->findOrFail($dados['modelo_id']);
+
+            try {
+                $previa = app(GeracaoDocumento::class)->gerarPrevia($contrato, $modelo, $request->user());
+            } catch (LogicException|OneDriveException $erro) {
+                return redirect()->route('contratos.create', ['contrato' => $contrato->id])->withErrors(['modelo_id' => $erro->getMessage()]);
+            }
+
+            $this->guardarPrevia($contrato, $modelo, $previa);
+
+            return redirect()->route('contratos.create', ['contrato' => $contrato->id])->with('status', 'Prévia gerada. Confira o PDF e confirme para gerar o documento final.');
+        }
+
+        return redirect()->route('contratos.create', ['contrato' => $contrato->id])->with('status', 'Contrato cadastrado. Escolha o modelo e gere a prévia quando quiser.');
     }
 
     public function vincularProcesso(Request $request, Contrato $contrato, Contratos $contratos): RedirectResponse
@@ -166,7 +204,7 @@ class ContratoController extends Controller
             return back()->withErrors(['modelo_id' => $erro->getMessage()]);
         }
 
-        $request->session()->put("previa.contrato.{$contrato->id}", [...$previa, 'modelo_id' => $modelo->id]);
+        $this->guardarPrevia($contrato, $modelo, $previa);
 
         return back()->with('status', 'Prévia gerada. Confira o PDF e confirme para gerar o documento final.');
     }
@@ -178,13 +216,18 @@ class ContratoController extends Controller
     {
         Gate::authorize('financeiro.criar');
 
-        $previa = $request->session()->get("previa.contrato.{$contrato->id}");
-
-        if ($previa === null) {
+        if ($contrato->previa_docx_item_id === null) {
             return back()->withErrors(['modelo_id' => 'Não há prévia para confirmar. Gere a prévia de novo.']);
         }
 
-        $modelo = ModeloDocumento::query()->findOrFail($previa['modelo_id']);
+        $modelo = ModeloDocumento::query()->findOrFail($contrato->previa_modelo_id);
+        $previa = [
+            'nome' => $contrato->previa_nome,
+            'docx_item_id' => $contrato->previa_docx_item_id,
+            'pdf_item_id' => $contrato->previa_pdf_item_id,
+            'pdf_web_url' => $contrato->previa_pdf_web_url,
+            'pasta' => $geracao->pastaDeContratos($contrato->contato, $request->user()),
+        ];
 
         try {
             $documento = $geracao->confirmarPrevia($contrato, $modelo, $previa, $request->user());
@@ -192,7 +235,7 @@ class ContratoController extends Controller
             return back()->withErrors(['modelo_id' => $erro->getMessage()]);
         }
 
-        $request->session()->forget("previa.contrato.{$contrato->id}");
+        $contrato->update(['previa_modelo_id' => null, 'previa_nome' => null, 'previa_docx_item_id' => null, 'previa_pdf_item_id' => null, 'previa_pdf_web_url' => null]);
 
         return back()->with('status', "Documento gerado: {$documento->nome} (.docx e .pdf na pasta Contratos).");
     }
@@ -236,5 +279,21 @@ class ContratoController extends Controller
         $this->contratos->registrarAssinatura($contrato, $data, $request->user());
 
         return redirect()->route('contratos.index')->with('status', 'Via assinada guardada no OneDrive e assinatura registrada.');
+    }
+
+    /**
+     * Guarda a prévia no próprio contrato, para ela não se perder ao trocar de tela.
+     *
+     * @param  array{nome: string, docx_item_id: string, pdf_item_id: string, pdf_web_url: ?string, pasta: string}  $previa
+     */
+    private function guardarPrevia(Contrato $contrato, ModeloDocumento $modelo, array $previa): void
+    {
+        $contrato->update([
+            'previa_modelo_id' => $modelo->id,
+            'previa_nome' => $previa['nome'],
+            'previa_docx_item_id' => $previa['docx_item_id'],
+            'previa_pdf_item_id' => $previa['pdf_item_id'],
+            'previa_pdf_web_url' => $previa['pdf_web_url'],
+        ]);
     }
 }

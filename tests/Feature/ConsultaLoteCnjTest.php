@@ -122,9 +122,10 @@ class ConsultaLoteCnjTest extends TestCase
         $registro = $this->registro($usuario, [$digitos]);
         $registro->update(['status' => 'concluida', 'itens' => [$digitos => ['numero_cnj' => $digitos, 'status' => 'pronto', 'resumo' => ['tribunal' => 'TJRJ']]]]);
 
-        $this->get(route('processos.consulta.lote', $registro->codigo_publico))
+        $this->get(route('processos.consulta', ['lote' => $registro->codigo_publico]))
             ->assertOk()
-            ->assertSee(route('processos.show', $processo));
+            ->assertSee('Já cadastrado')
+            ->assertDontSee(route('processos.show', $processo));
     }
 
     public function test_consulta_de_outro_usuario_retorna_404(): void

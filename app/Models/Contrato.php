@@ -25,7 +25,7 @@ class Contrato extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['contato_id', 'atendimento_id', 'tipo', 'situacao', 'data_assinatura', 'valor_inicial', 'valor_parcela', 'quantidade_parcelas', 'documento_assinado_item_id', 'documento_assinado_nome'];
+    protected $fillable = ['contato_id', 'atendimento_id', 'tipo', 'situacao', 'data_assinatura', 'valor_inicial', 'valor_parcela', 'quantidade_parcelas', 'documento_assinado_item_id', 'documento_assinado_nome', 'previa_modelo_id', 'previa_nome', 'previa_docx_item_id', 'previa_pdf_item_id', 'previa_pdf_web_url', 'dia_vencimento'];
 
     /**
      * @return array<string, string>

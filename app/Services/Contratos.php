@@ -72,7 +72,9 @@ class Contratos
             }
 
             for ($parcela = 1; $parcela <= $contrato->quantidade_parcelas; $parcela++) {
-                $vencimento = $dataAssinatura->copy()->addMonthsNoOverflow($parcela)->toDateString();
+                $vencimento = $contrato->dia_vencimento
+                    ? $dataAssinatura->copy()->startOfMonth()->addMonthsNoOverflow($parcela)->day((int) $contrato->dia_vencimento)->toDateString()
+                    : $dataAssinatura->copy()->addMonthsNoOverflow($parcela)->toDateString();
 
                 $this->financeiro->lancar([...$base,
                     'descricao' => "Parcela {$parcela}/{$contrato->quantidade_parcelas}",

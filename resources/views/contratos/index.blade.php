@@ -54,7 +54,7 @@
                                     </select>
                                     <button type="submit" class="rounded-pill bg-acento-suave px-3 py-1 text-base font-medium text-titulo hover:bg-acento">Gerar prévia para conferir</button>
                                 </form>
-                                @php($previa = session("previa.contrato.{$contrato->id}"))
+                                @php($previa = $contrato->previa_docx_item_id ? ["nome" => $contrato->previa_nome, "pdf_web_url" => $contrato->previa_pdf_web_url] : null)
                                 @if ($previa)
                                     <div class="mb-2 flex flex-wrap items-center gap-2 text-base">
                                         <span>Prévia: {{ $previa['nome'] }}</span>
