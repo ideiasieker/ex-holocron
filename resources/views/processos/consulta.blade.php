@@ -122,7 +122,7 @@
             <ul class="divide-y divide-borda text-base">
                 @foreach ($consultas as $consulta)
                     <li class="flex flex-wrap justify-between gap-2 py-2">
-                        <a href="{{ route('processos.consulta.lote', $consulta->codigo_publico) }}" class="text-titulo hover:underline">
+                        <a href="{{ route('processos.consulta', ['lote' => $consulta->codigo_publico]) }}" class="text-titulo hover:underline">
                             {{ $consulta->created_at->format('d/m/Y H:i') }} · {{ in_array('cnj', $consulta->tipos, true) ? 'CNJ' : '' }}{{ in_array('oab', $consulta->tipos, true) ? ' OAB' : '' }}
                         </a>
                         <span class="text-texto-suave">{{ in_array($consulta->status, ['concluida', 'interrompida'], true) ? ($consulta->status === 'interrompida' ? 'Interrompida (limite do DataJud)' : 'Concluída') : 'Em andamento' }}</span>

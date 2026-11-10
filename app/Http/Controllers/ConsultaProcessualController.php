@@ -181,7 +181,7 @@ class ConsultaProcessualController extends Controller
 
         ConsultarLoteCnj::dispatch($registro->id);
 
-        return redirect()->route('processos.consulta.lote', $registro->codigo_publico);
+        return redirect()->route('processos.consulta', ['lote' => $registro->codigo_publico]);
     }
 
     public function loteAcompanhar(Request $request, string $loteId): View
