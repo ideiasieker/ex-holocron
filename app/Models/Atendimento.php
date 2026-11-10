@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 
 /**
  * Registro do que foi conversado com o contato (núcleo D-77 a D-89).
@@ -65,6 +66,24 @@ class Atendimento extends Model
     public function processo(): HasOne
     {
         return $this->hasOne(Processo::class, 'atendimento_id');
+    }
+
+    /**
+     * Evento da Agenda que criou este atendimento (data e hora marcadas).
+     *
+     * @return HasOne<Evento, $this>
+     */
+    public function evento(): HasOne
+    {
+        return $this->hasOne(Evento::class, 'atendimento_id');
+    }
+
+    /**
+     * Data que representa o atendimento na lista: a da realização, se houver; senão a marcada no evento; senão a de cadastro.
+     */
+    public function dataDeReferencia(): ?Carbon
+    {
+        return $this->realizado_em ?? $this->evento?->inicio ?? $this->created_at;
     }
 
     public function estaConvertido(): bool

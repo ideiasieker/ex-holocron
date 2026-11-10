@@ -135,7 +135,7 @@
                     @endphp
                     <tr class="hover:bg-areia-clara">
                         <td class="whitespace-nowrap px-4 py-3">
-                            <a href="{{ route('atendimentos.show', $atendimento) }}" class="hover:underline">{{ $atendimento->realizado_em?->format('d/m/Y H:i') ?? 'Sem data' }}</a>
+                            <a href="{{ route('atendimentos.show', $atendimento) }}" class="hover:underline">{{ $atendimento->dataDeReferencia()?->format('d/m/Y H:i') ?? 'Sem data' }}</a>
                         </td>
                         <td class="px-4 py-3 font-semibold text-titulo">
                             @can('atendimento.editar')

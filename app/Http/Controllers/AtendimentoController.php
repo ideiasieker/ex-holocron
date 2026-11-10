@@ -67,7 +67,7 @@ class AtendimentoController extends Controller
         // D40: o filtro Convertidos mostra os atendimentos que já geraram processo.
         $consulta = Atendimento::query()
             ->when($filtros['convertidos'] ?? null, fn (Builder $consulta) => $consulta->whereHas('processo'), fn (Builder $consulta) => $consulta->naoConvertidos())
-            ->with(['contatos', 'responsaveis', 'area', 'propostas', 'etiquetas'])
+            ->with(['contatos', 'responsaveis', 'area', 'propostas', 'etiquetas', 'evento'])
             ->when($filtros['etiqueta'] ?? null, fn (Builder $consulta, $etiqueta) => $consulta->comEtiqueta((int) $etiqueta))
             ->when(! empty($filtros['etiquetas'] ?? null), fn (Builder $consulta) => $consulta->comQualquerEtiqueta(array_map('intval', $filtros['etiquetas'])))
             ->when(mb_strlen($termo) >= 2, fn (Builder $consulta) => $consulta->where(fn (Builder $busca) => $busca
@@ -85,7 +85,8 @@ class AtendimentoController extends Controller
             ->when(filled($filtros['ate'] ?? null), fn (Builder $consulta) => $consulta->whereDate('realizado_em', '<=', $filtros['ate']));
 
         $consulta = OrdenarLista::aplicar($consulta, $request, [
-            'data' => 'atendimentos.realizado_em',
+            // Mesma regra de dataDeReferencia(): realização, depois a data marcada no evento, depois o cadastro.
+            'data' => '(coalesce(atendimentos.realizado_em, (select eventos.inicio from eventos where eventos.atendimento_id = atendimentos.id and eventos.deleted_at is null limit 1), atendimentos.created_at))',
             'contato' => '(select contatos.nome from atendimento_contato inner join contatos on contatos.id = atendimento_contato.contato_id where atendimento_contato.atendimento_id = atendimentos.id order by atendimento_contato.principal desc, contatos.id limit 1)',
             'assunto' => 'atendimentos.descricao',
             'responsaveis' => '(select users.name from atendimento_usuario inner join users on users.id = atendimento_usuario.usuario_id where atendimento_usuario.atendimento_id = atendimentos.id order by users.name limit 1)',
