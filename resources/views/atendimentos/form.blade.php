@@ -215,7 +215,12 @@
                     </label>
                     <label class="block text-base">
                         <span class="mb-1 block font-medium">Forma de pagamento</span>
-                        <input name="proposta_forma_pagamento" value="{{ old('proposta_forma_pagamento') }}" maxlength="255" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
+                        <select name="proposta_forma_pagamento_id" class="block w-full rounded-pill bg-areia-clara px-3 py-2 text-base outline-none focus:ring-2 focus:ring-acento-texto">
+                            <option value="">Escolha</option>
+                            @foreach ($formasPagamento ?? [] as $forma)
+                                <option value="{{ $forma->id }}" @selected(old('proposta_forma_pagamento_id') == $forma->id)>{{ $forma->nome }}</option>
+                            @endforeach
+                        </select>
                     </label>
                     <label class="block text-base md:col-span-2">
                         <span class="mb-1 block font-medium">Condições</span>

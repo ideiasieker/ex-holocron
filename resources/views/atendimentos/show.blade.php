@@ -182,7 +182,7 @@
 
                     <dl class="grid gap-4 sm:grid-cols-3">
                         {!! $dado('Honorários', $proposta->tipo_honorario->rotulo().', '.\App\Support\Avisos::dinheiro($proposta->valor)) !!}
-                        {!! $dado('Forma de pagamento', $proposta->forma_pagamento) !!}
+                        {!! $dado('Forma de pagamento', ($proposta->formaPagamento?->nome ?? $proposta->forma_pagamento).($proposta->percentual_exito ? ' · '.number_format((float) $proposta->percentual_exito, 2, ',', '.').'% de êxito' : '')) !!}
                         {!! $dado('Condições', $proposta->condicoes) !!}
                     </dl>
 
@@ -289,7 +289,7 @@
             @if (! $aceita && auth()->user()->can('atendimento.editar'))
                 <section class="rounded-card bg-superficie p-6 shadow-suave">
                     <h2 class="mb-1 font-semibold text-titulo">{{ $ultima ? 'Nova versão da proposta' : 'Proposta' }}</h2>
-                    <p class="mb-4 text-base text-texto-secundario">Cada mudança vira uma versão nova. As anteriores ficam guardadas.</p>
+                    <p class="mb-4 text-base text-texto-secundario">A proposta é única. Ao salvar, ela é atualizada.</p>
 
                     <form method="POST" action="{{ route('atendimentos.propostas.store', $atendimento) }}" class="grid gap-4 sm:grid-cols-2">
                         @csrf
@@ -307,15 +307,25 @@
                             @error('valor', 'proposta') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
                         </div>
                         <div class="sm:col-span-2">
-                            <label for="forma_pagamento" class="mb-1 block text-base font-medium">Forma de pagamento</label>
-                            <input id="forma_pagamento" name="forma_pagamento" maxlength="255" value="{{ old('forma_pagamento', $ultima?->forma_pagamento) }}" placeholder="Ex.: entrada e 5 parcelas no Pix" class="{{ $campo }}">
+                            <label for="forma_pagamento_id" class="mb-1 block text-base font-medium">Forma de pagamento</label>
+                            <select id="forma_pagamento_id" name="forma_pagamento_id" class="{{ $campo }}">
+                                <option value="">Escolha</option>
+                                @foreach ($formasPagamento as $forma)
+                                    <option value="{{ $forma->id }}" @selected(old('forma_pagamento_id', $ultima?->forma_pagamento_id) == $forma->id)>{{ $forma->nome }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="percentual_exito" class="mb-1 block text-base font-medium">% de êxito (só para forma com êxito)</label>
+                            <input id="percentual_exito" name="percentual_exito" inputmode="decimal" placeholder="20" value="{{ old('percentual_exito', $ultima?->percentual_exito) }}" class="{{ $campo }}">
+                            @error('percentual_exito', 'proposta') <p class="mt-1 text-base text-red-700">{{ $message }}</p> @enderror
                         </div>
                         <div class="sm:col-span-2">
                             <label for="condicoes" class="mb-1 block text-base font-medium">Condições</label>
                             <textarea id="condicoes" name="condicoes" rows="3" maxlength="5000" class="{{ $areaTexto }}">{{ old('condicoes', $ultima?->condicoes) }}</textarea>
                         </div>
                         <div class="sm:col-span-2">
-                            <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">{{ $ultima ? 'Registrar versão '.($ultima->versao + 1) : 'Registrar proposta' }}</button>
+                            <button type="submit" class="rounded-pill bg-acento px-4 py-2 text-base font-semibold text-titulo hover:bg-acento-texto">{{ $ultima ? 'Atualizar proposta' : 'Registrar proposta' }}</button>
                         </div>
                     </form>
                 </section>

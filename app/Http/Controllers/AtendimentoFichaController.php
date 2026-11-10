@@ -7,6 +7,7 @@ use App\Enums\TipoHonorario;
 use App\Models\Atendimento;
 use App\Models\AtendimentoDocumento;
 use App\Models\AtendimentoProposta;
+use App\Models\FormaPagamento;
 use App\Models\Processo;
 use App\Services\Atendimentos;
 use App\Services\FluxoJuridico;
@@ -36,9 +37,21 @@ class AtendimentoFichaController extends Controller
         $dados = $request->validateWithBag('proposta', [
             'tipo_honorario' => ['required', Rule::enum(TipoHonorario::class)],
             'valor' => ['required', 'string', 'max:20'],
-            'forma_pagamento' => ['nullable', 'string', 'max:255'],
+            'forma_pagamento_id' => ['nullable', 'integer', 'exists:formas_pagamento,id'],
+            'percentual_exito' => ['nullable', 'numeric', 'min:0.01', 'max:100'],
             'condicoes' => ['nullable', 'string', 'max:5000'],
         ]);
+
+        // Forma com êxito precisa do percentual; as demais não guardam percentual.
+        $forma = filled($dados['forma_pagamento_id'] ?? null) ? FormaPagamento::query()->find($dados['forma_pagamento_id']) : null;
+
+        if ($forma?->tipo?->temExito() && blank($dados['percentual_exito'] ?? null)) {
+            return back()->withErrors(['percentual_exito' => 'Informe o percentual de êxito para esta forma de pagamento.'], 'proposta')->withInput();
+        }
+
+        if (! $forma?->tipo?->temExito()) {
+            $dados['percentual_exito'] = null;
+        }
 
         $dados['valor'] = Dinheiro::paraDecimal($dados['valor']);
 

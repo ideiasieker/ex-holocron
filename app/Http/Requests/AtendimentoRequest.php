@@ -54,7 +54,7 @@ class AtendimentoRequest extends FormRequest
             // Proposta e tarefa opcionais: se o bloco for preenchido, os campos obrigatórios passam a valer (withValidator).
             'proposta_tipo_honorario' => ['nullable', Rule::enum(TipoHonorario::class)],
             'proposta_valor' => ['nullable', 'string', 'max:20'],
-            'proposta_forma_pagamento' => ['nullable', 'string', 'max:255'],
+            'proposta_forma_pagamento_id' => ['nullable', 'integer', 'exists:formas_pagamento,id'],
             'proposta_condicoes' => ['nullable', 'string', 'max:5000'],
             'tarefa_descricao' => ['nullable', 'string', 'max:255'],
             'tarefa_data' => ['nullable', 'date'],

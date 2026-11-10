@@ -14,6 +14,7 @@ use App\Models\Atendimento;
 use App\Models\Contato;
 use App\Models\Etiqueta;
 use App\Models\Evento;
+use App\Models\FormaPagamento;
 use App\Models\User;
 use App\Services\Atendimentos;
 use App\Services\MeetAtendimento;
@@ -211,7 +212,7 @@ class AtendimentoController extends Controller
             $this->atendimentos->novaProposta($atendimento, [
                 'tipo_honorario' => $request->input('proposta_tipo_honorario'),
                 'valor' => Dinheiro::paraDecimal((string) $request->input('proposta_valor')),
-                'forma_pagamento' => $request->input('proposta_forma_pagamento'),
+                'forma_pagamento_id' => $request->input('proposta_forma_pagamento_id'),
                 'condicoes' => $request->input('proposta_condicoes'),
             ], $request->user());
         }
@@ -253,6 +254,7 @@ class AtendimentoController extends Controller
             'principal' => $atendimento->contatos->firstWhere('pivot.principal', true) ?? $atendimento->contatos->first(),
             'usuarios' => User::query()->where('ativo', true)->orderBy('name')->get(['id', 'name']),
             'tiposHonorario' => TipoHonorario::cases(),
+            'formasPagamento' => FormaPagamento::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome', 'tipo']),
             'areas' => Area::query()->where('ativo', true)->orderBy('nome')->get(['id', 'nome']),
             'situacoesDocumento' => SituacaoDocumentoSolicitado::cases(),
             'camposEnvio' => Atendimentos::CAMPOS_ENVIO,
